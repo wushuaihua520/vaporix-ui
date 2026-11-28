@@ -1,3 +1,14 @@
+## 0.90.0（2026-11-28）
+- `vx-button` 支持液态玻璃面：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false`
+  跟随全局控件风格（`libs/global-style`）。玻璃化的面只有中性 `solid`、`soft` 和
+  `plain`——底色描边让位给玻璃令牌，语义信号留在文字色上（对齐 iOS 26 玻璃按钮的取法：
+  面玻璃化、内容着色，突出按钮保持填充实色）；语义实心底、`link` 和禁用不玻璃化。
+  iOS 用 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，15~25 降级系统毛玻璃，跟随系统
+  外观），垫层圆角随 size × shape 自声明（材质自绘圆角）；Android / 鸿蒙 / Web 用
+  backdrop-filter 磨砂（Web 老引擎 `@supports` 兜底落实底），小程序实底近似。
+  玻璃态 `gradient` 不上（渐变盖住磨砂，同 `bgColor` 让位规则），`shadow` 换玻璃分层
+  阴影。演示页新增液态玻璃分区（彩底舞台 + 语义实心对照）。
+
 ## 0.89.2（2026-11-28）
 - `vx-popup` / `vx-actionsheet` / `vx-drawer` iOS 玻璃面圆角修复（同 0.89.1 的
   `vx-bubble-popup`）：玻璃垫层材质自绘圆角，不再依赖面板裁切。popup 的玻璃垫层

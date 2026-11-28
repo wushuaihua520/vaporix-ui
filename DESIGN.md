@@ -1968,7 +1968,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 
 ### glass-ready 组件清单
 
-十件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支 → 玻璃 modifier class → 平台 CSS 块。
+十一件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支 → 玻璃 modifier class → 平台 CSS 块。
 
 | 组件 | 版本 | 玻璃面 | 备注 |
 | --- | --- | --- | --- |
@@ -1982,6 +1982,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 | `vx-toast` | 0.86.0 | box（轻提示盒） | 玻璃态文字用正文色 |
 | `vx-tips` | 0.86.0 | box（轻提示盒） | 语义底色让位，玻璃态文字用正文色 |
 | `vx-bubble-popup` | 0.88.0 | panel（气泡面板） | 玻璃态尾巴换玻璃三角（iOS 材质节点，无描边接缝），仅 surface 生效，inline 无分层阴影 |
+| `vx-button` | 0.90.0 | face（按钮面） | 仅中性 solid、soft、plain：底色描边让位、语义信号留在文字色上（对齐 iOS 26 玻璃按钮，突出按钮保持填充实色）；语义实心底、link、禁用不玻璃化；玻璃态 `gradient` 不上，`shadow` 换玻璃分层阴影；iOS 玻璃垫层圆角随 size × shape 自声明（`__glass--lg/-sm/-pill/-square`） |
 
 ### 新组件接入指南
 
@@ -1998,7 +1999,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 
 ### 设计边界
 
-- 玻璃只给 chrome 层：bars、sheets、悬浮控件。内容层组件（cell / card / 表单）不做全局玻璃化。
+- 玻璃只给 chrome 层：bars、sheets、悬浮控件，加上按钮这类操作控件（中性面和次要操作玻璃化，语义实心底保持实色）。内容层组件（cell / card / 表单输入）不做全局玻璃化。
 - 遮罩/蒙层永不玻璃化：玻璃的只是面层，遮罩保持实色，`maskColor` 照常生效。
 - 玻璃底不接 `bgColor`：用户色盖上去会把磨砂糊死，玻璃底色统一由令牌控制，`bgColor` 仅普通模式生效。
 - v1 全局只带 regular 档：`glassStyle`（clear 透档）仍是 tabbar 的实例 prop，其余组件不暴露 clear，避免每件都验两档。

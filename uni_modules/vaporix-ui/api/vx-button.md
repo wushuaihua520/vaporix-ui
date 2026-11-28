@@ -30,6 +30,7 @@
 | height | string | `''` | 自定义高度，需带单位，如 `64px` |
 | disabled | boolean | `false` | 禁用 |
 | loading | boolean | `false` | 加载中，不触发 click，不渲染默认插槽 |
+| liquidGlass | boolean | — | 液态玻璃面：中性实心、浅底和镂空换玻璃面，语义实心底、纯文字和禁用保持原样。传 `true` 强制玻璃；不传或 `false` 跟随全局控件风格（libs/global-style） |
 
 ## 事件
 
@@ -45,4 +46,5 @@
 - `link` 只留文字。导航用链接。
 - `shadow` 只加在实心和浅底上。镂空、纯文字、禁用没有。
 - `gradient` 只作用于启用的实心按钮；镂空、浅底、纯文字和禁用态保持原外观。渐变按钮隐藏可见边框，但保留 `1px` 边框宽度，避免尺寸变化。App 端方向用 `to right` / `to bottom` 等关键字，不用角度；渐变不支持时回落到 `type` 的纯色底。`type` 仍决定文字和非渐变状态的边框颜色，深色渐变通常配 `type="primary"`。
+- `liquidGlass` 玻璃化的面只有中性 solid、`soft` 和 `plain`：底色描边让位给玻璃（语义信号留在文字色上），对齐 iOS 26 的玻璃按钮——面玻璃化、内容着色，突出按钮保持填充实色。语义实心底、`link` 和禁用不玻璃化。玻璃态 `gradient` 不上（渐变盖住磨砂），`shadow` 换玻璃分层阴影。各端表现：iOS 用 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，跟随系统外观），Android / 鸿蒙 / Web 用 backdrop-filter 磨砂，小程序实底近似。全局控件风格见 `libs/global-style`。
 - `width` / `height` 只给特殊布局。常规页面用 `sm | md | lg`。

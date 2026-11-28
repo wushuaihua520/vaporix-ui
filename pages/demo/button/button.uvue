@@ -211,6 +211,40 @@
 				</view>
 
 				<view class="demo-section">
+					<demo-section-head title="液态玻璃面" desc="中性实心、浅底和镂空换玻璃面，语义实心底、纯文字和禁用保持原样。示例显式传 true，全局关闭时也强制玻璃；不传则跟随『我的』页的全局控件风格。" />
+					<view class="demo-card">
+						<view class="demo-glass-stage">
+							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
+							<view class="demo-glass-stage__band demo-glass-stage__band--orange"></view>
+							<view class="demo-glass-stage__band demo-glass-stage__band--green"></view>
+							<view class="demo-glass-stage__band demo-glass-stage__band--blue"></view>
+							<view class="demo-glass-stage__band demo-glass-stage__band--purple"></view>
+							<text class="demo-glass-stage__word">GLASS</text>
+							<view class="bt-glass-row">
+								<view class="bt-glass-cell">
+									<vx-button size="sm" text="中性实心" liquid-glass />
+								</view>
+								<view class="bt-glass-cell">
+									<vx-button size="sm" type="primary" variant="soft" text="浅底" liquid-glass />
+								</view>
+								<view class="bt-glass-cell bt-glass-cell--last">
+									<vx-button size="sm" type="primary" variant="plain" text="镂空" liquid-glass />
+								</view>
+							</view>
+						</view>
+						<view class="bt-row bt-row--last">
+							<view class="bt-row__item bt-row__item--gap">
+								<vx-button block type="primary" text="语义实心（对照）" />
+							</view>
+							<view class="bt-row__item">
+								<vx-button block text="玻璃 + 分层阴影" liquid-glass shadow />
+							</view>
+						</view>
+						<text class="demo-hint">彩底从玻璃面下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态 gradient 不上（糊磨砂），shadow 换玻璃分层阴影；语义实心底不玻璃化，语义信号留在文字色上。</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
 					<demo-section-head title="按钮尺寸" desc="lg 页面操作，md 默认，sm 给工具条。" />
 					<view class="demo-card">
 						<view class="bt-size">
@@ -404,6 +438,28 @@
 
 	.bt-row__item--gap {
 		margin-right: var(--vx-space-sm);
+	}
+
+	/* 液态玻璃示例：玻璃按钮直接铺在彩底舞台上，彩底从玻璃面下穿过。
+	   行铺满舞台居中，格子各自包按钮撑开间距；玻璃+阴影对照放在舞台外的普通行里，
+	   舞台的 overflow: hidden 会把阴影裁掉。 */
+	.bt-glass-row {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.bt-glass-cell {
+		margin-right: var(--vx-space-md);
+	}
+
+	.bt-glass-cell--last {
+		margin-right: 0;
 	}
 
 	/* 按内容宽度流式排：纯文字按钮、自定义尺寸用 */

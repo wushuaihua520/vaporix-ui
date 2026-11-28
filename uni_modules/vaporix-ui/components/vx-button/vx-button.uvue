@@ -2,6 +2,13 @@
 	<!-- 停在组件上，外层不会再收到同一次点击。 -->
 	<view :class="rootClass" :style="rootStyle" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click.stop="onClick">
+		<!-- 玻璃态 iOS 在底层垫一块 glass-effect-view 出系统材质（圆角材质自绘，iOS 透明按钮层的
+		     裁切管不住材质节点）；其余平台没有这个节点，磨砂由样式表按平台开关挂在根节点上。
+		     glass-style 必带，漏了整树静默不渲染。文字和转圈排在它后面，同层子节点按顺序
+		     绘制，内容压在玻璃上。 -->
+		<!-- #ifdef APP-IOS -->
+		<glass-effect-view v-if="glassActive" :class="glassClass" glass-style="regular"></glass-effect-view>
+		<!-- #endif -->
 		<view v-if="loading" :class="spinnerClass"></view>
 		<text v-if="text.length > 0" :class="textClass">{{ text }}</text>
 		<!-- loading 时不渲染插槽，转圈、文案、图标不叠在一起。 -->
@@ -12,6 +19,7 @@
 <script setup>
 	import { VxButtonProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { isGlassStyle } from '../../libs/global-style'
 
 	const props = withDefaults(defineProps<VxButtonProps>(), {
 		type: 'default',
@@ -43,6 +51,27 @@
 	const resolvedShape = computed((): string => {
 		if (props.shape !== 'rounded') return props.shape
 		return props.round ? 'pill' : 'rounded'
+	})
+
+	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
+	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
+	// 组件条件：语义实心底不玻璃化——语义色是按钮的身份，玻璃吸不掉色（对齐 iOS 26 的取法：
+	// 玻璃给中性面和次要操作，突出按钮保持填充实色；bubble-popup 的 solid 同款先例）；
+	// link 没有面；禁用保持禁用观感。可玻璃化的面是中性 solid、soft 和 plain，语义信号留在文字色上。
+	const glassActive = computed((): boolean => {
+		if (props.disabled || resolvedVariant.value === 'link') return false
+		if (resolvedVariant.value === 'solid' && props.type !== 'default') return false
+		return props.liquidGlass === true || isGlassStyle.value
+	})
+
+	// iOS 玻璃垫层的圆角跟随尺寸和形状：md + rounded 是基础类，其余挂档位修饰类。
+	// 材质节点只带几何，不带自绘样式。
+	const glassClass = computed((): string => {
+		let name = 'vx-button__glass'
+		if (props.size !== 'md') name += ` vx-button__glass--${props.size}`
+		if (resolvedShape.value === 'pill') name += ' vx-button__glass--pill'
+		else if (resolvedShape.value === 'square') name += ' vx-button__glass--square'
+		return name
 	})
 
 	// 实心默认色、浅底中性色和文字基色相同，返回空串，不再挂一层重复 class。
@@ -78,6 +107,12 @@
 			if (variant === 'plain') name += ' vx-button--plain-disabled'
 			else if (variant === 'link') name += ' vx-button--link-disabled'
 			else name += ' vx-button--disabled'
+		} else if (glassActive.value) {
+			// 玻璃态：底色和描边让位给玻璃面，语义底类不上（glassActive 已排除语义实心、link 和禁用）。
+			name += ' vx-button--glass'
+			if (props.shadow && (variant === 'solid' || variant === 'soft')) {
+				name += ' vx-button--glass-shadow'
+			}
 		} else if (variant !== 'solid' || props.type !== 'default') {
 			if (variant === 'solid') name += ` vx-button--${props.type}`
 			else name += ` vx-button--${variant}-${props.type}`
@@ -86,7 +121,7 @@
 		if (resolvedShape.value === 'pill') name += ' vx-button--pill'
 		else if (resolvedShape.value === 'square') name += ' vx-button--square'
 		if (props.block) name += ' vx-button--block'
-		if (props.shadow && !props.disabled && (variant === 'solid' || variant === 'soft')) {
+		if (!glassActive.value && props.shadow && !props.disabled && (variant === 'solid' || variant === 'soft')) {
 			name += ' vx-button--shadow'
 		}
 		if (props.loading && !props.disabled) name += ' vx-button--loading'
@@ -98,7 +133,8 @@
 		// block 优先占满整行；自定义宽度只在非 block 时生效。
 		if (!props.block && props.width.length > 0) style += `width: ${props.width};`
 		if (props.height.length > 0) style += `height: ${props.height};`
-		if (resolvedVariant.value === 'solid' && !props.disabled && props.gradient.length > 0) {
+		// 玻璃态 gradient 让位：渐变盖上去会把磨砂糊死，同 bgColor 的玻璃让位规则。
+		if (!glassActive.value && resolvedVariant.value === 'solid' && !props.disabled && props.gradient.length > 0) {
 			style += `border-color: transparent;`
 			style += `background-image: ${props.gradient};`
 		}
@@ -304,6 +340,50 @@
 		opacity: var(--vx-opacity-loading);
 	}
 
+	/* 玻璃面：中性 solid、soft 和 plain 的底色和描边让位给通用玻璃令牌，语义信号留在文字色上。
+	   磨砂分平台：iOS 换 glass-effect-view（模板垫底层，APP-IOS 块剥自绘底色描边）；
+	   Android / 鸿蒙蒸汽 5.25+ 用 backdrop-filter（只认 blur()）；小程序没有模糊，MP 块换
+	   给足不透明度的实底；Web 老引擎先落实底，@supports 里才换透档。玻璃态 gradient 让位
+	   （脚本侧不上），shadow prop 换玻璃分层阴影。 */
+	.vx-button--glass {
+		border-color: var(--vx-glass-border);
+		background-color: var(--vx-glass-bg-blur);
+	}
+
+	/* shadow prop 在玻璃态换玻璃分层阴影（接触影 + 环境影 + 上下 inset 高光）。 */
+	.vx-button--glass-shadow {
+		box-shadow: var(--vx-glass-shadow);
+		overflow: visible;
+	}
+
+	/* iOS 玻璃垫层的落位：铺满按钮，圆角由垫层自己声明（材质自绘圆角，iOS 上根节点的
+	   裁切管不住材质节点）。材质节点只带几何，不带自绘样式。 */
+	.vx-button__glass {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 0;
+		border-radius: var(--vx-control-radius-md);
+	}
+
+	.vx-button__glass--lg {
+		border-radius: var(--vx-control-radius-lg);
+	}
+
+	.vx-button__glass--sm {
+		border-radius: var(--vx-control-radius-sm);
+	}
+
+	.vx-button__glass--pill {
+		border-radius: var(--vx-radius-pill);
+	}
+
+	.vx-button__glass--square {
+		border-radius: 0;
+	}
+
 	.vx-button__text {
 		color: var(--vx-color-text);
 		font-size: var(--vx-font-control-md);
@@ -507,6 +587,44 @@
 
 	.vx-button--loading {
 		cursor: progress;
+	}
+	/* #endif */
+
+	/* #ifdef APP-IOS */
+	/* iOS 玻璃面交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
+	   自绘底色和描边剥掉（描边归零，垫层才铺到按钮边缘），否则盖住材质。写在 --glass 后面盖过它。 */
+	.vx-button--glass {
+		border-width: 0;
+		background-color: transparent;
+	}
+	/* #endif */
+
+	/* #ifdef MP */
+	/* 小程序没有背景模糊，底色不透明度给足，发丝描边保留。 */
+	.vx-button--glass {
+		background-color: var(--vx-glass-bg);
+	}
+	/* #endif */
+
+	/* #ifdef APP-ANDROID || APP-HARMONY */
+	/* App 蒸汽模式 5.25+ 支持 backdrop-filter（只认 blur()），透底沿用通用令牌。 */
+	.vx-button--glass {
+		backdrop-filter: blur(var(--vx-glass-blur));
+	}
+	/* #endif */
+
+	/* #ifdef WEB */
+	/* 不支持 backdrop-filter 的引擎先落回给足不透明度的实底，@supports 里才换透档。 */
+	.vx-button--glass {
+		background-color: var(--vx-glass-bg);
+	}
+
+	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		.vx-button--glass {
+			-webkit-backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			background-color: var(--vx-glass-bg-blur);
+		}
 	}
 	/* #endif */
 </style>
