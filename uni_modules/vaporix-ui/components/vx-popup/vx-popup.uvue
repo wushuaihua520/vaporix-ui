@@ -14,11 +14,11 @@
 		<!-- #endif -->
 
 		<!-- 外层就是面板：位移、圆角、底色和裁切都在这一层。面板不投影、也不描边，层级由遮罩和留白表达。
-		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角由面板的裁切管），
-		     其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
+		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角与 sheet 同一份内联、材质自绘，
+		     iOS 透明面板层的裁切管不住材质节点），其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
 		<view :class="sheetClass" :style="sheetStyle" @click.stop>
 			<!-- #ifdef APP-IOS -->
-			<glass-effect-view v-if="glassActive" class="vx-popup__sheet-glass" glass-style="regular"></glass-effect-view>
+			<glass-effect-view v-if="glassActive" class="vx-popup__sheet-glass" :style="sheetGlassStyle" glass-style="regular"></glass-effect-view>
 			<!-- #endif -->
 			<!-- 关闭叉在内容上方单占一行：顶部贴边时不会钻进状态栏，也不会压住业务内容。 -->
 			<view v-if="closable" class="vx-popup__bar">
@@ -239,6 +239,12 @@
 		style += radiusStyle(vxOverlayRadius(props.round))
 		if (animateDuration.value > 0) style += ` transition-duration: ${animateDuration.value}ms;`
 		return style
+	})
+
+	// 玻璃垫层的圆角和 sheet 同一份内联：iOS 上面板是透明层，裁切管不住材质节点，
+	// 圆角要写在材质节点自己身上（vx-modal 同款写法），round / 方向变化跟着重算。
+	const sheetGlassStyle = computed((): string => {
+		return radiusStyle(vxOverlayRadius(props.round))
 	})
 
 	const clearSettle = () => {
@@ -560,7 +566,8 @@
 		box-shadow: var(--vx-glass-shadow);
 	}
 
-	/* iOS 玻璃垫层的落位：铺满面板，圆角由面板的圆角和裁切管，材质不自己描边。 */
+	/* iOS 玻璃垫层的落位：铺满面板，圆角由脚本按 round / 方向内联到材质节点上
+	   （iOS 透明面板层的裁切管不住材质节点，靠面板圆角裁会出直角玻璃）。 */
 	.vx-popup__sheet-glass {
 		position: absolute;
 		top: 0;

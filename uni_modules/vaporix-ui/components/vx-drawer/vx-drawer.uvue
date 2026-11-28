@@ -7,12 +7,12 @@
 		<view :class="maskClass" :style="maskStyle" @click="onMaskTap" @touchmove.stop.prevent></view>
 
 		<!-- 外层只留阴影和圆角，内层裁出四角；App 默认 hidden 会把画出盒子的阴影裁掉。
-		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角由内层的裁切管），
-		     其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
+		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角按方向材质自绘，
+		     iOS 透明面板层的裁切管不住材质节点），其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
 		<view :class="sheetClass" :style="sheetStyle" @click.stop>
 			<view :class="panelClass" :style="panelStyle">
 				<!-- #ifdef APP-IOS -->
-				<glass-effect-view v-if="glassActive" class="vx-drawer__panel-glass" glass-style="regular"></glass-effect-view>
+				<glass-effect-view v-if="glassActive" :class="panelGlassClass" glass-style="regular"></glass-effect-view>
 				<!-- #endif -->
 				<!-- 标题、关闭叉、prefix、extra 都没有时不渲染头部，正文直接从圆角内侧开始。 -->
 				<view v-if="title.length > 0 || closable || $slots['prefix'] != null || $slots['extra'] != null"
@@ -152,6 +152,12 @@
 		if (navOffset.value > 0) name += ' vx-drawer__panel--below-nav'
 		if (glassActive.value) name += ' vx-drawer__panel--glass'
 		return name
+	})
+
+	// 玻璃垫层的圆角随方向：贴屏幕那条边直角、朝页面两角 lg，和 sheet 同一份口径。
+	// 圆角写在材质节点自己身上（iOS 透明面板层的裁切管不住材质节点，靠面板裁会出直角玻璃）。
+	const panelGlassClass = computed((): string => {
+		return `vx-drawer__panel-glass vx-drawer__panel-glass--${placement.value}`
 	})
 
 	// 有关闭叉时右侧留 8，44 的热区右缘离面板 8；没有时回到正常内边距。
@@ -573,6 +579,8 @@
 	}
 
 	/* iOS 玻璃垫层的落位：铺满面板，圆角由面板的圆角和裁切管，材质不自己描边。 */
+	/* iOS 玻璃垫层的落位：铺满内层面板。圆角随方向材质自绘（iOS 透明面板层的裁切
+	   管不住材质节点），口径和 sheet 一致：贴屏幕那条边直角，朝页面两角 lg。 */
 	.vx-drawer__panel-glass {
 		position: absolute;
 		top: 0;
@@ -580,6 +588,26 @@
 		bottom: 0;
 		left: 0;
 		z-index: 0;
+	}
+
+	.vx-drawer__panel-glass--left {
+		border-top-right-radius: var(--vx-radius-lg);
+		border-bottom-right-radius: var(--vx-radius-lg);
+	}
+
+	.vx-drawer__panel-glass--right {
+		border-top-left-radius: var(--vx-radius-lg);
+		border-bottom-left-radius: var(--vx-radius-lg);
+	}
+
+	.vx-drawer__panel-glass--top {
+		border-bottom-left-radius: var(--vx-radius-lg);
+		border-bottom-right-radius: var(--vx-radius-lg);
+	}
+
+	.vx-drawer__panel-glass--bottom {
+		border-top-left-radius: var(--vx-radius-lg);
+		border-top-right-radius: var(--vx-radius-lg);
 	}
 
 	/* 头部和底栏整块不收缩，分割线跟着自己那一行；正文滚动不带动它们。 */

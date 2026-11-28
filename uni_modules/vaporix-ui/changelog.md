@@ -1,3 +1,10 @@
+## 0.89.2（2026-11-28）
+- `vx-popup` / `vx-actionsheet` / `vx-drawer` iOS 玻璃面圆角修复（同 0.89.1 的
+  `vx-bubble-popup`）：玻璃垫层材质自绘圆角，不再依赖面板裁切。popup 的玻璃垫层
+  与 sheet 共用同一份 `round` / 方向内联圆角；actionsheet 圆顶部两角（lg）；drawer
+  按方向圆朝向页面的两角、贴屏幕边保持直角。modal / toast / tips / tabbar /
+  navigation-bar / sticky 玻璃节点本来就自带圆角或无圆角，不受影响。
+
 ## 0.89.1（2026-11-28）
 - `vx-bubble-popup` iOS 玻璃面圆角修复：玻璃垫层（glass-effect-view）自绘面板圆角（对齐
   vx-modal 的写法）。玻璃态面板是透明层，iOS 上面板的 overflow 裁切管不住材质节点，

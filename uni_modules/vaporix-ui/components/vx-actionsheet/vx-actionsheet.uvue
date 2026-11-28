@@ -6,8 +6,8 @@
 		<view :class="maskClass" :style="maskStyle" @click="onMaskTap" @touchmove.stop.prevent></view>
 
 		<!-- 外层只负责阴影和滑入；内层裁按下态，避免 overflow 把阴影一起裁掉。
-		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角由面板的裁切管），
-		     其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
+		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（顶部圆角材质自绘，
+		     iOS 透明面板层的裁切管不住材质节点），其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
 		<view :class="sheetClass" :style="sheetStyle" @click.stop>
 			<view :class="panelClass">
 				<!-- #ifdef APP-IOS -->
@@ -746,7 +746,8 @@
 		box-shadow: var(--vx-glass-shadow);
 	}
 
-	/* iOS 玻璃垫层的落位：铺满面板，圆角由面板的圆角和裁切管，材质不自己描边。 */
+	/* iOS 玻璃垫层的落位：铺满面板。圆角材质自绘（iOS 透明面板层的裁切管不住材质节点，
+	   靠面板圆角裁会出直角玻璃），和面板一样只圆朝向页面的顶部两角。 */
 	.vx-actionsheet__panel-glass {
 		position: absolute;
 		top: 0;
@@ -754,6 +755,8 @@
 		bottom: 0;
 		left: 0;
 		z-index: 0;
+		border-top-left-radius: var(--vx-radius-lg);
+		border-top-right-radius: var(--vx-radius-lg);
 	}
 
 	.vx-actionsheet__gap--glass {
