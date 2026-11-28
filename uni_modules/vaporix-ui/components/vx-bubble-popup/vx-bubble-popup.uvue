@@ -23,8 +23,9 @@
 		<!-- 没量完之前只占位、不可见；量到尺寸再显示，第一帧不会落在错误位置。 -->
 		<view v-if="hasBubble" :class="bubbleClass" :style="bubbleStyle">
 			<view :class="panelClass" @click.stop>
-				<!-- 玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角由面板的裁切管），
-				     其余平台仍是样式表磨砂；glass-style 必带，漏了整树静默不渲染。 -->
+				<!-- 玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角材质自绘，
+				     iOS 透明面板层的裁切管不住材质节点），其余平台仍是样式表磨砂；
+				     glass-style 必带，漏了整树静默不渲染。 -->
 				<!-- #ifdef APP-IOS -->
 				<glass-effect-view v-if="glassActive" class="vx-bubble-popup__panel-glass" glass-style="regular"></glass-effect-view>
 				<!-- #endif -->
@@ -982,7 +983,9 @@
 	}
 
 	/* iOS 玻璃垫层的落位：铺满面板，圆角由面板的圆角和裁切管，材质不自己描边。
-	   菜单和正文排在它后面，同层子节点按顺序绘制，内容压在玻璃上。 */
+	   菜单和正文排在它后面，同层子节点按顺序绘制，内容压在玻璃上。
+   圆角写在材质节点上（对齐 vx-modal 的写法）：玻璃态面板是透明层，iOS 上
+   面板的 overflow 裁切管不住材质节点，靠面板圆角裁会出直角玻璃。 */
 	.vx-bubble-popup__panel-glass {
 		position: absolute;
 		top: 0;
@@ -990,6 +993,7 @@
 		bottom: 0;
 		left: 0;
 		z-index: 0;
+		border-radius: var(--vx-radius-md);
 	}
 
 	/* 实心底和箭头同色：浅色文字配对应语义底，warning 用 on-warning 深色字。 */
