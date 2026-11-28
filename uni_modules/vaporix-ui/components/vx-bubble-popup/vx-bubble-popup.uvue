@@ -58,10 +58,18 @@
 
 			<!-- 尾巴用一块旋转 45° 的小方块，外层裁掉一半；描边是真正的 1px，和面板同色同粗。
 			     surface 面板的描边会从尾巴底部横穿过去，接缝把这一小段线盖掉。
-			     玻璃态隐藏箭头与接缝：系统材质出不了三角玻璃，气泡成纯圆角玻璃矩形；solid 不玻璃化，箭头保留。 -->
+			     玻璃态复用同一套窗口和落位，方块换玻璃材质：iOS 是小号 glass-effect-view 出真材质三角，
+			     其余平台是磨砂半透方块。窗口下缘正好压在面板边上，方块下半被裁掉，玻璃不和面板叠出重影；
+			     玻璃没有实色可盖接缝，面板发丝线横穿尾巴底边的那一段不再遮。solid 不玻璃化，箭头原样。 -->
 			<view v-if="arrow && variant === 'surface' && !glassActive" :class="seamClass" :style="arrowPositionStyle"></view>
-			<view v-if="arrow && !glassActive" :class="arrowClass" :style="arrowPositionStyle">
-				<view :class="arrowTipClass"></view>
+			<view v-if="arrow" :class="arrowClass" :style="arrowPositionStyle">
+				<!-- #ifdef APP-IOS -->
+				<glass-effect-view v-if="glassActive" :class="arrowGlassTipClass" glass-style="regular"></glass-effect-view>
+				<!-- #endif -->
+				<!-- #ifndef APP-IOS -->
+				<view v-if="glassActive" :class="arrowGlassTipClass"></view>
+				<!-- #endif -->
+				<view v-if="!glassActive" :class="arrowTipClass"></view>
 			</view>
 		</view>
 
@@ -290,6 +298,12 @@
 		let name = `vx-bubble-popup__arrow-tip vx-bubble-popup__arrow-tip--${activePlacement.value}`
 		if (props.variant === 'solid') name += ` vx-bubble-popup__arrow-tip--solid-${props.type}`
 		return name
+	})
+
+	// 玻璃态尾巴的方块。iOS 上是材质节点，类里只放几何（落位、尺寸、旋转），不带任何自绘样式；
+	// 其余平台同一个类名，磨砂底在各平台的样式块里给。
+	const arrowGlassTipClass = computed((): string => {
+		return `vx-bubble-popup__arrow-glass-tip vx-bubble-popup__arrow-glass-tip--${activePlacement.value}`
 	})
 
 	// 接缝比底边窄 1px，贴在面板描边上；没有它，面板描边会从尾巴底部横穿出来。
@@ -1131,6 +1145,44 @@
 		background-color: var(--vx-color-text);
 	}
 
+	/* 玻璃态尾巴和普通尾巴同窗口同落位，只换方块本身：iOS 上是 glass-effect-view 节点，
+	   材质自带折射和发丝描边，类里不放任何自绘底色描边（参照面板垫层的写法）；
+	   其余平台是普通 view 方块，磨砂底与面板玻璃同源令牌，Android / Web 再叠 backdrop-filter。
+	   尾巴无描边也无接缝：玻璃没有实色可盖面板描边横穿尾巴底边的那一段。 */
+	.vx-bubble-popup__arrow-glass-tip {
+		position: absolute;
+		width: var(--vx-bubble-arrow-tip);
+		height: var(--vx-bubble-arrow-tip);
+		transform: translate(-50%, -50%) rotate(45deg);
+		pointer-events: none;
+	}
+
+	.vx-bubble-popup__arrow-glass-tip--bottom {
+		top: 100%;
+		left: 50%;
+	}
+
+	.vx-bubble-popup__arrow-glass-tip--top {
+		top: 0;
+		left: 50%;
+	}
+
+	.vx-bubble-popup__arrow-glass-tip--right {
+		top: 50%;
+		left: 100%;
+	}
+
+	.vx-bubble-popup__arrow-glass-tip--left {
+		top: 50%;
+		left: 0;
+	}
+
+	/* #ifndef APP-IOS */
+	.vx-bubble-popup__arrow-glass-tip {
+		background-color: var(--vx-glass-bg-blur);
+	}
+	/* #endif */
+
 	/* 尾巴底部和面板描边交界处补一条同色接缝，把横穿尾巴底部的 1px 描边盖掉。
 	   接缝比尾巴底边少 1px（左右各压 0.5px），把直边和 45° 斜边的亚像素差吃掉；
 	   厚度等于描边；沿边位置由脚本和尾巴共用。
@@ -1414,11 +1466,21 @@
 	.vx-bubble-popup__panel--glass {
 		background-color: var(--vx-glass-bg);
 	}
+
+	/* 尾巴方块同面板实底：同一份色，玻璃三角和小程序玻璃面板连成一体。 */
+	.vx-bubble-popup__arrow-glass-tip {
+		background-color: var(--vx-glass-bg);
+	}
 	/* #endif */
 
 	/* #ifdef APP-ANDROID || APP-HARMONY */
 	/* App 蒸汽模式 5.25+ 支持 backdrop-filter（只认 blur()），透底沿用通用令牌。 */
 	.vx-bubble-popup__panel--glass {
+		backdrop-filter: blur(var(--vx-glass-blur));
+	}
+
+	/* 尾巴方块也磨砂：三角和面板采同一片彩底，玻璃连贯。 */
+	.vx-bubble-popup__arrow-glass-tip {
 		backdrop-filter: blur(var(--vx-glass-blur));
 	}
 	/* #endif */
@@ -1429,8 +1491,18 @@
 		background-color: var(--vx-glass-bg);
 	}
 
+	.vx-bubble-popup__arrow-glass-tip {
+		background-color: var(--vx-glass-bg);
+	}
+
 	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 		.vx-bubble-popup__panel--glass {
+			-webkit-backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			background-color: var(--vx-glass-bg-blur);
+		}
+
+		.vx-bubble-popup__arrow-glass-tip {
 			-webkit-backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
 			backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
 			background-color: var(--vx-glass-bg-blur);

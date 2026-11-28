@@ -156,9 +156,9 @@
 					</view>
 				</view>
 
-				<view class="demo-section">
-					<demo-section-head title="液态玻璃"
-						desc="面板接全局风格轴：传 true 强制玻璃，不传跟随『我的』页的全局控件风格；玻璃态隐藏箭头，solid 变体不玻璃化。" />
+					<view class="demo-section">
+						<demo-section-head title="液态玻璃"
+							desc="面板接全局风格轴：传 true 强制玻璃，不传跟随『我的』页的全局控件风格；玻璃态尾巴换成玻璃三角，solid 变体不玻璃化。" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -178,7 +178,7 @@
 							</view>
 							<view class="demo-bubble-glass-float">
 								<vx-bubble-popup inline liquid-glass placement="right" align="start"
-									content="玻璃气泡没有尾巴，指向性由落位补偿">
+									content="玻璃气泡尾巴是同款玻璃三角">
 									<template #prefix>
 										<view class="demo-bubble-avatar">
 											<text class="demo-bubble-avatar__text">J</text>
@@ -187,7 +187,7 @@
 								</vx-bubble-popup>
 							</view>
 						</view>
-						<text class="demo-hint demo-bubble-hint">菜单气泡不传 liquidGlass，跟随全局开关；聊天气泡显式传 true，全局关闭时也强制玻璃。彩底从玻璃面板下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态隐藏箭头与接缝，气泡成纯圆角玻璃矩形；solid 语义实心底不玻璃化，inline 沿用无阴影，遮罩保持实色。</text>
+						<text class="demo-hint demo-bubble-hint">菜单气泡不传 liquidGlass，跟随全局开关；聊天气泡显式传 true，全局关闭时也强制玻璃。彩底从玻璃面板下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），玻璃无描边接缝；solid 语义实心底不玻璃化，inline 沿用无阴影，遮罩保持实色。</text>
 					</view>
 				</view>
 
@@ -382,6 +382,7 @@
 	onShow(() => {
 		syncDemoTheme()
 	})
+
 </script>
 
 <style>

@@ -1,3 +1,9 @@
+## 0.89.0（2026-11-28）
+- `vx-bubble-popup` 玻璃态恢复箭头：尾巴沿用普通态的窗口与落位，方块换成玻璃材质——
+  iOS 用小号 glass-effect-view 出真材质三角（材质节点只带几何，窗口裁掉面板里的半边，
+  不和面板玻璃叠出重影），Android / 鸿蒙 / Web 磨砂半透方块（backdrop-filter 与面板同源），
+  小程序同面板实底。玻璃无描边与接缝，面板发丝线横穿尾巴底边的一段不再遮。
+
 ## 0.88.0（2026-11-28）
 - `vx-bubble-popup` 支持液态玻璃面：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false`
   跟随全局控件风格（libs/global-style）；仅 `variant="surface"` 生效，solid 语义实心底不玻璃化。
