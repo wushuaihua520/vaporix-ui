@@ -156,9 +156,9 @@
 					</view>
 				</view>
 
-					<view class="demo-section">
-						<demo-section-head title="液态玻璃"
-							desc="面板接全局风格轴：传 true 强制玻璃，不传跟随『我的』页的全局控件风格；玻璃态尾巴换成玻璃三角，solid 变体不玻璃化。" />
+				<view class="demo-section">
+					<demo-section-head title="液态玻璃"
+						desc="面板接全局风格轴：传 true 强制玻璃，不传跟随『我的』页的全局控件风格；玻璃态尾巴换成玻璃三角，solid 变体不玻璃化。" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
