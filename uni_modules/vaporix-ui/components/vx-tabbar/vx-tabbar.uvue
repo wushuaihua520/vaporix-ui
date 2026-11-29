@@ -16,8 +16,12 @@
 			<view :class="floatClass">
 				<!-- 底色单独一层，只铺栏身。栏顶以上的透明段不在这个盒子里。
 				     玻璃风格在 iOS 上换 glass-effect-view：iOS 26+ 是系统液态玻璃（折射、边缘高光），
-				     15~25 自动降级为系统毛玻璃；材质跟随系统外观，bgColor 不作用于玻璃底。
-				     其余平台仍是 view，模糊由样式表按平台开关。 -->
+				     15~25 自动降级为系统毛玻璃。材质明暗本来只跟系统外观走、不跟应用主题，
+				     暗色主题会配到浅材质上（亮色文字没进去）。iOS 玻璃面叠一层主题半透底色
+				     （bg-blur / clear 用 bg-clear，见文件末尾 APP-IOS 块）把材质压回应用主题的
+				     明暗档——等效 tint，且走 CSS 令牌自动跟主题；attr 上的 tint-color 传 var()
+				     不解析（绑定与静态都实测无效），字面色又拿不到主题，所以走底色层。
+				     bgColor 不作用于玻璃底。其余平台仍是 view，模糊由样式表按平台开关。 -->
 				<!-- #ifdef APP-IOS -->
 				<glass-effect-view v-if="glassActive" :class="surfaceClass" :glass-style="glassStyleName"></glass-effect-view>
 				<view v-else :class="surfaceClass" :style="surfaceStyle"></view>
@@ -170,6 +174,7 @@
 	})
 
 	// 玻璃透档：只有 clear 被单独对待，其余（含非法值）都按 regular。
+	// iOS 材质的明暗由主题玻璃底色压住（见文件末尾 APP-IOS 块的说明），clear 换低档底色。
 	const glassStyleName = computed((): string => {
 		return props.glassStyle === 'clear' ? 'clear' : 'regular'
 	})
@@ -991,14 +996,23 @@
 
 	/* #ifdef APP-IOS */
 	/* iOS 玻璃底交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
-	   这里只留几何和浮起阴影（探针 A7 验证原生玻璃上 box-shadow 可用），
-	   自绘底色和描边剥掉，否则盖住材质。写在 --glass 后面盖过它。 */
+	   这里留几何和浮起阴影（探针 A7 验证原生玻璃上 box-shadow 可用），描边剥掉交给材质。
+	   但底色不剥成透明：材质明暗只跟系统外观走、不跟应用主题（模拟器实测切系统外观
+	   像素不变），暗色主题会配到浅材质上，亮色文字没进去（未选中项对比度 1.16）。
+	   叠一层 --vx-glass-material-bg 半透底把材质压回应用主题的明暗档：亮 0.52 保玻璃感，
+	   暗 0.88 压住材质自带亮度（blur 档 0.58 实测只到中灰、对比度 3.15 不够）。
+	   attr 的 tint-color 传 var() 不解析、字面色拿不到主题，所以走底色层。
+	   写在 --glass 后面盖过它；clear 的低档底色要压过这条，在此重申。 */
 	.vx-tabbar__surface--glass {
 		border-top-width: 0;
 		border-right-width: 0;
 		border-bottom-width: 0;
 		border-left-width: 0;
-		background-color: transparent;
+		background-color: var(--vx-glass-material-bg);
+	}
+
+	.vx-tabbar__surface--glass-clear {
+		background-color: var(--vx-glass-bg-clear);
 	}
 	/* #endif */
 

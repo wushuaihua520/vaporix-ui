@@ -479,12 +479,19 @@
 	   （小程序、不支持 backdrop-filter 的 Web 引擎），bg-blur 是有模糊引擎的透底
 	   （Android / 鸿蒙蒸汽 5.25+ 与现代 Web），bg-clear 是 clear 透档（iOS 直传系统
 	   clear 材质），blur 是磨砂半径，border 发丝描边，shadow 分层浮起
-	   （近距接触影 + 远距环境影 + 上下 inset 高光，玻璃浮起感的来源）。
-	   iOS 上组件换 glass-effect-view 出真·液态玻璃（iOS 26+），不消费 bg / blur，
-	   描边阴影除外。组件私有的布局令牌（inset / thumb-gap）保留自己的前缀。 */
+   （近距接触影 + 远距环境影 + 上下 inset 高光，玻璃浮起感的来源）。
+   iOS 上组件换 glass-effect-view 出真·液态玻璃（iOS 26+），材质明暗只跟系统外观走、
+   不跟应用主题——暗色主题会配到浅材质上，亮色文字没进去。各组件在 iOS 玻璃面上叠一层
+   --vx-glass-material-bg 主题底色（等效 tint；attr 的 tint-color 传 var() 不解析），
+   把材质压回应用主题的明暗档；clear 档叠 bg-clear 保住透档差。
+   组件私有的布局令牌（inset / thumb-gap）保留自己的前缀。 */
 	--vx-glass-bg: rgba(255, 255, 255, 0.86);
 	--vx-glass-bg-blur: rgba(255, 255, 255, 0.52);
 	--vx-glass-bg-clear: rgba(255, 255, 255, 0.18);
+	/* iOS 专供：叠在系统材质上的主题底色，把材质明暗压回应用主题档。
+	   亮色走 bg-blur 同档（材质本来就浅，压轻一点保住玻璃感）；
+	   暗色走 bg 同档（材质自带亮度，blur 档 0.58 实测只到中灰，未选中项对比度 3.15 不够）。 */
+	--vx-glass-material-bg: rgba(255, 255, 255, 0.52);
 	--vx-glass-blur: 24px;
 	--vx-glass-border: rgba(255, 255, 255, 0.65);
 	--vx-glass-shadow: 0 2px 6px rgba(16, 18, 22, 0.08), 0 12px 32px rgba(16, 18, 22, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
@@ -1240,6 +1247,8 @@
 	--vx-glass-bg: rgba(28, 31, 39, 0.88);
 	--vx-glass-bg-blur: rgba(26, 29, 36, 0.58);
 	--vx-glass-bg-clear: rgba(26, 29, 36, 0.32);
+	/* iOS 专供（与亮色同组）：材质自带亮度，暗色下用 bg 同档压住，未选中项对比度 1.16→5.29 */
+	--vx-glass-material-bg: rgba(28, 31, 39, 0.88);
 	--vx-glass-blur: 24px;
 	--vx-glass-border: rgba(255, 255, 255, 0.14);
 	--vx-glass-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
