@@ -5,7 +5,8 @@
 <h1 align="center">元汽UI · Vaporix UI</h1>
 
 <p align="center">
-	uni-app x 蒸汽模式的高颜值、原生渲染组件库<br>
+	高性能、高颜值的原生渲染组件库<br>
+	液态玻璃风格 · 长期支持 · uni-app x 蒸汽模式
 </p>
 
 <p align="center">
@@ -34,12 +35,12 @@
 </p>
 
 <p align="center">
-	<img src="https://gitee.com/DonkeySmall/vaporix-ui/raw/master/static/readme/vaporix-ui_cover.jpg" alt="一套组件，多端原生运行">
+	<img src="https://gitee.com/DonkeySmall/vaporix-ui/raw/master/static/readme/vaporix-ui_cover.jpg" alt="高性能、高颜值的原生渲染组件，可切液态玻璃">
 </p>
 
 ## 设计概念
 
-冷色、低饱和、细描边。层级靠留白和 1px 描边，阴影只给浮层。
+冷色、低饱和、细描边。层级靠留白和 1px 描边，阴影只给浮层。底栏、导航、弹层和中性按钮可切液态玻璃。
 
 | 项 | 取值 |
 | --- | --- |
@@ -65,7 +66,11 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| **原生渲染** | 蒸汽模式把 uvue 编译成原生视图，App 端不走 WebView。 |
+| **高性能** | Android、iOS 把 uvue 编译成原生视图。滚动和按下走原生，首屏不用先解析 HTML。 |
+| **高颜值** | 冷色、低饱和、1px 描边。字号、间距、圆角、高度全走 `--vx-*`，亮暗各一套。 |
+| **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
+| **液态玻璃** | 底栏、导航、弹层和中性按钮可切液态玻璃。iOS 26 及以上是系统液态玻璃，15 到 25 降为系统毛玻璃。Android、鸿蒙、Web 用磨砂，小程序是实底近似。 |
+| **长期支持** | 免费层 MIT，持续发版。Pro 自购买起 12 个月内 1.x 更新免费，已交付版本留在项目里。 |
 | **免费层不缺件** | 60 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
 | **复制即用** | 放进 `uni_modules`，easycom 自动扫描。引令牌、开蒸汽模式即可。 |
 | **图标够用** | Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。 |

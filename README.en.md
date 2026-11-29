@@ -5,7 +5,8 @@
 <h1 align="center">Vaporix UI</h1>
 
 <p align="center">
-	Polished, native-rendered component library for uni-app x vapor mode<br>
+	High-performance, polished, native-rendered components<br>
+	Liquid glass · long-term support · uni-app x vapor mode
 </p>
 
 <p align="center">
@@ -35,12 +36,12 @@
 </p>
 
 <p align="center">
-	<img src="static/readme/vaporix-ui_cover.jpg" alt="One component set, native on every target">
+	<img src="static/readme/vaporix-ui_cover.jpg" alt="High-performance native components with a liquid glass option">
 </p>
 
 ## Design language
 
-Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders; shadows are for overlays only.
+Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders; shadows are for overlays only. Tab bars, navigation, sheets and neutral buttons can switch to liquid glass.
 
 | Item | Value |
 | --- | --- |
@@ -66,7 +67,11 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **Native rendering** | Vapor mode compiles uvue into native views; App builds never run in a WebView. |
+| **Performance** | On Android and iOS, vapor mode compiles uvue into native views. Scrolling and press feedback stay native, and first paint does not wait on HTML. |
+| **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
+| **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
+| **Liquid glass** | Tab bars, navigation, sheets and neutral buttons can switch to liquid glass. iOS 26 and newer get system liquid glass; iOS 15 to 25 fall back to system blur. Android, HarmonyOS and Web use blur. Mini programs use a solid fill. |
+| **Long-term support** | The free tier is MIT and keeps shipping. Pro includes 12 months of 1.x updates from the purchase date, and delivered versions stay in the project. |
 | **No missing pieces** | 60 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
 | **Copy and use** | `uni_modules` plus easycom: drop the folder in, import tokens, enable vapor mode. |
 | **Enough icons** | Phosphor 2.1.2, 112 core icons by default plus 1000 extended on demand. |
