@@ -877,15 +877,18 @@
 	/* #endif */
 
 	/* #ifdef APP-IOS */
-	/* iOS 玻璃面交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
-	   自绘底色和描边剥掉，浮起阴影保留（探针 A7 验证原生玻璃上 box-shadow 可用）。
-	   写在 --glass 后面盖过它。 */
+	/* 壳保持透明，描边剥掉，浮起阴影留在壳上（探针 A7 验证原生玻璃上 box-shadow 可用）。
+	   主题底写在材质节点上：壳上的底色在玻璃下面，压不住系统浅材质（同 vx-tabbar 0.90.1）。 */
 	.vx-actionsheet__panel--glass {
 		border-top-width: 0;
 		border-right-width: 0;
 		border-bottom-width: 0;
 		border-left-width: 0;
 		background-color: transparent;
+	}
+
+	.vx-actionsheet__panel-glass {
+		background-color: var(--vx-glass-material-bg);
 	}
 	/* #endif */
 

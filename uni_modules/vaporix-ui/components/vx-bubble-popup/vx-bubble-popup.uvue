@@ -57,15 +57,19 @@
 				</view>
 			</view>
 
-			<!-- 尾巴用一块旋转 45° 的小方块，外层裁掉一半；描边是真正的 1px，和面板同色同粗。
+			<!-- 尾巴用一块旋转 45° 的小方块，外层裁掉一半。描边写在方块上，和面板同色同粗。
+			     iOS 不绘制旋转节点的 border，斜边只剩填充。
 			     surface 面板的描边会从尾巴底部横穿过去，接缝把这一小段线盖掉。
-			     玻璃态复用同一套窗口和落位，方块换玻璃材质：iOS 是小号 glass-effect-view 出真材质三角，
-			     其余平台是磨砂半透方块。窗口下缘正好压在面板边上，方块下半被裁掉，玻璃不和面板叠出重影；
-			     玻璃没有实色可盖接缝，面板发丝线横穿尾巴底边的那一段不再遮。solid 不玻璃化，箭头原样。 -->
+			     玻璃态复用同一套窗口和落位。非 iOS 方块自己磨砂。iOS 的旋转留在普通 view 上，
+			     里面再垫一块不带 transform 的 glass-effect-view：材质节点同时带旋转和
+			     background-color 会在 IOSNativeCustomView 构造时 SIGSEGV。
+			     窗口裁掉方块靠面板的那一半，玻璃不和面板叠出重影。solid 不玻璃化，箭头原样。 -->
 			<view v-if="arrow && variant === 'surface' && !glassActive" :class="seamClass" :style="arrowPositionStyle"></view>
 			<view v-if="arrow" :class="arrowClass" :style="arrowPositionStyle">
 				<!-- #ifdef APP-IOS -->
-				<glass-effect-view v-if="glassActive" :class="arrowGlassTipClass" glass-style="regular"></glass-effect-view>
+				<view v-if="glassActive" :class="arrowGlassTipClass">
+					<glass-effect-view class="vx-bubble-popup__arrow-glass" glass-style="regular"></glass-effect-view>
+				</view>
 				<!-- #endif -->
 				<!-- #ifndef APP-IOS -->
 				<view v-if="glassActive" :class="arrowGlassTipClass"></view>
@@ -301,8 +305,8 @@
 		return name
 	})
 
-	// 玻璃态尾巴的方块。iOS 上是材质节点，类里只放几何（落位、尺寸、旋转），不带任何自绘样式；
-	// 其余平台同一个类名，磨砂底在各平台的样式块里给。
+	// 玻璃态尾巴的方块。iOS 上这一层只负责旋转和落位，材质在里面的 arrow-glass；
+	// 旋转和底色写在同一个 glass-effect-view 上会在构造时崩溃。其余平台这一层就是磨砂方块。
 	const arrowGlassTipClass = computed((): string => {
 		return `vx-bubble-popup__arrow-glass-tip vx-bubble-popup__arrow-glass-tip--${activePlacement.value}`
 	})
@@ -1026,8 +1030,7 @@
 		box-shadow: none;
 	}
 
-	/* 尾巴是一块旋转 45° 的方块，外层窗口必须 hidden 才裁得住。
-	   方块自带 1px 描边，和面板同色同粗；斜面不会因为边框三角而变细。
+	/* 窗口裁掉玻璃方块靠面板的那一半。surface 的边框三角自己就是三角，不靠这层裁。
 	   尾巴不接点击。App 上 none 会连同方块一起关掉，方块本来也不该接。
 	   拍平不支持 pointer-events，这层不要加 flatten。 */
 	.vx-bubble-popup__arrow {
@@ -1084,7 +1087,8 @@
 	}
 
 	/* 方块旋转 45°，圆心落在面板边上；外面一半留在窗口里，里面一半被裁掉。
-	   1px 描边是真正的 1px：横平竖直，旋转后仍和面板描边一样粗。 */
+	   1px 描边是真正的 1px：横平竖直，旋转后仍和面板描边一样粗。
+	   iOS 不绘制旋转节点上的 border，斜边只剩填充。 */
 	.vx-bubble-popup__arrow-tip {
 		position: absolute;
 		box-sizing: border-box;
@@ -1118,7 +1122,7 @@
 		left: 0;
 	}
 
-	/* solid 去掉描边，底色和上面的面板同一组语义色。写在方向后面，盖过 surface 底。 */
+	/* solid 去掉描边，底色和面板同一组语义色。写在方向后面，盖过 surface 底。 */
 	.vx-bubble-popup__arrow-tip--solid-primary {
 		border-width: 0;
 		background-color: var(--vx-color-primary);
@@ -1149,10 +1153,10 @@
 		background-color: var(--vx-color-text);
 	}
 
-	/* 玻璃态尾巴和普通尾巴同窗口同落位，只换方块本身：iOS 上是 glass-effect-view 节点，
-	   材质自带折射和发丝描边，类里不放任何自绘底色描边（参照面板垫层的写法）；
-	   其余平台是普通 view 方块，磨砂底与面板玻璃同源令牌，Android / Web 再叠 backdrop-filter。
-	   尾巴无描边也无接缝：玻璃没有实色可盖面板描边横穿尾巴底边的那一段。 */
+	/* 玻璃态尾巴和普通尾巴同窗口同落位，只换方块本身。iOS 上这一层是普通 view，只负责
+	   旋转和落位，材质和主题底在里面的 arrow-glass；其余平台这一层就是磨砂方块，
+	   Android / Web 再叠 backdrop-filter。尾巴无描边也无接缝：玻璃没有实色可盖
+	   面板描边横穿尾巴底边的那一段。 */
 	.vx-bubble-popup__arrow-glass-tip {
 		position: absolute;
 		width: var(--vx-bubble-arrow-tip);
@@ -1456,12 +1460,27 @@
 	/* #endif */
 
 	/* #ifdef APP-IOS */
-	/* iOS 玻璃面交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
-	   自绘底色和描边剥掉，浮起阴影保留（0.84 探针验证原生玻璃上 box-shadow 可用）。
-	   写在 --glass 后面盖过它。 */
+	/* 壳保持透明：底色写在材质节点上才压得住系统浅材质（同 vx-tabbar 0.90.1）。
+	   描边剥掉，浮起阴影留在壳上（0.84 探针验证原生玻璃上 box-shadow 可用）。
+	   尾巴的旋转在 arrow-glass-tip 上，材质节点只铺满方块并叠同一层主题底。
+	   glass-effect-view 同时带 transform 和 background-color 会在
+	   IOSNativeCustomView 构造时 SIGSEGV。 */
 	.vx-bubble-popup__panel--glass {
 		border-width: 0;
 		background-color: transparent;
+	}
+
+	.vx-bubble-popup__panel-glass {
+		background-color: var(--vx-glass-material-bg);
+	}
+
+	.vx-bubble-popup__arrow-glass {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: var(--vx-bubble-arrow-tip);
+		height: var(--vx-bubble-arrow-tip);
+		background-color: var(--vx-glass-material-bg);
 	}
 	/* #endif */
 

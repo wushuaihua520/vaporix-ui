@@ -368,12 +368,16 @@
 	}
 
 	/* #ifdef APP-IOS */
-	/* iOS 玻璃底交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
-	   自绘底色、描边和浮起阴影剥掉，否则盖住材质。写在 --glass 后面盖过它。 */
+	/* 条身保持透明，描边和浮起阴影剥掉。主题底写在材质节点上：
+	   条上的底色在玻璃下面，压不住系统浅材质（同 vx-tabbar 0.90.1）。 */
 	.vx-sticky__bar--glass {
 		border-bottom-width: 0;
 		background-color: transparent;
 		box-shadow: none;
+	}
+
+	.vx-sticky__glass {
+		background-color: var(--vx-glass-material-bg);
 	}
 	/* #endif */
 

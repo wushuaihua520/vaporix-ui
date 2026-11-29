@@ -591,11 +591,15 @@
 	/* #endif */
 
 	/* #ifdef APP-IOS */
-	/* iOS 玻璃面交给 glass-effect-view：系统材质自带折射、发丝描边和亮暗自适应，
-	   自绘底色和描边剥掉（描边归零，垫层才铺到按钮边缘），否则盖住材质。写在 --glass 后面盖过它。 */
+	/* 壳保持透明，描边归零，垫层才铺到按钮边缘。主题底写在材质节点上：
+	   壳上的底色在玻璃下面，压不住系统浅材质（同 vx-tabbar 0.90.1）。 */
 	.vx-button--glass {
 		border-width: 0;
 		background-color: transparent;
+	}
+
+	.vx-button__glass {
+		background-color: var(--vx-glass-material-bg);
 	}
 	/* #endif */
 

@@ -1,3 +1,13 @@
+## 0.90.2（2026-11-29）
+- 其余 10 个玻璃组件 iOS 玻璃面统一跟进 0.90.1 的明暗修复：主题底
+  `--vx-glass-material-bg` 写在 `glass-effect-view` 自己身上。壳上的底色垫在材质下面，
+  压不住系统浅材质。actionsheet / button / drawer / modal / navigation-bar / popup /
+  sticky / toast / tips（含 top 直角档）以及 bubble-popup 面板都按这个落点叠底，
+  暗色主题下白字/浅字不再没进浅材质里。气泡尾巴的 45° 旋转留在普通 view 上，
+  材质节点只叠底、不带 transform：同一个 glass-effect-view 同时带旋转和
+  background-color 会在 IOSNativeCustomView 构造时 SIGSEGV。clear 档（tabbar）沿用
+  bg-clear。非 iOS 平台与遮罩不受影响。
+
 ## 0.90.1（2026-11-29）
 - `vx-tabbar` iOS 玻璃面明暗修复：glass-effect-view 材质观感只跟系统外观走、不跟应用
   主题——暗色主题下整条玻璃仍是浅材质，未选中项的浅色文字图标没进材质里（对比度
