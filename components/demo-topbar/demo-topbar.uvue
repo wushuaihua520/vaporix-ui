@@ -12,8 +12,9 @@
 <script setup>
 	import { demoIsDark, setDemoTabTheme, toggleDemoPageTheme } from '@/pages/demo/shared/theme'
 
-	// tab 页（首页）原生 tabBar 读不到 CSS 变量：tab 传 true 时切主题连带换 tabBar 底色和图标，
-	// 演示页（无 tabBar）保持默认，只换页面和导航栏。
+	// 历史：tab 传 true 时切主题要连带换原生 tabBar 的底色和图标。
+	// 现在底栏是 vx-tabbar，读 CSS 变量自动跟主题，两条路径都只刷页面和导航栏；
+	// prop 先保留，调用方不用动。
 	const props = withDefaults(defineProps<{
 		title: string
 		back?: boolean

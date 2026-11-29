@@ -20,7 +20,7 @@
 						<text class="demo-hero__title">我的</text>
 						<text class="demo-hero__title demo-hero__title--accent">外观与版本</text>
 					</view>
-					<text class="demo-hero__lead">主题记在本地缓存里；原生导航栏和 tabBar 会跟着一起换，组件令牌不读系统深色模式。</text>
+					<text class="demo-hero__lead">主题记在本地缓存里；原生导航栏会跟着一起换，底部标签栏和组件令牌都不读系统深色模式。</text>
 
 					<view class="demo-hero__stats">
 						<view class="demo-stat demo-stat--first">
@@ -93,7 +93,7 @@
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">切主题会同时刷新原生导航栏、窗口底色和底部 tabBar；重新打开应用仍然保持上次的选择。</text>
+						<text class="demo-hint">切主题会同时刷新原生导航栏和窗口底色，底部标签栏读组件令牌自动跟随；重新打开应用仍然保持上次的选择。</text>
 
 						<!-- 控件风格是全局开关：玻璃档下支持玻璃化的组件默认走玻璃面，组件显式传值优先。
 						     玻璃预览铺一块主题色舞台，sheet 半透叠在上面示意，不依赖真磨砂。 -->
@@ -227,8 +227,15 @@
 
 				<vx-footer :links="footerLinks" copyright="© 2026 Vaporix UI · MIT License."
 					@click="onFooterLink" />
+
+				<!-- 玻璃态标签栏悬浮在内容上，末尾垫一段保证页脚可点。 -->
+				<view v-if="isGlass" class="demo-glass-clear"></view>
 			</view>
 		</scroll-view>
+
+		<!-- 底部标签栏：跟随全局控件风格，玻璃档收成悬浮胶囊，正文从栏下穿过。 -->
+		<vx-tabbar v-model="tabIndex" :items="demoTabItems" active-icon-variant="fill" :placeholder="!isGlass"
+			@change="onTabChange" />
 	</view>
 </template>
 
@@ -237,6 +244,7 @@
 	import { DEMO_COMPONENT_COUNT, DEMO_ICON_COUNT, DEMO_PAGE_COUNT } from '@/pages/demo/shared/catalog'
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle, setDemoStyle } from '@/pages/demo/shared/style'
+	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
 	import { VxStyleKey } from '@/uni_modules/vaporix-ui/libs/global-style'
 
 	type DemoFooterLink = {
@@ -246,6 +254,8 @@
 
 	const isDark = demoIsDark
 	const demoAnchor = ref('')
+	// 底部标签栏：本页固定选中第三项；change 只在切到别的项时抛，点当前项只抛 click。
+	const tabIndex = ref(2)
 	const componentCount = DEMO_COMPONENT_COUNT
 	const iconCount = DEMO_ICON_COUNT
 	const pageCountText = DEMO_PAGE_COUNT + ' 个演示页'
@@ -283,12 +293,16 @@
 		uni.showToast({ title: '已恢复亮色外观', icon: 'none' })
 	}
 
+	const onTabChange = (index: number): void => {
+		switchDemoTab(index)
+	}
+
 	const goComponents = () => {
-		uni.switchTab({ url: '/pages/index/index' })
+		switchDemoTab(0)
 	}
 
 	const goApi = () => {
-		uni.switchTab({ url: '/pages/api/api' })
+		switchDemoTab(1)
 	}
 
 	// 探针不是 tab 页，走 navigateTo；它只用来量像素，业务不会用到。

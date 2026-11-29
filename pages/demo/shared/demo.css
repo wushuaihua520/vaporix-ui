@@ -33,6 +33,12 @@
 	overflow: visible;
 }
 
+/* 玻璃态底部标签栏是悬浮胶囊（占位关掉），滚动内容从栏下穿过；
+   页面末尾垫一段，最后的条目和页脚不被胶囊压住。默认态由 vx-tabbar 的占位自己让位。 */
+.demo-glass-clear {
+	height: 120px;
+}
+
 /* ---------- 顶栏 ---------- */
 .demo-topbar {
 	flex-direction: row;

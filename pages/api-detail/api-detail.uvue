@@ -424,6 +424,7 @@
 <script setup>
 	import { DEMO_API_MODULES } from '@/pages/api/shared/modules'
 	import { demoIsDark, syncDemoTheme, toggleDemoPageTheme } from '@/pages/demo/shared/theme'
+	import { switchDemoTab } from '@/pages/demo/shared/tabbar'
 	import { vxNavTheme } from '@/uni_modules/vaporix-ui/libs/theme'
 	import {
 		VX_ICON_CORE_NAMES,
@@ -514,7 +515,7 @@
 	})
 
 	const goApi = () => {
-		uni.switchTab({ url: '/pages/api/api' })
+		switchDemoTab(1)
 	}
 
 	const apiRowClass = (index: number, total: number): string => {

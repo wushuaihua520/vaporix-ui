@@ -116,6 +116,9 @@
 				<view class="home-footer">
 					<demo-footer />
 				</view>
+
+				<!-- 玻璃态标签栏悬浮在内容上，末尾垫一段保证页脚可点。 -->
+				<view v-if="isGlass" class="demo-glass-clear"></view>
 			</view>
 		</scroll-view>
 
@@ -125,12 +128,18 @@
 			@click="scrollToTop">
 			<vx-icon name="arrow-up" size="lg" color="#ffffff" />
 		</view>
+
+		<!-- 底部标签栏：跟随全局控件风格，玻璃档收成悬浮胶囊，正文从栏下穿过。 -->
+		<vx-tabbar v-model="tabIndex" :items="demoTabItems" active-icon-variant="fill" :placeholder="!isGlass"
+			@change="onTabbarChange" />
 	</view>
 </template>
 
 <script setup>
 	import { DEMO_CATEGORIES, DEMO_COMPONENTS, DEMO_COMPONENT_COUNT, DEMO_VERSION, DemoComponent, countDemoGroupNames, demoPagePath } from '@/pages/demo/shared/catalog'
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
+	import { demoStyle } from '@/pages/demo/shared/style'
+	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
 	import { VxIconName } from '@/uni_modules/vaporix-ui/libs/icons/codepoints'
 	import { VxTabItem } from '@/uni_modules/vaporix-ui/components/vx-tabs/props'
 
@@ -354,6 +363,15 @@
 	const pageClass = computed((): string => {
 		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
 	})
+
+	// 底部标签栏：本页固定选中第一项；玻璃档占位关掉，正文从悬浮胶囊下穿过。
+	// 页签跳分类的 handler 已经叫 onTabChange，底栏的叫 onTabbarChange。
+	const tabIndex = ref(0)
+	const isGlass = computed((): boolean => demoStyle.value === 'liquid-glass')
+
+	const onTabbarChange = (index: number): void => {
+		switchDemoTab(index)
+	}
 
 	// ---------- 分类页签：五个分类，页签只做锚点定位 + 当前位置指示，不再承担筛选 ----------
 	const tabItems: VxTabItem[] = []
