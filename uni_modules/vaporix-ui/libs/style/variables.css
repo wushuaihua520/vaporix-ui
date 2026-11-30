@@ -494,6 +494,10 @@
 	--vx-glass-material-bg: rgba(255, 255, 255, 0.52);
 	--vx-glass-blur: 24px;
 	--vx-glass-border: rgba(255, 255, 255, 0.65);
+	/* 自绘玻璃边线：系统材质在面板外缘画的那条深色发丝线，给没有系统描边的异形玻璃面
+	   （气泡尾巴的三角边）补边用。亮档 14% 深色，白底上和面板的边同一档；暗档玻璃自己
+	   已经压暗，边线要压得更深才分得出来。 */
+	--vx-glass-edge: rgba(16, 18, 22, 0.14);
 	--vx-glass-shadow: 0 2px 6px rgba(16, 18, 22, 0.08), 0 12px 32px rgba(16, 18, 22, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
 	--vx-tabbar-glass-inset-x: 12px;
 	--vx-tabbar-glass-inset-bottom: 12px;
@@ -1251,6 +1255,7 @@
 	--vx-glass-material-bg: rgba(28, 31, 39, 0.88);
 	--vx-glass-blur: 24px;
 	--vx-glass-border: rgba(255, 255, 255, 0.14);
+	--vx-glass-edge: rgba(0, 0, 0, 0.5);
 	--vx-glass-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
 	--vx-tabbar-glass-inset-x: 12px;
 	--vx-tabbar-glass-inset-bottom: 12px;

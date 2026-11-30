@@ -1771,7 +1771,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 层级默认 1000，和操作菜单、抽屉同档，低于消息提示 1010、弹框 1020、加载浮层 1050、轻提示 1100。
 - inline 模式是行内聊天气泡：不渲染触发区，默认插槽或 `content` 是内容，`prefix` / `suffix` 放头像，`align` 把整行推到左或右，`placement` 决定箭头贴哪条边；`show` 和方法只对 popover 生效，要隐藏整条用 `v-if`。
 - 对话气泡内容 15 / 22 / 400，最大宽度 260（`--vx-bubble-chat-max-width`），内边距 12 / 16；菜单最小宽度 120、最大 280（`--vx-bubble-min-width` / `--vx-bubble-max-width`）。
-- 尾巴高 7px，底边 14px，向外 7px；旋转方块边长 9.9px，1px 描边和面板同色同粗。`surface` 面板在尾巴底部补 13×1 同色接缝（左右各压 0.5px），面板描边不会从尾巴底下横穿出来。玻璃态复用同一套窗口和落位，方块换成玻璃材质：iOS 是小号 `glass-effect-view` 真材质三角（材质节点只带几何，不带自绘样式），其余平台磨砂半透方块（小程序实底）；玻璃态无描边也无接缝，面板发丝线横穿尾巴底边的一段不再遮。App 没有 calc，正负值和尺寸各用一个令牌（`--vx-bubble-arrow` / `--vx-bubble-arrow-base` / `--vx-bubble-arrow-seam` / `--vx-bubble-arrow-tip` / `--vx-bubble-arrow-out`），改一处要一起改。
+- 尾巴高 7px，底边 14px，向外 7px；旋转方块边长 9.9px，1px 描边和面板同色同粗。`surface` 面板在尾巴底部补 13×1 同色接缝（左右各压 0.5px），面板描边不会从尾巴底下横穿出来。玻璃态复用同一套窗口和落位，方块换成玻璃材质：iOS 是小号 `glass-effect-view` 真材质三角（材质节点只带几何，不带自绘样式），其余平台磨砂半透方块（小程序实底）。三角的描边单独画在旋转方块里面一个不旋转的 `__arrow-glass-rim` 节点上（旋转节点自身在 iOS 上不绘制 border）：非 iOS 外圈 1px 用 `--vx-glass-border`、里面再压 1px `--vx-glass-edge`；iOS 材质的深色外缘被裁切窗口裁掉，只用 `--vx-glass-edge` 补一圈和面板同向的深色线。玻璃态仍不补接缝。App 没有 calc，正负值和尺寸各用一个令牌（`--vx-bubble-arrow` / `--vx-bubble-arrow-base` / `--vx-bubble-arrow-seam` / `--vx-bubble-arrow-tip` / `--vx-bubble-arrow-out`），改一处要一起改。
 - Web 上量完位置后淡入并 `scale(0.96 → 1)`，5.26 的 App 直接出现；页面滚动、点外部、Esc 收起；关闭即移除，不做退场。
 - 同一屏只开一个气泡菜单；不要在一个触发区上叠两个气泡，也不要和操作菜单、弹框同时出现。菜单 2–6 项，取消/关闭出口由外部点击、触发区或业务方法提供。
 - 气泡只承载菜单项、短消息和补充内容；不放表单、长段落和页面主操作。对话里的头像由 `prefix` / `suffix` 传入，组件不保存选中值。
@@ -1941,6 +1941,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 | `--vx-glass-bg-clear` | rgba(255, 255, 255, 0.18) | rgba(26, 29, 36, 0.32) | clear 透档：iOS 直传系统 clear 材质，其余磨砂平台降底色，小程序不生效 |
 | `--vx-glass-blur` | 24px | 24px | 磨砂半径 |
 | `--vx-glass-border` | rgba(255, 255, 255, 0.65) | rgba(255, 255, 255, 0.14) | 发丝描边；暗色玻璃更实才不陷进底色，描边改白色发丝线 |
+| `--vx-glass-edge` | rgba(16, 18, 22, 0.14) | rgba(0, 0, 0, 0.5) | 自绘玻璃边线：系统材质画在面板外缘的深色发丝线，给没有系统描边的异形玻璃面（气泡尾巴的三角边）补边用；亮档白底上也分得出边，暗档要压得比玻璃面更深 |
 | `--vx-glass-shadow` | 0 2px 6px rgba(16, 18, 22, 0.08), 0 12px 32px rgba(16, 18, 22, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.18) | 0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.06) | 分层浮起：近距接触影 + 远距环境影 + 上下 inset 高光，玻璃「浮在内容上」感的来源 |
 
 三条纪律：
@@ -1981,7 +1982,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 | `vx-sticky` | 0.86.0 | bar（吸顶条） | 玻璃只在吸顶态出现（探针实测滚动穿透）；分割线与 `shadow` 在玻璃态不画，浮起感由玻璃分层阴影接管 |
 | `vx-toast` | 0.86.0 | box（轻提示盒） | 玻璃态文字用正文色 |
 | `vx-tips` | 0.86.0 | box（轻提示盒） | 语义底色让位，玻璃态文字用正文色 |
-| `vx-bubble-popup` | 0.88.0 | panel（气泡面板） | 玻璃态尾巴换玻璃三角（iOS 材质节点，无描边接缝），仅 surface 生效，inline 无分层阴影 |
+| `vx-bubble-popup` | 0.88.0 | panel（气泡面板） | 玻璃态尾巴换玻璃三角，三角自带一圈描边（非 iOS 外圈 `--vx-glass-border` + 内侧 `--vx-glass-edge`，iOS 只用 `--vx-glass-edge`），仍不补接缝；仅 surface 生效，inline 无分层阴影 |
 | `vx-button` | 0.90.0 | face（按钮面） | 仅中性 solid、soft、plain：底色描边让位、语义信号留在文字色上（对齐 iOS 26 玻璃按钮，突出按钮保持填充实色）；语义实心底、link、禁用不玻璃化；玻璃态 `gradient` 不上，`shadow` 换玻璃分层阴影；iOS 玻璃垫层圆角随 size × shape 自声明（`__glass--lg/-sm/-pill/-square`） |
 
 ### 新组件接入指南

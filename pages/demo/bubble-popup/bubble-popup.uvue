@@ -187,7 +187,7 @@
 								</vx-bubble-popup>
 							</view>
 						</view>
-						<text class="demo-hint demo-bubble-hint">菜单气泡不传 liquidGlass，跟随全局开关；聊天气泡显式传 true，全局关闭时也强制玻璃。彩底从玻璃面板下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），玻璃无描边接缝；solid 语义实心底不玻璃化，inline 沿用无阴影，遮罩保持实色。</text>
+						<text class="demo-hint demo-bubble-hint">菜单气泡不传 liquidGlass，跟随全局开关；聊天气泡显式传 true，全局关闭时也强制玻璃。彩底从玻璃面板下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），三角沿用面板的边：非 iOS 最外一圈发丝描边、里面再压 1px 深色边线，iOS 只补一圈深色边线，白底上也能分开尾巴和页面；solid 语义实心底不玻璃化，inline 沿用无阴影，遮罩保持实色。</text>
 					</view>
 				</view>
 

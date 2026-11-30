@@ -63,16 +63,21 @@
 			     玻璃态复用同一套窗口和落位。非 iOS 方块自己磨砂。iOS 的旋转留在普通 view 上，
 			     里面再垫一块不带 transform 的 glass-effect-view：材质节点同时带旋转和
 			     background-color 会在 IOSNativeCustomView 构造时 SIGSEGV。
-			     窗口裁掉方块靠面板的那一半，玻璃不和面板叠出重影。solid 不玻璃化，箭头原样。 -->
+			     窗口裁掉方块靠面板的那一半，玻璃不和面板叠出重影。
+			     玻璃尾巴的描边单独用一个不旋转的 rim 节点画（同 vx-bubble-popup__arrow-glass-rim），
+			     否则尾巴就是一块没有边的纯色三角。solid 不玻璃化，箭头原样。 -->
 			<view v-if="arrow && variant === 'surface' && !glassActive" :class="seamClass" :style="arrowPositionStyle"></view>
 			<view v-if="arrow" :class="arrowClass" :style="arrowPositionStyle">
 				<!-- #ifdef APP-IOS -->
 				<view v-if="glassActive" :class="arrowGlassTipClass">
 					<glass-effect-view class="vx-bubble-popup__arrow-glass" glass-style="regular"></glass-effect-view>
+					<view class="vx-bubble-popup__arrow-glass-rim"></view>
 				</view>
 				<!-- #endif -->
 				<!-- #ifndef APP-IOS -->
-				<view v-if="glassActive" :class="arrowGlassTipClass"></view>
+				<view v-if="glassActive" :class="arrowGlassTipClass">
+					<view class="vx-bubble-popup__arrow-glass-rim"></view>
+				</view>
 				<!-- #endif -->
 				<view v-if="!glassActive" :class="arrowTipClass"></view>
 			</view>
@@ -1155,8 +1160,8 @@
 
 	/* 玻璃态尾巴和普通尾巴同窗口同落位，只换方块本身。iOS 上这一层是普通 view，只负责
 	   旋转和落位，材质和主题底在里面的 arrow-glass；其余平台这一层就是磨砂方块，
-	   Android / Web 再叠 backdrop-filter。尾巴无描边也无接缝：玻璃没有实色可盖
-	   面板描边横穿尾巴底边的那一段。 */
+	   Android / Web 再叠 backdrop-filter。尾巴描边由里面的 arrow-glass-rim 画
+	   （见下），玻璃面本身不画 border：旋转写在方块上，iOS 不绘制旋转节点自己的 border。 */
 	.vx-bubble-popup__arrow-glass-tip {
 		position: absolute;
 		width: var(--vx-bubble-arrow-tip);
@@ -1190,6 +1195,27 @@
 		background-color: var(--vx-glass-bg-blur);
 	}
 	/* #endif */
+
+	/* 玻璃态尾巴的描边：玻璃面不再是一块没有边的纯色三角。
+	   border 画在这个未旋转的内层节点上：外层方块带 45° 旋转，iOS 不绘制旋转节点自己
+	   的 border。内层只跟着外层转，不写自己的 transform。四边里朝外的两条落在裁切
+	   窗口内，朝面板的两条在窗口外被裁掉，正好只剩尾巴的两条斜边。
+	   一圈两层：最外 1px 是面板同款 --vx-glass-border（非 iOS 面板自绘描边就是它）；
+	   里面再压 1px --vx-glass-edge，白底上白描边看不见时靠这条深色线把边分出来。
+	   只描边不铺底：铺底会把尾巴的玻璃面又盖一层白，和面板的透感对不上。 */
+	.vx-bubble-popup__arrow-glass-rim {
+		position: absolute;
+		top: 0;
+		left: 0;
+		box-sizing: border-box;
+		width: var(--vx-bubble-arrow-tip);
+		height: var(--vx-bubble-arrow-tip);
+		border-width: var(--vx-border-width);
+		border-style: solid;
+		border-color: var(--vx-glass-border);
+		box-shadow: inset 0 0 0 var(--vx-border-width) var(--vx-glass-edge);
+		pointer-events: none;
+	}
 
 	/* 尾巴底部和面板描边交界处补一条同色接缝，把横穿尾巴底部的 1px 描边盖掉。
 	   接缝比尾巴底边少 1px（左右各压 0.5px），把直边和 45° 斜边的亚像素差吃掉；
@@ -1481,6 +1507,15 @@
 		width: var(--vx-bubble-arrow-tip);
 		height: var(--vx-bubble-arrow-tip);
 		background-color: var(--vx-glass-material-bg);
+	}
+
+	/* 面板的边由系统材质画成一条深色发丝线（亮暗两档都比玻璃面深），尾巴的材质边在
+	   裁切窗口外被裁掉，只剩一块平的白三角。尾巴只留 --vx-glass-edge 这一圈深色线，
+	   和面板的边同向；白色 --vx-glass-border 留给非 iOS 的自绘描边，叠在深色外面
+	   会在暗色玻璃上露出一圈亮边，和系统材质的边相反。 */
+	.vx-bubble-popup__arrow-glass-rim {
+		border-color: var(--vx-glass-edge);
+		box-shadow: none;
 	}
 	/* #endif */
 
