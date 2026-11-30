@@ -1938,7 +1938,8 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 | --- | --- | --- | --- |
 | `--vx-glass-bg` | rgba(255, 255, 255, 0.86) | rgba(28, 31, 39, 0.88) | 无模糊引擎的实底兜底（小程序、不支持 backdrop-filter 的 Web 引擎） |
 | `--vx-glass-bg-blur` | rgba(255, 255, 255, 0.52) | rgba(26, 29, 36, 0.58) | 有模糊引擎的透底（Android / 鸿蒙蒸汽 5.25+ 与现代 Web） |
-| `--vx-glass-bg-clear` | rgba(255, 255, 255, 0.18) | rgba(26, 29, 36, 0.32) | clear 透档：iOS 直传系统 clear 材质，其余磨砂平台降底色，小程序不生效 |
+| `--vx-glass-bg-clear` | rgba(255, 255, 255, 0.18) | rgba(26, 29, 36, 0.32) | clear 透档：iOS 换系统 clear 材质并叠本档底色保住档位差，其余磨砂平台降底色，小程序不生效 |
+| `--vx-glass-material-bg` | rgba(255, 255, 255, 0.52) | rgba(28, 31, 39, 0.88) | iOS 叠在系统材质上的主题底色：材质明暗只跟系统外观走、不跟应用主题，组件用它把玻璃压回 `vx-theme-*` 的亮暗档；attr 的 `tint-color` 传 `var()` 不解析，所以走底色层。clear 透档改叠 `--vx-glass-bg-clear` |
 | `--vx-glass-blur` | 24px | 24px | 磨砂半径 |
 | `--vx-glass-border` | rgba(255, 255, 255, 0.65) | rgba(255, 255, 255, 0.14) | 发丝描边；暗色玻璃更实才不陷进底色，描边改白色发丝线 |
 | `--vx-glass-edge` | rgba(16, 18, 22, 0.14) | rgba(0, 0, 0, 0.5) | 自绘玻璃边线：系统材质画在面板外缘的深色发丝线，给没有系统描边的异形玻璃面（气泡尾巴的三角边）补边用；亮档白底上也分得出边，暗档要压得比玻璃面更深 |
@@ -1954,22 +1955,22 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 
 | 端 | 玻璃等级 |
 | --- | --- |
-| iOS（蒸汽 5.25+） | `glass-effect-view` 系统材质：iOS 26+ 真液态玻璃（边缘折射、系统发丝描边、亮暗自适应），15~25 自动降级为系统毛玻璃 |
+| iOS（蒸汽 5.25+） | `glass-effect-view` 系统材质：iOS 26+ 真液态玻璃（边缘折射、系统发丝描边），15~25 自动降级为系统毛玻璃；材质明暗跟系统外观走，组件再叠 `--vx-glass-material-bg` 压回应用主题 |
 | Android / 鸿蒙（蒸汽 5.25+） | CSS `backdrop-filter` 磨砂，App 端只认 `blur()`；`saturate(1.8)` 只写进 WEB 块 |
 | Web | `backdrop-filter: blur() saturate()`；老引擎由 `@supports` 探测，不支持的落 `--vx-glass-bg` 实底兜底 |
 | 小程序 | 无模糊，`--vx-glass-bg` 给足不透明度的实底近似，透底可读性靠实度兜 |
 
 三条系统级限制，文档与演示不得回避：
 
-- iOS 材质跟随系统外观：`glass-effect-view` 的亮暗由系统决定，页面的 `vx-theme-dark` 翻不动它。
+- iOS 材质明暗由系统外观决定；组件在材质节点上叠一层 `--vx-glass-material-bg` 主题底色，把它压回应用主题的亮暗档（0.90.1 起 tabbar，0.90.2 起其余玻璃组件）。
 - App 端（Android / 鸿蒙）的 `backdrop-filter` 只认 `blur()`，`saturate()` 一概不生效。
 - 小程序没有模糊引擎，玻璃只是实底近似。
 
-iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / `--vx-glass-blur`（材质自带底与模糊），描边阴影除外；自绘描边在 APP-IOS 块剥掉交给系统材质。
+iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / `--vx-glass-blur`（材质自带底与模糊），但要在材质节点上叠 `--vx-glass-material-bg` 主题底色（clear 透档叠 `--vx-glass-bg-clear`），把明暗压回应用主题；描边阴影除外，自绘描边在 APP-IOS 块剥掉交给系统材质。
 
 ### glass-ready 组件清单
 
-十一件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支 → 玻璃 modifier class → 平台 CSS 块。
+十一件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支（材质节点叠 `--vx-glass-material-bg` 主题底色）→ 玻璃 modifier class → 平台 CSS 块。
 
 | 组件 | 版本 | 玻璃面 | 备注 |
 | --- | --- | --- | --- |
@@ -1991,7 +1992,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 
 1. `props.ts` 加两态 `liquidGlass?: boolean`，注释写清两态语义与不做三态的原因。
 2. 组件内落 `glassActive = (props.liquidGlass === true) || isGlassStyle.value`，从 `libs/global-style` 引 `isGlassStyle`。
-3. iOS 分支：模板按玻璃开关挂 `glass-effect-view`（`glass-style="regular"`），玻璃面独立成层，圆角与裁切交给面板层。
+3. iOS 分支：模板按玻璃开关挂 `glass-effect-view`（`glass-style="regular"`），玻璃面独立成层，圆角与裁切交给面板层；材质节点叠 `--vx-glass-material-bg` 主题底色（clear 透档叠 `--vx-glass-bg-clear`），暗色主题才压得下去。
 4. 玻璃 modifier class（如 `--glass`）挂到面层节点，控件按它切玻璃态。
 5. 平台 CSS 块：APP-IOS 剥自绘描边交给系统材质；APP（Android / 鸿蒙蒸汽）直接 `backdrop-filter: blur(var(--vx-glass-blur))` 配 `--vx-glass-bg-blur`；WEB 块外层落 `--vx-glass-bg` 兜底，`@supports (backdrop-filter: …)` 内才换 `--vx-glass-bg-blur` 与 `blur() saturate()`；MP 实底直接用 `--vx-glass-bg`。
 6. 产物核查：grep 编译产物，glass-effect-view 与 backdrop-filter 只应出现在目标平台产物，mp 产物 0 处。
