@@ -98,3 +98,9 @@ export const VX_TABBAR_POP_DURATION = 220
  * 比回弹的 normal 档略长，滑行才读得出「液」；variables.css 没有对应档位，这里独立写。
  */
 export const VX_TABBAR_GLASS_SLIDE = 280
+
+/**
+ * 灵动岛展开选中项的时长，单位毫秒。
+ * 列宽和文案位同时长、同缓动，逐帧的宽度之和才不变，胶囊不会中途抖一下；比玻璃滑动再长一点，展开读得出来。
+ */
+export const VX_TABBAR_ISLAND_EXPAND = 300

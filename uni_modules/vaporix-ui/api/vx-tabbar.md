@@ -1,6 +1,6 @@
 # vx-tabbar
 
-自定义底部标签栏。`items` 按顺序等宽排列，`v-model` 是当前索引。字体图标跟选中色，图片图标成对传 `activeImage`；中间项可以凸起成主按钮，`action` 项只抛点击、不参与选中。`liquidGlass` 切液态玻璃风格：整条收成悬浮胶囊，选中项用浅色胶囊滑动指示。
+自定义底部标签栏。`items` 按顺序等宽排列，`v-model` 是当前索引。字体图标跟选中色，图片图标成对传 `activeImage`；中间项可以凸起成主按钮，`action` 项只抛点击、不参与选中。`liquidGlass` 切液态玻璃风格：整条收成悬浮胶囊，选中项用浅色胶囊滑动指示。`island` 收成居中的灵动岛胶囊：只留图标，选中项展开成图标加文案。
 
 ## 示例
 
@@ -9,6 +9,7 @@
 <vx-tabbar v-model="active" :items="imageTabs" :fixed="false" />
 <vx-tabbar v-model="active" :items="raisedTabs" :fixed="false" />
 <vx-tabbar v-model="active" :items="glassTabs" liquid-glass />
+<vx-tabbar v-model="active" :items="islandTabs" island liquid-glass />
 ```
 
 项是 `{ text, icon?, activeIcon?, image?, activeImage?, badge?, dot?, disabled?, raised?, action? }`；有凸起主按钮时给那一项传 `raised` 和 `action`。
@@ -25,6 +26,7 @@
 | placeholder | boolean | `true` | 固定时补一个等高占位；只在标签栏放在页面末尾时生效 |
 | safeArea | boolean | `true` | 为底部手势条留白，栏底色一直铺到屏幕底边 |
 | divider | boolean | `true` | 顶部 1px 分割线 |
+| island | boolean | `false` | 灵动岛：整条收成居中的悬浮胶囊，未选中项只留图标，选中项展开成图标加文案的浅色胶囊；凸起项和分割线在这个风格里不生效 |
 | liquidGlass | boolean | `false` | 液态玻璃风格：整条收成悬浮胶囊，磨砂玻璃底加发丝描边，选中项用 type 的浅色胶囊滑动指示 |
 | glassStyle | `regular` \| `clear` | `regular` | 玻璃透档：clear 更透（iOS 换系统 clear 材质，Android / 鸿蒙 / Web 换更透的底色）；小程序无磨砂不生效。仅在 `liquidGlass` 下有意义 |
 | bgColor | string | `''` | 整条底色，字面值或主题令牌；不传时用 `surface` |
@@ -72,6 +74,11 @@
 - 玻璃风格里凸起圆钮按普通项渲染（`raised` 不生效，`action` 照常只抛点击）；`bgColor` 不作用于玻璃底（材质底色由通用令牌 `--vx-glass-*` 控制），`divider` 开关不再影响外观。
 - `glassStyle="clear"` 换透档：iOS 直传系统 clear 材质，Android / 鸿蒙 / Web 把底色降到接近全透（`--vx-glass-bg-clear`），小程序端不生效。透档可读性弱一档，浅色页面近乎隐形，正文色块丰富的页面才建议用。
 - 固定玻璃栏想看到内容从栏底下穿过（苹果式沉浸），页面传 `:placeholder="false"` 让滚动区铺满全屏，内容末尾自己留一段栏高加悬浮间隙的空白；默认的占位会把滚动区压短，栏底下只剩页面底色。
+- `island` 把整条收成居中的胶囊：未选中项只留图标，选中项向右展开成图标加文案；列宽和文案位同一条时长、同一条缓动，逐帧宽度之和不变，胶囊总宽不跟着晃。胶囊高沿用 `--vx-tabbar-height-*`（48 / 56 / 64），列宽 44 / 48 / 52、展开列 110 / 114 / 118，内边距和悬浮间隙取 `--vx-tabbar-island-pad` / `-inset` / `-bottom`。
+- 灵动岛的列宽要逐帧过渡，App 5.26 不能 calc，宽度由脚本按「图标位 + 左右内边距」算成数值；超出窗口宽时整条收到窗口宽减 24，列按 flex 收窄、文案省略。
+- 单独用 `island` 是 `surface` 底加整圈描边和 `--vx-shadow-md`，叠 `liquidGlass` 换成玻璃材质（玻璃档同样不接 `bgColor`）。凸起项（`raised`）在灵动岛里按普通项排，`divider` 不生效：胶囊的整圈描边替代了分割线。
+- 每一项都要有 `icon` 或 `image`，没有文案的项不展开。文案只在展开列渲染，收起列只有图标，图标要能独立认出含义。
+- 固定时定位层只包住胶囊本身，两侧不是 view：内容从胶囊旁边露出来，那一片的点击也落回页面；`placeholder` 默认仍补出胶囊高、安全区和悬浮间隙。
 - 角标跟图标走，项没有 `icon` / `image` 时不渲染；`disabled` 只停这一项，不抛 `change` 和 `click`。
 - 用了本组件就不要再配 `pages.json` 的 `tabBar`，否则两条底栏会叠在一起；层级固定 1，低于吸顶条和导航栏。
 - 从 ThorUI `tui-tabbar` 迁移：`tabBar` → `items`，`current` 换成 `v-model`，`iconPath` / `selectedIconPath` → `image` / `activeImage`，`num` → `badge`，`hump` → `raised`；`verify` / `pagePath` 去掉，登录校验和路由在 `click` 里做。

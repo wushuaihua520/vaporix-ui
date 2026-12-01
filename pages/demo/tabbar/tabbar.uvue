@@ -149,6 +149,27 @@
 				</view>
 
 				<view class="demo-section">
+					<demo-section-head title="灵动岛" desc="island 把整条收成居中的胶囊：未选中项只留图标，选中项向右展开成图标加文案，列宽和文案位同时长过渡，胶囊总宽不变。叠 liquid-glass 是玻璃面，单用是浅色胶囊配描边和浮起阴影。" />
+					<view class="demo-card">
+						<view class="demo-tabbar-group">
+							<text class="demo-tabbar-label">玻璃 · 4 项</text>
+							<vx-tabbar v-model="islandActive" :items="basicEntries" :fixed="false" :safe-area="false" island
+								liquid-glass />
+						</view>
+						<view class="demo-tabbar-group">
+							<text class="demo-tabbar-label">纯色 · 5 项</text>
+							<vx-tabbar v-model="islandPlainActive" :items="glassEntries" :fixed="false" :safe-area="false" island />
+						</view>
+						<view class="demo-tabbar-group demo-tabbar-group--last">
+							<text class="demo-tabbar-label">danger · 3 项</text>
+							<vx-tabbar v-model="islandDangerActive" :items="iconFontEntries" :fixed="false" :safe-area="false"
+								island liquid-glass type="danger" />
+						</view>
+						<text class="demo-hint demo-tabbar-hint">一屏 3–5 项，每一项都要有图标；没有文案的项不展开，凸起项和 divider 在灵动岛里不生效。固定在页面底部时定位层只包住胶囊，两侧的点击落回页面，占位仍补出胶囊高、安全区和悬浮间隙。</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
 					<demo-section-head title="自定义颜色" desc="bgColor 改整条底色，color 改未选中文字和字体图标。" />
 					<view class="demo-card">
 						<view class="demo-tabbar-group">
@@ -166,7 +187,7 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="固定与安全区" desc="打开固定后贴住屏幕底部，栏底色铺到安全区，页面内容自动让位。" />
+					<demo-section-head title="固定与安全区" desc="打开固定后贴住屏幕底部。灵动岛的定位层只有胶囊那么大，两侧和底下都是页面；占位默认补出胶囊高、安全区和悬浮间隙。" />
 					<view class="demo-card">
 						<view class="demo-tabbar-actions">
 							<view class="demo-tabbar-actions__button">
@@ -175,7 +196,7 @@
 							</view>
 							<text class="demo-tabbar-actions__state">{{ fixedVisible ? 'fixed = true' : 'fixed = false' }}</text>
 						</view>
-						<text class="demo-hint demo-tabbar-hint">固定时默认补一个等高占位（placeholder），放在页面末尾才不会被盖住；safeArea 把底部手势条让出来。真机上安全区由系统变量给出，Web 为 0。</text>
+						<text class="demo-hint demo-tabbar-hint">固定时默认补一个等高占位（placeholder），放在页面末尾才不会被压住；safeArea 把底部手势条让出来。这个演示关掉了占位，滚动内容从胶囊两侧和底下穿过，看的是沉浸效果。</text>
 					</view>
 				</view>
 
@@ -210,9 +231,10 @@
 			</view>
 		</scroll-view>
 
-		<!-- 固定演示：放在页面根节点的末尾。玻璃风格时占位关掉，滚动内容从玻璃栏和底部透明段穿过；
-		     内容末尾由 demo-footer 自带的留白兜底，末尾条目不会被栏压住。 -->
-		<vx-tabbar v-if="fixedVisible" v-model="fixedActive" :items="fixedEntries" liquid-glass :placeholder="false" />
+		<!-- 固定演示：放在页面根节点的末尾。灵动岛的定位层只有胶囊那么大，占位关掉后滚动内容从两侧
+		     和底下穿过；内容末尾由 demo-footer 自带的留白兜底，末尾条目不会被胶囊压住。 -->
+		<vx-tabbar v-if="fixedVisible" v-model="fixedActive" :items="fixedEntries" island liquid-glass
+			:placeholder="false" />
 	</view>
 </template>
 
@@ -330,6 +352,9 @@
 	const glassActive = ref(0)
 	const glassAltActive = ref(1)
 	const glassClearActive = ref(0)
+	const islandActive = ref(0)
+	const islandPlainActive = ref(1)
+	const islandDangerActive = ref(2)
 	const customActive = ref(0)
 	const plainActive = ref(0)
 	const fixedActive = ref(0)

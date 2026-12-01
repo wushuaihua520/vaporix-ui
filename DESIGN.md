@@ -485,6 +485,9 @@ tabbar:
   glassThumbGap:
     x: 4px
     y: 4px
+  islandPad: 12px
+  islandInset: 4px
+  islandBottom: 12px
 motion:
   fast: 120ms
   normal: 220ms
@@ -862,6 +865,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 标签栏栏高单独三档：`sm` 48px、`md` 56px、`lg` 64px（`--vx-tabbar-height-*`），图标位 20 / 24 / 28（`--vx-tabbar-media-*`），不并入图标、控件和列表行三档。一屏 3–5 个，按格等宽，不横向滚动；文案 2–4 个字，单行省略。图标和文案间距 2 / 2 / 4（`--vx-tabbar-gap-*`），不借页面留白。
 - 有凸起项时栏顶再让出 22 / 24 / 26（`--vx-tabbar-raise-lift-*`），整行高 70 / 80 / 90（`--vx-tabbar-row-raised-*`）；凸起圆钮 44 / 52 / 60（`--vx-tabbar-raise-size-*`），固定正圆，和所在列等宽对齐。每一列都按伸出段下移内容，图标位仍在栏内居中，标签才落在同一条线上。只有圆钮是热区，透明带把点击让给页面。多传凸起项时只认第一个。
 - 液态玻璃把整条收成悬浮胶囊：左右和底部各让 12（`--vx-tabbar-glass-inset-x` / `--vx-tabbar-glass-inset-bottom`），选中胶囊按列数等宽、四周收边 4（`--vx-tabbar-glass-thumb-gap-*`），`transform` 滑到当前列。玻璃底只铺栏身，底部安全区段和悬浮间隙没有 view，透出页面内容；固定时要内容穿过栏底，页面关掉占位（`placeholder=false`）让滚动区铺满全屏，内容末尾自己留白。玻璃风格里凸起圆钮按普通项渲染，顶部分割线由整圈发丝描边替代。
+- 灵动岛把整条收成居中的胶囊，宽度是各列之和：未选中列只放图标，列宽 = 图标位 + 左右各 12（`--vx-tabbar-island-pad`）；选中列向右展开，再加 6 的间距和 60 的文案位，列宽 44 / 48 / 52、展开列 110 / 114 / 118。胶囊高沿用 `--vx-tabbar-height-*`，内边距 4（`--vx-tabbar-island-inset`），离底边 12（`--vx-tabbar-island-bottom`）。列宽要逐帧过渡，App 5.26 不能 calc，由脚本算成数值；固定时定位层只包住胶囊，两侧不是 view，那一片的点击落到页面。
 - 固定标签栏的占位只算可见栏高加 `--uni-safe-area-inset-bottom`，凸起圆钮伸出的透明段不占位；栏底色一直铺到屏幕底边，图标和文案仍落在手势条之上。水平方向让开 `--uni-safe-area-inset-left` / `--uni-safe-area-inset-right`。
 - 滑动菜单一行动作 1–3 条，按数组顺序从左到右排；每条默认宽 72px，`extra` 插槽默认宽 80px，宽度都是像素，不跟屏宽缩放。动作文案 2–3 个字，4 个字或英文长标签时把 `width` 加到 96 这类值，不缩小字号、不换行。
 - 滑动菜单整行高度由内容决定，建议不低于 44px；带图标时 18 + 4 + 22 正好 44，低于 44 只用文案。展开距离等于所有动作宽度之和，拖动超过一半或快速轻扫时展开。

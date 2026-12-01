@@ -504,6 +504,15 @@
 	--vx-tabbar-glass-thumb-gap-x: 4px;
 	--vx-tabbar-glass-thumb-gap-y: 4px;
 
+	/* 灵动岛：胶囊内上半段的留白和底部的悬浮间隙，列宽不在这里。
+	   胶囊总宽是各列之和，列宽又要逐帧过渡，App 5.26 不能 calc，只能在脚本里算成数值：
+	   列宽 = 图标位 + 左右各 12（--vx-tabbar-island-pad），展开列再加 6 的间距和 60 的文案位；
+	   区间高度沿用 --vx-tabbar-height-*。改 --vx-tabbar-island-pad 时，脚本里的
+	   ISLAND_PAD 要一起改。 */
+	--vx-tabbar-island-pad: 12px;
+	--vx-tabbar-island-inset: 4px;
+	--vx-tabbar-island-bottom: 12px;
+
 	/* 轻提示：图标比图标三档大，盒子收窄后居中 */
 	--vx-toast-icon-size: 40px;
 	--vx-toast-min-width: 120px;
@@ -1261,6 +1270,11 @@
 	--vx-tabbar-glass-inset-bottom: 12px;
 	--vx-tabbar-glass-thumb-gap-x: 4px;
 	--vx-tabbar-glass-thumb-gap-y: 4px;
+
+	/* 灵动岛（与亮色一致） */
+	--vx-tabbar-island-pad: 12px;
+	--vx-tabbar-island-inset: 4px;
+	--vx-tabbar-island-bottom: 12px;
 
 	/* 轻提示（与亮色一致） */
 	--vx-toast-icon-size: 40px;
