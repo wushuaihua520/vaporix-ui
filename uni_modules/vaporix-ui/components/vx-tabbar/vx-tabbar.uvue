@@ -2,13 +2,12 @@
 	<!-- 标签栏是自定义 tabBar：只负责选中和点击，页面内容、路由和权限交给业务。 -->
 	<!-- 一个标签栏最多一个凸起项，多传时只认最先出现的那一项。只有圆钮能点，圆钮仍切换这一项。 -->
 	<view v-if="items.length > 0" :class="hostClass">
-		<!-- 固定时补一个等高占位，高度只算普通栏高和安全区；玻璃风格和灵动岛再多算一段悬浮间隙。
-		     凸起圆钮上方的透明段不占位，正文铺到栏顶下面，从这段透出来；点透明段落到页面，不切 tab。 -->
+		<!-- 固定时补一个等高占位：完整栏算栏高和安全区；胶囊风格（玻璃 / 灵动岛）算胶囊高加悬浮间隙，
+		     不再叠加安全区。凸起圆钮上方的透明段不占位，正文铺到栏顶下面，从这段透出来；点透明段落到页面，不切 tab。 -->
 		<view v-if="showSpacer" class="vx-tabbar__spacer">
-			<view :class="spacerClass"></view>
-			<view v-if="safeArea" class="vx-tabbar__spacer-safe"></view>
-			<view v-if="islandActive" class="vx-tabbar__spacer-island"></view>
-			<view v-else-if="glassActive" class="vx-tabbar__spacer-glass"></view>
+			<view :class="spacerClass" :style="heightStyle"></view>
+			<view v-if="spacerSafeVisible" class="vx-tabbar__spacer-safe"></view>
+			<view v-if="spacerFloatVisible" :class="spacerFloatClass" :style="spacerFloatStyle"></view>
 		</view>
 
 		<view :class="rootClass" :style="rootStyle">
@@ -37,7 +36,7 @@
 					<view class="vx-tabbar__thumb-pill" :style="thumbPillStyle"></view>
 				</view>
 
-				<view :class="rowClass">
+				<view :class="rowClass" :style="rowStyle">
 					<view v-for="row in rows" :key="row.index" :class="row.itemClass" :style="row.itemStyle"
 						:hover-class="row.hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 						@click.stop="onColumnClick(row.index)">
@@ -56,7 +55,7 @@
 								</template>
 							</view>
 
-							<!-- 灵动岛的文案位单独一层，只负责裁切：宽度 0 → 66，列本身不裁，
+							<!-- 灵动岛的文案位单独一层，只负责裁切：宽度 0 → 间距加文案估宽，列本身不裁，
 							     角标才能照旧伸出图标右上角（列整体裁会把「99+」切掉一截）。
 							     非灵动岛仍是裸 text，DOM 和从前一致。 -->
 							<view v-if="row.labelSlot" :class="row.labelClass" :style="row.labelStyle">
@@ -107,6 +106,14 @@
 		animated: true,
 		bgColor: '',
 		color: '',
+		width: '',
+		height: '',
+		left: '',
+		right: '',
+		bottom: '',
+		gap: 0,
+		offsetY: 0,
+		textFirst: false,
 		badgeMax: 99,
 		badgeType: 'danger',
 		iconVariant: 'regular',
@@ -206,17 +213,63 @@
 		return props.island === true
 	})
 
+	// —— 位置与长度入参 ——
+	// 数字补 px，字符串原样透传（字面值或 var() 都行）；空串是「不覆盖、走默认档」。
+	const lengthOf = (value: number | string | undefined): string => {
+		if (value == null) return ''
+		if (typeof value === 'number') return `${value}px`
+		return value
+	}
+
+	const widthStyle = computed((): string => lengthOf(props.width))
+	const heightStyle = computed((): string => lengthOf(props.height))
+	const bottomStyle = computed((): string => lengthOf(props.bottom))
+
 	// —— 灵动岛的列宽 ——
 	// 居中的胶囊总宽是各列之和，列宽还要逐帧过渡，App 5.26 不能 calc，只能在脚本里算成数值；
 	// 和 variables.css 的 --vx-tabbar-island-pad / --vx-tabbar-island-inset 手工保持一致。
-	// 列宽 = 图标位 + 左右各 12 的内边距，收起时图标正好居中；展开列再加 6 的间距和 60 的文案位，
-	// 60 放得下 4 个字（sm / md 13 × 4 = 52，lg 14 × 4 = 56）。图标位那三个数对应 --vx-tabbar-media-*。
-	// 封顶按两侧各留 12 算，所以减的是 24。
+	// 列宽 = 图标位 + 左右各 12 的内边距，收起时图标正好居中；展开列再加间距和文案位。
+	// 文案位按文案估宽（CJK 全宽 1em、其余 0.7em，上限 60），展开列随文案收紧，
+	// 文案到胶囊边的留白才和图标到边一致；改 --vx-tabbar-island-pad 时，脚本里的
+	// ISLAND_PAD 要一起改。封顶按两侧各留 12 算，所以减的是 24。
 	const ISLAND_PAD = 12
 	const ISLAND_INSET = 4
 	const ISLAND_GAP = 6
 	const ISLAND_LABEL = 60
 	const ISLAND_EDGE = 24
+
+	// 灵动岛并排的图标文字间距：0 是「走默认档」。
+	const islandGap = computed((): number => {
+		return props.gap > 0 ? props.gap : ISLAND_GAP
+	})
+
+	// 展开列的文案位宽度按文案估：CJK 全宽 1em，其余按 0.7em，上限 60（4 个字带省略）。
+	// 估多了留白落在文案元素右侧（文案左对齐，图标-文字间距不变），估少了会切字，宁多勿少。
+	const islandLabelWidthOf = (text: string): number => {
+		if (text.length === 0) return 0
+		let em = 0
+		let skipNext = false
+		for (let i = 0; i < text.length; i++) {
+			if (skipNext) {
+				skipNext = false
+				continue
+			}
+			const code = text.charCodeAt(i)
+			if (code >= 0xD800 && code <= 0xDBFF) {
+				em += 2
+				skipNext = true
+				continue
+			}
+			const fullwidth = (code >= 0x2E80 && code <= 0x9FFF)
+				|| (code >= 0xAC00 && code <= 0xD7AF)
+				|| (code >= 0xF900 && code <= 0xFAFF)
+				|| (code >= 0xFF00 && code <= 0xFFEF)
+			em += fullwidth ? 1 : 0.7
+		}
+		if (em === 0) return 0
+		const font = sizeName.value === 'lg' ? 14 : 13
+		return Math.min(Math.ceil(em * font), ISLAND_LABEL)
+	}
 
 	const islandColumnWidth = computed((): number => {
 		const media = sizeName.value === 'sm' ? 20 : (sizeName.value === 'lg' ? 28 : 24)
@@ -234,7 +287,10 @@
 
 	const islandItemWidth = (index: number): number => {
 		const column = islandColumnWidth.value
-		return islandExpanded(index) ? column + ISLAND_GAP + ISLAND_LABEL : column
+		if (!islandExpanded(index)) return column
+		const entry = props.items[index]
+		const text = entry != null && entry.text != null ? entry.text : ''
+		return column + islandGap.value + islandLabelWidthOf(text)
 	}
 
 	// 灵动岛的列窄，一屏最多 5 个；真超宽时整条收到窗口宽减两侧 12，列按 flex 收窄、文案省略。
@@ -253,9 +309,41 @@
 		return total
 	})
 
+	// 灵动岛的胶囊宽：传了 width 用传入值，否则按列宽求和；定位层（rootStyle）和悬浮层同宽。
+	// 百分比先按窗口宽折算成 px：定位层和悬浮层是父子两段，百分比会互相缩放（50% 变 25%）。
+	const islandCapsuleWidth = computed((): string => {
+		const raw = widthStyle.value
+		if (raw.length === 0) return `${islandTotalWidth.value}px`
+		if (raw.indexOf('%') < 0) return raw
+		if (typeof uni === 'undefined' || typeof uni.getWindowInfo !== 'function') return raw
+		const windowWidth = Number(uni.getWindowInfo().windowWidth)
+		const pct = Number(raw.substring(0, raw.length - 1))
+		if (!isFinite(windowWidth) || windowWidth <= 0 || !isFinite(pct)) return raw
+		return `${Math.round(windowWidth * pct / 100)}px`
+	})
+
+	// 悬浮层的行内样式：宽度、边距类锚点都写数值或字面值。
+	// 灵动岛：胶囊宽（传 width 用传入值），bottom 覆盖默认悬浮间隙。
+	// 玻璃：left / right / bottom 覆盖默认的 12 内收，宽度给了再按锚点对齐（都没给就居中）。
 	const floatStyle = computed((): string => {
-		if (!islandActive.value) return ''
-		return `width: ${islandTotalWidth.value}px;`
+		const parts: Array<string> = []
+		if (islandActive.value) {
+			parts.push(`width: ${islandCapsuleWidth.value}`)
+			if (bottomStyle.value.length > 0) parts.push(`margin-bottom: ${bottomStyle.value}`)
+		} else if (glassActive.value) {
+			const left = lengthOf(props.left)
+			const right = lengthOf(props.right)
+			if (left.length > 0) parts.push(`margin-left: ${left}`)
+			if (right.length > 0) parts.push(`margin-right: ${right}`)
+			if (bottomStyle.value.length > 0) parts.push(`margin-bottom: ${bottomStyle.value}`)
+			if (widthStyle.value.length > 0) {
+				parts.push(`width: ${widthStyle.value}`)
+				if (left.length > 0) parts.push('align-self: flex-start')
+				else if (right.length > 0) parts.push('align-self: flex-end')
+				else parts.push('align-self: center')
+			}
+		}
+		return parts.length > 0 ? parts.join('; ') + ';' : ''
 	})
 
 	// 选中文字和图标共用一档：warning 落在浅色底上要用 ink，default 用正文色。
@@ -327,22 +415,40 @@
 	})
 
 	// 安全区留白挪到悬浮层上：surface 铺的是悬浮层，底色才一直铺到屏幕底边。
-	// 玻璃风格再收左右和底部边距成胶囊，留白改用外边距，外边距不是 view，不接点击。
+	// 留白只属于完整栏；胶囊风格（玻璃 / 灵动岛）本来就是悬浮的，底部距离就是悬浮间隙本身，
+	// 不再叠加手势条留白，要更贴近或更高用 bottom 调。
 	// 灵动岛把整层收窄成居中的胶囊（宽度见 floatStyle），左右不再留玻璃那 12，只留底部悬浮间隙。
 	const floatClass = computed((): string => {
 		let name = 'vx-tabbar__float'
-		if (props.safeArea) name += ' vx-tabbar__float--safe'
+		if (props.safeArea && !glassActive.value && !islandActive.value) name += ' vx-tabbar__float--safe'
 		if (glassActive.value) name += ' vx-tabbar__float--glass'
 		if (islandActive.value) name += ' vx-tabbar__float--island'
 		return name
 	})
 
 	// 固定用传入层级。未固定写 0，把 surface / row / bubble 收进同一层，圆钮不跟页面别的定位元素抢。
+	// 普通栏的 left / right / bottom / width 写在定位层上：给了宽度没给锚点就居中；
+	// 灵动岛定位层永远与胶囊同宽、居中，玻璃档的锚点在悬浮层边距上（见 floatStyle）。
 	const rootStyle = computed((): string => {
 		if (!props.fixed) return 'z-index: 0;'
-		// 灵动岛的定位层要和胶囊同宽，left 50% 才有一半知多少的宽度可退；宽度写在行内，不靠内容撑。
-		if (islandActive.value) return `z-index: ${props.zIndex}; width: ${islandTotalWidth.value}px;`
-		return `z-index: ${props.zIndex};`
+		const parts: Array<string> = [`z-index: ${props.zIndex}`]
+		if (islandActive.value) {
+			// 灵动岛的定位层要和胶囊同宽，left 50% 才有一半知多少的宽度可退；宽度写在行内，不靠内容撑。
+			parts.push(`width: ${islandCapsuleWidth.value}`)
+		} else if (!glassActive.value) {
+			const left = lengthOf(props.left)
+			const right = lengthOf(props.right)
+			if (left.length > 0) parts.push(`left: ${left}`)
+			if (right.length > 0) parts.push(`right: ${right}`)
+			if (bottomStyle.value.length > 0) parts.push(`bottom: ${bottomStyle.value}`)
+			if (widthStyle.value.length > 0) {
+				parts.push(`width: ${widthStyle.value}`)
+				if (left.length > 0) parts.push('right: auto')
+				else if (right.length > 0) parts.push('left: auto')
+				else parts.push('left: 50%', 'right: auto', 'transform: translateX(-50%)')
+			}
+		}
+		return parts.join('; ') + ';'
 	})
 
 	// 底色只铺栏身。凸起时栏顶以上不在这个盒子里，那段没有 view。
@@ -366,9 +472,24 @@
 	})
 
 	const surfaceStyle = computed((): string => {
+		const parts: Array<string> = []
 		// 玻璃底色交给材质和令牌：bgColor 盖上去会把玻璃糊死，玻璃风格里不接。
-		if (props.bgColor.length === 0 || glassActive.value) return ''
-		return `background-color: ${props.bgColor};`
+		if (props.bgColor.length > 0 && !glassActive.value) parts.push(`background-color: ${props.bgColor}`)
+		// 玻璃和灵动岛的底色层高度显式声明（跟栏高令牌走）；传了 height 用传入值。
+		if ((glassActive.value || islandActive.value) && heightStyle.value.length > 0) {
+			parts.push(`height: ${heightStyle.value}`)
+		}
+		return parts.length > 0 ? parts.join('; ') + ';' : ''
+	})
+
+	// 行高始终是栏高。圆钮伸出栏顶，不把行加高，透明段才不会变成热区。
+	// 灵动岛的行是胶囊内区：上下左右各让 4，列在里面收起成方钮、展开成图标加文案。
+	// height 覆盖栏高令牌；灵动岛传了 width 时列在胶囊里居中排。
+	const rowStyle = computed((): string => {
+		let style = ''
+		if (heightStyle.value.length > 0) style += `height: ${heightStyle.value};`
+		if (islandActive.value && widthStyle.value.length > 0) style += 'justify-content: center;'
+		return style
 	})
 
 	// 行高始终是栏高。圆钮伸出栏顶，不把行加高，透明段才不会变成热区。
@@ -469,10 +590,13 @@
 
 	// 宽度按列数等分；translateX 的百分比按胶囊自身宽算，一格正好一列。
 	// 过渡属性写在样式表、时长由行内给，和回弹同一个路子；首次挂载直接落位，不播滑动。
+	// height 覆盖栏高令牌，和 surface / row 的覆盖同值，胶囊才不被裁短。
 	const thumbStyle = computed((): string => {
 		if (!thumbVisible.value) return ''
 		const width = 100 / props.items.length
-		return `width: ${width}%; transform: translateX(${activeIndex.value * 100}%); transition-duration: ${VX_TABBAR_GLASS_SLIDE}ms;`
+		let style = ''
+		if (heightStyle.value.length > 0) style += `height: ${heightStyle.value};`
+		return style + `width: ${width}%; transform: translateX(${activeIndex.value * 100}%); transition-duration: ${VX_TABBAR_GLASS_SLIDE}ms;`
 	})
 
 	// 外层高度跟栏高令牌走，换尺寸时胶囊跟着换档。
@@ -492,6 +616,27 @@
 		let name = 'vx-tabbar__spacer-bar'
 		if (sizeName.value !== 'md') name += ` vx-tabbar__spacer-bar--${sizeName.value}`
 		return name
+	})
+
+	// 占位里的安全区段只属于完整栏；胶囊风格底部只有悬浮间隙，不再补手势条那段。
+	const spacerSafeVisible = computed((): boolean => {
+		return props.safeArea && !glassActive.value && !islandActive.value
+	})
+
+	// 占位里的最后一段：胶囊是悬浮间隙（令牌或 bottom），完整栏传了 bottom 才补这段离屏距离。
+	const spacerFloatVisible = computed((): boolean => {
+		return islandActive.value || glassActive.value || bottomStyle.value.length > 0
+	})
+
+	const spacerFloatClass = computed((): string => {
+		if (islandActive.value) return 'vx-tabbar__spacer-island'
+		if (glassActive.value) return 'vx-tabbar__spacer-glass'
+		return 'vx-tabbar__spacer-bottom'
+	})
+
+	const spacerFloatStyle = computed((): string => {
+		if (bottomStyle.value.length === 0) return ''
+		return `height: ${bottomStyle.value};`
 	})
 
 	const mediaClass = computed((): string => {
@@ -518,7 +663,7 @@
 		if (size === 'sm') textBase += ' vx-tabbar__text--sm'
 		else if (size === 'lg') textBase += ' vx-tabbar__text--lg'
 		if (islandActive.value) {
-			// 灵动岛的文案和图标并排，不再留上下间距；宽度由行内给（收起 0，展开 60）。
+			// 灵动岛的文案和图标并排，不再留上下间距；宽度由行内给（收起 0，展开按文案估宽）。
 			textBase += ' vx-tabbar__text--island'
 		} else if (hasMedia.value) {
 			if (size === 'sm') textBase += ' vx-tabbar__text--spaced-sm'
@@ -569,13 +714,15 @@
 
 			// 自定义颜色只盖未选中项；选中态跟 type，禁用态跟 disabled-text。
 			let textStyle = ''
+			// gap 覆盖图标位和文案的档位间距：只在有图标位的栏里生效，纯文案栏没有间距可调。
+			if (!islandActive.value && hasMedia.value && props.gap > 0) textStyle += `margin-top: ${props.gap}px;`
 			if (!active && !disabled && customColor.length > 0) textStyle += `color: ${customColor};`
 			// 刚换成当前项的文案从下方上浮归位，和图标回弹同一条时间轴。
 			if (props.animated && index === popIndex.value) textStyle += popTextRise.value
 
 			// 灵动岛：列宽和展开列的浅底一起给。宽度要过渡只能走行内数值；
 			// 收起列的底色是透明的，展开时才换成 type 的浅色，和列宽同一条时长一起长开。
-			// 文案位（labelStyle）和列宽同时长：0 → 66，靠这一层裁出「从右侧让出来」的过程。
+			// 文案位（labelStyle）和列宽同时长：0 → 间距加文案估宽，靠这一层裁出「让出来」的过程。
 			// 文案本身只在展开列渲染，不靠宽度 0 藏——App 上 text 不认宽度 0，收起列会漏字（iOS 实测）。
 			const expandedIsland = islandActive.value && islandExpanded(index)
 			const labelSlot = islandActive.value && text.length > 0
@@ -584,10 +731,26 @@
 			if (islandActive.value) {
 				const fill = expandedIsland ? `var(--vx-color-${bubbleType}-soft)` : 'transparent'
 				itemStyle = `width: ${islandItemWidth(index)}px; background-color: ${fill}; transition-duration: ${VX_TABBAR_ISLAND_EXPAND}ms;`
-				const slotWidth = expandedIsland ? ISLAND_GAP + ISLAND_LABEL : 0
+				const labelWidth = expandedIsland ? islandLabelWidthOf(text) : 0
+				const slotWidth = expandedIsland ? islandGap.value + labelWidth : 0
 				labelStyle = `width: ${slotWidth}px; transition-duration: ${VX_TABBAR_ISLAND_EXPAND}ms;`
-				if (expandedIsland) textStyle += `width: ${ISLAND_LABEL}px; margin-left: ${ISLAND_GAP}px;`
+				// textFirst 反排后文案在左：间距落在文案和图标之间（文案贴胶囊左缘 12），
+				// 正常排由文案的 margin-left 出间距；估宽余量都落在文案远离图标的一侧。
+				if (expandedIsland) textStyle += `width: ${labelWidth}px; margin-left: ${props.textFirst === true ? 0 : islandGap.value}px;`
 			}
+
+			// 整体上下偏移：列是居中排的，padding-top 2n 正好把内容下移 n，负数走 padding-bottom 上移。
+			// 热区仍是整条栏身，只有内容挪。
+			if (props.offsetY !== 0) {
+				itemStyle += props.offsetY > 0
+					? ` padding-top: ${props.offsetY * 2}px;`
+					: ` padding-bottom: ${-props.offsetY * 2}px;`
+			}
+
+			// 回弹样式：有图标位弹图标位，纯文案栏弹整组。
+			let stackStyle = props.animated && index === popIndex.value && !hasMedia.value ? popStackStyle.value : ''
+			// 文字在前：并排布局反着排，文案在左、图标在右；展开时列向右长，图标随胶囊让位。
+			if (islandActive.value && props.textFirst === true) stackStyle += 'flex-direction: row-reverse;'
 
 			const imageClass = disabled ? 'vx-tabbar__image vx-tabbar__image--disabled' : 'vx-tabbar__image'
 			const markClass = disabled ? 'vx-tabbar__mark vx-tabbar__mark--disabled' : 'vx-tabbar__mark'
@@ -599,7 +762,8 @@
 				mediaClass: mediaClass.value,
 				// 刚换成当前项才带回弹样式：有图标位弹图标位，纯文案栏弹整组。
 				mediaStyle: props.animated && index === popIndex.value && hasMedia.value ? popMediaStyle.value : '',
-				stackStyle: props.animated && index === popIndex.value && !hasMedia.value ? popStackStyle.value : '',
+				// 刚换成当前项才带回弹样式；灵动岛开 textFirst 时整组反向排。
+				stackStyle: stackStyle,
 				bubbleClass: bubbleClass,
 				markClass: markClass,
 				textClass: textClass,
@@ -725,12 +889,14 @@
 	}
 
 	/* 安全区算在栏内：底色一直铺到屏幕底边，内容仍落在手势条之上。
+	   只有完整栏挂这一层；胶囊风格（玻璃 / 灵动岛）是悬浮的，底部只留悬浮间隙。
 	   5.26 没有 calc，高度和留白分开写，不合并成一个值。 */
 	.vx-tabbar__float--safe {
 		padding-bottom: var(--uni-safe-area-inset-bottom, 0px);
 	}
 
-	/* 玻璃风格收成悬浮胶囊：左右和底部各让一截。间隙是外边距，不是 view，不接点击。 */
+	/* 玻璃风格收成悬浮胶囊：左右和底部各让一截。间隙是外边距，不是 view，不接点击。
+	   底部不再叠加安全区留白（--safe 不挂），离屏净距就是这 12，要调传 bottom。 */
 	.vx-tabbar__float--glass {
 		margin-left: var(--vx-tabbar-glass-inset-x);
 		margin-right: var(--vx-tabbar-glass-inset-x);
@@ -738,7 +904,8 @@
 	}
 
 	/* 灵动岛：悬浮层就是那颗胶囊。宽度由行内给（各列之和加两侧内边距），居中靠 align-self，
-	   左右不再让玻璃那 12，底部只留悬浮间隙；外层是整屏宽，胶囊两侧露出页面内容。 */
+	   左右不再让玻璃那 12，底部只留悬浮间隙（同样不叠加安全区，要调传 bottom）；
+	   外层是整屏宽，胶囊两侧露出页面内容。 */
 	.vx-tabbar__float--island {
 		align-self: center;
 		margin-left: 0;
@@ -1078,10 +1245,12 @@
 		margin-top: var(--vx-tabbar-gap-lg);
 	}
 
-	/* 灵动岛的文案：宽度和左边距由行内给（60 / 6），只在展开列渲染，裁切交给外层的 label-slot。
+	/* 灵动岛的文案：宽度和左边距由行内给（按文案估宽），左对齐让估宽的余量全落在右侧，
+	   图标-文字间距保持 gap 本身；裁切交给外层的 label-slot。
 	   不收缩：外层的纵向也有内边距，行高不能被压。 */
 	.vx-tabbar__text--island {
 		flex-shrink: 0;
+		text-align: left;
 	}
 
 	/* 选中态同时换色和字重，不靠颜色单独表达当前项。 */
@@ -1221,6 +1390,11 @@
 	.vx-tabbar__spacer-island {
 		width: 100%;
 		height: var(--vx-tabbar-island-bottom);
+	}
+
+	/* 完整栏传了 bottom 时补的离屏距离段；胶囊风格的 bottom 覆盖直接写在 island / glass 段的行内上。 */
+	.vx-tabbar__spacer-bottom {
+		width: 100%;
 	}
 
 	/* #ifdef APP-IOS */

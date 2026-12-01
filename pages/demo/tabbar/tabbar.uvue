@@ -165,7 +165,7 @@
 							<vx-tabbar v-model="islandDangerActive" :items="iconFontEntries" :fixed="false" :safe-area="false"
 								island liquid-glass type="danger" />
 						</view>
-						<text class="demo-hint demo-tabbar-hint">一屏 3–5 项，每一项都要有图标；没有文案的项不展开，凸起项和 divider 在灵动岛里不生效。固定在页面底部时定位层只包住胶囊，两侧的点击落回页面，占位仍补出胶囊高、安全区和悬浮间隙。</text>
+						<text class="demo-hint demo-tabbar-hint">一屏 3–5 项，每一项都要有图标；没有文案的项不展开，凸起项和 divider 在灵动岛里不生效。固定在页面底部时定位层只包住胶囊，两侧的点击落回页面，占位仍补出胶囊高和悬浮间隙；胶囊离屏净距默认 12，可用 bottom 调，text-first 把展开列换成文字在左。</text>
 					</view>
 				</view>
 
@@ -187,7 +187,27 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="固定与安全区" desc="打开固定后贴住屏幕底部。灵动岛的定位层只有胶囊那么大，两侧和底下都是页面；占位默认补出胶囊高、安全区和悬浮间隙。" />
+					<demo-section-head title="位置与间距" desc="gap 调图标与文字的间距，offsetY 把内容整体上下挪；灵动岛 text-first 把展开列换成文字在左、图标在右。" />
+					<view class="demo-card">
+						<view class="demo-tabbar-group">
+							<text class="demo-tabbar-label">gap = 8</text>
+							<vx-tabbar v-model="gapActive" :items="basicEntries" :fixed="false" :safe-area="false" :gap="8" />
+						</view>
+						<view class="demo-tabbar-group">
+							<text class="demo-tabbar-label">offsetY = 6 · 整体下移</text>
+							<vx-tabbar v-model="offsetYActive" :items="basicEntries" :fixed="false" :safe-area="false" :offset-y="6" />
+						</view>
+						<view class="demo-tabbar-group demo-tabbar-group--last">
+							<text class="demo-tabbar-label">灵动岛 · textFirst</text>
+							<vx-tabbar v-model="textFirstActive" :items="glassEntries" :fixed="false" :safe-area="false" island
+								text-first />
+						</view>
+						<text class="demo-hint demo-tabbar-hint">width / height / left / right / bottom 只在固定时生效：height 覆盖栏高令牌，bottom 是离屏幕底的净距（胶囊风格不再叠加手势条留白，默认 12），width 给了没给锚点就居中；灵动岛永远居中，left / right 不生效。</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head title="固定与安全区" desc="打开固定后贴住屏幕底部。灵动岛的定位层只有胶囊那么大，两侧和底下都是页面；占位默认补出胶囊高和悬浮间隙，离屏净距由 bottom 调。" />
 					<view class="demo-card">
 						<view class="demo-tabbar-actions">
 							<view class="demo-tabbar-actions__button">
@@ -196,7 +216,7 @@
 							</view>
 							<text class="demo-tabbar-actions__state">{{ fixedVisible ? 'fixed = true' : 'fixed = false' }}</text>
 						</view>
-						<text class="demo-hint demo-tabbar-hint">固定时默认补一个等高占位（placeholder），放在页面末尾才不会被压住；safeArea 把底部手势条让出来。这个演示关掉了占位，滚动内容从胶囊两侧和底下穿过，看的是沉浸效果。</text>
+						<text class="demo-hint demo-tabbar-hint">固定时默认补一个等高占位（placeholder），放在页面末尾才不会被压住；safeArea 把底部手势条让出来——只对完整栏生效，胶囊风格（玻璃 / 灵动岛）底部只留悬浮间隙，离屏净距用 bottom 调。这个演示关掉了占位，滚动内容从胶囊两侧和底下穿过，看的是沉浸效果。</text>
 					</view>
 				</view>
 
@@ -357,6 +377,9 @@
 	const islandDangerActive = ref(2)
 	const customActive = ref(0)
 	const plainActive = ref(0)
+	const gapActive = ref(0)
+	const offsetYActive = ref(0)
+	const textFirstActive = ref(0)
 	const fixedActive = ref(0)
 	const composeActive = ref(0)
 	const fixedVisible = ref(false)
