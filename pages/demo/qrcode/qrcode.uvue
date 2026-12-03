@@ -1,26 +1,26 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="二维码" />
+		<demo-topbar :title="t('p.qrcode.24')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="qrcode" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础用法" desc="text 变了就重新编码，不经过 canvas。" />
+					<demo-section-head :title="t('p.qrcode.25')" :desc="t('p.qrcode.26')" />
 					<view class="demo-card">
 						<view class="demo-qrcode-center">
 							<vx-qrcode :text="couponText" />
 						</view>
 						<view class="demo-qrcode-toolbar">
-							<text class="demo-qrcode-toolbar__text">当前内容 {{ couponText }}</text>
-							<vx-button size="sm" type="primary" text="换一个" @click="refreshCoupon" />
+							<text class="demo-qrcode-toolbar__text">{{ t('p.qrcode.currentContent', { text: couponText }) }}</text>
+							<vx-button size="sm" type="primary" :text="t('p.qrcode.27')" @click="refreshCoupon" />
 						</view>
-						<text class="demo-hint">空内容显示空状态，超出容量显示错误提示；两种情况都不渲染空白方阵。</text>
+						<text class="demo-hint">{{ t('p.qrcode.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="120 / 160 / 200，或传带 px 的自定义边长。" />
+					<demo-section-head :title="t('p.qrcode.28')" :desc="t('p.qrcode.29')" />
 					<view class="demo-card">
 						<view class="demo-qrcode-size-row">
 							<text class="demo-qrcode-size-key">sm · 120</text>
@@ -38,12 +38,12 @@
 							<text class="demo-qrcode-size-key">width · 224</text>
 							<vx-qrcode :text="couponText" width="224px" />
 						</view>
-						<text class="demo-hint">width 只认 px；模块边长向下取整，多出来的当作空白边距，模块之间不会透缝。</text>
+						<text class="demo-hint">{{ t('p.qrcode.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="纠错级别" desc="L / M / Q / H，级别越高能丢的码字越多、版本也越大。" />
+					<demo-section-head :title="t('p.qrcode.30')" :desc="t('p.qrcode.31')" />
 					<view class="demo-card">
 						<view class="demo-qrcode-level-grid">
 							<view class="demo-qrcode-level-cell">
@@ -63,29 +63,29 @@
 								<text class="demo-qrcode-caption">H · 30%</text>
 							</view>
 						</view>
-						<text class="demo-hint">不带图标用默认 M；带中心图标或要印在容易磨损的物料上时用 H。</text>
+						<text class="demo-hint">{{ t('p.qrcode.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="深色模块和底色分开覆盖，两者对比度由业务保证。" />
+					<demo-section-head :title="t('p.qrcode.32')" :desc="t('p.qrcode.33')" />
 					<view class="demo-card">
 						<view class="demo-qrcode-color-row">
 							<view class="demo-qrcode-color-item">
 								<vx-qrcode :text="couponText" size="sm" color="#1d4ed8" />
-								<text class="demo-qrcode-caption">品牌蓝 #1d4ed8</text>
+								<text class="demo-qrcode-caption">{{ t('p.qrcode.04') }}</text>
 							</view>
 							<view class="demo-qrcode-color-item demo-qrcode-color-item--last">
 								<vx-qrcode :text="couponText" size="sm" color="#0b7c46" bg-color="#f4fbf7" />
-								<text class="demo-qrcode-caption">深绿 + 浅绿底</text>
+								<text class="demo-qrcode-caption">{{ t('p.qrcode.05') }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">二维码必须深码浅底，反色后很多扫码器认不出来；默认不跟随亮色 / 暗色主题。</text>
+						<text class="demo-hint">{{ t('p.qrcode.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="中心图标" desc="logo 压住中间一小块，白边和纠错一起补回来。" />
+					<demo-section-head :title="t('p.qrcode.34')" :desc="t('p.qrcode.35')" />
 					<view class="demo-card">
 						<view class="demo-qrcode-color-row">
 							<view class="demo-qrcode-color-item">
@@ -99,40 +99,40 @@
 								<text class="demo-qrcode-caption">logo · 28%</text>
 							</view>
 						</view>
-						<text class="demo-hint">logoSize 收敛到 0.12–0.3；比例越大，纠错余量越小，建议同时用 level="H"。</text>
+						<text class="demo-hint">{{ t('p.qrcode.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="内容与边界" desc="长链接照常编码，空内容和超容量各有自己的提示。" />
+					<demo-section-head :title="t('p.qrcode.36')" :desc="t('p.qrcode.37')" />
 					<view class="demo-card">
-						<text class="demo-qrcode-label">长链接</text>
+						<text class="demo-qrcode-label">{{ t('p.qrcode.08') }}</text>
 						<view class="demo-qrcode-center">
 							<vx-qrcode :text="longText" />
 						</view>
-						<text class="demo-hint">内容按 UTF-8 字节算容量，一个汉字占 3 字节；版本按内容长度自动选。</text>
+						<text class="demo-hint">{{ t('p.qrcode.09') }}</text>
 						<view class="demo-qrcode-divider"></view>
-						<text class="demo-qrcode-label">空内容</text>
-						<vx-qrcode :text="emptyText" size="sm" empty-text="二维码内容为空" />
+						<text class="demo-qrcode-label">{{ t('p.qrcode.10') }}</text>
+						<vx-qrcode :text="emptyText" size="sm" :empty-text="t('p.qrcode.38')" />
 						<view class="demo-qrcode-divider"></view>
-						<text class="demo-qrcode-label">超出 H 级容量</text>
+						<text class="demo-qrcode-label">{{ t('p.qrcode.11') }}</text>
 						<vx-qrcode :text="overflowText" size="sm" level="H" />
-						<text class="demo-hint">H 级最多 1273 字节；超出的内容不截断，直接显示错误文案。</text>
+						<text class="demo-hint">{{ t('p.qrcode.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="放进优惠券详情：验证码在上，二维码居中，规则在下。" />
+					<demo-section-head :title="t('p.qrcode.39')" :desc="t('p.qrcode.40')" />
 					<view class="demo-qrcode-coupon">
 						<view class="demo-qrcode-coupon__head">
 							<view class="demo-qrcode-coupon__copy">
-								<text class="demo-qrcode-coupon__name">购物券</text>
-								<text class="demo-qrcode-coupon__meta">期限：2019-07-01</text>
+								<text class="demo-qrcode-coupon__name">{{ t('p.qrcode.13') }}</text>
+								<text class="demo-qrcode-coupon__meta">{{ t('p.qrcode.14') }}</text>
 							</view>
-							<vx-tag type="success" variant="soft" size="sm" text="可使用" />
+							<vx-tag type="success" variant="soft" size="sm" :text="t('p.qrcode.41')" />
 						</view>
 						<view class="demo-qrcode-coupon__code">
-							<text class="demo-qrcode-coupon__code-label">验证码</text>
+							<text class="demo-qrcode-coupon__code-label">{{ t('p.qrcode.15') }}</text>
 							<text class="demo-qrcode-coupon__code-value">{{ couponText }}</text>
 						</view>
 						<view class="demo-qrcode-coupon__qr">
@@ -140,21 +140,21 @@
 						</view>
 						<view class="demo-qrcode-coupon__rows">
 							<view class="demo-qrcode-coupon__row">
-								<text class="demo-qrcode-coupon__key">券有效期</text>
-								<text class="demo-qrcode-coupon__value">2019-06-01 至 2019-07-01</text>
+								<text class="demo-qrcode-coupon__key">{{ t('p.qrcode.16') }}</text>
+								<text class="demo-qrcode-coupon__value">{{ t('p.qrcode.17') }}</text>
 							</view>
 							<view class="demo-qrcode-coupon__row">
-								<text class="demo-qrcode-coupon__key">适用商家</text>
-								<text class="demo-qrcode-coupon__value">全部</text>
+								<text class="demo-qrcode-coupon__key">{{ t('p.qrcode.18') }}</text>
+								<text class="demo-qrcode-coupon__value">{{ t('p.qrcode.19') }}</text>
 							</view>
 						</view>
 						<view class="demo-qrcode-coupon__rules">
-							<text class="demo-qrcode-coupon__key">使用说明</text>
-							<text class="demo-qrcode-coupon__rule">1、可在任何适用商家内消费</text>
-							<text class="demo-qrcode-coupon__rule">2、解释权归 Thor 所有</text>
+							<text class="demo-qrcode-coupon__key">{{ t('p.qrcode.20') }}</text>
+							<text class="demo-qrcode-coupon__rule">{{ t('p.qrcode.21') }}</text>
+							<text class="demo-qrcode-coupon__rule">{{ t('p.qrcode.22') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint">二维码只负责编码和展示；有效期、商家和说明由外面的卡片承载。</text>
+					<text class="demo-hint">{{ t('p.qrcode.23') }}</text>
 				</view>
 
 				<demo-page-nav current-key="qrcode" />
@@ -167,8 +167,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 二维码演示：验证码内容一处维护，基础、尺寸、颜色、组合几组共用。
+	const { t } = useI18n()
+
 	const couponText = ref('xyz0900100200')
 
 	const longText = 'https://www.vaporix-ui.com/components/qrcode?from=demo&level=M&theme=light'

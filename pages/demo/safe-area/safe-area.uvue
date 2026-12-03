@@ -1,100 +1,100 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="安全区" />
+		<demo-topbar :title="t('p.safe-area.19')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="safe-area" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="底部占位" desc="放在底栏之后，高度取 --uni-safe-area-inset-bottom；App 为手势条高度，Web 本页没有 tabBar，所以为 0。" />
+					<demo-section-head :title="t('p.safe-area.20')" :desc="t('p.safe-area.21')" />
 					<view class="demo-card">
 						<view class="demo-safe-title-row">
-							<text class="demo-safe-title">模拟页面底部</text>
-							<text class="demo-safe-value">系统值 {{ systemBottom }}px</text>
+							<text class="demo-safe-title">{{ t('p.safe-area.01') }}</text>
+							<text class="demo-safe-value">{{ t('p.safe-area.systemValue', { n: systemBottom }) }}</text>
 						</view>
 						<view class="demo-safe-mock">
 							<view class="demo-safe-mock__body">
 								<text class="demo-safe-mock__eyebrow">APP SCREEN</text>
-								<text class="demo-safe-mock__name">商品详情</text>
-								<text class="demo-safe-mock__text">页面内容一直排到底栏上方，手势条区域由安全区占位让开。</text>
+								<text class="demo-safe-mock__name">{{ t('p.safe-area.02') }}</text>
+								<text class="demo-safe-mock__text">{{ t('p.safe-area.03') }}</text>
 							</view>
 							<view class="demo-safe-mock__bar">
-								<text class="demo-safe-mock__bar-text">模拟底部操作栏</text>
+								<text class="demo-safe-mock__bar-text">{{ t('p.safe-area.04') }}</text>
 							</view>
 							<vx-safe-area edge="bottom" bg-color="var(--vx-color-default-soft)" />
 						</view>
-						<text class="demo-hint demo-safe-hint">Web 上没有手势条；这个演示页也没有 tabBar，所以这条占位是 0 高。App 上会撑出系统安全区，并且不画分割线、不做毛玻璃。</text>
+						<text class="demo-hint demo-safe-hint">{{ t('p.safe-area.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="顶部占位" desc="放在导航栏之前，高度取 --uni-safe-area-inset-top；页面用原生导航栏时不要在顶部再叠一条。" />
+					<demo-section-head :title="t('p.safe-area.22')" :desc="t('p.safe-area.23')" />
 					<view class="demo-card">
 						<view class="demo-safe-title-row">
-							<text class="demo-safe-title">模拟页面顶部</text>
+							<text class="demo-safe-title">{{ t('p.safe-area.06') }}</text>
 							<text class="demo-safe-value">--uni-safe-area-inset-top</text>
 						</view>
 						<view class="demo-safe-mock">
 							<vx-safe-area edge="top" bg-color="var(--vx-color-primary-soft)" />
 							<view class="demo-safe-nav">
 								<vx-icon name="chevron-left" size="md" />
-								<text class="demo-safe-nav__title">页面标题</text>
+								<text class="demo-safe-nav__title">{{ t('p.safe-area.07') }}</text>
 								<vx-icon name="search" size="md" />
 							</view>
 							<view class="demo-safe-mock__body">
-								<text class="demo-safe-mock__name">导航栏从安全区下方开始</text>
-								<text class="demo-safe-mock__text">顶部安全区只留高和底色，不替代 vx-navigation-bar 和 vx-status-bar。</text>
+								<text class="demo-safe-mock__name">{{ t('p.safe-area.08') }}</text>
+								<text class="demo-safe-mock__text">{{ t('p.safe-area.09') }}</text>
 							</view>
 						</view>
-						<text class="demo-hint demo-safe-hint">App 读状态栏高度；Web 没有状态栏，使用原生导航栏时这个变量等于导航栏高度，自定义导航时为 0。固定导航栏的页面把这条放在页面最上方即可；带状态栏的页面仍用 vx-navigation-bar 的 statusBar。</text>
+						<text class="demo-hint demo-safe-hint">{{ t('p.safe-area.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="height 覆盖" desc="height 传了带单位的值，就直接写高度，不再读系统安全区。" />
+					<demo-section-head :title="t('p.safe-area.24')" :desc="t('p.safe-area.25')" />
 					<view class="demo-card">
 						<view class="demo-safe-height">
 							<view class="demo-safe-height__head">
 								<text class="demo-safe-height__name">height="24px"</text>
-								<text class="demo-safe-height__meta">固定 24</text>
+								<text class="demo-safe-height__meta">{{ t('p.safe-area.11') }}</text>
 							</view>
 							<vx-safe-area height="24px" bg-color="var(--vx-color-default-soft)" />
 						</view>
 						<view class="demo-safe-height">
 							<view class="demo-safe-height__head">
 								<text class="demo-safe-height__name">height="44px"</text>
-								<text class="demo-safe-height__meta">和列表行同高</text>
+								<text class="demo-safe-height__meta">{{ t('p.safe-area.12') }}</text>
 							</view>
 							<vx-safe-area height="44px" bg-color="var(--vx-color-primary-soft)" />
 						</view>
 						<view class="demo-safe-height demo-safe-height--last">
 							<view class="demo-safe-height__head">
 								<text class="demo-safe-height__name">height="64rpx"</text>
-								<text class="demo-safe-height__meta">随屏宽换算</text>
+								<text class="demo-safe-height__meta">{{ t('p.safe-area.13') }}</text>
 							</view>
 							<vx-safe-area height="64rpx" bg-color="var(--vx-color-default-soft)" />
 						</view>
 					</view>
-					<text class="demo-hint demo-safe-hint">height 必须带单位；固定间距用 px，只有确实要随屏宽变化时才用 rpx。</text>
+					<text class="demo-hint demo-safe-hint">{{ t('p.safe-area.14') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="fixed 与背景色" desc="固定到窗口对应边，层级 1 和页脚同档；背景色只铺这一条。" />
+					<demo-section-head :title="t('p.safe-area.26')" :desc="t('p.safe-area.27')" />
 					<view class="demo-card">
-						<text class="demo-safe-body">打开后，一条 44 高的安全区贴住窗口底边；它没有内容和插槽，Web 上也不拦点击。</text>
+						<text class="demo-safe-body">{{ t('p.safe-area.15') }}</text>
 						<view class="demo-safe-actions">
 							<view class="demo-safe-actions__item">
 								<vx-button size="sm" :type="fixedVisible ? 'danger' : 'primary'" variant="soft"
-									:text="fixedVisible ? '收起固定条' : '显示固定条'" @click="toggleFixed" />
+									:text="fixedVisible ? t('p.safe-area.28') : t('p.safe-area.29')" @click="toggleFixed" />
 							</view>
-							<text class="demo-safe-actions__meta">当前：{{ fixedVisible ? '已固定 · 44px' : '未固定' }}</text>
+							<text class="demo-safe-actions__meta">{{ t('p.safe-area.current', { value: fixedVisible ? t('p.safe-area.30') : t('p.safe-area.31') }) }}</text>
 						</view>
 						<view class="demo-safe-preview">
-							<text class="demo-safe-preview__text">页面内容区域</text>
-							<text class="demo-safe-preview__meta">固定条不占文档流，页面底部要自己留出高度，否则最后一段内容会被盖住。</text>
+							<text class="demo-safe-preview__text">{{ t('p.safe-area.16') }}</text>
+							<text class="demo-safe-preview__meta">{{ t('p.safe-area.17') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint demo-safe-hint">固定时不上分割线、不做毛玻璃、不做渐变；顶部固定时同样只铺一条底色。</text>
+					<text class="demo-hint demo-safe-hint">{{ t('p.safe-area.18') }}</text>
 				</view>
 
 				<demo-page-nav current-key="safe-area" />
@@ -111,6 +111,9 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const isDark = demoIsDark
 
@@ -120,8 +123,8 @@
 
 	const prevPath: string = '/pages/demo/divider/divider'
 	const nextPath: string = '/pages/demo/avatar/avatar'
-	const prevName = '分割线'
-	const nextName = '头像'
+	const prevName = t('p.safe-area.32')
+	const nextName = t('p.safe-area.33')
 
 	// 底部系统插入值：App 有值、Web 为 0；页面就绪后再读，避免拿到未渲染的窗口信息。
 	// 顶部只标注变量名：Web 使用原生导航栏时，变量等于导航栏高度，和 safeAreaInsets 不是同一个值。
