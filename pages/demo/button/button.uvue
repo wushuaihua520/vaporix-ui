@@ -329,7 +329,7 @@
 						<view class="demo-field demo-field--last">
 							<vx-input :model-value="t('p.button.58')" disabled />
 						</view>
-						<text class="demo-hint">v-model 当前值：{{ keyword.length > 0 ? keyword : t('p.button.59') }}</text>
+						<text class="demo-hint">{{ t('p.button.currentValue', { value: keyword.length > 0 ? keyword : t('p.button.59') }) }}</text>
 					</view>
 				</view>
 

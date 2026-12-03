@@ -211,7 +211,7 @@
 									@close="onRemoveTag(item.id)" />
 							</view>
 						</view>
-						<text class="demo-hint">还剩 {{ removableTags.length }} 个。</text>
+						<text class="demo-hint">{{ t('p.tag.remaining', { n: removableTags.length }) }}</text>
 						<view class="demo-tag-reset">
 							<vx-button size="sm" type="default" :text="t('p.tag.41')" @click="resetRemovableTags" />
 						</view>

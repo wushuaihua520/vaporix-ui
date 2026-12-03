@@ -1,182 +1,182 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="输入框" />
+		<demo-topbar :title="t('p.input.06')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="input" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础用法" desc="三档尺寸，输入即更新 v-model。" />
+					<demo-section-head :title="t('p.input.07')" :desc="t('p.input.08')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="personName" placeholder="请输入姓名" clearable />
+							<vx-input v-model="personName" :placeholder="t('p.input.09')" clearable />
 						</view>
 						<view class="demo-field">
-							<vx-input size="lg" placeholder="大号输入框 · 48" />
+							<vx-input size="lg" :placeholder="t('p.input.10')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input size="sm" placeholder="小号输入框 · 32" />
+							<vx-input size="sm" :placeholder="t('p.input.11')" />
 						</view>
-						<text class="demo-hint">v-model 当前值：{{ personName.length > 0 ? personName : '未填写' }}</text>
+						<text class="demo-hint">{{ t('p.input.currentValue', { value: personName.length > 0 ? personName : t('p.input.62') }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标题与必填" desc="label 放标题，required 加星号，label-width 对齐。" />
+					<demo-section-head :title="t('p.input.12')" :desc="t('p.input.13')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="contactName" label="姓名" label-width="80px" placeholder="请输入姓名" />
+							<vx-input v-model="contactName" :label="t('p.input.14')" label-width="80px" :placeholder="t('p.input.09')" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="contactPhone" label="联系电话" label-width="80px" required type="number"
-								placeholder="请输入手机号" />
+							<vx-input v-model="contactPhone" :label="t('p.input.15')" label-width="80px" required type="number"
+								:placeholder="t('p.input.16')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="companyName" label="公司" label-width="80px" required clearable
-								placeholder="请输入公司名称" />
+							<vx-input v-model="companyName" :label="t('p.input.17')" label-width="80px" required clearable
+								:placeholder="t('p.input.18')" />
 						</view>
-						<text class="demo-hint">label-width 带单位。不传则按文字宽度。</text>
+						<text class="demo-hint">{{ t('p.input.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="清除与单位" desc="有值才出现清除。unit 只展示，不进值。" />
+					<demo-section-head :title="t('p.input.19')" :desc="t('p.input.20')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="searchKeyword" label="关键词" label-width="80px" clearable
-								placeholder="有值时出现清除" />
+							<vx-input v-model="searchKeyword" :label="t('p.input.21')" label-width="80px" clearable
+								:placeholder="t('p.input.22')" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="percentValue" label="百分比" label-width="80px" align="right" unit="%"
-								type="digit" placeholder="请输入百分比" />
+							<vx-input v-model="percentValue" :label="t('p.input.23')" label-width="80px" align="right" unit="%"
+								type="digit" :placeholder="t('p.input.24')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="amountValue" label="金额" label-width="80px" align="right" unit="元"
-								type="digit" placeholder="请输入金额" />
+							<vx-input v-model="amountValue" :label="t('p.input.25')" label-width="80px" align="right" :unit="t('p.input.26')"
+								type="digit" :placeholder="t('p.input.27')" />
 						</view>
-						<text class="demo-hint">百分比：{{ percentValue.length > 0 ? percentValue : '未填写' }} · 金额：{{ amountValue.length > 0 ? amountValue : '未填写' }}</text>
+						<text class="demo-hint">{{ t('p.input.percentAmount', { percent: percentValue.length > 0 ? percentValue : t('p.input.62'), amount: amountValue.length > 0 ? amountValue : t('p.input.62') }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形态与轮廓" desc="outline 描边盒，line 只留底边。" />
+					<demo-section-head :title="t('p.input.28')" :desc="t('p.input.29')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input placeholder="默认描边 · rounded" />
+							<vx-input :placeholder="t('p.input.30')" />
 						</view>
 						<view class="demo-field">
-							<vx-input placeholder="胶囊 · pill" shape="pill" />
+							<vx-input :placeholder="t('p.input.31')" shape="pill" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input placeholder="平角 · square" shape="square" />
+							<vx-input :placeholder="t('p.input.32')" shape="square" />
 						</view>
 					</view>
 					<view class="demo-card demo-card--flush demo-card--spaced">
-						<vx-input v-model="formName" variant="line" label="姓名" label-width="80px" placeholder="line 表单行" />
-						<vx-input v-model="formPhone" variant="line" label="联系电话" label-width="80px" required type="number"
-							placeholder="line 表单行" />
-						<vx-input model-value="不可编辑" variant="line" label="备注" label-width="80px" disabled />
+						<vx-input v-model="formName" variant="line" :label="t('p.input.14')" label-width="80px" :placeholder="t('p.input.33')" />
+						<vx-input v-model="formPhone" variant="line" :label="t('p.input.15')" label-width="80px" required type="number"
+							:placeholder="t('p.input.33')" />
+						<vx-input :model-value="t('p.input.34')" variant="line" :label="t('p.input.35')" label-width="80px" disabled />
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="前后缀" desc="prefix 放前面，suffix 放后面。" />
+					<demo-section-head :title="t('p.input.36')" :desc="t('p.input.37')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="prefixPhone" label="手机号" label-width="80px" type="number" clearable
-								placeholder="请输入手机号">
+							<vx-input v-model="prefixPhone" :label="t('p.input.38')" label-width="80px" type="number" clearable
+								:placeholder="t('p.input.16')">
 								<template #prefix>
 									<text class="demo-affix">+86</text>
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="verifyCode" label="验证码" label-width="80px" type="number" :maxlength="6"
-								placeholder="请输入验证码">
+							<vx-input v-model="verifyCode" :label="t('p.input.39')" label-width="80px" type="number" :maxlength="6"
+								:placeholder="t('p.input.40')">
 								<template #suffix>
-									<vx-button size="sm" type="primary" variant="soft" text="获取验证码"
+									<vx-button size="sm" type="primary" variant="soft" :text="t('p.input.41')"
 										:loading="sendingCode" @click="onSendCode" />
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="searchWord" shape="pill" clearable placeholder="搜索关键词">
+							<vx-input v-model="searchWord" shape="pill" clearable :placeholder="t('p.input.42')">
 								<template #suffix>
-									<vx-button size="sm" type="primary" variant="link" text="搜索" @click="onSearch" />
+									<vx-button size="sm" type="primary" variant="link" :text="t('p.input.43')" @click="onSearch" />
 								</template>
 							</vx-input>
 						</view>
-						<text class="demo-hint">插槽里的按钮尺寸不变。</text>
+						<text class="demo-hint">{{ t('p.input.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="只读与选择" desc="readonly 不弹键盘，点整行触发 click。" />
+					<demo-section-head :title="t('p.input.44')" :desc="t('p.input.45')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="regionValue" label="地区" label-width="80px" required readonly arrow
+							<vx-input v-model="regionValue" :label="t('p.input.46')" label-width="80px" required readonly arrow
 								@click="onPickRegion" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="dateValue" label="日期" label-width="80px" readonly arrow
-								placeholder="请选择日期" @click="onPickDate" />
+							<vx-input v-model="dateValue" :label="t('p.input.47')" label-width="80px" readonly arrow
+								:placeholder="t('p.input.48')" @click="onPickDate" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="levelValue" label="等级" label-width="80px" readonly arrow align="right" />
+							<vx-input v-model="levelValue" :label="t('p.input.49')" label-width="80px" readonly arrow align="right" />
 						</view>
-						<text class="demo-hint">这里只弹提示。选择器自己接。</text>
+						<text class="demo-hint">{{ t('p.input.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态" desc="聚焦、错误、禁用。错误只改描边。" />
+					<demo-section-head :title="t('p.input.50')" :desc="t('p.input.51')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="nicknameValue" label="昵称" label-width="80px" clearable
-								placeholder="点按查看聚焦态" />
+							<vx-input v-model="nicknameValue" :label="t('p.input.52')" label-width="80px" clearable
+								:placeholder="t('p.input.53')" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="emailValue" label="邮箱" label-width="80px" invalid clearable
-								placeholder="请输入邮箱" />
+							<vx-input v-model="emailValue" :label="t('p.input.54')" label-width="80px" invalid clearable
+								:placeholder="t('p.input.55')" />
 						</view>
 						<view class="demo-field">
-							<vx-input model-value="张三" label="姓名" label-width="80px" disabled />
+							<vx-input :model-value="t('p.input.56')" :label="t('p.input.14')" label-width="80px" disabled />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input model-value="13888889999" label="联系电话" label-width="80px" disabled />
+							<vx-input model-value="13888889999" :label="t('p.input.15')" label-width="80px" disabled />
 						</view>
-						<text class="demo-hint">禁用只改颜色，不改尺寸。</text>
+						<text class="demo-hint">{{ t('p.input.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="登录表单" desc="和按钮一起做成表单。" />
+					<demo-section-head :title="t('p.input.57')" :desc="t('p.input.58')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="loginPhone" label="手机号" label-width="80px" type="number" :maxlength="11"
-								clearable placeholder="请输入手机号">
+							<vx-input v-model="loginPhone" :label="t('p.input.38')" label-width="80px" type="number" :maxlength="11"
+								clearable :placeholder="t('p.input.16')">
 								<template #prefix>
 									<text class="demo-affix">+86</text>
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="loginCode" label="验证码" label-width="80px" type="number" :maxlength="6"
-								placeholder="请输入验证码">
+							<vx-input v-model="loginCode" :label="t('p.input.39')" label-width="80px" type="number" :maxlength="6"
+								:placeholder="t('p.input.40')">
 								<template #suffix>
-									<vx-button size="sm" type="primary" variant="soft" text="获取验证码"
+									<vx-button size="sm" type="primary" variant="soft" :text="t('p.input.41')"
 										:loading="sendingCode" :disabled="loginPhone.length === 0" @click="onSendCode" />
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="loginPassword" label="密码" label-width="80px" password clearable
-								placeholder="请输入密码" />
+							<vx-input v-model="loginPassword" :label="t('p.input.59')" label-width="80px" password clearable
+								:placeholder="t('p.input.60')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-button block type="primary" text="登录" :loading="signingIn" @click="onSignIn" />
+							<vx-button block type="primary" :text="t('p.input.61')" :loading="signingIn" @click="onSignIn" />
 						</view>
-						<text class="demo-hint">演示，不发请求。</text>
+						<text class="demo-hint">{{ t('p.input.05') }}</text>
 					</view>
 				</view>
 
@@ -192,6 +192,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type ToastSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -208,6 +209,8 @@
 		bgOpacity?: number
 		color?: string
 	}
+
+	const { t } = useI18n()
 
 	const toastText = ref('')
 
@@ -237,7 +240,7 @@
 
 	const companyName = ref('')
 
-	const searchKeyword = ref('元汽UI')
+	const searchKeyword = ref(t('p.input.63'))
 
 	const percentValue = ref('')
 
@@ -253,11 +256,11 @@
 
 	const searchWord = ref('')
 
-	const regionValue = ref('上海市浦东新区')
+	const regionValue = ref(t('p.input.64'))
 
 	const dateValue = ref('')
 
-	const levelValue = ref('黄金会员')
+	const levelValue = ref(t('p.input.65'))
 
 	const nicknameValue = ref('')
 
@@ -278,7 +281,7 @@
 		sendingCode.value = true
 		setTimeout(() => {
 			sendingCode.value = false
-			uni.showToast({ title: '演示：验证码已发送', icon: 'none' })
+			uni.showToast({ title: t('p.input.66'), icon: 'none' })
 		}, 1000)
 	}
 
@@ -287,20 +290,20 @@
 		signingIn.value = true
 		setTimeout(() => {
 			signingIn.value = false
-			uni.showToast({ title: '演示：登录成功', icon: 'none' })
+			uni.showToast({ title: t('p.input.67'), icon: 'none' })
 		}, 1200)
 	}
 
 	const onPickRegion = () => {
-		uni.showToast({ title: '演示：打开地区选择', icon: 'none' })
+		uni.showToast({ title: t('p.input.68'), icon: 'none' })
 	}
 
 	const onPickDate = () => {
-		uni.showToast({ title: '演示：打开日期选择', icon: 'none' })
+		uni.showToast({ title: t('p.input.69'), icon: 'none' })
 	}
 
 	const onSearch = () => {
-		uni.showToast({ title: '演示：开始搜索', icon: 'none' })
+		uni.showToast({ title: t('p.input.70'), icon: 'none' })
 	}
 
 	// 先改状态再调 open()：同一条提示连点也重新计时，不用先关再开。

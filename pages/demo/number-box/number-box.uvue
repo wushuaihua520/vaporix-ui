@@ -1,23 +1,23 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="数字框" />
+		<demo-topbar :title="t('p.number-box.22')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="number-box" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基本用法" desc="v-model 绑定数值，中间可以直接输入。" />
+					<demo-section-head :title="t('p.number-box.01')" :desc="t('p.number-box.23')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
-							<text class="demo-number-box-label">基本用法</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.01') }}</text>
 							<vx-number-box v-model="numberBoxBasic" @change="onNumberBoxChange" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">当前值：{{ numberBoxBasic }} · change 最近一次：{{ numberBoxLastChange }}</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.numberBox.current', { value: numberBoxBasic, change: numberBoxLastChange }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="设置最小值和最大值" desc="到边界后对应按钮转灰，另一个方向仍然可用。" />
+					<demo-section-head :title="t('p.number-box.24')" :desc="t('p.number-box.25')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
 							<text class="demo-number-box-label">1–10</text>
@@ -27,28 +27,28 @@
 							<text class="demo-number-box-label">0–100 · soft</text>
 							<vx-number-box v-model="numberBoxWideRange" :min="0" :max="100" variant="soft" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">当前：{{ numberBoxRange }} / {{ numberBoxWideRange }}。输入越界值，失焦后夹回区间。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.numberBox.range', { a: numberBoxRange, b: numberBoxWideRange }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="设置步长" desc="step 只决定加减量，小数按参与运算的精度收口。" />
+					<demo-section-head :title="t('p.number-box.26')" :desc="t('p.number-box.27')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
-							<text class="demo-number-box-label">步长 0.1</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.02') }}</text>
 							<vx-number-box v-model="numberBoxStepSmall" :min="0" :max="10" :step="0.1" />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">步长 10 · soft</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.03') }}</text>
 							<vx-number-box v-model="numberBoxStepLarge" :min="0" :max="100" :step="10"
 								variant="soft" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">当前：{{ numberBoxStepSmall }} / {{ numberBoxStepLarge }}。0.1 连加不会出现浮点尾巴。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.numberBox.step', { a: numberBoxStepSmall, b: numberBoxStepLarge }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="设置大小" desc="三档高度 32 / 40 / 48，数值区宽度和图标同步。" />
+					<demo-section-head :title="t('p.number-box.28')" :desc="t('p.number-box.29')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
 							<text class="demo-number-box-label">sm · 32</text>
@@ -62,87 +62,87 @@
 							<text class="demo-number-box-label">lg · 48</text>
 							<vx-number-box v-model="numberBoxSizeLg" size="lg" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">sm 用于密集行，独立表单优先 lg；按钮宽度等于控件高度。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.number-box.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="调整样式" desc="outline 给表单，soft 给列表行；shape 控制整组轮廓。" />
+					<demo-section-head :title="t('p.number-box.30')" :desc="t('p.number-box.31')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
-							<text class="demo-number-box-label">描边 · rounded</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.05') }}</text>
 							<vx-number-box v-model="numberBoxOutline" />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">浅底 · rounded</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.06') }}</text>
 							<vx-number-box v-model="numberBoxSoft" variant="soft" />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">描边 · pill</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.07') }}</text>
 							<vx-number-box v-model="numberBoxPill" shape="pill" />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">浅底 · square</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.08') }}</text>
 							<vx-number-box v-model="numberBoxSquare" variant="soft" shape="square" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">形态不改变结构、尺寸和按钮位置；同一屏圆角不超过两档。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.number-box.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态" desc="invalid 只改描边；disabled 同时停下输入和加减。" />
+					<demo-section-head :title="t('p.number-box.32')" :desc="t('p.number-box.33')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
-							<text class="demo-number-box-label">校验失败</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.10') }}</text>
 							<vx-number-box v-model="numberBoxInvalid" invalid />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">禁用 · soft</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.11') }}</text>
 							<vx-number-box v-model="numberBoxDisabled" disabled variant="soft" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">禁用不抛 change，也不响应输入和按钮；错误说明放在组件外。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.number-box.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="调整颜色" desc="bgColor / color / iconColor 分别覆盖底色、数值和图标。" />
+					<demo-section-head :title="t('p.number-box.34')" :desc="t('p.number-box.35')" />
 					<view class="demo-card">
 						<view class="demo-number-box-row">
-							<text class="demo-number-box-label">暖色底</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.13') }}</text>
 							<vx-number-box v-model="numberBoxWarm" variant="soft" bg-color="#fff5e5" color="#8a4b00"
 								icon-color="#8a4b00" />
 						</view>
 						<view class="demo-number-box-row demo-number-box-row--spaced">
-							<text class="demo-number-box-label">品牌蓝</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.14') }}</text>
 							<vx-number-box v-model="numberBoxCool" variant="soft" bg-color="#eef3ff" color="#245cc2"
 								icon-color="#245cc2" />
 						</view>
-						<text class="demo-hint demo-number-box-hint">自定义颜色是字面值，不跟随主题；禁用时都不生效，对比度由业务保证。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.number-box.15') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合与取值" desc="放进购物车行，组件只把数值交给业务计算。" />
+					<demo-section-head :title="t('p.number-box.36')" :desc="t('p.number-box.37')" />
 					<view class="demo-card">
 						<view class="demo-number-box-product">
 							<view class="demo-number-box-product__copy">
-								<text class="demo-number-box-label">Vaporix 帆布包</text>
-								<text class="demo-number-box-meta">¥129 / 件 · 最多 9 件</text>
+								<text class="demo-number-box-label">{{ t('p.number-box.16') }}</text>
+								<text class="demo-number-box-meta">{{ t('p.number-box.17') }}</text>
 							</view>
 							<vx-number-box v-model="numberBoxCartBag" variant="soft" :min="1" :max="9" />
 						</view>
 						<view class="demo-number-box-product demo-number-box-product--spaced">
 							<view class="demo-number-box-product__copy">
-								<text class="demo-number-box-label">元汽UI 贴纸</text>
-								<text class="demo-number-box-meta">¥29 / 件 · 最多 20 件</text>
+								<text class="demo-number-box-label">{{ t('p.number-box.18') }}</text>
+								<text class="demo-number-box-meta">{{ t('p.number-box.19') }}</text>
 							</view>
 							<vx-number-box v-model="numberBoxCartSticker" variant="soft" :min="1" :max="20" />
 						</view>
 						<view class="demo-number-box-total">
-							<text class="demo-number-box-label">合计</text>
+							<text class="demo-number-box-label">{{ t('p.number-box.20') }}</text>
 							<text class="demo-number-box-total__value">¥{{ numberBoxCartTotal }}</text>
 						</view>
-						<text class="demo-hint demo-number-box-hint">数字框的点击停在自己身上；金额、库存和提交入口都放在业务里。</text>
+						<text class="demo-hint demo-number-box-hint">{{ t('p.number-box.21') }}</text>
 					</view>
 				</view>
 
@@ -156,8 +156,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 数字框演示：每组独立一份值，改一档不牵动另一档。
+	const { t } = useI18n()
+
 	const numberBoxBasic = ref(1)
 
 	const numberBoxLastChange = ref(1)
