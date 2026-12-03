@@ -1,61 +1,61 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="开关选择器" />
+		<demo-topbar :title="t('p.switch.13')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="switch" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="没有文案时是一只独立开关；带文案时点文案也切换。" />
+					<demo-section-head :title="t('p.switch.14')" :desc="t('p.switch.15')" />
 					<view class="demo-sw-stage">
-						<vx-switch v-model="notify" label="接收推送" @change="onNotifyChange" />
+						<vx-switch v-model="notify" :label="t('p.switch.16')" @change="onNotifyChange" />
 						<view class="demo-sw-row">
 							<vx-switch v-model="silent" />
-							<text class="demo-sw-row__text">没有文案，只有开关</text>
+							<text class="demo-sw-row__text">{{ t('p.switch.01') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint">推送：{{ notify ? '已打开' : '已关闭' }}。v-model 在点按当下写回，不等保存。</text>
+					<text class="demo-hint">{{ t('p.switch.current', { value: notify ? t('p.switch.50') : t('p.switch.51') }) }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="整行与分割线" desc="layout=&quot;list&quot; 一行一项并让整行可点；divider 画行底 1px。" />
+					<demo-section-head :title="t('p.switch.17')" :desc="t('p.switch.18')" />
 					<view class="demo-sw-stage">
-						<vx-switch v-model="notify" layout="list" label="接收推送" description="订单和物流提醒" divider />
-						<vx-switch v-model="silent" layout="list" label="夜间免打扰" description="22:00 到 08:00" divider />
-						<vx-switch v-model="sound" layout="list" label="提示音" description="消息到达时播放" />
+						<vx-switch v-model="notify" layout="list" :label="t('p.switch.16')" :description="t('p.switch.19')" divider />
+						<vx-switch v-model="silent" layout="list" :label="t('p.switch.20')" :description="t('p.switch.21')" divider />
+						<vx-switch v-model="sound" layout="list" :label="t('p.switch.22')" :description="t('p.switch.23')" />
 					</view>
-					<text class="demo-hint">同一张卡片的最后一行不要开 divider；整行热区包含文案、说明和轨道。</text>
+					<text class="demo-hint">{{ t('p.switch.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="轨道位置" desc="placement=&quot;end&quot; 默认推到行尾，start 放在文案前。" />
+					<demo-section-head :title="t('p.switch.24')" :desc="t('p.switch.25')" />
 					<view class="demo-sw-stage">
-						<text class="demo-sw-label">placement="end" · 默认</text>
-						<vx-switch v-model="notify" layout="list" label="接收推送" />
+						<text class="demo-sw-label">{{ t('p.switch.03') }}</text>
+						<vx-switch v-model="notify" layout="list" :label="t('p.switch.16')" />
 					</view>
 					<view class="demo-sw-stage demo-sw-stage--next">
 						<text class="demo-sw-label">placement="start"</text>
-						<vx-switch v-model="notify" layout="list" label="接收推送" placement="start" />
+						<vx-switch v-model="notify" layout="list" :label="t('p.switch.16')" placement="start" />
 					</view>
-					<text class="demo-hint">inline 排布下轨道跟在文案后面；list 排布下放在 start 会让轨道贴左、文案跟着走。</text>
+					<text class="demo-hint">{{ t('p.switch.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="三档 32 / 40 / 48，轨道、滑块和文案一起变。" />
+					<demo-section-head :title="t('p.switch.26')" :desc="t('p.switch.27')" />
 					<view class="demo-sw-stage">
 						<vx-switch v-model="notify" size="sm" label="sm" />
 						<view class="demo-sw-gap">
-							<vx-switch v-model="notify" size="md" label="md · 默认" />
+							<vx-switch v-model="notify" size="md" :label="t('p.switch.28')" />
 						</view>
 						<view class="demo-sw-gap">
 							<vx-switch v-model="notify" size="lg" label="lg" />
 						</view>
 					</view>
-					<text class="demo-hint">同一组开关只用一档尺寸；热区高度跟着档位走，都不低于 44。</text>
+					<text class="demo-hint">{{ t('p.switch.05') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型" desc="type 改打开时的轨道和滑块：warning 轨道取 warning-pressed、滑块取 on-warning 深色。" />
+					<demo-section-head :title="t('p.switch.29')" :desc="t('p.switch.30')" />
 					<view class="demo-sw-stage">
 						<vx-switch :model-value="true" type="primary" label="primary" />
 						<view class="demo-sw-gap">
@@ -71,70 +71,70 @@
 							<vx-switch :model-value="true" type="danger" label="danger" />
 						</view>
 					</view>
-					<text class="demo-hint">语义色表达状态，不用于装饰；关闭态统一用 default-soft 轨道。</text>
+					<text class="demo-hint">{{ t('p.switch.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态" desc="loading 拦下点击并保持状态；disabled 整只转灰。" />
+					<demo-section-head :title="t('p.switch.31')" :desc="t('p.switch.32')" />
 					<view class="demo-sw-stage">
-						<vx-switch v-model="saving" label="保存中" loading />
+						<vx-switch v-model="saving" :label="t('p.switch.33')" loading />
 						<view class="demo-sw-gap">
-							<vx-switch v-model="saved" label="已保存" loading />
+							<vx-switch v-model="saved" :label="t('p.switch.34')" loading />
 						</view>
 						<view class="demo-sw-gap">
-							<vx-switch v-model="locked" label="系统托管，不可改" disabled />
+							<vx-switch v-model="locked" :label="t('p.switch.35')" disabled />
 						</view>
 						<view class="demo-sw-gap">
-							<vx-switch v-model="lockedAuto" label="自动续费" description="关闭前需先取消订阅" disabled />
+							<vx-switch v-model="lockedAuto" :label="t('p.switch.36')" :description="t('p.switch.37')" disabled />
 						</view>
 					</view>
 					<view class="demo-sw-gap">
-						<vx-button size="sm" text="切换保存中 / 已保存" @click="toggleSaving" />
+						<vx-button size="sm" :text="t('p.switch.38')" @click="toggleSaving" />
 					</view>
-					<text class="demo-hint">loading 时轨道保持当前状态、滑块里转半圈缺口圆环；disabled 同时停用点击和加载圈。</text>
+					<text class="demo-hint">{{ t('p.switch.07') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色与组合" desc="四个颜色各改一处；下面是一张通知设置卡。" />
+					<demo-section-head :title="t('p.switch.39')" :desc="t('p.switch.40')" />
 					<view class="demo-sw-stage">
-						<vx-switch v-model="brand" label="color · 打开轨道" color="#8a2b33" />
+						<vx-switch v-model="brand" :label="t('p.switch.41')" color="#8a2b33" />
 						<view class="demo-sw-gap">
-							<vx-switch v-model="brand2" label="trackColor · 关闭轨道" track-color="#2f6f4f" />
+							<vx-switch v-model="brand2" :label="t('p.switch.42')" track-color="#2f6f4f" />
 						</view>
 						<view class="demo-sw-gap">
-							<vx-switch v-model="brand3" label="thumbColor · 滑块" thumb-color="#7a5b13" />
+							<vx-switch v-model="brand3" :label="t('p.switch.43')" thumb-color="#7a5b13" />
 						</view>
 						<view class="demo-sw-gap">
-							<vx-switch v-model="brand4" label="borderColor · 关闭描边" border-color="#2f6f4f" />
+							<vx-switch v-model="brand4" :label="t('p.switch.44')" border-color="#2f6f4f" />
 						</view>
 					</view>
 					<view class="demo-sw-stage demo-sw-stage--next">
 						<view class="demo-sw-card">
-							<text class="demo-sw-card__title">通知</text>
-							<vx-switch v-model="notify" layout="list" label="接收推送" description="订单、物流和活动" divider />
-							<vx-switch v-model="silent" layout="list" label="夜间免打扰" description="22:00 到 08:00" divider />
-							<vx-switch v-model="sound" layout="list" label="提示音" />
+							<text class="demo-sw-card__title">{{ t('p.switch.08') }}</text>
+							<vx-switch v-model="notify" layout="list" :label="t('p.switch.16')" :description="t('p.switch.45')" divider />
+							<vx-switch v-model="silent" layout="list" :label="t('p.switch.20')" :description="t('p.switch.21')" divider />
+							<vx-switch v-model="sound" layout="list" :label="t('p.switch.22')" />
 						</view>
 					</view>
-					<text class="demo-hint">自定义色都是字面值、不跟随主题；打开轨道的自定义色会同时改加载圈，关闭轨道的不会。</text>
+					<text class="demo-hint">{{ t('p.switch.09') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="轨道文字" desc="on-text / off-text 写在轨道另一半，随状态换边换字；on / off 插槽可以放图标。" />
+					<demo-section-head :title="t('p.switch.46')" :desc="t('p.switch.47')" />
 					<view class="demo-sw-stage">
-						<vx-switch v-model="notify" on-text="开" off-text="关" />
+						<vx-switch v-model="notify" :on-text="t('p.switch.48')" :off-text="t('p.switch.49')" />
 						<view class="demo-sw-row">
 							<vx-switch v-model="silent" on-text="On" off-text="Off" />
-							<text class="demo-sw-row__text">英文也行，建议 2~3 个字母</text>
+							<text class="demo-sw-row__text">{{ t('p.switch.10') }}</text>
 						</view>
 					</view>
 					<view class="demo-sw-stage demo-sw-stage--next">
-						<vx-switch v-model="sound" size="sm" on-text="开" off-text="关" />
+						<vx-switch v-model="sound" size="sm" :on-text="t('p.switch.48')" :off-text="t('p.switch.49')" />
 						<view class="demo-sw-gap">
-							<vx-switch v-model="sound" size="lg" on-text="开" off-text="关" />
+							<vx-switch v-model="sound" size="lg" :on-text="t('p.switch.48')" :off-text="t('p.switch.49')" />
 						</view>
 						<view class="demo-sw-gap">
-							<vx-switch :model-value="true" type="success" on-text="开" off-text="关" />
+							<vx-switch :model-value="true" type="success" :on-text="t('p.switch.48')" :off-text="t('p.switch.49')" />
 						</view>
 					</view>
 					<view class="demo-sw-stage demo-sw-stage--next">
@@ -143,13 +143,13 @@
 								<template #on><vx-icon name="check" size="sm" color="var(--vx-color-on-primary)" /></template>
 								<template #off><vx-icon name="close" size="sm" color="var(--vx-color-text-secondary)" /></template>
 							</vx-switch>
-							<text class="demo-sw-row__text">on / off 插槽放图标，颜色自己带</text>
+							<text class="demo-sw-row__text">{{ t('p.switch.11') }}</text>
 						</view>
 					</view>
 					<view class="demo-sw-stage demo-sw-stage--next">
-						<vx-switch v-model="notify" layout="list" label="接收推送" description="订单和物流提醒" on-text="开" off-text="关" divider />
+						<vx-switch v-model="notify" layout="list" :label="t('p.switch.16')" :description="t('p.switch.19')" :on-text="t('p.switch.48')" :off-text="t('p.switch.49')" divider />
 					</view>
-					<text class="demo-hint">文字画在轨道的另一半空白区，建议 1 个汉字或 2~3 个英文字母，过长会被裁掉；颜色跟轨道走，禁用一起转灰。</text>
+					<text class="demo-hint">{{ t('p.switch.12') }}</text>
 				</view>
 
 				<demo-page-nav current-key="switch" />
@@ -162,8 +162,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 开关演示：v-model 是布尔值；loading 由父级控制，用来模拟请求进行中。
+	const { t } = useI18n()
+
 	const isDark = demoIsDark
 
 	const pageClass = computed((): string => {

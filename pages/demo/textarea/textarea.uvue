@@ -1,124 +1,124 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="多行输入框" />
+		<demo-topbar :title="t('p.textarea.08')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="textarea" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础与计数" desc="默认三行。标题跟首行对齐。" />
+					<demo-section-head :title="t('p.textarea.09')" :desc="t('p.textarea.10')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="introValue" label="简介" label-width="72px" required counter
-								:maxlength="140" placeholder="请输入简介" />
+							<vx-textarea v-model="introValue" :label="t('p.textarea.11')" label-width="72px" required counter
+								:maxlength="140" :placeholder="t('p.textarea.12')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-textarea v-model="noteValue" label="备注" label-width="72px"
-								placeholder="选填，补充说明" />
+							<vx-textarea v-model="noteValue" :label="t('p.textarea.13')" label-width="72px"
+								:placeholder="t('p.textarea.14')" />
 						</view>
-						<text class="demo-hint">已输入 {{ introValue.length }} 字</text>
+						<text class="demo-hint">{{ t('p.textarea.counter', { n: introValue.length }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="三档只改字号、内边距、圆角和高度。" />
+					<demo-section-head :title="t('p.textarea.15')" :desc="t('p.textarea.16')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="sizeSmIntroValue" size="sm" placeholder="小号 · 14px" />
+							<vx-textarea v-model="sizeSmIntroValue" size="sm" :placeholder="t('p.textarea.17')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea v-model="sizeMdIntroValue" placeholder="常规 · 16px" />
+							<vx-textarea v-model="sizeMdIntroValue" :placeholder="t('p.textarea.18')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-textarea v-model="sizeLgIntroValue" size="lg" placeholder="大号 · 18px" />
+							<vx-textarea v-model="sizeLgIntroValue" size="lg" :placeholder="t('p.textarea.19')" />
 						</view>
-						<text class="demo-hint">内容区 60 / 66 / 72，加上内边距是 76 / 90 / 104。</text>
+						<text class="demo-hint">{{ t('p.textarea.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="高度" desc="height 固定高度，auto-height 随内容增高。" />
+					<demo-section-head :title="t('p.textarea.20')" :desc="t('p.textarea.21')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="shortIntroValue" height="64px" placeholder="内容区高度 64px" />
+							<vx-textarea v-model="shortIntroValue" height="64px" :placeholder="t('p.textarea.22')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea v-model="tallIntroValue" height="132px" placeholder="内容区高度 132px" />
+							<vx-textarea v-model="tallIntroValue" height="132px" :placeholder="t('p.textarea.23')" />
 						</view>
 						<view class="demo-field demo-field--last">
 							<vx-textarea v-model="autoIntroValue" auto-height min-height="66px"
-								placeholder="随内容增高，至少三行" />
+								:placeholder="t('p.textarea.24')" />
 						</view>
-						<text class="demo-hint">要稳住布局用 height，跟着内容用 auto-height。</text>
+						<text class="demo-hint">{{ t('p.textarea.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形态与轮廓" desc="outline 描边，plain 无边框，line 只留底边。" />
+					<demo-section-head :title="t('p.textarea.25')" :desc="t('p.textarea.26')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="outlineIntroValue" placeholder="默认描边 · outline" />
+							<vx-textarea v-model="outlineIntroValue" :placeholder="t('p.textarea.27')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea v-model="plainIntroValue" variant="plain" placeholder="无边框 · plain" />
+							<vx-textarea v-model="plainIntroValue" variant="plain" :placeholder="t('p.textarea.28')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea v-model="lineIntroValue" variant="line" placeholder="底部分割线 · line" />
+							<vx-textarea v-model="lineIntroValue" variant="line" :placeholder="t('p.textarea.29')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea v-model="squareIntroValue" shape="square" placeholder="平角 · square" />
+							<vx-textarea v-model="squareIntroValue" shape="square" :placeholder="t('p.textarea.30')" />
 						</view>
 						<view class="demo-field demo-field--last">
 							<vx-textarea v-model="borderIntroValue" border-color="var(--vx-color-warning)"
-								placeholder="自定义描边颜色 · warning" />
+								:placeholder="t('p.textarea.31')" />
 						</view>
-						<text class="demo-hint">border-color 只改默认态。</text>
+						<text class="demo-hint">{{ t('p.textarea.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="字数与扩展" desc="extra 在计数左边。" />
+					<demo-section-head :title="t('p.textarea.32')" :desc="t('p.textarea.33')" />
 					<view class="demo-card">
 						<view class="demo-field demo-field--last">
-							<vx-textarea v-model="counterIntroValue" counter :maxlength="140" placeholder="请输入简介">
+							<vx-textarea v-model="counterIntroValue" counter :maxlength="140" :placeholder="t('p.textarea.12')">
 								<template #extra>
-									<text class="demo-hint">最多 140 字</text>
+									<text class="demo-hint">{{ t('p.textarea.04') }}</text>
 								</template>
 							</vx-textarea>
 						</view>
-						<text class="demo-hint">到上限后计数变红，输入也被 maxlength 拦住。</text>
+						<text class="demo-hint">{{ t('p.textarea.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态" desc="invalid 只改描边。disabled 不能输入。" />
+					<demo-section-head :title="t('p.textarea.34')" :desc="t('p.textarea.35')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="invalidIntroValue" invalid placeholder="校验失败状态" />
+							<vx-textarea v-model="invalidIntroValue" invalid :placeholder="t('p.textarea.36')" />
 						</view>
 						<view class="demo-field">
-							<vx-textarea model-value="这是一段已锁定、不可编辑的简介。" label="简介" label-width="72px"
+							<vx-textarea :model-value="t('p.textarea.37')" :label="t('p.textarea.11')" label-width="72px"
 								disabled />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-textarea model-value="plain 禁用态" variant="plain" disabled />
+							<vx-textarea :model-value="t('p.textarea.38')" variant="plain" disabled />
 						</view>
-						<text class="demo-hint">后面的盖住前面的：聚焦、错误、禁用。</text>
+						<text class="demo-hint">{{ t('p.textarea.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="反馈表单" desc="标题、计数和按钮放在一起。" />
+					<demo-section-head :title="t('p.textarea.39')" :desc="t('p.textarea.40')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-textarea v-model="feedbackValue" label="反馈内容" label-width="80px" required counter
-								:maxlength="200" min-height="88px" placeholder="请描述你遇到的问题，便于我们定位" />
+							<vx-textarea v-model="feedbackValue" :label="t('p.textarea.41')" label-width="80px" required counter
+								:maxlength="200" min-height="88px" :placeholder="t('p.textarea.42')" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-button block type="primary" text="提交反馈" :loading="submittingFeedback"
+							<vx-button block type="primary" :text="t('p.textarea.43')" :loading="submittingFeedback"
 								@click="onFeedbackSubmit" />
 						</view>
-						<text class="demo-hint">演示，不发请求。</text>
+						<text class="demo-hint">{{ t('p.textarea.07') }}</text>
 					</view>
 				</view>
 
@@ -132,6 +132,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type ToastSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -148,6 +149,8 @@
 		bgOpacity?: number
 		color?: string
 	}
+
+	const { t } = useI18n()
 
 	const toastText = ref('')
 
@@ -208,7 +211,7 @@
 		submittingFeedback.value = true
 		setTimeout(() => {
 			submittingFeedback.value = false
-			uni.showToast({ title: '演示：反馈已提交', icon: 'none' })
+			uni.showToast({ title: t('p.textarea.44'), icon: 'none' })
 		}, 1200)
 	}
 
