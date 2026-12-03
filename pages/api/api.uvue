@@ -23,31 +23,31 @@
 
 					<text class="demo-hero__eyebrow demo-api__eyebrow">VAPORIX UI · JS API</text>
 					<view class="demo-hero__title-wrap">
-						<text class="demo-hero__title">不用组件</text>
-						<text class="demo-hero__title demo-hero__title--accent">也能用的接口</text>
+						<text class="demo-hero__title">{{ t('api.heroTitleA') }}</text>
+						<text class="demo-hero__title demo-hero__title--accent">{{ t('api.heroTitleB') }}</text>
 					</view>
-					<text class="demo-hero__lead">主题、图标表、日期时间、日历、农历和手势常量都在 libs 里，业务页面可以直接 import。</text>
+					<text class="demo-hero__lead">{{ t('api.heroLead') }}</text>
 
 					<view class="demo-hero__stats">
 						<view class="demo-stat demo-stat--first">
 							<text class="demo-stat__value">{{ moduleCount }}</text>
-							<text class="demo-stat__label">模块</text>
+							<text class="demo-stat__label">{{ t('api.statModules') }}</text>
 						</view>
 						<view class="demo-stat">
 							<text class="demo-stat__value">{{ apiCount }}</text>
-							<text class="demo-stat__label">重点接口</text>
+							<text class="demo-stat__label">{{ t('api.statExports') }}</text>
 						</view>
 						<view class="demo-stat">
 							<text class="demo-stat__value">0</text>
-							<text class="demo-stat__label">页面依赖</text>
+							<text class="demo-stat__label">{{ t('api.statPages') }}</text>
 						</view>
 					</view>
 				</view>
 
-				<view v-for="group in groups" :key="group.title" class="demo-catalog-group">
+				<view v-for="(group, groupIndex) in groups" :key="group.title" class="demo-catalog-group">
 					<view class="demo-catalog-group__head">
-						<text class="demo-catalog-group__title">{{ group.title }}</text>
-						<text class="demo-catalog-group__count">{{ group.items.length }} 个模块</text>
+						<text class="demo-catalog-group__title">{{ apiGroupTitle(t, groupIndex) }}</text>
+						<text class="demo-catalog-group__count">{{ t('api.groupCount', { n: group.items.length }) }}</text>
 					</view>
 					<view class="demo-catalog-grid">
 						<view v-for="(item, index) in group.items" :key="item.key" :class="cellClass(index)">
@@ -59,12 +59,12 @@
 									</view>
 									<vx-icon name="chevron-right" size="sm" />
 								</view>
-								<text class="demo-catalog-card__name">{{ item.name }}</text>
+								<text class="demo-catalog-card__name">{{ apiModuleName(t, item) }}</text>
 								<text class="demo-catalog-card__en">{{ item.path }}</text>
-								<text class="demo-catalog-card__desc">{{ item.summary }}</text>
+								<text class="demo-catalog-card__desc">{{ apiModuleSummary(t, item) }}</text>
 								<view class="demo-api-card__foot">
 									<vx-tag size="sm" variant="soft" type="default"
-										:text="item.exports.length + ' 个重点接口'" />
+										:text="t('api.exportCount', { n: item.exports.length })" />
 								</view>
 							</view>
 						</view>
@@ -77,8 +77,8 @@
 							<text class="demo-section__num-text">01</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">快速上手</text>
-							<text class="demo-section__desc">libs 不依赖页面，直接 import 就能用。</text>
+							<text class="demo-section__title">{{ t('api.sectionQuick') }}</text>
+							<text class="demo-section__desc">{{ t('api.sectionQuickDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -86,7 +86,7 @@
 							<text v-for="(line, index) in quickStartCode" :key="index" :class="line.cls">{{ line.text }}</text>
 						</view>
 						<view class="demo-api-note">
-							<text class="demo-hint">每个模块的详情页都有可运行的示例；常量类接口只做说明，不产生副作用。</text>
+							<text class="demo-hint">{{ t('api.quickHint') }}</text>
 						</view>
 					</view>
 				</view>
@@ -109,6 +109,7 @@
 
 <script setup>
 	import { DEMO_API_GROUPS, DEMO_API_MODULES } from '@/pages/api/shared/modules'
+	import { apiGroupTitle, apiModuleName, apiModuleSummary } from '@/pages/demo/shared/i18n-text'
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle } from '@/pages/demo/shared/style'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'

@@ -1,4 +1,5 @@
 import type { DemoComponent } from './catalog'
+import type { DemoApiModule } from '@/pages/api/shared/modules'
 
 /**
  * 目录文案的取法：组件名/描述/分类都以 key 进词条表（catalog.<key>.name 等），
@@ -33,4 +34,23 @@ export function catalogCategory(t: DemoTranslate, category: string): string {
 	if (key == null) return category
 	const value = t(key)
 	return value === key ? category : value
+}
+
+export function apiModuleName(t: DemoTranslate, item: DemoApiModule): string {
+	const key = 'api.' + item.key + '.name'
+	const value = t(key)
+	return value === key ? item.name : value
+}
+
+export function apiModuleSummary(t: DemoTranslate, item: DemoApiModule): string {
+	const key = 'api.' + item.key + '.summary'
+	const value = t(key)
+	return value === key ? item.summary : value
+}
+
+/** 接口分组按顺序编号，分组数组本身没有 key。 */
+export function apiGroupTitle(t: DemoTranslate, index: number): string {
+	const key = 'api.group' + index
+	const value = t(key)
+	return value === key ? '' : value
 }
