@@ -2706,8 +2706,6 @@ export const zhHantMessages: Record<string, string> = {
 	'p.image-group.50': '廚房',
 	'p.image-group.51': '橫幅',
 	'p.image-group.52': '還沒有點選',
-	'p.image-group.53': '第 ',
-	'p.image-group.54': ' 張',
 
 	// ---------- 演示页：image-group ----------
 	'p.image-group.01': '單張',

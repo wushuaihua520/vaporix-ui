@@ -2709,8 +2709,6 @@ export const zhHansMessages: Record<string, string> = {
 	'p.image-group.50': '厨房',
 	'p.image-group.51': '横幅',
 	'p.image-group.52': '还没有点击',
-	'p.image-group.53': '第 ',
-	'p.image-group.54': ' 张',
 
 	// ---------- 演示页：image-group ----------
 	'p.image-group.01': '单张',
