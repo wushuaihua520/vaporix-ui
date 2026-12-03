@@ -1,44 +1,44 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="弹出层" />
+		<demo-topbar :title="t('p.popup.30')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="popup" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="四向与居中" desc="top / bottom / left / right / center，五个方向各开一次。" />
+					<demo-section-head :title="t('p.popup.31')" :desc="t('p.popup.32')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="顶部弹出" @click="onPlace('top')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.33')" @click="onPlace('top')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="底部弹出" @click="onPlace('bottom')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.34')" @click="onPlace('bottom')" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="左侧弹出" @click="onPlace('left')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.35')" @click="onPlace('left')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="右侧弹出" @click="onPlace('right')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.36')" @click="onPlace('right')" />
 							</view>
 						</view>
-						<vx-button block size="sm" type="default" text="居中弹出" @click="onPlace('center')" />
+						<vx-button block size="sm" type="default" :text="t('p.popup.37')" @click="onPlace('center')" />
 						<view class="demo-popup-status">
-							<text class="demo-popup-status__text">当前方向：{{ placeText }}</text>
+							<text class="demo-popup-status__text">{{ t('p.popup.dirNow', { value: placeText }) }}</text>
 							<text class="demo-popup-status__meta">placement</text>
 						</view>
-						<text class="demo-hint">上下占满宽度、左右占满高度，居中四周留 24；同一个实例改 placement，内容不变。</text>
+						<text class="demo-hint">{{ t('p.popup.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="圆角" desc="none / sm / md / lg 四档，贴边那条边始终是直角。" />
+					<demo-section-head :title="t('p.popup.38')" :desc="t('p.popup.39')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="平角" @click="onRound('none')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.40')" @click="onRound('none')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
 								<vx-button block size="sm" type="default" text="sm 6" @click="onRound('sm')" />
@@ -53,92 +53,92 @@
 							</view>
 						</view>
 						<view class="demo-popup-status">
-							<text class="demo-popup-status__text">当前圆角：{{ roundText }}</text>
+							<text class="demo-popup-status__text">{{ t('p.popup.radiusNow', { value: roundText }) }}</text>
 							<text class="demo-popup-status__meta">round</text>
 						</view>
-						<text class="demo-hint">底部面板只圆上面两角，居中面板四角全圆；贴住屏幕的那条边不圆角。</text>
+						<text class="demo-hint">{{ t('p.popup.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="关闭方式" desc="closable 和 maskClosable 两个开关，点遮罩会记一次日志。" />
+					<demo-section-head :title="t('p.popup.14')" :desc="t('p.popup.41')" />
 					<view class="demo-card">
-						<vx-switch v-model="closableOn" layout="list" label="显示关闭叉" description="closable"
+						<vx-switch v-model="closableOn" layout="list" :label="t('p.popup.42')" description="closable"
 							divider />
-						<vx-switch v-model="maskClosableOn" layout="list" label="点遮罩可关闭"
+						<vx-switch v-model="maskClosableOn" layout="list" :label="t('p.popup.43')"
 							description="maskClosable" :divider="false" />
 						<view class="demo-popup-open">
-							<vx-button block type="default" text="试试关闭方式" @click="closeVisible = true" />
+							<vx-button block type="default" :text="t('p.popup.44')" @click="closeVisible = true" />
 						</view>
 						<view class="demo-popup-status">
 							<text class="demo-popup-status__text">{{ maskLog }}</text>
 							<text class="demo-popup-status__meta">@click-mask · @close</text>
 						</view>
-						<text class="demo-hint">遮罩不可点击时，点它只抛 click-mask、不关闭；关闭叉和内容里的按钮仍能退出。</text>
+						<text class="demo-hint">{{ t('p.popup.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="安全区" desc="底部面板里放一行按钮，验证手势条不压内容。" />
+					<demo-section-head :title="t('p.popup.45')" :desc="t('p.popup.46')" />
 					<view class="demo-card">
-						<vx-switch v-model="safeAreaOn" layout="list" label="让开底部安全区" description="safeArea"
+						<vx-switch v-model="safeAreaOn" layout="list" :label="t('p.popup.47')" description="safeArea"
 							:divider="false" />
 						<view class="demo-popup-open">
-							<vx-button block type="default" text="底部面板 · 两个按钮" @click="safeVisible = true" />
+							<vx-button block type="default" :text="t('p.popup.48')" @click="safeVisible = true" />
 						</view>
 						<view class="demo-popup-status">
-							<text class="demo-popup-status__text">safeArea：{{ safeAreaOn ? '打开' : '关闭' }}</text>
+							<text class="demo-popup-status__text">safeArea：{{ safeAreaOn ? t('p.popup.76') : t('p.popup.77') }}</text>
 							<text class="demo-popup-status__meta">padding-bottom</text>
 						</view>
-						<text class="demo-hint">安全区由面板内边距承担到手势条外；Web 上底部为 0，App 真机才看得出差别。</text>
+						<text class="demo-hint">{{ t('p.popup.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="宽高" desc="width 只作用于左右和居中，height 只作用于上下，都要带单位。" />
+					<demo-section-head :title="t('p.popup.49')" :desc="t('p.popup.50')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="右侧默认"
-									@click="onSize('right', '', '', '右侧 · 280px')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.51')"
+									@click="onSize('right', '', '', t('p.popup.78'))" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="右侧 86%"
-									@click="onSize('right', '86%', '', '右侧 · 86%')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.52')"
+									@click="onSize('right', '86%', '', t('p.popup.79'))" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="底部按内容"
-									@click="onSize('bottom', '', '', '底部 · 按内容')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.53')"
+									@click="onSize('bottom', '', '', t('p.popup.80'))" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="底部 320px"
-									@click="onSize('bottom', '', '320px', '底部 · 320px')" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.54')"
+									@click="onSize('bottom', '', '320px', t('p.popup.81'))" />
 							</view>
 						</view>
 						<view class="demo-popup-status">
-							<text class="demo-popup-status__text">当前：{{ sizeLabel }}</text>
+							<text class="demo-popup-status__text">{{ t('p.popup.sizeNow', { value: sizeLabel.length > 0 ? sizeLabel : t('p.popup.78') }) }}</text>
 							<text class="demo-popup-status__meta">width · height</text>
 						</view>
-						<text class="demo-hint">不传宽度时左右用 --vx-popup-width 280，居中按内容并收在 480 以内；不传高度时上下按内容排。</text>
+						<text class="demo-hint">{{ t('p.popup.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="长内容" desc="面板固定高度，正文在内部滚动，头尾不动。" />
+					<demo-section-head :title="t('p.popup.55')" :desc="t('p.popup.56')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="订单面板 · 列表滚动" @click="orderVisible = true" />
+						<vx-button block type="default" :text="t('p.popup.57')" @click="orderVisible = true" />
 						<view class="demo-popup-status">
 							<text class="demo-popup-status__text">{{ orderSelected }}</text>
 							<text class="demo-popup-status__meta">@click</text>
 						</view>
-						<text class="demo-hint">弹出层不提供滚动容器：传 height 之后，由内容里的 scroll-view 吃满剩余高度。</text>
+						<text class="demo-hint">{{ t('p.popup.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与层级" desc="ref 上的三个方法，以及和弹框、抽屉同屏时的层级。" />
+					<demo-section-head :title="t('p.popup.58')" :desc="t('p.popup.59')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
@@ -153,11 +153,11 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="弹出层 + 弹框"
+								<vx-button block size="sm" type="default" :text="t('p.popup.60')"
 									@click="onLayerModal" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="弹出层 + 抽屉"
+								<vx-button block size="sm" type="default" :text="t('p.popup.61')"
 									@click="onLayerDrawer" />
 							</view>
 						</view>
@@ -165,30 +165,30 @@
 							<text class="demo-popup-status__text">{{ methodLog }}</text>
 							<text class="demo-popup-status__meta">open · close</text>
 						</view>
-						<text class="demo-hint">close() 只收起，不抛 close；弹框 1020 压在弹出层 1000 上，抽屉同档、后开的在上面。</text>
+						<text class="demo-hint">{{ t('p.popup.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="业务组合" desc="商品页的筛选面板：复选组加底部两个按钮。" />
+					<demo-section-head :title="t('p.popup.62')" :desc="t('p.popup.63')" />
 					<view class="demo-card">
 						<view class="demo-popup-product">
 							<view class="demo-popup-product__copy">
-								<text class="demo-popup-product__title">旅行双肩包</text>
-								<text class="demo-popup-product__meta">¥329 · 包邮 · 现货</text>
+								<text class="demo-popup-product__title">{{ t('p.popup.08') }}</text>
+								<text class="demo-popup-product__meta">{{ t('p.popup.09') }}</text>
 							</view>
-							<vx-button size="sm" type="default" text="筛选" @click="filterVisible = true" />
+							<vx-button size="sm" type="default" :text="t('p.popup.23')" @click="filterVisible = true" />
 						</view>
 						<view class="demo-popup-status">
 							<text class="demo-popup-status__text">{{ filterSummary }}</text>
-							<text class="demo-popup-status__meta">共 {{ filterAppliedResult }} 件</text>
+							<text class="demo-popup-status__meta">{{ t('p.popup.total', { n: filterAppliedResult }) }}</text>
 						</view>
-						<text class="demo-hint">入口在页面里，面板挂页面根节点；筛选结果和数量由页面状态维护，组件只负责显示和收起。</text>
+						<text class="demo-hint">{{ t('p.popup.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="不传 liquidGlass 时跟随『我的』页的全局控件风格；显式传 true 强制玻璃（全局关闭时也生效）。玻璃面铺满整张面板，遮罩保持实色不玻璃化。" />
+					<demo-section-head :title="t('p.popup.64')" :desc="t('p.popup.65')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -200,13 +200,13 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="跟随全局" @click="glassFollowVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.27')" @click="glassFollowVisible = true" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="强制玻璃" @click="glassVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.popup.25')" @click="glassVisible = true" />
 							</view>
 						</view>
-						<text class="demo-hint">把舞台滚到屏幕底部再弹出，彩底从面板下面透出：示例一不传 liquidGlass，跟随全局开关；示例二显式传 true，全局关闭时也强制玻璃。iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序半透明底。遮罩保持实色。</text>
+						<text class="demo-hint">{{ t('p.popup.11') }}</text>
 					</view>
 				</view>
 
@@ -222,38 +222,38 @@
 		<vx-popup v-model:show="placeVisible" :placement="placeCurrent" closable>
 			<view class="demo-popup-body">
 				<text class="demo-popup-title">{{ placeText }}</text>
-				<text class="demo-popup-text">上下占满宽度、左右占满高度，居中四周留 24；换个 direction 再看一次圆角。</text>
-				<vx-button block type="primary" text="关闭弹出层" @click="placeVisible = false" />
+				<text class="demo-popup-text">{{ t('p.popup.12') }}</text>
+				<vx-button block type="primary" :text="t('p.popup.66')" @click="placeVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="roundVisible" placement="bottom" :round="roundCurrent">
 			<view class="demo-popup-body">
 				<text class="demo-popup-title">{{ roundText }}</text>
-				<text class="demo-popup-text">贴边那一条边保持直角，朝向页面的两角用当前档位；居中时四角全圆。</text>
-				<vx-button block type="default" text="关闭弹出层" @click="roundVisible = false" />
+				<text class="demo-popup-text">{{ t('p.popup.13') }}</text>
+				<vx-button block type="default" :text="t('p.popup.66')" @click="roundVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="closeVisible" :closable="closableOn" :mask-closable="maskClosableOn"
 			@click-mask="onPopupMask" @close="onPopupClose">
 			<view class="demo-popup-body">
-				<text class="demo-popup-title">关闭方式</text>
-				<text class="demo-popup-text">关闭叉走 close；点遮罩先抛 click-mask，maskClosable 打开时再抛 close。</text>
-				<vx-button block type="default" text="内容里的关闭按钮" @click="closeVisible = false" />
+				<text class="demo-popup-title">{{ t('p.popup.14') }}</text>
+				<text class="demo-popup-text">{{ t('p.popup.15') }}</text>
+				<vx-button block type="default" :text="t('p.popup.67')" @click="closeVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="safeVisible" :safe-area="safeAreaOn" placement="bottom" closable>
 			<view class="demo-popup-safe">
-				<text class="demo-popup-title">确认修改</text>
-				<text class="demo-popup-text">这一行按钮贴着面板底边，安全区的留白由面板内边距补在下面。</text>
+				<text class="demo-popup-title">{{ t('p.popup.16') }}</text>
+				<text class="demo-popup-text">{{ t('p.popup.17') }}</text>
 				<view class="demo-popup-safe__row">
 					<view class="demo-popup-safe__item">
-						<vx-button block type="default" text="取消" @click="safeVisible = false" />
+						<vx-button block type="default" :text="t('p.popup.68')" @click="safeVisible = false" />
 					</view>
 					<view class="demo-popup-safe__item demo-popup-safe__item--last">
-						<vx-button block type="primary" text="确认" @click="safeVisible = false" />
+						<vx-button block type="primary" :text="t('p.popup.69')" @click="safeVisible = false" />
 					</view>
 				</view>
 			</view>
@@ -263,26 +263,26 @@
 			:height="sizeHeight" closable>
 			<view class="demo-popup-body">
 				<text class="demo-popup-title">{{ sizeLabel }}</text>
-				<text class="demo-popup-text">宽度和高度都必须带单位；不传时左右用 280，上下按内容排。</text>
-				<vx-button block type="default" text="关闭弹出层" @click="sizeVisible = false" />
+				<text class="demo-popup-text">{{ t('p.popup.18') }}</text>
+				<vx-button block type="default" :text="t('p.popup.66')" @click="sizeVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="orderVisible" placement="bottom" height="62%" closable>
 			<view class="demo-popup-panel">
 				<view class="demo-popup-panel__head">
-					<text class="demo-popup-panel__title">我的订单</text>
-					<text class="demo-popup-panel__desc">头部和底栏不动，只有中间的列表在滚。</text>
+					<text class="demo-popup-panel__title">{{ t('p.popup.19') }}</text>
+					<text class="demo-popup-panel__desc">{{ t('p.popup.20') }}</text>
 				</view>
 				<scroll-view class="demo-popup-panel__body" direction="vertical">
 					<vx-list-view variant="plain">
 						<vx-list-cell v-for="(row, index) in orderRows" :key="row" :title="row"
-							:value="`${index + 1} 笔`" arrow :divider="index < orderRows.length - 1"
+							:value="t('p.popup.orderCount', { n: index + 1 })" arrow :divider="index < orderRows.length - 1"
 							@click="onOrderTap(row)" />
 					</vx-list-view>
 				</scroll-view>
 				<view class="demo-popup-panel__foot">
-					<vx-button block size="sm" type="default" text="全部订单" @click="orderVisible = false" />
+					<vx-button block size="sm" type="default" :text="t('p.popup.70')" @click="orderVisible = false" />
 				</view>
 			</view>
 		</vx-popup>
@@ -290,17 +290,17 @@
 		<vx-popup ref="methodRef" v-model:show="methodVisible" @open="onPopupOpenEvent"
 			@close="onPopupCloseEvent">
 			<view class="demo-popup-body">
-				<text class="demo-popup-title">方法与事件</text>
-				<text class="demo-popup-text">页面上的按钮调 open() / toggle() / close()；点遮罩收起时抛 close。</text>
-				<vx-button block type="default" text="关闭弹出层" @click="methodVisible = false" />
+				<text class="demo-popup-title">{{ t('p.popup.21') }}</text>
+				<text class="demo-popup-text">{{ t('p.popup.22') }}</text>
+				<vx-button block type="default" :text="t('p.popup.66')" @click="methodVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="filterVisible" placement="bottom" closable>
 			<view class="demo-popup-filter">
 				<view class="demo-popup-panel__head">
-					<text class="demo-popup-panel__title">筛选</text>
-					<text class="demo-popup-panel__desc">勾选后点查看，数量由页面算。</text>
+					<text class="demo-popup-panel__title">{{ t('p.popup.23') }}</text>
+					<text class="demo-popup-panel__desc">{{ t('p.popup.24') }}</text>
 				</view>
 				<vx-checkbox-group v-model="filterValues" layout="list">
 					<vx-checkbox v-for="(option, index) in filterOptions" :key="option.value" :index="index"
@@ -309,10 +309,10 @@
 				<view class="demo-popup-panel__foot">
 					<view class="demo-actions">
 						<view class="demo-actions__item">
-							<vx-button block size="sm" type="default" text="重置" @click="onFilterReset" />
+							<vx-button block size="sm" type="default" :text="t('p.popup.71')" @click="onFilterReset" />
 						</view>
 						<view class="demo-actions__item demo-actions__item--last">
-							<vx-button block size="sm" type="primary" :text="`查看 ${filterResultCount} 件`"
+							<vx-button block size="sm" type="primary" :text="t('p.popup.viewCount', { n: filterResultCount })"
 								@click="onFilterApply" />
 						</view>
 					</view>
@@ -323,27 +323,27 @@
 		<!-- 玻璃示例也挂页面根节点；彩底舞台在页尾，弹出后彩底从玻璃面下透出。 -->
 		<vx-popup v-model:show="glassVisible" placement="bottom" closable liquid-glass>
 			<view class="demo-popup-body">
-				<text class="demo-popup-title">强制玻璃</text>
-				<text class="demo-popup-text">显式传 liquid-glass，全局关闭时也是玻璃面；彩底从面板下面透出。</text>
-				<vx-button block type="default" text="关闭弹出层" @click="glassVisible = false" />
+				<text class="demo-popup-title">{{ t('p.popup.25') }}</text>
+				<text class="demo-popup-text">{{ t('p.popup.26') }}</text>
+				<vx-button block type="default" :text="t('p.popup.66')" @click="glassVisible = false" />
 			</view>
 		</vx-popup>
 
 		<vx-popup v-model:show="glassFollowVisible" placement="bottom" closable>
 			<view class="demo-popup-body">
-				<text class="demo-popup-title">跟随全局</text>
-				<text class="demo-popup-text">不传 liquidGlass，跟『我的』页的全局控件风格——玻璃档磨砂，默认档实底。</text>
-				<vx-button block type="default" text="关闭弹出层" @click="glassFollowVisible = false" />
+				<text class="demo-popup-title">{{ t('p.popup.27') }}</text>
+				<text class="demo-popup-text">{{ t('p.popup.28') }}</text>
+				<vx-button block type="default" :text="t('p.popup.66')" @click="glassFollowVisible = false" />
 			</view>
 		</vx-popup>
 
 		<!-- 层级自查用：弹框（110）和抽屉（90）都挂页面根节点，和弹出层同屏时各走各的档位。 -->
-		<vx-modal v-model:show="layerModalVisible" title="弹出层之上"
-			content="弹框默认层级 110，压在弹出层 90 上；关掉弹框，弹出层还在。" />
-		<vx-drawer v-model:show="layerDrawerVisible" title="同屏的抽屉" closable>
+		<vx-modal v-model:show="layerModalVisible" :title="t('p.popup.72')"
+			:content="t('p.popup.73')" />
+		<vx-drawer v-model:show="layerDrawerVisible" :title="t('p.popup.74')" closable>
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">抽屉和弹出层同档 90，后开的在上层；两者各自收起，互不干扰。</text>
-				<vx-button block type="default" text="关闭抽屉" @click="layerDrawerVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.popup.29') }}</text>
+				<vx-button block type="default" :text="t('p.popup.75')" @click="layerDrawerVisible = false" />
 			</view>
 		</vx-drawer>
 	</view>
@@ -351,6 +351,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type PopupPlacement = 'top' | 'bottom' | 'left' | 'right' | 'center'
 
@@ -369,6 +370,8 @@
 	}
 
 	// 01 四向与居中
+	const { t } = useI18n()
+
 	const placeVisible = ref(false)
 	const placeCurrent = ref<PopupPlacement>('bottom')
 
@@ -392,33 +395,33 @@
 	const sizePlacement = ref<PopupPlacement>('right')
 	const sizeWidth = ref('')
 	const sizeHeight = ref('')
-	const sizeLabel = ref('右侧 · 280px')
+	const sizeLabel = ref('')
 
 	// 06 长内容
 	const orderVisible = ref(false)
-	const orderSelected = ref('还没有点过列表行')
+	const orderSelected = ref('')
 	const orderRows: string[] = [
-		'订单 20261105 · 已发货',
-		'订单 20261104 · 待付款',
-		'订单 20261103 · 已完成',
-		'订单 20261102 · 退款中',
-		'订单 20261101 · 已收货',
-		'订单 20261031 · 已完成',
-		'订单 20261030 · 待发货',
-		'订单 20261029 · 已完成',
-		'订单 20261028 · 已取消',
-		'订单 20261027 · 已完成',
-		'订单 20261026 · 已发货',
-		'订单 20261025 · 已完成',
-		'订单 20261024 · 待付款',
-		'订单 20261023 · 已完成'
+		t('p.popup.83'),
+		t('p.popup.84'),
+		t('p.popup.85'),
+		t('p.popup.86'),
+		t('p.popup.87'),
+		t('p.popup.88'),
+		t('p.popup.89'),
+		t('p.popup.90'),
+		t('p.popup.91'),
+		t('p.popup.92'),
+		t('p.popup.93'),
+		t('p.popup.94'),
+		t('p.popup.95'),
+		t('p.popup.96')
 	]
 
 	// 07 方法与层级
 	const methodVisible = ref(false)
 	const methodRef = ref<PopupApi | null>(null)
-	const methodAction = ref('还没有操作')
-	const methodEvent = ref('还没有事件')
+	const methodAction = ref(t('p.popup.97'))
+	const methodEvent = ref(t('p.popup.98'))
 	const layerModalVisible = ref(false)
 	const layerDrawerVisible = ref(false)
 
@@ -427,11 +430,11 @@
 	const filterValues = ref<string[]>(['free'])
 	const filterApplied = ref(1)
 	const filterOptions: FilterOption[] = [
-		{ value: 'free', label: '包邮', description: '卖家承担运费' },
-		{ value: 'stock', label: '仅看现货', description: '今天下单今天发' },
-		{ value: 'new', label: '新品', description: '上架 30 天内' },
-		{ value: 'seven', label: '七天无理由', description: '支持无理由退货' },
-		{ value: 'gift', label: '赠品', description: '随包附赠小样' }
+		{ value: 'free', label: t('p.popup.99'), description: t('p.popup.100') },
+		{ value: 'stock', label: t('p.popup.101'), description: t('p.popup.102') },
+		{ value: 'new', label: t('p.popup.103'), description: t('p.popup.104') },
+		{ value: 'seven', label: t('p.popup.105'), description: t('p.popup.106') },
+		{ value: 'gift', label: t('p.popup.107'), description: t('p.popup.108') }
 	]
 
 	// 09 液态玻璃
@@ -440,23 +443,23 @@
 
 	const placeText = computed((): string => {
 		const placement = placeCurrent.value
-		if (placement === 'top') return '顶部'
-		if (placement === 'left') return '左侧'
-		if (placement === 'right') return '右侧'
-		if (placement === 'center') return '居中'
-		return '底部'
+		if (placement === 'top') return t('p.popup.109')
+		if (placement === 'left') return t('p.popup.110')
+		if (placement === 'right') return t('p.popup.111')
+		if (placement === 'center') return t('p.popup.112')
+		return t('p.popup.113')
 	})
 
 	const roundText = computed((): string => {
 		const round = roundCurrent.value
-		if (round === 'none') return '平角'
+		if (round === 'none') return t('p.popup.40')
 		if (round === 'sm') return 'sm 6px'
 		if (round === 'md') return 'md 8px'
 		return 'lg 12px'
 	})
 
 	const maskLog = computed((): string => {
-		if (maskCount.value === 0 && closeCount.value === 0) return '还没有点过遮罩'
+		if (maskCount.value === 0 && closeCount.value === 0) return t('p.popup.114')
 		return `click-mask × ${maskCount.value}，close × ${closeCount.value}`
 	})
 
@@ -470,7 +473,7 @@
 	})
 
 	const filterSummary = computed((): string => {
-		return `已应用 ${filterApplied.value} 个条件`
+		return t('p.popup.applied', { n: filterApplied.value })
 	})
 
 	// 动作和事件分开记：关闭按钮和 close() 都不抛 close，这一行能直接看出来。
@@ -506,7 +509,7 @@
 	}
 
 	const onOrderTap = (title: string) => {
-		orderSelected.value = `已选：${title}`
+		orderSelected.value = t('p.popup.selected', { title: title })
 		orderVisible.value = false
 	}
 
@@ -526,22 +529,22 @@
 	}
 
 	const onPopupOpenEvent = () => {
-		methodEvent.value = 'open 事件'
+		methodEvent.value = t('p.popup.115')
 	}
 
 	const onPopupCloseEvent = () => {
-		methodEvent.value = 'close 事件'
+		methodEvent.value = t('p.popup.116')
 	}
 
 	// 弹框和抽屉都挂页面根节点，和弹出层同屏，才能看出各自的层级。
 	const onLayerModal = () => {
-		methodAction.value = 'open() + 弹框'
+		methodAction.value = t('p.popup.117')
 		methodVisible.value = true
 		layerModalVisible.value = true
 	}
 
 	const onLayerDrawer = () => {
-		methodAction.value = 'open() + 抽屉'
+		methodAction.value = t('p.popup.118')
 		methodVisible.value = true
 		layerDrawerVisible.value = true
 	}

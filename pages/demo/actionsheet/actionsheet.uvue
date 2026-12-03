@@ -1,72 +1,72 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="操作菜单" />
+		<demo-topbar :title="t('p.actionsheet.09')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="actionsheet" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础操作" desc="说明加一个动作和取消，点动作收起并抛 select。" />
+					<demo-section-head :title="t('p.actionsheet.10')" :desc="t('p.actionsheet.11')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="默认操作" @click="onActionSheetBasic" />
-						<text class="demo-hint">点「确定」收起；点取消或遮罩也会收起。最近动作：{{ actionSheetLastAction }}。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.12')" @click="onActionSheetBasic" />
+						<text class="demo-hint">{{ t('p.actionsheet.lastActionHint', { last: actionSheetLastAction }) }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="危险操作" desc="退出登录用 danger，只染文字，不铺红底。" />
+					<demo-section-head :title="t('p.actionsheet.13')" :desc="t('p.actionsheet.14')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="退出登录" @click="onActionSheetDanger" />
-						<text class="demo-hint">危险色只表达不可逆操作；标题和说明仍是中性色，取消始终是普通文字。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.15')" @click="onActionSheetDanger" />
+						<text class="demo-hint">{{ t('p.actionsheet.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="提示文本样式" desc="说明换成危险色，确认提示更醒目。" />
+					<demo-section-head :title="t('p.actionsheet.16')" :desc="t('p.actionsheet.17')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="提示文本样式" @click="onActionSheetTinted" />
-						<text class="demo-hint">descriptionColor 只改说明；传 var(--vx-color-*) 时跟随亮暗主题，字面值由业务保证对比度。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.16')" @click="onActionSheetTinted" />
+						<text class="demo-hint">{{ t('p.actionsheet.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="无提示" desc="不传标题和说明，动作直接从面板顶部开始。" />
+					<demo-section-head :title="t('p.actionsheet.18')" :desc="t('p.actionsheet.19')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="无提示操作" @click="onActionSheetNoHeader" />
-						<text class="demo-hint">点赞、评论、收藏、分享四条动作，头部整块省掉，第一条动作上方只有面板圆角。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.20')" @click="onActionSheetNoHeader" />
+						<text class="demo-hint">{{ t('p.actionsheet.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="无取消按钮" desc="showCancel=false 只留动作，安全区仍在。" />
+					<demo-section-head :title="t('p.actionsheet.21')" :desc="t('p.actionsheet.22')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="选择您的性别" @click="onActionSheetNoCancel" />
-						<text class="demo-hint">没有取消行时末条动作下面仍留安全区；点遮罩可以关闭。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.23')" @click="onActionSheetNoCancel" />
+						<text class="demo-hint">{{ t('p.actionsheet.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="遮罩不可点击" desc="maskClosable=false 时只能用取消退出。" />
+					<demo-section-head :title="t('p.actionsheet.24')" :desc="t('p.actionsheet.25')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="Mask 不可点击" @click="onActionSheetMaskLocked" />
-						<text class="demo-hint">点遮罩不关闭，也不抛 cancel；强制选择时仍要保留取消按钮，给用户一条出口。</text>
+						<vx-button block type="default" :text="t('p.actionsheet.26')" @click="onActionSheetMaskLocked" />
+						<text class="demo-hint">{{ t('p.actionsheet.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="选中状态" desc="closeOnSelect=false 时保持打开，选中项显示勾。" />
+					<demo-section-head :title="t('p.actionsheet.27')" :desc="t('p.actionsheet.28')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="选择您的性别" @click="onActionSheetSelectable" />
+						<vx-button block type="default" :text="t('p.actionsheet.23')" @click="onActionSheetSelectable" />
 						<view class="demo-actionsheet-status">
-							<text class="demo-actionsheet-status__text">当前选择：{{ actionSheetGender }}</text>
+							<text class="demo-actionsheet-status__text">{{ t('p.actionsheet.current', { value: actionSheetGender }) }}</text>
 							<text class="demo-actionsheet-status__meta">closeOnSelect=false</text>
 						</view>
-						<text class="demo-hint">组件不保存选中值，在 select 里更新 items 的 selected；勾和主色一起表达选中，不只靠颜色。</text>
+						<text class="demo-hint">{{ t('p.actionsheet.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="不传 liquidGlass 时跟随『我的』页的全局控件风格；显式传 true 强制玻璃（全局关闭时也生效）。玻璃面铺满整张面板，遮罩保持实色不玻璃化。" />
+					<demo-section-head :title="t('p.actionsheet.29')" :desc="t('p.actionsheet.30')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -78,28 +78,28 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="跟随全局" @click="onActionSheetGlassFollow" />
+								<vx-button block size="sm" type="default" :text="t('p.actionsheet.31')" @click="onActionSheetGlassFollow" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="强制玻璃" @click="onActionSheetGlass" />
+								<vx-button block size="sm" type="default" :text="t('p.actionsheet.32')" @click="onActionSheetGlass" />
 							</view>
 						</view>
-						<text class="demo-hint">把舞台滚到屏幕底部再打开，彩底从面板下面透出：示例一不传 liquidGlass，跟随全局开关；示例二显式传 true，全局关闭时也强制玻璃。iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序半透明底。遮罩保持实色。</text>
+						<text class="demo-hint">{{ t('p.actionsheet.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法" desc="ref 拿实例，open() 打开，close() 只收起。" />
+					<demo-section-head :title="t('p.actionsheet.33')" :desc="t('p.actionsheet.34')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onActionSheetOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.actionsheet.35')" @click="onActionSheetOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onActionSheetClose" />
+								<vx-button block size="sm" :text="t('p.actionsheet.36')" @click="onActionSheetClose" />
 							</view>
 						</view>
-						<text class="demo-hint">open() 打开菜单；close() 只收起，不抛 cancel。自动收起和手动关闭都会同步 v-model:show。</text>
+						<text class="demo-hint">{{ t('p.actionsheet.08') }}</text>
 					</view>
 				</view>
 
@@ -120,6 +120,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 操作菜单演示：一个实例切换全部配置，页面根上不叠多张面板。
 	type ActionSheetDemoItem = {
@@ -146,6 +147,8 @@
 		cancel?: () => void
 	}
 
+	const { t } = useI18n()
+
 	const actionSheetVisible = ref(false)
 
 	const actionSheetTitle = ref('')
@@ -164,17 +167,24 @@
 
 	const actionSheetLiquidGlass = ref(false)
 
-	const actionSheetLastAction = ref('还没有操作')
+	// 最近动作存「类型 + 文案」，渲染时取词条；取消文案随语言走。
+	const lastKind = ref('none')
+	const lastLabel = ref('')
+	const actionSheetLastAction = computed((): string => {
+		if (lastKind.value === 'select') return lastLabel.value
+		if (lastKind.value === 'cancel') return t('p.actionsheet.54')
+		return t('p.actionsheet.37')
+	})
 
-	const actionSheetGender = ref('男')
+	const actionSheetGender = ref(t('p.actionsheet.38'))
 
 	const actionSheetRef = ref<ActionSheetApi | null>(null)
 
 	const genderSheetItems = (selected: string): ActionSheetDemoItem[] => {
 		return [
-			{ text: '男', selected: selected === '男' },
-			{ text: '女', selected: selected === '女' },
-			{ text: '不公开', selected: selected === '不公开' }
+			{ text: t('p.actionsheet.38'), selected: selected === t('p.actionsheet.38') },
+			{ text: t('p.actionsheet.39'), selected: selected === t('p.actionsheet.39') },
+			{ text: t('p.actionsheet.40'), selected: selected === t('p.actionsheet.40') }
 		]
 	}
 
@@ -198,35 +208,35 @@
 
 	const onActionSheetBasic = () => {
 		openActionSheet({
-			description: '确认清空搜索历史吗？',
-			items: [{ text: '确定' }]
+			description: t('p.actionsheet.41'),
+			items: [{ text: t('p.actionsheet.42') }]
 		})
 	}
 
 	const onActionSheetDanger = () => {
 		openActionSheet({
-			description: '退出登录会清除您的登录信息，确认退出吗？',
-			items: [{ text: '退出登录', type: 'danger' }]
+			description: t('p.actionsheet.43'),
+			items: [{ text: t('p.actionsheet.15'), type: 'danger' }]
 		})
 	}
 
 	const onActionSheetTinted = () => {
 		openActionSheet({
-			description: '确认清空搜索历史吗？',
-			items: [{ text: '确定' }],
+			description: t('p.actionsheet.41'),
+			items: [{ text: t('p.actionsheet.42') }],
 			descriptionColor: 'var(--vx-color-danger)'
 		})
 	}
 
 	const onActionSheetNoHeader = () => {
 		openActionSheet({
-			items: [{ text: '点赞' }, { text: '评论' }, { text: '收藏' }, { text: '分享' }]
+			items: [{ text: t('p.actionsheet.44') }, { text: t('p.actionsheet.45') }, { text: t('p.actionsheet.46') }, { text: t('p.actionsheet.47') }]
 		})
 	}
 
 	const onActionSheetNoCancel = () => {
 		openActionSheet({
-			title: '选择您的性别',
+			title: t('p.actionsheet.23'),
 			items: genderSheetItems(actionSheetGender.value),
 			showCancel: false
 		})
@@ -234,15 +244,15 @@
 
 	const onActionSheetMaskLocked = () => {
 		openActionSheet({
-			description: '遮罩不可点击，请用取消关闭',
-			items: [{ text: '确定' }],
+			description: t('p.actionsheet.48'),
+			items: [{ text: t('p.actionsheet.42') }],
 			maskClosable: false
 		})
 	}
 
 	const onActionSheetSelectable = () => {
 		openActionSheet({
-			title: '选择您的性别',
+			title: t('p.actionsheet.23'),
 			items: genderSheetItems(actionSheetGender.value),
 			closeOnSelect: false
 		})
@@ -250,25 +260,26 @@
 
 	const onActionSheetGlass = () => {
 		openActionSheet({
-			title: '玻璃菜单',
-			description: '显式传 liquid-glass，全局关闭时也是玻璃面。',
-			items: [{ text: '点赞' }, { text: '评论' }, { text: '收藏' }, { text: '分享' }],
+			title: t('p.actionsheet.49'),
+			description: t('p.actionsheet.50'),
+			items: [{ text: t('p.actionsheet.44') }, { text: t('p.actionsheet.45') }, { text: t('p.actionsheet.46') }, { text: t('p.actionsheet.47') }],
 			liquidGlass: true
 		})
 	}
 
 	const onActionSheetGlassFollow = () => {
 		openActionSheet({
-			title: '跟随全局',
-			description: '不传 liquidGlass，跟随全局控件风格。',
-			items: [{ text: '重启' }, { text: '复位布局' }]
+			title: t('p.actionsheet.31'),
+			description: t('p.actionsheet.51'),
+			items: [{ text: t('p.actionsheet.52') }, { text: t('p.actionsheet.53') }]
 		})
 	}
 
 	const onActionSheetSelect = (index: number, item: ActionSheetDemoItem) => {
-		actionSheetLastAction.value = item.text
+		lastKind.value = 'select'
+		lastLabel.value = item.text
 		// 性别选择的勾由业务维护，组件只抛索引和动作对象。
-		if (actionSheetTitle.value !== '选择您的性别') return
+		if (actionSheetTitle.value !== t('p.actionsheet.23')) return
 		actionSheetGender.value = item.text
 		actionSheetItems.value = actionSheetItems.value.map((row: ActionSheetDemoItem,
 			rowIndex: number): ActionSheetDemoItem => {
@@ -277,13 +288,13 @@
 	}
 
 	const onActionSheetCancel = () => {
-		actionSheetLastAction.value = '取消'
+		lastKind.value = 'cancel'
 	}
 
 	const onActionSheetOpen = () => {
 		applyActionSheetConfig({
-			description: '用 ref 调 open() 和 close()',
-			items: [{ text: '知道了' }]
+			description: t('p.actionsheet.55'),
+			items: [{ text: t('p.actionsheet.56') }]
 		})
 		actionSheetRef.value?.open?.()
 	}
