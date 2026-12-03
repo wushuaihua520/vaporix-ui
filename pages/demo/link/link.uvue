@@ -1,53 +1,53 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="超链接" />
+		<demo-topbar :title="t('p.link.17')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="link" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="href 是目标地址；不传 text 时显示 href 本身。" />
+					<demo-section-head :title="t('p.link.18')" :desc="t('p.link.19')" />
 					<view class="demo-lk-stage">
-						<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" text="查看开源仓库" @click="onClick" />
+						<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.20')" @click="onClick" />
 						<view class="demo-lk-gap">
 							<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link href="" text="空 href 只展示，不响应点按" />
+							<vx-link href="" :text="t('p.link.21')" />
 						</view>
 					</view>
-					<text class="demo-hint">链接是正文级元素：不加内外边距、底色、描边和圆角；空地址只展示，不挂指针，也不抛 click。</text>
+					<text class="demo-hint">{{ t('p.link.01') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型" desc="默认 primary；secondary 用于正文里不该抢眼的内联入口。" />
+					<demo-section-head :title="t('p.link.22')" :desc="t('p.link.23')" />
 					<view class="demo-lk-stage">
-						<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" text="primary · 品牌色入口" @click="onClick" />
+						<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.24')" @click="onClick" />
 						<view class="demo-lk-gap">
-							<vx-link block type="secondary" href="https://gitee.com/DonkeySmall/vaporix-ui" text="secondary · 次要内联入口" @click="onClick" />
+							<vx-link block type="secondary" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.25')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link block type="success" href="https://gitee.com/DonkeySmall/vaporix-ui" text="success · 已完成" @click="onClick" />
+							<vx-link block type="success" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.26')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link block type="info" href="https://gitee.com/DonkeySmall/vaporix-ui" text="info · 中性说明" @click="onClick" />
+							<vx-link block type="info" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.27')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link block type="warning" href="https://gitee.com/DonkeySmall/vaporix-ui" text="warning · 需要留意" @click="onClick" />
+							<vx-link block type="warning" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.28')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link block type="danger" href="https://gitee.com/DonkeySmall/vaporix-ui" text="danger · 风险操作" @click="onClick" />
+							<vx-link block type="danger" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.29')" @click="onClick" />
 						</view>
 					</view>
-					<text class="demo-hint">type 只在链接本身表达状态时用；正文里的普通入口保持 primary 或 secondary。</text>
+					<text class="demo-hint">{{ t('p.link.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸与字重" desc="三档 13 / 15 / 17，四档字重，默认 medium。" />
+					<demo-section-head :title="t('p.link.30')" :desc="t('p.link.31')" />
 					<view class="demo-lk-stage">
 						<vx-link block size="sm" href="https://gitee.com/DonkeySmall/vaporix-ui" text="sm · 13 / 20" @click="onClick" />
 						<view class="demo-lk-gap">
-							<vx-link block size="md" href="https://gitee.com/DonkeySmall/vaporix-ui" text="md · 15 / 22，默认档位" @click="onClick" />
+							<vx-link block size="md" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.32')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
 							<vx-link block size="lg" href="https://gitee.com/DonkeySmall/vaporix-ui" text="lg · 17 / 24" @click="onClick" />
@@ -55,7 +55,7 @@
 						<view class="demo-lk-divider"></view>
 						<vx-link block weight="regular" href="https://gitee.com/DonkeySmall/vaporix-ui" text="regular 400" @click="onClick" />
 						<view class="demo-lk-gap">
-							<vx-link block weight="medium" href="https://gitee.com/DonkeySmall/vaporix-ui" text="medium 500 · 默认" @click="onClick" />
+							<vx-link block weight="medium" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.33')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
 							<vx-link block weight="semibold" href="https://gitee.com/DonkeySmall/vaporix-ui" text="semibold 600" @click="onClick" />
@@ -64,86 +64,86 @@
 							<vx-link block weight="bold" href="https://gitee.com/DonkeySmall/vaporix-ui" text="bold 700" @click="onClick" />
 						</view>
 					</view>
-					<text class="demo-hint">链接是正文，不借 --vx-font-control-*；同一行的多段链接放进父级 flex 容器，间距由父级给。</text>
+					<text class="demo-hint">{{ t('p.link.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="下划线" desc="underline 跟随文字色；默认关闭，同一段文字只加一种装饰线。" />
+					<demo-section-head :title="t('p.link.34')" :desc="t('p.link.35')" />
 					<view class="demo-lk-stage">
-						<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" text="不加下划线 · 默认" @click="onClick" />
+						<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.36')" @click="onClick" />
 						<view class="demo-lk-gap">
-							<vx-link underline href="https://gitee.com/DonkeySmall/vaporix-ui" text="加下划线 · underline" @click="onClick" />
+							<vx-link underline href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.37')" @click="onClick" />
 						</view>
 						<view class="demo-lk-gap">
-							<vx-link underline type="secondary" href="https://gitee.com/DonkeySmall/vaporix-ui" text="次要色加下划线" @click="onClick" />
+							<vx-link underline type="secondary" href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.38')" @click="onClick" />
 						</view>
 					</view>
-					<text class="demo-hint">下划线跟随文字色；改 color 时它一起变，不需要另外传线色。</text>
+					<text class="demo-hint">{{ t('p.link.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="打开方式" desc="auto 按平台处理，copy 只复制，none 只抛 click 交给业务。" />
+					<demo-section-head :title="t('p.link.39')" :desc="t('p.link.40')" />
 					<view class="demo-lk-stage">
-						<text class="demo-lk-label">action="auto" · 默认</text>
-						<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" text="Web 新开标签页，App 复制链接" @click="onClick" />
+						<text class="demo-lk-label">{{ t('p.link.05') }}</text>
+						<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.41')" @click="onClick" />
 						<view class="demo-lk-gap">
-							<text class="demo-lk-label">action="copy" · 只复制</text>
-							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" text="点按复制这个链接" action="copy" @copy="onCopy" />
+							<text class="demo-lk-label">{{ t('p.link.06') }}</text>
+							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.42')" action="copy" @copy="onCopy" />
 						</view>
 						<view class="demo-lk-gap">
-							<text class="demo-lk-label">action="none" · 只抛事件</text>
-							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" text="交给业务处理，组件不打开也不复制" action="none" @click="onClick" />
+							<text class="demo-lk-label">{{ t('p.link.07') }}</text>
+							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.43')" action="none" @click="onClick" />
 						</view>
 						<view class="demo-lk-divider"></view>
-						<text class="demo-lk-label">tel: 与 mailto:</text>
-						<vx-link href="tel:10086" text="拨号 10086" @click="onClick" />
+						<text class="demo-lk-label">{{ t('p.link.08') }}</text>
+						<vx-link href="tel:10086" :text="t('p.link.44')" @click="onClick" />
 						<view class="demo-lk-gap">
-							<vx-link href="mailto:hi@vaporix.dev" text="发邮件 hi@vaporix.dev" @click="onClick" />
+							<vx-link href="mailto:hi@vaporix.dev" :text="t('p.link.45')" @click="onClick" />
 						</view>
 					</view>
-					<text class="demo-hint">App 和小程序不能直接打开外部网页，默认复制并提示；要打开浏览器就 action="none" 接 openSchema 插件。最近一次：{{ lastAction }}。</text>
+					<text class="demo-hint">{{ t('p.link.rule', { last: lastActionText }) }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="插槽" desc="默认插槽替换整段文案，prefix / suffix 各放一个图标，和文案留 4px。" />
+					<demo-section-head :title="t('p.link.46')" :desc="t('p.link.47')" />
 					<view class="demo-lk-stage">
 						<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" @click="onClick">
 							<template #prefix>
 								<vx-icon name="link-simple" size="sm" color="var(--vx-color-primary)" />
 							</template>
-							<text>前缀图标 · prefix</text>
+							<text>{{ t('p.link.09') }}</text>
 						</vx-link>
 						<view class="demo-lk-gap">
 							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" @click="onClick">
 								<template #suffix>
 									<vx-icon name="external-link" size="sm" color="var(--vx-color-primary)" />
 								</template>
-								<text>外链暗示 · suffix</text>
+								<text>{{ t('p.link.10') }}</text>
 							</vx-link>
 						</view>
 						<view class="demo-lk-gap">
 							<vx-link block href="https://gitee.com/DonkeySmall/vaporix-ui" @click="onClick">
-								<text>默认插槽替换 text 和 href</text>
+								<text>{{ t('p.link.11') }}</text>
 							</vx-link>
 						</view>
 					</view>
-					<text class="demo-hint">插槽内容自己带颜色和尺寸，不继承禁用色；需要外链暗示时用 external-link。</text>
+					<text class="demo-hint">{{ t('p.link.12') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态与组合" desc="禁用转 disabled-text 且不抛事件；下面是一段夹着链接的协议文案。" />
+					<demo-section-head :title="t('p.link.48')" :desc="t('p.link.49')" />
 					<view class="demo-lk-stage">
-						<vx-link block disabled href="https://gitee.com/DonkeySmall/vaporix-ui" text="已停用 · 不响应点按" @click="onClick" />
+						<vx-link block disabled href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.50')" @click="onClick" />
 						<view class="demo-lk-divider"></view>
 						<view class="demo-lk-flow">
-							<text class="demo-lk-flow__text">提交即表示同意</text>
-							<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" text="《服务协议》" @click="onClick" />
-							<text class="demo-lk-flow__text">和</text>
-							<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" text="《隐私政策》" @click="onClick" />
-							<text class="demo-lk-flow__text">同时授权我们处理订单信息。</text>
+							<text class="demo-lk-flow__text">{{ t('p.link.13') }}</text>
+							<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.51')" @click="onClick" />
+							<text class="demo-lk-flow__text">{{ t('p.link.14') }}</text>
+							<vx-link href="https://gitee.com/DonkeySmall/vaporix-ui" :text="t('p.link.52')" @click="onClick" />
+							<text class="demo-lk-flow__text">{{ t('p.link.15') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint">可点时点按停在链接上，不触发外层列表行或卡片；静态和禁用链接不拦点击。Web 端不进入 Tab 顺序，键盘入口由外层提供。</text>
+					<text class="demo-hint">{{ t('p.link.16') }}</text>
 				</view>
 
 				<demo-page-nav current-key="link" />
@@ -156,22 +156,34 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 链接演示：点击只记录，打开和复制由组件按平台处理。
+	const { t } = useI18n()
+
 	const isDark = demoIsDark
 
 	const pageClass = computed((): string => {
 		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
 	})
 
-	const lastAction = ref('还没有操作')
+	// 动作结果存「类型 + 原文」，渲染时再取词条，切语言不用重放动作。
+	const lastKind = ref('none')
+	const lastText = ref('')
+	const lastActionText = computed((): string => {
+		if (lastKind.value === 'none') return t('p.link.noAction')
+		if (lastKind.value === 'copied') return t('p.link.copied', { text: lastText.value })
+		return t('p.link.tapped', { text: lastText.value })
+	})
 
 	const onClick = (href: string) => {
-		lastAction.value = '点击了「' + href + '」'
+		lastKind.value = 'tapped'
+		lastText.value = href
 	}
 
 	const onCopy = (value: string) => {
-		lastAction.value = '复制了「' + value + '」'
+		lastKind.value = 'copied'
+		lastText.value = value
 	}
 
 
