@@ -268,6 +268,13 @@
 	margin-bottom: var(--vx-space-sm);
 }
 
+.demo-locale-samples {
+	box-sizing: border-box;
+	margin-top: var(--vx-space-md);
+	padding-top: var(--vx-space-sm);
+	border-top: 1px solid var(--vx-color-border);
+}
+
 .demo-hint {
 	margin-top: var(--vx-space-sm);
 	font-size: var(--vx-font-sm);

@@ -6,6 +6,7 @@
  */
 
 import { vxDatetimeDaysInMonth, vxDatetimeNumbers, vxDatetimeNow, vxDatetimePad } from './datetime'
+import { vxT } from './locale'
 
 /** 一个公历日期。 */
 export type VxCalendarDate = {
@@ -22,11 +23,20 @@ export type VxCalendarCell = {
 	weekday: number
 }
 
-/** 星期行的文案，和 vxCalendarWeekday 的下标一一对应。 */
+/**
+ * 星期行的中文文案，和 vxCalendarWeekday 的下标一一对应。
+ * 组件不再直接引它，用 vxCalendarWeekLabels()；这个常量留给直接引 libs 的老代码。
+ */
 export const VX_CALENDAR_WEEK_LABELS: Array<string> = ['日', '一', '二', '三', '四', '五', '六']
 
-/** 星期的读法，下标同上。 */
+/** 星期的中文读法，下标同上。语言包拿不到时用它兜底。 */
 const VX_CALENDAR_WEEK_NAMES: Array<string> = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+
+/** 星期行的文案，跟着当前语言走。语言包里是逗号分隔的 7 项。 */
+export function vxCalendarWeekLabels(): Array<string> {
+	const labels = vxT('vx.calendar.weekdays').split(',')
+	return labels.length === 7 ? labels : VX_CALENDAR_WEEK_LABELS
+}
 
 /** 能排的年份上下限，和农历表的 1900–2100 对齐：超出就换不出农历。 */
 export const VX_CALENDAR_MIN_YEAR = 1900
@@ -51,14 +61,28 @@ export function vxCalendarWeekday(year: number, month: number, day: number): num
 	return index < 0 ? index + 7 : index
 }
 
-/** 星期的读法，例如「星期一」。 */
+/** 星期的读法，例如「星期一」/「Monday」。 */
 export function vxCalendarWeekText(year: number, month: number, day: number): string {
-	return VX_CALENDAR_WEEK_NAMES[vxCalendarWeekday(year, month, day)]
+	const index = vxCalendarWeekday(year, month, day)
+	const names = vxT('vx.calendar.weekNames').split(',')
+	return names.length === 7 ? names[index] : VX_CALENDAR_WEEK_NAMES[index]
 }
 
-/** 月份的标题，例如「2026年10月」。 */
+/** 月份的标题，例如「2026年10月」/「Oct 2026」。月份名和句式都由语言包给。 */
 export function vxCalendarMonthText(year: number, month: number): string {
-	return `${year}年${month}月`
+	const months = vxT('vx.calendar.months').split(',')
+	const label = month >= 1 && month <= 12 && months.length >= 12 ? months[month - 1] : `${month}`
+	return vxT('vx.calendar.monthText', [`${year}`, label])
+}
+
+/** 区间结果：「开始 至 结束」，中间的连接词跟语言走。 */
+export function vxCalendarRangeText(start: string, end: string): string {
+	return vxT('vx.calendar.range', [start, end])
+}
+
+/** 单选结果：日期加星期，分隔符跟语言走。 */
+export function vxCalendarResultText(date: string, week: string): string {
+	return vxT('vx.calendar.singleResult', [date, week])
 }
 
 /** 拼成 YYYY-MM-DD，月和日补零。 */

@@ -10,7 +10,7 @@
 		<view :class="sheetClass" @click.stop>
 			<view :class="panelClass">
 				<view v-if="popup" class="vx-calendar__header" @touchmove.stop.prevent>
-					<text class="vx-calendar__title">{{ title }}</text>
+					<text class="vx-calendar__title">{{ titleLabel }}</text>
 					<view class="vx-calendar__close" hover-class="vx-calendar__close--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
 						<vx-icon name="close" color="var(--vx-color-text-secondary)" />
@@ -73,7 +73,7 @@
 					<text class="vx-calendar__result">{{ resultText }}</text>
 					<view :class="confirmClass" :hover-class="confirmHover" :hover-stay-time="VX_PRESSED_STAY_TIME"
 						@click.stop="confirm">
-						<text :class="confirmTextClass">{{ confirmText }}</text>
+						<text :class="confirmTextClass">{{ confirmLabel }}</text>
 					</view>
 				</view>
 			</view>
@@ -85,30 +85,28 @@
 	import {
 		VX_CALENDAR_MAX_YEAR,
 		VX_CALENDAR_MIN_YEAR,
-		VX_CALENDAR_WEEK_LABELS,
 		vxCalendarDayNumber,
 		vxCalendarFormat,
 		vxCalendarGrid,
 		vxCalendarMonthBounds,
 		vxCalendarMonthText,
 		vxCalendarParse,
+		vxCalendarRangeText,
+		vxCalendarResultText,
 		vxCalendarShiftMonth,
 		vxCalendarToday,
+		vxCalendarWeekLabels,
 		vxCalendarWeekText
 	} from '../../libs/calendar'
 	import { vxLunarFromSolar } from '../../libs/lunar'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
 	import { VxCalendarMark, VxCalendarProps } from './props'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxCalendarProps>(), {
 		mode: 'single',
 		popup: false,
-		title: '日期选择',
-		confirmText: '确定',
-		startText: '开始',
-		endText: '结束',
-		placeholder: '请选择日期',
 		minDate: '',
 		maxDate: '',
 		showLunar: false,
@@ -120,6 +118,13 @@
 		maskColor: '',
 		zIndex: VX_OVERLAY_LAYER
 	})
+
+	// 五处文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
+	const titleLabel = computed((): string => props.title ?? vxT('vx.calendar.title'))
+	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
+	const startLabel = computed((): string => props.startText ?? vxT('vx.calendar.start'))
+	const endLabel = computed((): string => props.endText ?? vxT('vx.calendar.end'))
+	const placeholderLabel = computed((): string => props.placeholder ?? vxT('vx.calendar.placeholder'))
 
 	// 单个日期、区间两端各一个模型：区间模式不读也不写 modelValue，两种模式互不干扰。
 	const modelValue = defineModel({
@@ -203,7 +208,8 @@
 		noted: boolean
 	}
 
-	const weekLabels = VX_CALENDAR_WEEK_LABELS
+	// 星期行跟着当前语言走：语言包里的 7 项按逗号拆开。
+	const weekLabels = computed((): Array<string> => vxCalendarWeekLabels())
 
 	// 草稿按模式拆开：滚动只看这里，点确定才落到 v-model。
 	const draftValue = ref('')
@@ -458,8 +464,8 @@
 		const bounded = span.lower <= span.upper
 		const today = todayText.value
 		const lunarOn = props.showLunar
-		const startLabel = props.startText
-		const endLabel = props.endText
+		const startText = startLabel.value
+		const endText = endLabel.value
 		const tileBase = noted ? 'vx-calendar__tile vx-calendar__tile--noted' : 'vx-calendar__tile'
 		const solidClass = `vx-calendar__solid-${toneName}`
 		const softClass = `vx-calendar__soft-${toneName}`
@@ -483,8 +489,8 @@
 			const inRange = !single && startDate.length > 0 && hasEnd && date > rangeFrom && date < rangeTo
 			const active = selected || isStart || isEnd
 			let sub = ''
-			if (isStart) sub = startLabel
-			else if (isEnd) sub = endLabel
+			if (isStart) sub = startText
+			else if (isEnd) sub = endText
 
 			// 范围外整格转灰：选中底色、今天的语义色和标记都不留。农历和端点文字仍在，只是换成禁用色。
 			if (!enabled) {
@@ -585,14 +591,14 @@
 	// 底部结果先告诉用户选到了哪天：区间只选了一头时占位，确定按钮同时是灰的。
 	const resultText = computed((): string => {
 		if (props.mode === 'single') {
-			if (draftValue.value.length === 0) return props.placeholder
+			if (draftValue.value.length === 0) return placeholderLabel.value
 			const parts = vxCalendarParse(draftValue.value)
 			if (parts == null) return draftValue.value
-			return `${draftValue.value} ${vxCalendarWeekText(parts.year, parts.month, parts.day)}`
+			return vxCalendarResultText(draftValue.value, vxCalendarWeekText(parts.year, parts.month, parts.day))
 		}
-		if (draftStart.value.length === 0) return props.placeholder
-		if (draftEnd.value.length === 0) return `${draftStart.value} 至 ${props.placeholder}`
-		return `${draftStart.value} 至 ${draftEnd.value}`
+		if (draftStart.value.length === 0) return placeholderLabel.value
+		if (draftEnd.value.length === 0) return vxCalendarRangeText(draftStart.value, placeholderLabel.value)
+		return vxCalendarRangeText(draftStart.value, draftEnd.value)
 	})
 
 	const confirmClass = computed((): string => {

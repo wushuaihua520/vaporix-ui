@@ -542,7 +542,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 1. 同一件事的高配版本：select、slider、segmented-control、code-input、data-checkbox、index-list、divide-list、gallery、loader、skeleton、msg、circular-progress、landscape、pagination、waterfall、swiper、count-to。
 2. 跨控件的组合件：`vx-page` 把导航栏、状态栏、安全区和滚动容器收成一件。表单容器与校验从 0.62.0 起在免费层，不再作为付费组合件规划。
 3. 重型单品：upload、table、virtual-list、tree 与 cascader、rich-text、drag-list、signature、image-cropper、slide-verify。
-4. 服务：暗色与主题、i18n、无障碍、升级协助、源码授权。
+4. 服务：暗色与主题、无障碍、升级协助、源码授权。多语言机制 0.93.0 起在免费层（见「语言与文案」），服务项只剩翻译与按语言的版式回归。
 
 第 2 类由 1.28.0 的 `vx-page` 补齐；第 3 类的 `upload`、`table`、`virtual-list` 和 `rich-text` 已补，tree 与 cascader 也已补，`drag-list` 由 1.38.0 补上，`vx-signature` 由 1.41.0 补上，`vx-image-cropper` 由 1.42.0 补上，`vx-slide-verify` 由 1.43.0 补上并在 1.44.0 重做视觉与状态层；富文本编辑器不归组件库，渲染交给 `vx-rich-text`。图表不进：uCharts 一类免费够用，除非按本库令牌重绘并带手势。
 
@@ -2009,6 +2009,20 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 - 遮罩/蒙层永不玻璃化：玻璃的只是面层，遮罩保持实色，`maskColor` 照常生效。
 - 玻璃底不接 `bgColor`：用户色盖上去会把磨砂糊死，玻璃底色统一由令牌控制，`bgColor` 仅普通模式生效。
 - v1 全局只带 regular 档：`glassStyle`（clear 透档）仍是 tabbar 的实例 prop，其余组件不暴露 clear，避免每件都验两档。
+
+## 语言与文案
+
+组件自己的文案只走 `libs/locale.ts` 一层：`vxLocale` 是当前语言，`vxT(key, params)` 取句子，`vxSetMessages()` 注册语言包。内置简中、繁中、英三套，其余语言由业务自己加，加语言不改组件。切换和全局风格同模式：模块级 store，一次调用，在屏组件实时跟随。
+
+规则三条：
+
+1. 文案 prop 不传＝当前语言，传值＝用传的，传空串＝不显示。中文默认值不写死在组件里。
+2. 键名 `vx.<区域>.<字段>`；占位用位置参数 `{0}`、`{1}`，译文可以调换语序，编号不能改。
+3. 只收用户看得见的文案。开发者诊断（画布上下文为空、节点查询为空）不进语言包，从 `error` / `fail` 事件抛出，界面上留一句「加载失败」。
+
+`vx.common.*` 只放真正通用的词：确定、取消、清除、暂无数据、加载中、正在加载…、没有更多了、图片加载失败、复制失败。同一句译文不跨组件复用，除非语义完全一致。农历是中文历法，不翻译。
+
+语种多了以后版式要按语言回归：英文比中文长三到四成，标签栏灵动岛的文案位、分页器、分段器（2–5 段等宽）、表单标签列宽、操作菜单行高都要重看。这是语言包不能只当一份 JSON 的原因。
 
 ## Do's and Don'ts
 

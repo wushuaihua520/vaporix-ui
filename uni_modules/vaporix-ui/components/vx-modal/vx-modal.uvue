@@ -49,6 +49,7 @@
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_DURATION, VX_OVERLAY_DURATION_NONE, VX_OVERLAY_FRAME, VX_OVERLAY_MODAL_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
 	import { isGlassStyle } from '../../libs/global-style'
+	import { vxT } from '../../libs/locale'
 	import { VxModalAction, VxModalActionVariant, VxModalProps } from './props'
 
 	const props = withDefaults(defineProps<VxModalProps>(), {
@@ -59,8 +60,6 @@
 		actions: (): Array<VxModalAction> => [],
 		showActions: true,
 		showCancel: true,
-		cancelText: '取消',
-		confirmText: '确定',
 		cancelType: 'default',
 		confirmType: 'primary',
 		confirmLoading: false,
@@ -74,6 +73,10 @@
 		maskColor: '',
 		zIndex: VX_OVERLAY_MODAL_LAYER
 	})
+
+	// 两个按钮的文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
+	const cancelLabel = computed((): string => props.cancelText ?? vxT('vx.common.cancel'))
+	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
 	const show = defineModel('show', {
@@ -300,7 +303,7 @@
 				key: 'cancel',
 				index: -1,
 				kind: 'cancel',
-				text: props.cancelText,
+				text: cancelLabel.value,
 				type: props.cancelType,
 				variant: 'plain',
 				disabled: false,
@@ -313,7 +316,7 @@
 			key: 'confirm',
 			index: -1,
 			kind: 'confirm',
-			text: props.confirmText,
+			text: confirmLabel.value,
 			type: props.confirmType,
 			variant: 'solid',
 			disabled: props.confirmDisabled,

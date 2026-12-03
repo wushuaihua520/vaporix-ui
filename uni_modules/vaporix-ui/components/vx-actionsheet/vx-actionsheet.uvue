@@ -38,7 +38,7 @@
 					<view :class="gapClass"></view>
 					<view :class="cancelClass" hover-class="vx-actionsheet__cancel--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
-						<text class="vx-actionsheet__cancel-text">{{ cancelText }}</text>
+						<text class="vx-actionsheet__cancel-text">{{ cancelLabel }}</text>
 					</view>
 				</view>
 			</view>
@@ -51,13 +51,13 @@
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_DURATION, VX_OVERLAY_FRAME, VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
 	import { isGlassStyle } from '../../libs/global-style'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxActionSheetProps>(), {
 		items: (): Array<VxActionSheetItem> => [],
 		title: '',
 		description: '',
 		showCancel: true,
-		cancelText: '取消',
 		maskClosable: true,
 		closeOnSelect: true,
 		maskColor: '',
@@ -65,6 +65,9 @@
 		descriptionColor: '',
 		zIndex: VX_OVERLAY_LAYER
 	})
+
+	// 取消文案跟着当前语言走：传了用传的，空串仍然表示不显示。
+	const cancelLabel = computed((): string => props.cancelText ?? vxT('vx.common.cancel'))
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
 	const show = defineModel('show', {

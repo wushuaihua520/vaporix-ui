@@ -1,8 +1,11 @@
 <script setup>
 	import { restoreDemoStyle } from '@/pages/demo/shared/style'
+	import { restoreDemoLocale } from '@/pages/demo/shared/locale'
 
 	onLaunch(() => {
 		console.log('[Vaporix UI] app launched')
+		// 语言先恢复：首屏文案按它出，晚了会闪一下系统语言。
+		restoreDemoLocale()
 		restoreDemoStyle()
 	})
 </script>

@@ -179,6 +179,42 @@
 					</view>
 				</view>
 
+				<!-- 多语言：三条 chip 切库里的语言，下面两条只读自带文案 -->
+				<view v-if="moduleKey === 'locale'" class="demo-section">
+					<view class="demo-section__head">
+						<view class="demo-section__num">
+							<text class="demo-section__num-text">02</text>
+						</view>
+						<view class="demo-section__copy">
+							<text class="demo-section__title">切语言</text>
+							<text class="demo-section__desc">切完在屏组件立刻跟着换；下面两条没传任何文案，读的就是库里的当前语言。</text>
+						</view>
+					</view>
+					<view class="demo-card">
+						<view class="demo-api-chips">
+							<view v-for="item in localeChips" :key="item.value" :class="chipClass(demoLocale === item.value)"
+								hover-class="demo-catalog-chip--pressed" @click="selectLocale(item.value)">
+								<text :class="chipTextClass(demoLocale === item.value)">{{ item.label }}</text>
+							</view>
+						</view>
+						<view class="demo-api-rows">
+							<view class="demo-api-row">
+								<text class="demo-api-row__label">vxGetLocale()</text>
+								<text class="demo-api-row__value demo-api-row__value--mono">{{ demoLocale }}</text>
+							</view>
+							<view class="demo-api-row">
+								<text class="demo-api-row__label">vxT('vx.common.confirm')</text>
+								<text class="demo-api-row__value">{{ confirmPreview }}</text>
+							</view>
+						</view>
+						<view class="demo-locale-samples">
+							<vx-loadmore />
+							<vx-nomore />
+						</view>
+						<text class="demo-hint">语言包用 vxSetMessages 加，键是 vx.&lt;区域&gt;.&lt;字段&gt;；内置简中、繁中、英三套。</text>
+					</view>
+				</view>
+
 				<!-- 日期时间 -->
 				<view v-if="moduleKey === 'datetime'" class="demo-section">
 					<view class="demo-section__head">
@@ -440,15 +476,17 @@
 		vxDatetimeYears
 	} from '@/uni_modules/vaporix-ui/libs/datetime'
 	import {
-		VX_CALENDAR_WEEK_LABELS,
 		vxCalendarFormat,
 		vxCalendarGrid,
 		vxCalendarMonthText,
 		vxCalendarParse,
 		vxCalendarShiftMonth,
+		vxCalendarWeekLabels,
 		vxCalendarWeekText
 	} from '@/uni_modules/vaporix-ui/libs/calendar'
 	import { vxLunarFromSolar } from '@/uni_modules/vaporix-ui/libs/lunar'
+	import { vxT } from '@/uni_modules/vaporix-ui/libs/locale'
+	import { demoLocale, demoLocaleLabels, setDemoLocale } from '@/pages/demo/shared/locale'
 	import { VX_PRESSED_STAY_TIME, VX_SPIN_DURATION } from '@/uni_modules/vaporix-ui/libs/motion'
 	import {
 		VX_RATE_SIZE,
@@ -502,6 +540,21 @@
 
 	const isDark = demoIsDark
 	const moduleKey = ref('theme')
+
+	// 多语言演示：三条 chip 直接写示例 store（写库 + 落缓存），下面两条只读库里的文案。
+	type DemoLocaleChip = {
+		value: string
+		label: string
+	}
+	const localeChips: Array<DemoLocaleChip> = [
+		{ value: 'zh-Hans', label: demoLocaleLabels[0] },
+		{ value: 'zh-Hant', label: demoLocaleLabels[1] },
+		{ value: 'en', label: demoLocaleLabels[2] }
+	]
+	const confirmPreview = computed((): string => vxT('vx.common.confirm'))
+	const selectLocale = (locale: string) => {
+		setDemoLocale(locale)
+	}
 
 	const pageClass = computed((): string => {
 		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
@@ -628,7 +681,8 @@
 	})
 
 	/* 日历 */
-	const weekLabels = VX_CALENDAR_WEEK_LABELS
+	// 星期行跟着当前语言走，切语言时这一行当场换。
+	const weekLabels = computed((): Array<string> => vxCalendarWeekLabels())
 	const calYear = ref(2026)
 	const calMonth = ref(10)
 	const calDateText = ref('2026-10-26')

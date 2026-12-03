@@ -74,6 +74,7 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 | **Long-term support** | The free tier is MIT and keeps shipping. Pro includes 12 months of 1.x updates from the purchase date, and delivered versions stay in the project. |
 | **No missing pieces** | 60 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
 | **Copy and use** | `uni_modules` plus easycom: drop the folder in, import tokens, enable vapor mode. |
+| **Multi-language** | Built-in copy ships in Simplified Chinese, Traditional Chinese and English; `vxSetLocale('en')` switches live like the theme. Add any other language with `vxSetMessages()`. |
 | **Enough icons** | Phosphor 2.1.2, 112 core icons by default plus 1000 extended on demand. |
 
 ## Quick start

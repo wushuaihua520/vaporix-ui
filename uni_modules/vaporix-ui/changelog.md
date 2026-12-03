@@ -1,3 +1,24 @@
+## 0.93.0（2026-12-02）
+- 新增多语言：组件自带的文案收进 `libs/locale.ts`，内置简体中文、繁體中文、English 三套，
+  `vxSetLocale()` 一行切换。和全局风格同一套模块级 store，在屏组件实时跟随，不重建页面。
+- 文案取值规则统一成一条：不传 prop 用当前语言，传值用传的，传空串仍然表示不显示这一行。
+  中文默认值不再写死在组件里；不传 prop 时中文外观与 0.92.0 一致。
+  改到的组件：actionsheet、calendar、datetime、loading、loadmore、modal、no-data、nomore、
+  picker、qrcode、countdown、link。
+- libs 里的常量跟着语言走：日历星期行、月份标题、区间连接词、日期时间滚轮单位、表单校验文案、
+  链接复制提示。`VX_CALENDAR_WEEK_LABELS` 与 `VX_DATETIME_UNITS` 保留给直接引 libs 的老代码，
+  组件改用 `vxCalendarWeekLabels()` 与 `vxDatetimeUnit()`；新增 `vxCalendarRangeText()`、
+  `vxCalendarResultText()`。
+- `vx-countdown` 的 `unit` 默认值从 `zh` 改成跟当前语言，显式传 `zh` / `en` 行为不变。
+- 新增 `libs/locales/{zh-Hans,zh-Hant,en}.ts`；英文不显示滚轮单位，需要时用 `vxSetMessages()`
+  覆盖 `vx.datetime.unit.*`。
+- 插件市场的「支持国际化」标记改为 √（`dcloudext.declaration.i18n`）。
+- 演示工程：「我的」页新增语言分区（简中 / 繁中 / English），选择落本地缓存，`App.uvue` 的
+  `onLaunch` 恢复；同屏放了两条自带文案的组件，切完当场能看到。
+- 文档站新增「多语言」页（中英双语），讲接口、加语言包、和 vue-i18n 并存、平台差异和版式复查。
+- 农历是中文历法，不进语言包。
+- 版本 `vaporix-ui` 0.93.0。
+
 ## 0.92.0（2026-12-01）
 - `vx-tabbar` 新增位置与内容两组属性。位置组只在 `fixed` 生效：`width` / `height` / `left` /
   `right` / `bottom`，数字是 px、也接受字面值（含 `var()`）。`height` 覆盖栏高令牌（普通栏、

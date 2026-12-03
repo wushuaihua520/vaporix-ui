@@ -5,6 +5,8 @@
  * 输出也按本机时间写。字符串解析只认数字，分隔符可以是 - / : . 空格或年月日时分秒。
  */
 
+import { vxT } from './locale'
+
 /** 滚轮里能出现的六个字段，顺序固定。 */
 export type VxDatetimeField = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second'
 
@@ -75,7 +77,10 @@ export const VX_DATETIME_MODE_FORMATS: Record<VxDatetimeMode, string> = {
 	'minute-second': 'mm:ss'
 }
 
-/** 每个字段的滚轮单位。 */
+/**
+ * 每个字段的滚轮单位（中文）。组件不再直接引它，用 vxDatetimeUnit()；
+ * 这个常量留给直接引 libs 的老代码。
+ */
 export const VX_DATETIME_UNITS: Record<VxDatetimeField, string> = {
 	year: '年',
 	month: '月',
@@ -83,6 +88,11 @@ export const VX_DATETIME_UNITS: Record<VxDatetimeField, string> = {
 	hour: '时',
 	minute: '分',
 	second: '秒'
+}
+
+/** 滚轮单位，跟着当前语言走。英文默认是空串，也就是数字后面不带单位。 */
+export function vxDatetimeUnit(field: VxDatetimeField): string {
+	return vxT(`vx.datetime.unit.${field}`)
 }
 
 /** 非闰年的每月天数，二月单独判断。 */

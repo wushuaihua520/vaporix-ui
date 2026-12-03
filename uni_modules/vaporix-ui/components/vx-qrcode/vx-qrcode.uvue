@@ -32,6 +32,7 @@
 		vxQrcodeEncode,
 		vxQrcodeRuns
 	} from '../../libs/qrcode'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxQrcodeProps>(), {
 		text: '',
@@ -42,10 +43,12 @@
 		bgColor: '',
 		margin: VX_QRCODE_MARGIN_DEFAULT,
 		logo: '',
-		logoSize: VX_QRCODE_LOGO_SCALE_DEFAULT,
-		emptyText: '暂无二维码内容',
-		errorText: '内容超出容量'
+		logoSize: VX_QRCODE_LOGO_SCALE_DEFAULT
 	})
+
+	// 两种占位文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
+	const emptyLabel = computed((): string => props.emptyText ?? vxT('vx.qrcode.empty'))
+	const errorLabel = computed((): string => props.errorText ?? vxT('vx.qrcode.overflow'))
 
 	// 数据和纠错级别变了才要重算模块；色值和尺寸不参与编码。
 	// withDefaults 只在 undefined 时填空串；:text="null" 会原样进 props，先收成 '' 再编码，空内容仍走 empty。
@@ -62,7 +65,7 @@
 	})
 
 	const placeholderText = computed((): string => {
-		return isEmpty.value ? props.emptyText : props.errorText
+		return isEmpty.value ? emptyLabel.value : errorLabel.value
 	})
 
 	// 三档之外的 size 按 md 处理；width 只认 px，其他单位回落到档位。

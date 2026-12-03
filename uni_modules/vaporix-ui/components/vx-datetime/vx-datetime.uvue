@@ -10,18 +10,18 @@
 				<view class="vx-datetime__header" @touchmove.stop.prevent>
 					<view class="vx-datetime__action" hover-class="vx-datetime__action--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
-						<text class="vx-datetime__action-text">{{ cancelText }}</text>
+						<text class="vx-datetime__action-text">{{ cancelLabel }}</text>
 					</view>
 					<text v-if="hasTitle" class="vx-datetime__title">{{ title }}</text>
 					<view class="vx-datetime__action vx-datetime__action--end" hover-class="vx-datetime__action--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onConfirmTap">
-						<text class="vx-datetime__action-text vx-datetime__action-text--confirm">{{ confirmText }}</text>
+						<text class="vx-datetime__action-text vx-datetime__action-text--confirm">{{ confirmLabel }}</text>
 					</view>
 				</view>
 				<view class="vx-datetime__divider"></view>
 
 				<!-- 单位置顶：和滚轮等宽等分，一行放下全部单位；默认单位跟在数值后面。 -->
-				<view v-if="unitTop" class="vx-datetime__units" @touchmove.stop.prevent>
+				<view v-if="unitTop && hasUnits" class="vx-datetime__units" @touchmove.stop.prevent>
 					<view v-for="column in columns" :key="column.key" class="vx-datetime__unit">
 						<text class="vx-datetime__unit-text">{{ column.unit }}</text>
 					</view>
@@ -41,7 +41,8 @@
 						<view v-for="(option, optionIndex) in column.options" :key="option"
 							class="vx-datetime__option">
 							<text :class="optionTextClass(columnIndex, optionIndex)">{{ optionLabel(column, option) }}</text>
-							<text v-if="!unitTop" class="vx-datetime__option-unit">{{ column.unit }}</text>
+							<text v-if="!unitTop && column.unit.length > 0"
+								class="vx-datetime__option-unit">{{ column.unit }}</text>
 						</view>
 					</picker-view-column>
 				</picker-view>
@@ -56,7 +57,6 @@
 		VX_DATETIME_MODE_FIELDS,
 		VX_DATETIME_MODE_FORMATS,
 		VX_DATETIME_ROW,
-		VX_DATETIME_UNITS,
 		vxDatetimeClamp,
 		vxDatetimeDaysInMonth,
 		vxDatetimeFormat,
@@ -65,17 +65,17 @@
 		vxDatetimeParse,
 		vxDatetimeSnap,
 		vxDatetimeSteps,
+		vxDatetimeUnit,
 		vxDatetimeYears
 	} from '../../libs/datetime'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_LAYER } from '../../libs/overlay'
 	import { VxDatetimeProps } from './props'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxDatetimeProps>(), {
 		mode: 'datetime',
 		title: '',
-		cancelText: '取消',
-		confirmText: '确定',
 		startYear: 1980,
 		endYear: 2050,
 		minuteStep: 1,
@@ -86,6 +86,10 @@
 		maskColor: '',
 		zIndex: VX_OVERLAY_LAYER
 	})
+
+	// 两个按钮的文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
+	const cancelLabel = computed((): string => props.cancelText ?? vxT('vx.common.cancel'))
+	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
 	const show = defineModel('show', {
@@ -201,7 +205,7 @@
 			list.push({
 				key: field,
 				field: field,
-				unit: VX_DATETIME_UNITS[field],
+				unit: vxDatetimeUnit(field),
 				options: optionsOf(field)
 			})
 		}
@@ -227,6 +231,15 @@
 	const hasTitle = computed((): boolean => props.title.length > 0)
 
 	const unitTop = computed((): boolean => props.unitPosition === 'top')
+
+	// 英文语言包里单位是空串：整行都没有单位时不画顶部单位行，免得滚轮上方留一道空白。
+	const hasUnits = computed((): boolean => {
+		const list = columns.value
+		for (let index = 0; index < list.length; index++) {
+			if (list[index].unit.length > 0) return true
+		}
+		return false
+	})
 
 	const pattern = computed((): string => {
 		if (props.format.length > 0) return props.format

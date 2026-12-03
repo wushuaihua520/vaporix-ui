@@ -3,7 +3,10 @@
  *
  * 只做「值 + 规则 → 一句文案」的纯计算，不依赖组件、页面和主题；vx-form-item 调它，
  * 后续 Pro 的复杂表单也能直接复用。返回值统一：通过是空串，失败是一句可以直接显示的文案。
+ * 内置文案取当前语言（libs/locale.ts）；规则自带 message 时一律用规则自己的。
  */
+
+import { vxT } from './locale'
 
 /** 表单值。业务仍用各控件自己的 v-model，这里只接一份用于校验的快照。 */
 export type VxFormValue = string | number | boolean | Array<string>
@@ -84,19 +87,20 @@ function ruleMessage(rule: VxFormRule, fallback: string): string {
 
 /** 长度 / 范围的默认文案，按值的类型换措辞。 */
 function sizeMessage(value: VxFormValue, kind: string, limit: number): string {
+	const params: Array<string> = [`${limit}`]
 	if (typeof value === 'string') {
-		if (kind === 'len') return `长度需为 ${limit} 个字符`
-		if (kind === 'min') return `不能少于 ${limit} 个字符`
-		return `不能超过 ${limit} 个字符`
+		if (kind === 'len') return vxT('vx.form.lenChars', params)
+		if (kind === 'min') return vxT('vx.form.minChars', params)
+		return vxT('vx.form.maxChars', params)
 	}
 	if (Array.isArray(value)) {
-		if (kind === 'len') return `需选择 ${limit} 项`
-		if (kind === 'min') return `至少选择 ${limit} 项`
-		return `至多选择 ${limit} 项`
+		if (kind === 'len') return vxT('vx.form.lenItems', params)
+		if (kind === 'min') return vxT('vx.form.minItems', params)
+		return vxT('vx.form.maxItems', params)
 	}
-	if (kind === 'len') return `需等于 ${limit}`
-	if (kind === 'min') return `不能小于 ${limit}`
-	return `不能大于 ${limit}`
+	if (kind === 'len') return vxT('vx.form.lenNumber', params)
+	if (kind === 'min') return vxT('vx.form.minNumber', params)
+	return vxT('vx.form.maxNumber', params)
 }
 
 function regexTest(pattern: string, text: string): boolean {
@@ -133,16 +137,16 @@ function isWholeNumber(text: string): boolean {
 /** 内置格式检查。返回空串表示通过，否则是一句默认文案。 */
 function typeMessage(value: VxFormValue, type: VxFormRuleType): string {
 	const text = formValueText(value)
-	if (type === 'phone') return regexTest(VX_PHONE_PATTERN, text) ? '' : '手机号格式不正确'
-	if (type === 'email') return regexTest(VX_EMAIL_PATTERN, text) ? '' : '邮箱格式不正确'
-	if (type === 'idcard') return regexTest(VX_IDCARD_PATTERN, text) ? '' : '身份证号格式不正确'
-	if (type === 'url') return regexTest(VX_URL_PATTERN, text) ? '' : '链接格式不正确'
-	return isWholeNumber(text) ? '' : '请输入数字'
+	if (type === 'phone') return regexTest(VX_PHONE_PATTERN, text) ? '' : vxT('vx.form.phone')
+	if (type === 'email') return regexTest(VX_EMAIL_PATTERN, text) ? '' : vxT('vx.form.email')
+	if (type === 'idcard') return regexTest(VX_IDCARD_PATTERN, text) ? '' : vxT('vx.form.idcard')
+	if (type === 'url') return regexTest(VX_URL_PATTERN, text) ? '' : vxT('vx.form.url')
+	return isWholeNumber(text) ? '' : vxT('vx.form.number')
 }
 
 /** 异常的 message 优先；拿不到就用默认文案，异常内容不直接展示给用户。 */
 function errorMessage(error: any): string {
-	if (typeof error === 'string') return error.length > 0 ? error : '校验未通过'
+	if (typeof error === 'string') return error.length > 0 ? error : vxT('vx.form.failed')
 	if (error != null) {
 		try {
 			const message = error.message
@@ -154,7 +158,7 @@ function errorMessage(error: any): string {
 			// 不是 Error 结构：按默认文案处理。
 		}
 	}
-	return '校验未通过'
+	return vxT('vx.form.failed')
 }
 
 /**
@@ -167,7 +171,7 @@ export async function runFormRules(value: VxFormValue, rules: Array<VxFormRule>)
 	if (isFormValueEmpty(value)) {
 		for (let index = 0; index < rules.length; index++) {
 			const rule = rules[index]
-			if (rule.required === true) return ruleMessage(rule, '请填写')
+			if (rule.required === true) return ruleMessage(rule, vxT('vx.form.required'))
 		}
 		return ''
 	}
@@ -216,7 +220,7 @@ export async function runFormRules(value: VxFormValue, rules: Array<VxFormRule>)
 			// 正则写错按失败处理：不把配置错误抛给页面，也不静默放行。
 			passed = false
 		}
-		if (!passed) return ruleMessage(rule, '格式不正确')
+		if (!passed) return ruleMessage(rule, vxT('vx.form.pattern'))
 	}
 
 	for (let index = 0; index < rules.length; index++) {

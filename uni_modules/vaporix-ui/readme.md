@@ -73,6 +73,7 @@
 | **长期支持** | 免费层 MIT，持续发版。Pro 自购买起 12 个月内 1.x 更新免费，已交付版本留在项目里。 |
 | **免费层不缺件** | 60 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
 | **复制即用** | 放进 `uni_modules`，easycom 自动扫描。引令牌、开蒸汽模式即可。 |
+| **多语言** | 组件自带文案（确定、取消、暂无数据、校验提示、日历星期）内置简中 / 繁中 / 英三套，`vxSetLocale('en')` 一行切换，和主题一样实时生效；其他语言用 `vxSetMessages()` 自己加。 |
 | **图标够用** | Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。 |
 
 ## 平台
@@ -181,6 +182,7 @@ easycom 自动扫描，组件直接使用。同时安装 `vaporix-ui-pro` 时也
 - `<script setup>`，不写 `lang`。5.26 按 uts2js 编译，5.31 起默认 TypeScript。
 - `size` 只有 `sm | md | lg`，默认 `md`。
 - 样式只用单个 class，组合态写成一个，例如 `vx-button--plain-primary`。
+- 组件自带文案不写死中文：`computed((): string => props.x ?? vxT('vx.<区域>.<字段>'))`，不传 prop 就用当前语言；新增词条三套语言包一起加，并跑一遍 `vaporix-ui-pro/scripts/i18n-coverage.mjs`。
 - 颜色、字号、间距、圆角、高度从 `--vx-*` 取，只在 `libs/style/variables.css` 维护一份。脚本里用到的色值和时长在 `libs/theme.ts`、`libs/motion.ts`，改令牌时一起改。
 
 数值以源码仓库根目录的 [DESIGN.md](https://gitee.com/DonkeySmall/vaporix-ui/blob/master/DESIGN.md) 为准。
@@ -194,6 +196,6 @@ easycom 自动扫描，组件直接使用。同时安装 `vaporix-ui-pro` 时也
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
 | 免费层 | 60 个组件、1112 个图标、设计令牌 | [MIT](./license.md)，个人和商业项目都能用 |
-| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 31 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
+| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `libs/icons/LICENSE`。

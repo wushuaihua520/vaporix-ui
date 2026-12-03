@@ -6,8 +6,8 @@ export type VxCountdownVariant = 'outline' | 'soft' | 'plain'
 /** 分隔方式：冒号，或每段后面的单位文字。 */
 export type VxCountdownSeparator = 'colon' | 'unit'
 
-/** 单位语言：天、时、分、秒，或 d、h、m、s。 */
-export type VxCountdownUnit = 'zh' | 'en'
+/** 单位语言：不传跟当前语言；zh 是天、时、分、秒，en 是 d、h、m、s。 */
+export type VxCountdownUnit = 'zh' | 'en' | ''
 
 export type VxCountdownProps = {
 	/** 剩余秒数，支持小数；变化时按新值重新开始。 */
@@ -30,7 +30,7 @@ export type VxCountdownProps = {
 	type?: VxSemantic
 	/** 分隔方式，默认 colon。 */
 	separator?: VxCountdownSeparator
-	/** 单位语言，默认 zh；separator="unit" 时生效。 */
+	/** 单位语言，默认跟当前语言；separator="unit" 时生效。 */
 	unit?: VxCountdownUnit
 	/** 挂载后自动开始，默认打开；关闭后用 start() 启动。 */
 	autoStart?: boolean

@@ -33,9 +33,9 @@
 			</view>
 		</view>
 
-		<view v-if="$slots['default'] != null || text.length > 0 || description.length > 0" :class="copyClass">
+		<view v-if="$slots['default'] != null || textLabel.length > 0 || description.length > 0" :class="copyClass">
 			<slot v-if="$slots['default'] != null"></slot>
-			<text v-else-if="text.length > 0" :class="textClass">{{ text }}</text>
+			<text v-else-if="textLabel.length > 0" :class="textClass">{{ textLabel }}</text>
 			<text v-if="$slots['default'] == null && description.length > 0" :class="descClass">{{ description }}</text>
 		</view>
 
@@ -52,9 +52,9 @@
 	import { VxNoDataProps } from './props'
 	import { VxIconName, VX_ICON_GLYPHS, VX_ICON_TIER } from '../../libs/icons/codepoints'
 	import { ensureExtendGlyphShift } from '../../libs/extend-glyph-shift'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxNoDataProps>(), {
-		text: '暂无数据',
 		description: '',
 		size: 'md',
 		type: 'default',
@@ -74,6 +74,9 @@
 	const emit = defineEmits<{
 		action: []
 	}>()
+
+	// 主文案跟着当前语言走：传了用传的，空串仍然表示不显示这一行。
+	const textLabel = computed((): string => props.text ?? vxT('vx.common.empty'))
 
 	const hasIcon = computed((): boolean => {
 		return props.icon != null && props.icon.length > 0
@@ -168,7 +171,7 @@
 
 	const descClass = computed((): string => {
 		let name = props.size === 'lg' ? 'vx-no-data__desc vx-no-data__desc--lg' : 'vx-no-data__desc'
-		if (props.text.length === 0) name += ' vx-no-data__desc--solo'
+		if (textLabel.value.length === 0) name += ' vx-no-data__desc--solo'
 		return name
 	})
 

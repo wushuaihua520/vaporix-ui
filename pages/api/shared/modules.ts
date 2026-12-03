@@ -111,9 +111,30 @@ const gestureModule: DemoApiModule = {
 	]
 }
 
+const localeModule: DemoApiModule = {
+	key: 'locale',
+	name: '语言',
+	en: 'locale',
+	icon: 'globe',
+	path: 'libs/locale.ts',
+	summary: '组件自带文案的切换：内置简中、繁中、英三套。',
+	exports: [
+		'vxLocale',
+		'vxSetLocale',
+		'vxGetLocale',
+		'vxT',
+		'vxSetMessages',
+		'vxResolveLocale',
+		'vxNormalizeLocale',
+		'VX_LOCALE_BUILTIN',
+		'VX_LOCALE_LABEL'
+	]
+}
+
 export const DEMO_API_MODULES: DemoApiModule[] = [
 	themeModule,
 	iconsModule,
+	localeModule,
 	datetimeModule,
 	calendarModule,
 	lunarModule,
@@ -123,7 +144,7 @@ export const DEMO_API_MODULES: DemoApiModule[] = [
 export const DEMO_API_GROUPS: DemoApiGroup[] = [
 	{
 		title: '主题与视觉',
-		items: [themeModule, iconsModule]
+		items: [themeModule, iconsModule, localeModule]
 	},
 	{
 		title: '日期与时间',

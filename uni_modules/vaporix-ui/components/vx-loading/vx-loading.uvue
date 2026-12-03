@@ -10,7 +10,7 @@
 				<view v-if="variant === 'ring'" class="vx-loading__track"></view>
 				<view class="vx-loading__arc" :style="arcStyle"></view>
 			</view>
-			<text v-if="text.length > 0" :class="textClass">{{ text }}</text>
+			<text v-if="textLabel.length > 0" :class="textClass">{{ textLabel }}</text>
 		</view>
 		<!-- App 上没有点击监听的透明层会把触摸漏下去。这一层只拦截，不关闭。 -->
 		<view v-if="overlay" class="vx-loading__shield" @click.stop="onOverlayClick"></view>
@@ -21,9 +21,9 @@
 	import { VxLoadingProps } from './props'
 	import { VX_SPIN_DURATION } from '../../libs/motion'
 	import { VX_OVERLAY_LOADER_LAYER } from '../../libs/overlay'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxLoadingProps>(), {
-		text: '加载中',
 		wrap: true,
 		type: 'default',
 		size: 'md',
@@ -34,6 +34,9 @@
 		maskColor: '',
 		zIndex: VX_OVERLAY_LOADER_LAYER
 	})
+
+	// 文案跟着当前语言走：传了用传的，空串仍然表示只画转圈。
+	const textLabel = computed((): string => props.text ?? vxT('vx.common.loading'))
 
 	const VX_LOADING_BAR_COUNT = 12
 
@@ -74,7 +77,7 @@
 	const spinnerClass = computed((): string => {
 		let name = 'vx-loading__spinner'
 		if (props.size !== 'md') name += ` vx-loading__spinner--${props.size}`
-		if (props.text.length === 0) return name
+		if (textLabel.value.length === 0) return name
 		// 纵排间距在下方，横排在右侧。没有文案时两边都不留。
 		name += stacked.value ? ' vx-loading__spinner--column' : ' vx-loading__spinner--with-text'
 		return name

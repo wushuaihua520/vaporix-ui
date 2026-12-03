@@ -18,9 +18,9 @@
 					<text class="demo-hero__eyebrow demo-mine__eyebrow">ABOUT · SETTINGS</text>
 					<view class="demo-hero__title-wrap">
 						<text class="demo-hero__title">我的</text>
-						<text class="demo-hero__title demo-hero__title--accent">外观与版本</text>
+						<text class="demo-hero__title demo-hero__title--accent">外观、语言与版本</text>
 					</view>
-					<text class="demo-hero__lead">主题记在本地缓存里；原生导航栏会跟着一起换，底部标签栏和组件令牌都不读系统深色模式。</text>
+					<text class="demo-hero__lead">主题和语言都记在本地缓存里；切主题会同时刷新原生导航栏，切语言会让组件自带文案当场跟着换，两个都不读系统设置。</text>
 
 					<view class="demo-hero__stats">
 						<view class="demo-stat demo-stat--first">
@@ -143,6 +143,30 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
+							<text class="demo-section__title">语言</text>
+							<text class="demo-section__desc">组件自带文案跟着切：按钮、空态、校验提示、日历星期和日期单位。</text>
+						</view>
+					</view>
+					<view class="demo-card">
+						<vx-radio-group v-model="locale" layout="list" card @change="onLocaleChange">
+							<vx-radio v-for="option in localeOptions" :key="option.value" :value="option.value"
+								:label="option.label" :description="option.tag" />
+						</vx-radio-group>
+						<!-- 两条都靠组件自带文案：切一下语言，这里当场变，不用重启。 -->
+						<view class="demo-locale-samples">
+							<vx-loadmore />
+							<vx-nomore />
+						</view>
+						<text class="demo-hint">和主题一样只是一层开关：库不落盘，示例把选择写进本地缓存；切完在屏的组件立刻跟着换，不用重启。业务自己的文案不归这里，见文档站「多语言」。</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<view class="demo-section__head">
+						<view class="demo-section__num">
+							<text class="demo-section__num-text">03</text>
+						</view>
+						<view class="demo-section__copy">
 							<text class="demo-section__title">快捷入口</text>
 							<text class="demo-section__desc">两个 tab 之间直接跳，不用回退。</text>
 						</view>
@@ -169,7 +193,7 @@
 				<view class="demo-section">
 					<view class="demo-section__head">
 						<view class="demo-section__num">
-							<text class="demo-section__num-text">03</text>
+							<text class="demo-section__num-text">04</text>
 						</view>
 						<view class="demo-section__copy">
 							<text class="demo-section__title">文档</text>
@@ -200,7 +224,7 @@
 				<view class="demo-section">
 					<view class="demo-section__head">
 						<view class="demo-section__num">
-							<text class="demo-section__num-text">04</text>
+							<text class="demo-section__num-text">05</text>
 						</view>
 						<view class="demo-section__copy">
 							<text class="demo-section__title">版本</text>
@@ -208,7 +232,7 @@
 						</view>
 					</view>
 					<vx-list-view title="元汽UI" variant="plain">
-						<vx-list-cell title="版本" value="0.68.1" :clickable="false" />
+						<vx-list-cell title="版本" :value="versionText" :clickable="false" />
 						<vx-list-cell title="组件" :value="componentCountText" :clickable="false" />
 						<vx-list-cell title="图标" value="core 112 + extend 1000" :clickable="false" />
 						<vx-list-cell title="主题" value="亮色 · 暗色" :clickable="false" />
@@ -241,9 +265,10 @@
 
 <script setup>
 	import { DEMO_API_MODULES } from '@/pages/api/shared/modules'
-	import { DEMO_COMPONENT_COUNT, DEMO_ICON_COUNT, DEMO_PAGE_COUNT } from '@/pages/demo/shared/catalog'
+	import { DEMO_COMPONENT_COUNT, DEMO_ICON_COUNT, DEMO_PAGE_COUNT, DEMO_VERSION } from '@/pages/demo/shared/catalog'
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle, setDemoStyle } from '@/pages/demo/shared/style'
+	import { demoLocale, demoLocaleLabels, setDemoLocale } from '@/pages/demo/shared/locale'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
 	import { VxStyleKey } from '@/uni_modules/vaporix-ui/libs/global-style'
 
@@ -254,10 +279,29 @@
 
 	const isDark = demoIsDark
 	const demoAnchor = ref('')
+	// 语言开关：radio 先写本地，再交给示例 store（写库 + 落缓存）。
+	type DemoLocaleOption = {
+		value: string
+		label: string
+		tag: string
+	}
+	const locale = ref<string>(demoLocale.value)
+	const localeOptions: Array<DemoLocaleOption> = [
+		{ value: 'zh-Hans', label: demoLocaleLabels[0], tag: 'zh-Hans' },
+		{ value: 'zh-Hant', label: demoLocaleLabels[1], tag: 'zh-Hant' },
+		{ value: 'en', label: demoLocaleLabels[2], tag: 'en' }
+	]
+
+	const onLocaleChange = (value: string) => {
+		locale.value = value
+		setDemoLocale(value)
+	}
 	// 底部标签栏：本页固定选中第三项；change 只在切到别的项时抛，点当前项只抛 click。
 	const tabIndex = ref(2)
 	const componentCount = DEMO_COMPONENT_COUNT
 	const iconCount = DEMO_ICON_COUNT
+	// 版本号只在 catalog.ts 写一份（带 v 前缀），这里去掉 v 直接显示。
+	const versionText: string = DEMO_VERSION.split('v').join('')
 	const pageCountText = DEMO_PAGE_COUNT + ' 个演示页'
 	const moduleCountText = DEMO_API_MODULES.length + ' 个模块'
 	const componentCountText = DEMO_COMPONENT_COUNT + ' 个'

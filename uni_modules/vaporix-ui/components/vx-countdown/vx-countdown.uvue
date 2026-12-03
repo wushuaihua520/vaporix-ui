@@ -17,6 +17,7 @@
 <script setup>
 	import { onHide, onShow } from '@dcloudio/uni-app'
 	import { VxCountdownProps } from './props'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxCountdownProps>(), {
 		time: 0,
@@ -29,7 +30,7 @@
 		variant: 'outline',
 		type: 'default',
 		separator: 'colon',
-		unit: 'zh',
+		unit: '',
 		autoStart: true,
 		bgColor: '',
 		color: '',
@@ -54,6 +55,18 @@
 	const VX_COUNTDOWN_UNIT_SECONDS: Array<number> = [86400, 3600, 60, 1]
 	const VX_COUNTDOWN_UNIT_ZH: Array<string> = ['天', '时', '分', '秒']
 	const VX_COUNTDOWN_UNIT_EN: Array<string> = ['d', 'h', 'm', 's']
+
+	// 单位跟语言走：unit 显式传 zh / en 时用传的，不传就用当前语言。
+	const unitLabels = computed((): Array<string> => {
+		if (props.unit === 'zh') return VX_COUNTDOWN_UNIT_ZH
+		if (props.unit === 'en') return VX_COUNTDOWN_UNIT_EN
+		return [
+			vxT('vx.countdown.day'),
+			vxT('vx.countdown.hour'),
+			vxT('vx.countdown.minute'),
+			vxT('vx.countdown.second')
+		]
+	})
 
 	const secondsToMs = (seconds: number): number => {
 		// 负数、NaN、Infinity 都不能当剩余时间。
@@ -196,7 +209,6 @@
 	// 盒、分隔和 class 不随读数变。秒级刷新只改 segmentValues，不重建这段字符串。
 	const frames = computed((): Array<CountdownFrame> => {
 		const visible: Array<boolean> = [props.showDays, props.showHours, props.showMinutes, secondsVisible.value]
-		const unitLabels: Array<string> = props.unit === 'en' ? VX_COUNTDOWN_UNIT_EN : VX_COUNTDOWN_UNIT_ZH
 		let lastVisible = -1
 		for (let index = 0; index < 4; index++) {
 			if (visible[index]) lastVisible = index
@@ -213,7 +225,7 @@
 					trailingClass = colonClass.value
 				}
 			} else {
-				trailing = unitLabels[index]
+				trailing = unitLabels.value[index]
 				trailingClass = unitClass.value
 			}
 			list.push({

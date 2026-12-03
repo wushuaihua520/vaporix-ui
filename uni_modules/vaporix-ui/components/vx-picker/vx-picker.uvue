@@ -13,19 +13,19 @@
 				<view class="vx-picker__header" @touchmove.stop.prevent>
 					<view class="vx-picker__action" hover-class="vx-picker__action--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
-						<text class="vx-picker__action-text">{{ cancelText }}</text>
+						<text class="vx-picker__action-text">{{ cancelLabel }}</text>
 					</view>
 					<text v-if="hasHeaderText" :class="titleClass">{{ headerText }}</text>
 					<view :class="confirmActionClass" :hover-class="confirmHoverClass"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onConfirmTap">
-						<text :class="confirmTextClass">{{ confirmText }}</text>
+						<text :class="confirmTextClass">{{ confirmLabel }}</text>
 					</view>
 				</view>
 				<view class="vx-picker__divider"></view>
 
 				<!-- 空树不渲染滚轮，留一块和滚轮等高的空状态；确定同时置灰。 -->
 				<view v-if="empty" class="vx-picker__empty" @touchmove.stop.prevent>
-					<text class="vx-picker__empty-text">{{ emptyText }}</text>
+					<text class="vx-picker__empty-text">{{ emptyLabel }}</text>
 				</view>
 				<!-- 列数变化时整个换掉滚轮：原生 picker-view 增删列后按旧下标容易停在空行。 -->
 				<picker-view v-else :key="wheelKey" class="vx-picker__wheel" :value="draftIndices"
@@ -57,19 +57,22 @@
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
 	import { VxPickerProps } from './props'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxPickerProps>(), {
 		options: () => [],
 		title: '',
-		cancelText: '取消',
-		confirmText: '确定',
 		separator: ' / ',
-		emptyText: '暂无可选项',
-		invalidText: '该选项不可选',
 		maskClosable: true,
 		maskColor: '',
 		zIndex: VX_OVERLAY_LAYER
 	})
+
+	// 四个文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
+	const cancelLabel = computed((): string => props.cancelText ?? vxT('vx.common.cancel'))
+	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
+	const emptyLabel = computed((): string => props.emptyText ?? vxT('vx.picker.empty'))
+	const invalidLabel = computed((): string => props.invalidText ?? vxT('vx.picker.invalid'))
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
 	const show = defineModel('show', {
@@ -249,7 +252,7 @@
 	const invalid = computed((): boolean => !empty.value && !selectable.value)
 
 	// 不可选时头部换成提示，确定置灰；用户不用猜为什么点不动。
-	const headerText = computed((): string => (invalid.value ? props.invalidText : props.title))
+	const headerText = computed((): string => (invalid.value ? invalidLabel.value : props.title))
 
 	const hasHeaderText = computed((): boolean => headerText.value.length > 0)
 
