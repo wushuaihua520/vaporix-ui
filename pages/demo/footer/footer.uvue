@@ -1,66 +1,66 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="页脚" />
+		<demo-topbar :title="t('p.footer.10')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical" :scroll-into-view="demoAnchor" scroll-with-animation>
 			<demo-hero current-key="footer" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础版权" desc="一行脚注。13px 次要文字，上下留 24。" />
+					<demo-section-head :title="t('p.footer.11')" :desc="t('p.footer.12')" />
 					<view class="demo-footer-stage">
 						<vx-footer copyright="© 2026 Vaporix UI · MIT License." />
 					</view>
-					<text class="demo-hint demo-footer-note">页脚默认留在文档流里，不会自己贴底。</text>
+					<text class="demo-hint demo-footer-note">{{ t('p.footer.01') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="链接导航" desc="相邻链接自动加竖线，首尾不加。点击只抛数据。" />
+					<demo-section-head :title="t('p.footer.13')" :desc="t('p.footer.14')" />
 					<view class="demo-footer-stage">
 						<vx-footer :links="footerLinks" copyright="© 2026 Vaporix UI · MIT License."
 							@click="onFooterLink" />
 					</view>
-					<text class="demo-hint demo-footer-note">一行建议不超过四个链接；窄屏时整项换行，不把文字挤断。</text>
+					<text class="demo-hint demo-footer-note">{{ t('p.footer.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="底色、版权、链接、分隔线分开覆盖，不随主题推导。" />
+					<demo-section-head :title="t('p.footer.15')" :desc="t('p.footer.16')" />
 					<view class="demo-footer-stage demo-footer-stage--dark">
 						<vx-footer bg-color="#142033" color="#c8d3e3" link-color="#8ab4ff" border-color="#2b3b55"
 							:links="footerLinks" copyright="© 2026 Vaporix UI · MIT License." @click="onFooterLink" />
 					</view>
-					<text class="demo-hint demo-footer-note">自定义颜色是字面值；换主题时仍保持这一组颜色，对比度由业务保证。</text>
+					<text class="demo-hint demo-footer-note">{{ t('p.footer.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="默认插槽" desc="品牌行放在标准行上方，版权继续用 props。" />
+					<demo-section-head :title="t('p.footer.17')" :desc="t('p.footer.18')" />
 					<view class="demo-footer-stage">
 						<vx-footer copyright="© 2026 Vaporix UI · MIT License.">
 							<view class="demo-footer-brand">
 								<image class="demo-footer-brand__logo" src="/static/logo.png" mode="aspectFit" />
 								<view class="demo-footer-brand__copy">
-									<text class="demo-footer-brand__name">元汽UI</text>
-									<text class="demo-footer-brand__meta">原生渲染组件库</text>
+									<text class="demo-footer-brand__name">{{ t('p.footer.04') }}</text>
+									<text class="demo-footer-brand__meta">{{ t('p.footer.05') }}</text>
 								</view>
 							</view>
 						</vx-footer>
 					</view>
-					<text class="demo-hint demo-footer-note">插槽只放补充内容，不要重复版权和标准链接。</text>
+					<text class="demo-hint demo-footer-note">{{ t('p.footer.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="固定底栏" desc="surface 底、顶部描边，自动避让安全区。" />
+					<demo-section-head :title="t('p.footer.19')" :desc="t('p.footer.20')" />
 					<view class="demo-card">
 						<view class="demo-footer-fixed-copy">
-							<text class="demo-footer-fixed-title">把页脚贴到屏幕底部</text>
-							<text class="demo-hint">固定后仍可点“关闭预览”收起。底部要留出页脚高度，再加安全区。</text>
+							<text class="demo-footer-fixed-title">{{ t('p.footer.07') }}</text>
+							<text class="demo-hint">{{ t('p.footer.08') }}</text>
 						</view>
 						<view class="demo-footer-fixed-action">
 							<vx-button :type="fixedFooterVisible ? 'default' : 'primary'"
-								:text="fixedFooterVisible ? '收起固定页脚' : '显示固定页脚'"
+								:text="fixedFooterVisible ? t('p.footer.21') : t('p.footer.22')"
 								@click="toggleFixedFooter" />
 						</view>
 					</view>
-					<text class="demo-hint demo-footer-note">安全区用 --uni-safe-area-inset-*，不用阴影做层级。</text>
+					<text class="demo-hint demo-footer-note">{{ t('p.footer.09') }}</text>
 				</view>
 
 				<demo-page-nav current-key="footer" />
@@ -77,6 +77,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type DemoFooterLink = {
 		text: string
@@ -100,15 +101,17 @@
 		color?: string
 	}
 
+	const { t } = useI18n()
+
 	const footerLinks: DemoFooterLink[] = [
-		{ text: '帮助中心', value: 'help' },
-		{ text: '隐私政策', value: 'privacy' },
-		{ text: '服务条款', value: 'terms' }
+		{ text: t('p.footer.23'), value: 'help' },
+		{ text: t('p.footer.24'), value: 'privacy' },
+		{ text: t('p.footer.25'), value: 'terms' }
 	]
 
 	const fixedFooterLinks: DemoFooterLink[] = [
-		{ text: '返回顶部', value: 'top' },
-		{ text: '关闭预览', value: 'close-fixed' }
+		{ text: t('p.footer.26'), value: 'top' },
+		{ text: t('p.footer.27'), value: 'close-fixed' }
 	]
 
 	const fixedFooterVisible = ref(false)
@@ -138,7 +141,7 @@
 	const note = ref('')
 
 	const onFooterLink = (link: DemoFooterLink) => {
-		uni.showToast({ title: `演示：打开${link.text}`, icon: 'none' })
+		uni.showToast({ title: t('p.footer.openDemo', { name: link.text }), icon: 'none' })
 	}
 
 	const toggleFixedFooter = () => {

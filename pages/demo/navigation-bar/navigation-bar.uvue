@@ -1,26 +1,26 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="导航栏" />
+		<demo-topbar :title="t('p.navigation-bar.30')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="navigation-bar" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础导航栏" desc="标题居中，返回和右侧动作各占 48 热区；固定时默认占位。" />
+					<demo-section-head :title="t('p.navigation-bar.31')" :desc="t('p.navigation-bar.32')" />
 					<view class="demo-card">
 						<view class="demo-nav-device">
-							<vx-navigation-bar :fixed="false" :status-bar="false" title="订单详情" back divider
+							<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.33')" back divider
 								@back="onNavBack" @ready="onNavReady">
 								<template #suffix>
 									<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-										:hover-stay-time="120" @click="onNavAction('消息')">
+										:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.55'))">
 										<vx-icon name="message-square" size="lg" />
 									</view>
 								</template>
 							</vx-navigation-bar>
 							<view class="demo-nav-body">
-								<text class="demo-nav-body__title">订单 20261026001</text>
-								<text class="demo-nav-body__text">已付款，商家正在备货。</text>
+								<text class="demo-nav-body__title">{{ t('p.navigation-bar.01') }}</text>
+								<text class="demo-nav-body__text">{{ t('p.navigation-bar.02') }}</text>
 								<view class="demo-nav-body__line"></view>
 								<view class="demo-nav-body__line demo-nav-body__line--short"></view>
 							</view>
@@ -33,16 +33,16 @@
 							<text class="demo-tabs-status__label">click</text>
 							<text class="demo-tabs-status__text">{{ navActionText }}</text>
 						</view>
-						<text class="demo-hint">示例用 fixed=false 放进画布；页面根节点固定时默认占位。组件只抛 back，跳转留在业务。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="沉浸式与非沉浸式" desc="状态栏高度由页面决定；真机打开 statusBar，组件自己留白。" />
+					<demo-section-head :title="t('p.navigation-bar.34')" :desc="t('p.navigation-bar.35')" />
 					<view class="demo-card">
 						<view class="demo-nav-status">
 							<view class="demo-nav-status__item">
-								<text class="demo-nav-status__label">沉浸式 · 状态栏算在导航栏里</text>
+								<text class="demo-nav-status__label">{{ t('p.navigation-bar.04') }}</text>
 								<view class="demo-nav-strip">
 									<view class="demo-nav-fake-status">
 										<text class="demo-nav-fake-status__time">9:41</text>
@@ -52,91 +52,91 @@
 											<view class="demo-nav-fake-status__dot demo-nav-fake-status__dot--bar"></view>
 										</view>
 									</view>
-									<vx-navigation-bar :fixed="false" :status-bar="false" title="沉浸式"
+									<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.36')"
 										back />
 								</view>
 							</view>
 							<view class="demo-nav-status__item demo-nav-status__item--last">
-								<text class="demo-nav-status__label">非沉浸式 · 导航栏从内容顶部开始</text>
+								<text class="demo-nav-status__label">{{ t('p.navigation-bar.05') }}</text>
 								<view class="demo-nav-strip">
-									<vx-navigation-bar :fixed="false" :status-bar="false" title="非沉浸式"
+									<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.37')"
 										back />
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">画布上排多出的 24 是模拟状态栏；真机用 statusBar 让出 --uni-safe-area-inset-top。嵌在原生导航下面时关掉。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="透明与渐变" desc="transparent 只保留内容；bgColor 接受颜色或渐变。" />
+					<demo-section-head :title="t('p.navigation-bar.38')" :desc="t('p.navigation-bar.39')" />
 					<view class="demo-card">
 						<view class="demo-nav-art">
-							<vx-navigation-bar :fixed="false" :status-bar="false" transparent title="城市漫游"
+							<vx-navigation-bar :fixed="false" :status-bar="false" transparent :title="t('p.navigation-bar.40')"
 								back color="#ffffff">
 								<template #suffix>
 									<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-										:hover-stay-time="120" @click="onNavAction('分享')">
+										:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.68'))">
 										<vx-icon name="share" size="lg" color="#ffffff" />
 									</view>
 								</template>
 							</vx-navigation-bar>
 							<view class="demo-nav-art__body">
-								<text class="demo-nav-art__title">把导航栏交给头图</text>
-								<text class="demo-nav-art__text">背景和分割线都不画，正文仍保持不透明。</text>
+								<text class="demo-nav-art__title">{{ t('p.navigation-bar.07') }}</text>
+								<text class="demo-nav-art__text">{{ t('p.navigation-bar.08') }}</text>
 							</view>
 						</view>
 						<view class="demo-nav-strips">
 							<view class="demo-nav-strip-item">
-								<vx-navigation-bar :fixed="false" :status-bar="false" title="品牌底色" back
+								<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.41')" back
 									color="#ffffff" bg-color="#d92d20" />
 							</view>
 							<view class="demo-nav-strip-item demo-nav-strip-item--last">
-								<vx-navigation-bar :fixed="false" :status-bar="false" title="渐变背景" back
+								<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.42')" back
 									color="#ffffff" bg-color="linear-gradient(90deg, #f79009, #e11d48)" />
 							</view>
 						</view>
-						<text class="demo-hint">自定义底色是字面值，不跟随主题；标题、返回和插槽图标要一起改成白色，对比度由业务保证。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="不传 liquidGlass 时跟随『我的』页的全局控件风格；显式传 true 强制玻璃（全局关闭时也生效）。玻璃底铺满状态栏和内容行整条，bgColor 和 fade 渐显都不作用于玻璃。" />
+					<demo-section-head :title="t('p.navigation-bar.43')" :desc="t('p.navigation-bar.44')" />
 					<view class="demo-card">
 						<view class="demo-nav-art">
 							<vx-navigation-bar :fixed="false" :status-bar="false" liquid-glass
-								title="城市漫游" back color="#ffffff">
+								:title="t('p.navigation-bar.40')" back color="#ffffff">
 								<template #suffix>
 									<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-										:hover-stay-time="120" @click="onNavAction('分享')">
+										:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.68'))">
 										<vx-icon name="share" size="lg" color="#ffffff" />
 									</view>
 								</template>
 							</vx-navigation-bar>
 							<view class="demo-nav-art__body">
-								<text class="demo-nav-art__title">玻璃底透出头图</text>
-								<text class="demo-nav-art__text">示例一显式传 liquid-glass，强制玻璃底铺在渐变头图上。</text>
+								<text class="demo-nav-art__title">{{ t('p.navigation-bar.10') }}</text>
+								<text class="demo-nav-art__text">{{ t('p.navigation-bar.11') }}</text>
 							</view>
 						</view>
 						<view class="demo-nav-strip">
 							<vx-navigation-bar :fixed="false" :status-bar="false"
-								title="跟随全局 · 玻璃档磨砂 / 默认实底" back />
+								:title="t('p.navigation-bar.45')" back />
 						</view>
-						<text class="demo-hint">示例一显式传 true 强制玻璃；示例二不传 liquidGlass，跟随全局开关——全局关闭时是实底，开启时玻璃底透出页面内容。iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序半透明底。玻璃底不接 bgColor，fade / transparent 渐显也不作用于玻璃。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="滚动渐显" desc="fade 让背景从 0 增到 maxOpacity，change 回传透明度。" />
+					<demo-section-head :title="t('p.navigation-bar.46')" :desc="t('p.navigation-bar.47')" />
 					<view class="demo-card">
 						<view class="demo-nav-fade">
 							<view class="demo-nav-fade__bar">
 								<vx-navigation-bar :fixed="false" :status-bar="false" fade
-									:scroll-top="navFadeScrollTop" :color="navFadeColor" title="商品详情" back
+									:scroll-top="navFadeScrollTop" :color="navFadeColor" :title="t('p.navigation-bar.48')" back
 									divider @change="onNavFadeChange">
 									<template #suffix>
 										<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-											:hover-stay-time="120" @click="onNavAction('收藏')">
+											:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.69'))">
 											<vx-icon name="heart" size="lg" :color="navFadeColor" />
 										</view>
 									</template>
@@ -146,8 +146,8 @@
 								@scroll="onNavFadeScroll">
 								<view class="demo-nav-fade__hero">
 									<text class="demo-nav-fade__hero-eyebrow">VAPORIX TEA</text>
-									<text class="demo-nav-fade__hero-title">明前新茶</text>
-									<text class="demo-nav-fade__hero-text">早春采摘 · 当日发货</text>
+									<text class="demo-nav-fade__hero-title">{{ t('p.navigation-bar.13') }}</text>
+									<text class="demo-nav-fade__hero-text">{{ t('p.navigation-bar.14') }}</text>
 								</view>
 								<view class="demo-nav-fade__body">
 									<view v-for="row in navFadeRows" :key="row.title"
@@ -162,23 +162,23 @@
 							<text class="demo-tabs-status__label">opacity</text>
 							<text class="demo-tabs-status__text">{{ navFadeOpacityText }}</text>
 						</view>
-						<text class="demo-hint">标题和图标在 change 过 0.6 后换深色；分割线到 0.85 才出现。背景变化只作用于背景层。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.15') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="分割线与阴影" desc="divider 画线，shadow 用 --vx-shadow-md 并代替线。" />
+					<demo-section-head :title="t('p.navigation-bar.49')" :desc="t('p.navigation-bar.50')" />
 					<view class="demo-card">
 						<view class="demo-nav-shadow">
 							<view class="demo-nav-shadow__item">
 								<text class="demo-nav-shadow__label">divider</text>
 								<view class="demo-nav-shadow__panel">
 									<view class="demo-nav-shadow__bar">
-										<vx-navigation-bar :fixed="false" :status-bar="false" title="分割线"
+										<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.51')"
 											back divider />
 									</view>
 									<view class="demo-nav-shadow__body">
-										<text class="demo-nav-shadow__text">1px border，通栏，不抢正文。</text>
+										<text class="demo-nav-shadow__text">{{ t('p.navigation-bar.16') }}</text>
 									</view>
 								</view>
 							</view>
@@ -186,24 +186,24 @@
 								<text class="demo-nav-shadow__label">shadow</text>
 								<view class="demo-nav-shadow__panel">
 									<view class="demo-nav-shadow__bar">
-										<vx-navigation-bar :fixed="false" :status-bar="false" title="阴影"
+										<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.52')"
 											back shadow />
 									</view>
 									<view class="demo-nav-shadow__body">
-										<text class="demo-nav-shadow__text">--vx-shadow-md，透明底上不出现。</text>
+										<text class="demo-nav-shadow__text">{{ t('p.navigation-bar.17') }}</text>
 									</view>
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">分割线和阴影只在背景透明度到 0.85 以上时出现；两者同时打开时以 shadow 为准。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.18') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="插槽与搜索" desc="prefix 换头像，suffix 放通知，extra 再排一行搜索。" />
+					<demo-section-head :title="t('p.navigation-bar.53')" :desc="t('p.navigation-bar.54')" />
 					<view class="demo-card">
 						<view class="demo-nav-device">
-							<vx-navigation-bar :fixed="false" :status-bar="false" title="消息">
+							<vx-navigation-bar :fixed="false" :status-bar="false" :title="t('p.navigation-bar.55')">
 								<template #prefix>
 									<view class="demo-nav-avatar">
 										<image class="demo-nav-avatar__image"
@@ -213,7 +213,7 @@
 								<template #suffix>
 									<vx-badge absolute :value="3" :offset-y="-4">
 										<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-											:hover-stay-time="120" @click="onNavAction('通知')">
+											:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.70'))">
 											<vx-icon name="bell" size="lg" />
 										</view>
 									</vx-badge>
@@ -221,22 +221,22 @@
 								<template #extra>
 									<view class="demo-nav-search">
 										<vx-input v-model="navSearchKeyword" size="sm" shape="pill"
-											placeholder="搜索消息" clearable @confirm="onNavSearch" />
+											:placeholder="t('p.navigation-bar.56')" clearable @confirm="onNavSearch" />
 									</view>
 								</template>
 							</vx-navigation-bar>
 							<view class="demo-nav-body">
 								<view class="demo-nav-message">
-									<text class="demo-nav-message__title">订单已发货</text>
-									<text class="demo-nav-message__meta">刚刚</text>
+									<text class="demo-nav-message__title">{{ t('p.navigation-bar.19') }}</text>
+									<text class="demo-nav-message__meta">{{ t('p.navigation-bar.20') }}</text>
 								</view>
 								<view class="demo-nav-message">
-									<text class="demo-nav-message__title">会员权益到账</text>
-									<text class="demo-nav-message__meta">10 分钟前</text>
+									<text class="demo-nav-message__title">{{ t('p.navigation-bar.21') }}</text>
+									<text class="demo-nav-message__meta">{{ t('p.navigation-bar.22') }}</text>
 								</view>
 								<view class="demo-nav-message demo-nav-message--last">
-									<text class="demo-nav-message__title">优惠券即将过期</text>
-									<text class="demo-nav-message__meta">昨天</text>
+									<text class="demo-nav-message__title">{{ t('p.navigation-bar.23') }}</text>
+									<text class="demo-nav-message__meta">{{ t('p.navigation-bar.24') }}</text>
 								</view>
 							</view>
 						</view>
@@ -244,35 +244,35 @@
 							<text class="demo-tabs-status__label">confirm</text>
 							<text class="demo-tabs-status__text">{{ navSearchText }}</text>
 						</view>
-						<text class="demo-hint">插槽自己带颜色和字号；小程序上 suffix 要让出胶囊，更多动作放 extra。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.25') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="商品页组合" desc="透明头图导航、搜索、消息和商品卡片放在同一屏。" />
+					<demo-section-head :title="t('p.navigation-bar.57')" :desc="t('p.navigation-bar.58')" />
 					<view class="demo-card">
 						<view class="demo-nav-compose">
 							<view class="demo-nav-compose__hero">
-								<vx-navigation-bar :fixed="false" :status-bar="false" transparent title="鲜果商城"
+								<vx-navigation-bar :fixed="false" :status-bar="false" transparent :title="t('p.navigation-bar.59')"
 									back color="#ffffff">
 									<template #suffix>
 										<view class="demo-nav-action" hover-class="demo-nav-action--pressed"
-											:hover-stay-time="120" @click="onNavAction('消息')">
+											:hover-stay-time="120" @click="onNavAction(t('p.navigation-bar.55'))">
 											<vx-icon name="message-square" size="lg" color="#ffffff" />
 										</view>
 									</template>
 									<template #extra>
 										<view class="demo-nav-search">
 											<vx-input v-model="navComposeKeyword" size="sm" shape="pill"
-												placeholder="搜索商品" clearable @confirm="onNavSearch" />
+												:placeholder="t('p.navigation-bar.60')" clearable @confirm="onNavSearch" />
 										</view>
 									</template>
 								</vx-navigation-bar>
-								<text class="demo-nav-compose__eyebrow">今日到货</text>
-								<text class="demo-nav-compose__title">早上摘，晚上到</text>
+								<text class="demo-nav-compose__eyebrow">{{ t('p.navigation-bar.26') }}</text>
+								<text class="demo-nav-compose__title">{{ t('p.navigation-bar.27') }}</text>
 								<view class="demo-nav-compose__tags">
-									<vx-tag text="当季" type="warning" variant="soft" />
-									<vx-tag text="包邮" type="success" variant="soft" />
+									<vx-tag :text="t('p.navigation-bar.61')" type="warning" variant="soft" />
+									<vx-tag :text="t('p.navigation-bar.62')" type="success" variant="soft" />
 								</view>
 							</view>
 							<view class="demo-nav-compose__body">
@@ -288,27 +288,27 @@
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">导航栏负责标题、返回、搜索和消息；分类要吸顶时放进 vx-sticky，不要叠第二个导航栏。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.28') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="固定与事件" desc="打开一个 placeholder=false 的固定实例，ready 回传布局。" />
+					<demo-section-head :title="t('p.navigation-bar.63')" :desc="t('p.navigation-bar.64')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block type="primary" text="打开固定导航栏"
+								<vx-button block type="primary" :text="t('p.navigation-bar.65')"
 									@click="navFixedVisible = true" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block text="关闭固定导航栏" @click="navFixedVisible = false" />
+								<vx-button block :text="t('p.navigation-bar.66')" @click="navFixedVisible = false" />
 							</view>
 						</view>
 						<view class="demo-tabs-status">
 							<text class="demo-tabs-status__label">ready</text>
 							<text class="demo-tabs-status__text">{{ navFixedReadyText }}</text>
 						</view>
-						<text class="demo-hint">fixed 默认打开，占位自动补；这里用 placeholder=false 让导航栏盖在页面上，层级 30 高于吸顶条。</text>
+						<text class="demo-hint">{{ t('p.navigation-bar.29') }}</text>
 					</view>
 				</view>
 
@@ -319,7 +319,7 @@
 		</scroll-view>
 
 		<!-- 固定实例挂在页面根上，和滚动容器平级；placeholder=false 时不再占位。 -->
-		<vx-navigation-bar v-if="navFixedVisible" :status-bar="false" title="固定导航栏" back divider
+		<vx-navigation-bar v-if="navFixedVisible" :status-bar="false" :title="t('p.navigation-bar.67')" back divider
 			:placeholder="false" :z-index="30" @back="onNavFixedBack" @ready="onNavFixedReady">
 			<template #suffix>
 				<view class="demo-nav-action" hover-class="demo-nav-action--pressed" :hover-stay-time="120"
@@ -333,6 +333,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type NavigationBarDemoInfo = {
 		width: number
@@ -343,17 +344,19 @@
 		windowHeight: number
 	}
 
+	const { t } = useI18n()
+
 	const navReadyInfo = ref<NavigationBarDemoInfo | null>(null)
 
 	const navFixedInfo = ref<NavigationBarDemoInfo | null>(null)
 
-	const navActionText = ref('还没有操作')
+	const navActionText = ref(t('p.navigation-bar.71'))
 
 	const navSearchKeyword = ref('')
 
 	const navComposeKeyword = ref('')
 
-	const navSearchText = ref('还没有确认')
+	const navSearchText = ref(t('p.navigation-bar.72'))
 
 	const navFadeScrollTop = ref(0)
 
@@ -362,22 +365,22 @@
 	const navFixedVisible = ref(false)
 
 	const navFadeRows = [
-		{ title: '采摘与烘焙', meta: '3 月 12 日' },
-		{ title: '顺丰冷链', meta: '次日达' },
-		{ title: '冲泡建议', meta: '85°C / 3 分钟' },
-		{ title: '售后保障', meta: '7 天无理由' }
+		{ title: t('p.navigation-bar.73'), meta: t('p.navigation-bar.74') },
+		{ title: t('p.navigation-bar.75'), meta: t('p.navigation-bar.76') },
+		{ title: t('p.navigation-bar.77'), meta: t('p.navigation-bar.78') },
+		{ title: t('p.navigation-bar.79'), meta: t('p.navigation-bar.80') }
 	]
 
 	const navComposeItems = [
-		{ name: '春见耙耙柑', meta: '¥39.9 / 5 斤', image: '/static/demo/card/grid-1.jpg' },
-		{ name: '丹东草莓', meta: '¥59.9 / 2 盒', image: '/static/demo/card/grid-2.jpg' },
-		{ name: '海南小台芒', meta: '¥29.9 / 3 斤', image: '/static/demo/card/grid-3.jpg' },
-		{ name: '赣南脐橙', meta: '¥45.9 / 5 斤', image: '/static/demo/card/grid-4.jpg' }
+		{ name: t('p.navigation-bar.81'), meta: t('p.navigation-bar.82'), image: '/static/demo/card/grid-1.jpg' },
+		{ name: t('p.navigation-bar.83'), meta: t('p.navigation-bar.84'), image: '/static/demo/card/grid-2.jpg' },
+		{ name: t('p.navigation-bar.85'), meta: t('p.navigation-bar.86'), image: '/static/demo/card/grid-3.jpg' },
+		{ name: t('p.navigation-bar.87'), meta: t('p.navigation-bar.88'), image: '/static/demo/card/grid-4.jpg' }
 	]
 
 	const navInfoText = (info: NavigationBarDemoInfo | null): string => {
-		if (info == null) return '等待 ready'
-		return `${Math.round(info.width)} × ${Math.round(info.height)} · 状态栏 ${Math.round(info.statusBarHeight)}`
+		if (info == null) return t('p.navigation-bar.89')
+		return t('p.navigation-bar.layoutInfo', { w: Math.round(info.width), h: Math.round(info.height), sb: Math.round(info.statusBarHeight) })
 	}
 
 	const navReadyText = computed((): string => {
@@ -406,7 +409,7 @@
 	}
 
 	const onNavBack = () => {
-		navActionText.value = 'back · 返回由页面处理'
+		navActionText.value = t('p.navigation-bar.90')
 	}
 
 	const onNavAction = (label: string) => {
@@ -414,7 +417,7 @@
 	}
 
 	const onNavSearch = (value: string) => {
-		navSearchText.value = value.length > 0 ? `搜索「${value}」` : '关键词为空'
+		navSearchText.value = value.length > 0 ? t('p.navigation-bar.searching', { q: value }) : t('p.navigation-bar.91')
 	}
 
 	const onNavFadeScroll = (event: UniScrollEvent) => {
@@ -427,7 +430,7 @@
 
 	const onNavFixedBack = () => {
 		navFixedVisible.value = false
-		navActionText.value = 'back · 已关闭固定导航栏'
+		navActionText.value = t('p.navigation-bar.92')
 	}
 
 	const isDark = demoIsDark
