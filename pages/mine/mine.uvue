@@ -17,23 +17,23 @@
 
 					<text class="demo-hero__eyebrow demo-mine__eyebrow">ABOUT · SETTINGS</text>
 					<view class="demo-hero__title-wrap">
-						<text class="demo-hero__title">我的</text>
-						<text class="demo-hero__title demo-hero__title--accent">外观、语言与版本</text>
+						<text class="demo-hero__title">{{ t('mine.title') }}</text>
+						<text class="demo-hero__title demo-hero__title--accent">{{ t('mine.heroAccent') }}</text>
 					</view>
-					<text class="demo-hero__lead">主题和语言都记在本地缓存里；切主题会同时刷新原生导航栏，切语言会让组件自带文案当场跟着换，两个都不读系统设置。</text>
+					<text class="demo-hero__lead">{{ t('mine.heroLead') }}</text>
 
 					<view class="demo-hero__stats">
 						<view class="demo-stat demo-stat--first">
 							<text class="demo-stat__value">{{ componentCount }}</text>
-							<text class="demo-stat__label">组件</text>
+							<text class="demo-stat__label">{{ t('mine.statComponents') }}</text>
 						</view>
 						<view class="demo-stat">
 							<text class="demo-stat__value">{{ iconCount }}</text>
-							<text class="demo-stat__label">图标</text>
+							<text class="demo-stat__label">{{ t('mine.statIcons') }}</text>
 						</view>
 						<view class="demo-stat">
 							<text class="demo-stat__value">2</text>
-							<text class="demo-stat__label">主题</text>
+							<text class="demo-stat__label">{{ t('mine.statThemes') }}</text>
 						</view>
 					</view>
 				</view>
@@ -44,8 +44,8 @@
 							<text class="demo-section__num-text">01</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">外观</text>
-							<text class="demo-section__desc">亮色与暗色替换同名令牌，字号、间距和圆角不变。</text>
+							<text class="demo-section__title">{{ t('mine.sectionAppearance') }}</text>
+							<text class="demo-section__desc">{{ t('mine.appearanceDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -65,7 +65,7 @@
 									<view class="demo-theme-preview__button"></view>
 								</view>
 								<view class="demo-theme-picker__foot">
-									<text class="demo-theme-picker__name">亮色</text>
+									<text class="demo-theme-picker__name">{{ t('mine.light') }}</text>
 									<view :class="radioClass(!isDark)">
 										<view v-if="!isDark" class="demo-theme-picker__radio-dot"></view>
 									</view>
@@ -86,7 +86,7 @@
 									<view class="demo-theme-preview__button"></view>
 								</view>
 								<view class="demo-theme-picker__foot">
-									<text class="demo-theme-picker__name">暗色</text>
+									<text class="demo-theme-picker__name">{{ t('mine.dark') }}</text>
 									<view :class="radioClass(isDark)">
 										<view v-if="isDark" class="demo-theme-picker__radio-dot"></view>
 									</view>
@@ -108,7 +108,7 @@
 										</view>
 									</view>
 									<view class="demo-theme-picker__foot">
-										<text class="demo-theme-picker__name">默认</text>
+										<text class="demo-theme-picker__name">{{ t('mine.solid') }}</text>
 										<view :class="radioClass(!isGlass)">
 											<view v-if="!isGlass" class="demo-theme-picker__radio-dot"></view>
 										</view>
@@ -125,14 +125,14 @@
 										</view>
 									</view>
 									<view class="demo-theme-picker__foot">
-										<text class="demo-theme-picker__name">液态玻璃</text>
+										<text class="demo-theme-picker__name">{{ t('mine.glass') }}</text>
 										<view :class="radioClass(isGlass)">
 											<view v-if="isGlass" class="demo-theme-picker__radio-dot"></view>
 										</view>
 									</view>
 								</view>
 							</view>
-							<text class="demo-hint">控件风格是全局开关：液态玻璃档下，支持玻璃化的组件默认走玻璃面（iOS 系统材质、Android / 鸿蒙 / Web 磨砂、小程序实底近似）；组件上传了显式开关时以组件为准。</text>
+							<text class="demo-hint">{{ t('mine.styleHint') }}</text>
 						</view>
 					</view>
 				</view>
@@ -143,8 +143,8 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">语言</text>
-							<text class="demo-section__desc">组件自带文案跟着切：按钮、空态、校验提示、日历星期和日期单位。</text>
+							<text class="demo-section__title">{{ t('mine.sectionLang') }}</text>
+							<text class="demo-section__desc">{{ t('mine.langDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -157,7 +157,7 @@
 							<vx-loadmore />
 							<vx-nomore />
 						</view>
-						<text class="demo-hint">和主题一样只是一层开关：库不落盘，示例把选择写进本地缓存；切完在屏的组件立刻跟着换，不用重启。业务自己的文案不归这里，见文档站「多语言」。</text>
+						<text class="demo-hint">{{ t('mine.langHint') }}</text>
 					</view>
 				</view>
 
@@ -167,22 +167,22 @@
 							<text class="demo-section__num-text">03</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">快捷入口</text>
-							<text class="demo-section__desc">两个 tab 之间直接跳，不用回退。</text>
+							<text class="demo-section__title">{{ t('mine.sectionQuick') }}</text>
+							<text class="demo-section__desc">{{ t('mine.quickDesc') }}</text>
 						</view>
 					</view>
-					<vx-list-view title="演示">
-						<vx-list-cell title="组件目录" :value="pageCountText" arrow @click="goComponents">
+					<vx-list-view :title="t('mine.listDemo')">
+						<vx-list-cell :title="t('mine.qComponents')" :value="pageCountText" arrow @click="goComponents">
 							<template #prefix>
 								<vx-icon name="grid-2x2" size="lg" type="primary" />
 							</template>
 						</vx-list-cell>
-						<vx-list-cell title="接口实验室" :value="moduleCountText" arrow @click="goApi">
+						<vx-list-cell :title="t('mine.qApi')" :value="moduleCountText" arrow @click="goApi">
 							<template #prefix>
 								<vx-icon name="file-text" size="lg" type="primary" />
 							</template>
 						</vx-list-cell>
-						<vx-list-cell title="盒模型探针" value="量高度" arrow :divider="false" @click="goProbe">
+						<vx-list-cell :title="t('mine.qProbe')" :value="t('mine.qProbeValue')" arrow :divider="false" @click="goProbe">
 							<template #prefix>
 								<vx-icon name="table" size="lg" color="var(--vx-color-text-secondary)" />
 							</template>
@@ -196,23 +196,23 @@
 							<text class="demo-section__num-text">04</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">文档</text>
-							<text class="demo-section__desc">设计规范与组件 API 随仓库分发，点一下复制路径。</text>
+							<text class="demo-section__title">{{ t('mine.sectionDocs') }}</text>
+							<text class="demo-section__desc">{{ t('mine.docsDesc') }}</text>
 						</view>
 					</view>
-					<vx-list-view title="本地文件">
-						<vx-list-cell title="设计规范" value="复制路径" arrow @click="copyPath('DESIGN.md')">
+					<vx-list-view :title="t('mine.listFiles')">
+						<vx-list-cell :title="t('mine.designSpec')" :value="t('mine.copyPath')" arrow @click="copyPath('DESIGN.md')">
 							<template #prefix>
 								<vx-icon name="bookmark" size="lg" color="var(--vx-color-text-secondary)" />
 							</template>
 						</vx-list-cell>
-						<vx-list-cell title="组件 API" value="复制路径" arrow
+						<vx-list-cell :title="t('mine.componentApi')" :value="t('mine.copyPath')" arrow
 							@click="copyPath('uni_modules/vaporix-ui/api/README.md')">
 							<template #prefix>
 								<vx-icon name="files" size="lg" color="var(--vx-color-text-secondary)" />
 							</template>
 						</vx-list-cell>
-						<vx-list-cell title="图标许可" value="复制路径" arrow :divider="false"
+						<vx-list-cell :title="t('mine.iconLicense')" :value="t('mine.copyPath')" arrow :divider="false"
 							@click="copyPath('uni_modules/vaporix-ui/libs/icons/LICENSE')">
 							<template #prefix>
 								<vx-icon name="shield" size="lg" color="var(--vx-color-text-secondary)" />
@@ -227,24 +227,24 @@
 							<text class="demo-section__num-text">05</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">版本</text>
-							<text class="demo-section__desc">基础组件 MIT，图标来自 Phosphor 2.1.2。</text>
+							<text class="demo-section__title">{{ t('mine.sectionVersion') }}</text>
+							<text class="demo-section__desc">{{ t('mine.versionDesc') }}</text>
 						</view>
 					</view>
 					<vx-list-view title="元汽UI" variant="plain">
-						<vx-list-cell title="版本" :value="versionText" :clickable="false" />
+						<vx-list-cell :title="t('mine.rowVersion')" :value="versionText" :clickable="false" />
 						<vx-list-cell title="组件" :value="componentCountText" :clickable="false" />
 						<vx-list-cell title="图标" value="core 112 + extend 1000" :clickable="false" />
-						<vx-list-cell title="主题" value="亮色 · 暗色" :clickable="false" />
-						<vx-list-cell title="平台" value="Android · iOS · HarmonyOS · Web · 小程序" :clickable="false" />
-						<vx-list-cell title="协议" value="MIT" :clickable="false" :divider="false" />
+						<vx-list-cell :title="t('mine.rowTheme')" :value="t('mine.valTheme')" :clickable="false" />
+						<vx-list-cell :title="t('mine.rowPlatform')" :value="t('mine.valPlatform')" :clickable="false" />
+						<vx-list-cell :title="t('mine.rowLicence')" value="MIT" :clickable="false" :divider="false" />
 					</vx-list-view>
 					<view class="demo-mine__actions">
 						<view class="demo-mine__action">
-							<vx-button block type="default" text="关于元汽UI" @click="showAbout" />
+							<vx-button block type="default" :text="t('mine.about')" @click="showAbout" />
 						</view>
 						<view class="demo-mine__action demo-mine__action--last">
-							<vx-button block type="primary" variant="soft" text="恢复默认外观" @click="resetTheme" />
+							<vx-button block type="primary" variant="soft" :text="t('mine.reset')" @click="resetTheme" />
 						</view>
 					</view>
 				</view>
@@ -307,15 +307,15 @@
 	const iconCount = DEMO_ICON_COUNT
 	// 版本号只在 catalog.ts 写一份（带 v 前缀），这里去掉 v 直接显示。
 	const versionText: string = DEMO_VERSION.split('v').join('')
-	const pageCountText = DEMO_PAGE_COUNT + ' 个演示页'
-	const moduleCountText = DEMO_API_MODULES.length + ' 个模块'
-	const componentCountText = DEMO_COMPONENT_COUNT + ' 个'
+	const pageCountText = computed((): string => t('mine.pageCount', { n: DEMO_PAGE_COUNT }))
+	const moduleCountText = computed((): string => t('mine.moduleCount', { n: DEMO_API_MODULES.length }))
+	const componentCountText = computed((): string => t('mine.componentCount', { n: DEMO_COMPONENT_COUNT }))
 
-	const footerLinks: DemoFooterLink[] = [
-		{ text: '组件目录', value: 'components' },
-		{ text: '接口实验室', value: 'api' },
-		{ text: '回到顶部', value: 'top' }
-	]
+	const footerLinks = computed((): Array<DemoFooterLink> => [
+		{ text: t('mine.qComponents'), value: 'components' },
+		{ text: t('mine.qApi'), value: 'api' },
+		{ text: t('mine.backTop'), value: 'top' }
+	])
 
 	const pageClass = computed((): string => {
 		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
@@ -339,7 +339,7 @@
 
 	const resetTheme = () => {
 		setDemoTabTheme(false)
-		uni.showToast({ title: '已恢复亮色外观', icon: 'none' })
+		uni.showToast({ title: t('mine.resetDone'), icon: 'none' })
 	}
 
 	const onTabChange = (index: number): void => {
@@ -363,17 +363,17 @@
 		uni.setClipboardData({
 			data: path,
 			success: () => {
-				uni.showToast({ title: '路径已复制', icon: 'none' })
+				uni.showToast({ title: t('mine.copied'), icon: 'none' })
 			}
 		})
 	}
 
 	const showAbout = () => {
 		uni.showModal({
-			title: '关于元汽UI',
-			content: 'uni-app x 蒸汽模式原生渲染组件库，基础组件使用 MIT。图标来自 Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。',
+			title: t('mine.aboutTitle'),
+			content: t('mine.aboutBody'),
 			showCancel: false,
-			confirmText: '知道了'
+			confirmText: t('mine.gotIt')
 		})
 	}
 
