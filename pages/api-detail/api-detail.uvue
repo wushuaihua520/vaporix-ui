@@ -6,10 +6,10 @@
 					<view class="demo-crumb">
 						<view class="demo-crumb__back" hover-class="demo-crumb__back--pressed" @click="goApi">
 							<vx-icon name="chevron-left" size="sm" />
-							<text class="demo-crumb__back-text">接口</text>
+							<text class="demo-crumb__back-text">{{ t('apid.crumb') }}</text>
 						</view>
 						<text class="demo-crumb__sep">/</text>
-						<text class="demo-crumb__current">{{ currentModule.name }}</text>
+						<text class="demo-crumb__current">{{ apiModuleName(t, currentModule) }}</text>
 					</view>
 					<view class="demo-theme-toggle" hover-class="demo-theme-toggle--pressed"
 						@click="toggleDemoPageTheme">
@@ -25,18 +25,18 @@
 						</view>
 						<view class="demo-hero__heading">
 							<view class="demo-hero__title-wrap">
-								<text class="demo-hero__title">{{ currentModule.name }}</text>
+								<text class="demo-hero__title">{{ apiModuleName(t, currentModule) }}</text>
 								<text class="demo-hero__title demo-hero__title--accent">{{ currentModule.en }}</text>
 							</view>
 						</view>
 					</view>
-					<text class="demo-hero__lead">{{ currentModule.summary }}</text>
+					<text class="demo-hero__lead">{{ apiModuleSummary(t, currentModule) }}</text>
 					<view class="demo-hero__chips">
 						<view class="demo-chip">
 							<text class="demo-chip__text">{{ currentModule.path }}</text>
 						</view>
 						<view class="demo-chip demo-chip--neutral">
-							<text class="demo-chip__text demo-chip__text--neutral">{{ currentModule.exports.length }} 个重点接口</text>
+							<text class="demo-chip__text demo-chip__text--neutral">{{ t('apid.exportCount', { n: currentModule.exports.length }) }}</text>
 						</view>
 					</view>
 				</view>
@@ -47,8 +47,8 @@
 							<text class="demo-section__num-text">01</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">导出</text>
-							<text class="demo-section__desc">从 libs 里直接 import，不需要挂组件。</text>
+							<text class="demo-section__title">{{ t('apid.sectionExport') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionExportDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -66,13 +66,13 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">原生取值</text>
-							<text class="demo-section__desc">导航栏和窗口背景不读 CSS 变量，这里给出对应色值。</text>
+							<text class="demo-section__title">{{ t('apid.sectionNative') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionNativeDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card demo-api-code-card">
 						<view class="demo-code">
-							<text class="demo-code__line demo-code__line--muted">// 和 variables.css 手工对齐</text>
+							<text class="demo-code__line demo-code__line--muted">{{ t('apid.codeAlign') }}</text>
 							<text class="demo-code__line">import { vxNavTheme } from '@/uni_modules/vaporix-ui/libs/theme'</text>
 							<text class="demo-code__line"></text>
 							<text class="demo-code__line">const light = vxNavTheme(false)</text>
@@ -80,7 +80,7 @@
 						</view>
 					</view>
 					<view class="demo-card">
-						<text class="demo-api-subtitle">亮色</text>
+						<text class="demo-api-subtitle">{{ t('apid.light') }}</text>
 						<view class="demo-api-row">
 							<text class="demo-api-row__label">front</text>
 							<view class="demo-api-inline">
@@ -104,7 +104,7 @@
 						</view>
 					</view>
 					<view class="demo-card">
-						<text class="demo-api-subtitle">暗色</text>
+						<text class="demo-api-subtitle">{{ t('apid.dark') }}</text>
 						<view class="demo-api-row">
 							<text class="demo-api-row__label">front</text>
 							<view class="demo-api-inline">
@@ -127,7 +127,7 @@
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint">front 只能是 #000000 或 #ffffff；setNavigationBarColor 不接受其它前景色。</text>
+					<text class="demo-hint">{{ t('apid.frontHint') }}</text>
 				</view>
 
 				<!-- 图标 -->
@@ -137,20 +137,20 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">搜索与预览</text>
-							<text class="demo-section__desc">core 默认可用；点一个名字复制到剪贴板。</text>
+							<text class="demo-section__title">{{ t('apid.sectionIcons') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionIconsDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
-						<vx-input v-model="iconKeyword" placeholder="搜索图标名，例如 heart" clearable />
+						<vx-input v-model="iconKeyword" :placeholder="t('apid.iconSearch')" clearable />
 						<view class="demo-api-chips">
 							<view :class="chipClass(iconVariant === 'regular')" hover-class="demo-catalog-chip--pressed"
 								@click="iconVariant = 'regular'">
-								<text :class="chipTextClass(iconVariant === 'regular')">线性</text>
+								<text :class="chipTextClass(iconVariant === 'regular')">{{ t('apid.linear') }}</text>
 							</view>
 							<view :class="chipClass(iconVariant === 'fill')" hover-class="demo-catalog-chip--pressed"
 								@click="iconVariant = 'fill'">
-								<text :class="chipTextClass(iconVariant === 'fill')">实心</text>
+								<text :class="chipTextClass(iconVariant === 'fill')">{{ t('apid.filled') }}</text>
 							</view>
 							<view :class="chipClass(showExtend)" hover-class="demo-catalog-chip--pressed"
 								@click="showExtend = !showExtend">
@@ -165,17 +165,17 @@
 								<text class="demo-api-icon-cell__name">{{ name }}</text>
 							</view>
 						</view>
-						<vx-no-data v-else size="sm" icon="search" text="没有匹配的图标" description="换个关键词试试。" />
-						<text class="demo-hint">显示 {{ coreIconResults.length }} / {{ coreIconMatchCount }} 个 core 图标。输入关键词再缩小范围。</text>
+						<vx-no-data v-else size="sm" icon="search" :text="t('apid.iconEmpty')" :description="t('apid.iconEmptyDesc')" />
+						<text class="demo-hint">{{ t('apid.iconCount', { shown: coreIconResults.length, total: coreIconMatchCount }) }}</text>
 					</view>
 					<view v-if="showExtend" class="demo-card">
-						<text class="demo-api-subtitle">extend 名称 · {{ extendIconResults.length }} 个</text>
+						<text class="demo-api-subtitle">{{ t('apid.extendTitle', { n: extendIconResults.length }) }}</text>
 						<view class="demo-api-name-chips">
 							<view v-for="(name, index) in extendIconResults" :key="name" class="demo-api-name-chip">
 								<text class="demo-api-name-chip__text">{{ name }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">extend 字形需要先引入 libs/style/icons-extend.css；这里只列名字，不渲染字形。</text>
+						<text class="demo-hint">{{ t('apid.extendHint') }}</text>
 					</view>
 				</view>
 
@@ -186,8 +186,8 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">切语言</text>
-							<text class="demo-section__desc">切完在屏组件立刻跟着换；下面两条没传任何文案，读的就是库里的当前语言。</text>
+							<text class="demo-section__title">{{ t('apid.sectionLocale') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionLocaleDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -211,7 +211,7 @@
 							<vx-loadmore />
 							<vx-nomore />
 						</view>
-						<text class="demo-hint">语言包用 vxSetMessages 加，键是 vx.&lt;区域&gt;.&lt;字段&gt;；内置简中、繁中、英三套。</text>
+						<text class="demo-hint">{{ t('apid.localeHint') }}</text>
 					</view>
 				</view>
 
@@ -222,63 +222,63 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">解析与格式化</text>
-							<text class="demo-section__desc">格式串只认 YYYY / MM / DD / HH / mm / ss，其余字符原样保留。</text>
+							<text class="demo-section__title">{{ t('apid.sectionDatetime') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionDatetimeDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
 						<view class="demo-api-chips">
 							<view :class="chipClass(dtMode === 'datetime')" hover-class="demo-catalog-chip--pressed"
 								@click="dtMode = 'datetime'">
-								<text :class="chipTextClass(dtMode === 'datetime')">日期时间</text>
+								<text :class="chipTextClass(dtMode === 'datetime')">{{ t('apid.chipDatetime') }}</text>
 							</view>
 							<view :class="chipClass(dtMode === 'date')" hover-class="demo-catalog-chip--pressed"
 								@click="dtMode = 'date'">
-								<text :class="chipTextClass(dtMode === 'date')">日期</text>
+								<text :class="chipTextClass(dtMode === 'date')">{{ t('apid.chipDate') }}</text>
 							</view>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="dtText" label="日期文本" label-width="72px" clearable />
+							<vx-input v-model="dtText" :label="t('apid.dtText')" label-width="72px" clearable />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="dtPattern" label="格式串" label-width="72px" clearable />
+							<vx-input v-model="dtPattern" :label="t('apid.dtPattern')" label-width="72px" clearable />
 						</view>
 						<view class="demo-api-rows">
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">年 / 月 / 日</text>
+								<text class="demo-api-row__label">{{ t('apid.rowYmd') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ dtParsed.year }} / {{ dtParsed.month }} / {{ dtParsed.day }}</text>
 							</view>
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">时 / 分 / 秒</text>
+								<text class="demo-api-row__label">{{ t('apid.rowHms') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ dtParsed.hour }} / {{ dtParsed.minute }} / {{ dtParsed.second }}</text>
 							</view>
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">读出的数字</text>
+								<text class="demo-api-row__label">{{ t('apid.rowParsed') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ dtNumbersText }}</text>
 							</view>
 							<view class="demo-api-row demo-api-row--last">
-								<text class="demo-api-row__label">格式化</text>
+								<text class="demo-api-row__label">{{ t('apid.rowFormat') }}</text>
 								<text class="demo-api-row__value">{{ dtFormatted }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">缺的字段用 fallback 补齐；演示里固定为 2026-10-26 00:00:00。</text>
+						<text class="demo-hint">{{ t('apid.dtHint') }}</text>
 					</view>
 					<view class="demo-card">
-						<text class="demo-api-subtitle">闰年与二月</text>
+						<text class="demo-api-subtitle">{{ t('apid.leapTitle') }}</text>
 						<view v-for="(row, index) in leapRows" :key="row.year" :class="apiRowClass(index, leapRows.length)">
-							<text class="demo-api-row__label">{{ row.year }} 年</text>
+							<text class="demo-api-row__label">{{ t('apid.yearLabel', { y: row.year }) }}</text>
 							<text class="demo-api-row__value">{{ row.text }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
-						<text class="demo-api-subtitle">步长与年份</text>
+						<text class="demo-api-subtitle">{{ t('apid.stepTitle') }}</text>
 						<view class="demo-api-step-row">
 							<text class="demo-api-row__label">step</text>
 							<vx-number-box v-model="dtStep" :min="1" :max="30" size="sm" />
 						</view>
 						<text class="demo-api-mono-text">vxDatetimeSteps({{ dtStep }}) → {{ dtStepsText }}</text>
 						<text class="demo-api-mono-text">vxDatetimeYears(2024, 2028) → {{ dtYearsText }}</text>
-						<text class="demo-hint">步长会先收成 1–30 的整数；年份列表会夹进 1000–2999。</text>
+						<text class="demo-hint">{{ t('apid.stepHint') }}</text>
 					</view>
 				</view>
 
@@ -289,8 +289,8 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">月份网格</text>
-							<text class="demo-section__desc">42 格固定给满，周日排第一列；点一天写回输入框。</text>
+							<text class="demo-section__title">{{ t('apid.sectionCalendar') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionCalendarDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
@@ -319,13 +319,13 @@
 							</view>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="calDateText" label="日期" label-width="72px" placeholder="YYYY-MM-DD" clearable />
+							<vx-input v-model="calDateText" :label="t('apid.calDate')" label-width="72px" placeholder="YYYY-MM-DD" clearable />
 						</view>
 						<view class="demo-api-row demo-api-row--last">
-							<text class="demo-api-row__label">解析结果</text>
+							<text class="demo-api-row__label">{{ t('apid.calParsed') }}</text>
 							<text class="demo-api-row__value">{{ calParseText }}</text>
 						</view>
-						<text class="demo-hint">vxCalendarParse 读不出三个数或日期越界时返回 null，不猜。</text>
+						<text class="demo-hint">{{ t('apid.calHint') }}</text>
 					</view>
 				</view>
 
@@ -336,12 +336,12 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">公历转农历</text>
-							<text class="demo-section__desc">只换年月日与日子写法，不算节气、干支和宜忌。</text>
+							<text class="demo-section__title">{{ t('apid.sectionLunar') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionLunarDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
-						<vx-input v-model="lunarDateText" label="公历日期" label-width="88px" placeholder="YYYY-MM-DD"
+						<vx-input v-model="lunarDateText" :label="t('apid.lunarDate')" label-width="88px" placeholder="YYYY-MM-DD"
 							clearable />
 						<view class="demo-api-chips">
 							<view v-for="(preset, index) in lunarPresets" :key="preset.value" class="demo-catalog-chip"
@@ -367,7 +367,7 @@
 								<text class="demo-api-row__value">{{ lunarLeapText }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">超出 1900-01-31 到 2100-12-31 返回 null；设备时区不影响结果。</text>
+						<text class="demo-hint">{{ t('apid.lunarHint') }}</text>
 					</view>
 				</view>
 
@@ -378,12 +378,12 @@
 							<text class="demo-section__num-text">02</text>
 						</view>
 						<view class="demo-section__copy">
-							<text class="demo-section__title">常量与演示</text>
-							<text class="demo-section__desc">组件读不到 CSS 变量，这些像素值与 variables.css 手工保持一致。</text>
+							<text class="demo-section__title">{{ t('apid.sectionConst') }}</text>
+							<text class="demo-section__desc">{{ t('apid.sectionConstDesc') }}</text>
 						</view>
 					</view>
 					<view class="demo-card">
-						<vx-loading size="lg" text="加载旋转 700ms 一圈" />
+						<vx-loading size="lg" :text="t('apid.loadingText')" />
 						<view class="demo-api-rows">
 							<view class="demo-api-row">
 								<text class="demo-api-row__label">VX_PRESSED_STAY_TIME</text>
@@ -412,45 +412,45 @@
 						</view>
 					</view>
 					<view class="demo-card">
-						<text class="demo-api-subtitle">滑动菜单</text>
+						<text class="demo-api-subtitle">{{ t('apid.swipeTitle') }}</text>
 						<view class="demo-api-rows">
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">动作默认宽</text>
+								<text class="demo-api-row__label">{{ t('apid.rowActionWidth') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ swipeItemWidth }} px</text>
 							</view>
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">extra 默认宽</text>
+								<text class="demo-api-row__label">{{ t('apid.rowExtraWidth') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ swipeExtraWidth }} px</text>
 							</view>
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">横向接管阈值</text>
+								<text class="demo-api-row__label">{{ t('apid.rowThreshold') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ swipeDrag }} px</text>
 							</view>
 							<view class="demo-api-row">
-								<text class="demo-api-row__label">快速轻扫</text>
+								<text class="demo-api-row__label">{{ t('apid.rowFlick') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ swipeFlickDistance }} px / {{ swipeFlickTime }} ms</text>
 							</view>
 							<view class="demo-api-row demo-api-row--last">
-								<text class="demo-api-row__label">点击保护</text>
+								<text class="demo-api-row__label">{{ t('apid.rowClickGuard') }}</text>
 								<text class="demo-api-row__value demo-api-row__value--mono">{{ swipeGuard }} ms</text>
 							</view>
 						</view>
 						<view class="demo-api-swipe">
 							<vx-swipe-action :actions="gestureSwipeActions" :name="'gesture-demo'"
 								@select="onGestureSwipeSelect">
-								<vx-list-cell title="向左滑，试试 72px 动作" :divider="false" />
+								<vx-list-cell :title="t('apid.swipeDemo')" :divider="false" />
 							</vx-swipe-action>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-api-back">
-					<vx-button block type="primary" text="返回接口目录" @click="goApi" />
+					<vx-button block type="primary" :text="t('apid.backToApi')" @click="goApi" />
 				</view>
 
 				<view class="demo-footer">
 					<text class="demo-footer__text">MIT · Vaporix UI</text>
-					<text class="demo-footer__meta">libs · 无页面副作用 · v0.61.0</text>
+					<text class="demo-footer__meta">{{ t('apid.footerMeta') }}</text>
 				</view>
 			</view>
 		</scroll-view>
@@ -459,6 +459,8 @@
 
 <script setup>
 	import { DEMO_API_MODULES } from '@/pages/api/shared/modules'
+	import { apiModuleName, apiModuleSummary } from '@/pages/demo/shared/i18n-text'
+	import { useI18n } from 'vue-i18n'
 	import { demoIsDark, syncDemoTheme, toggleDemoPageTheme } from '@/pages/demo/shared/theme'
 	import { switchDemoTab } from '@/pages/demo/shared/tabbar'
 	import { vxNavTheme } from '@/uni_modules/vaporix-ui/libs/theme'
@@ -539,6 +541,7 @@
 	}
 
 	const isDark = demoIsDark
+	const { t } = useI18n()
 	const moduleKey = ref('theme')
 
 	// 多语言演示：三条 chip 直接写示例 store（写库 + 落缓存），下面两条只读库里的文案。
@@ -600,8 +603,8 @@
 	const showExtend = ref(false)
 
 	const extendChipText = computed((): string => {
-		if (showExtend.value) return '隐藏 extend'
-		return '显示 extend'
+		if (showExtend.value) return t('apid.toggleExtendHide')
+		return t('apid.toggleExtendShow')
 	})
 
 	const coreIconMatched = computed((): string[] => {
@@ -640,14 +643,14 @@
 		uni.setClipboardData({
 			data: name,
 			success: () => {
-				uni.showToast({ title: `已复制 ${name}`, icon: 'none' })
+				uni.showToast({ title: t('apid.copied', { name: name }), icon: 'none' })
 			}
 		})
 	}
 
 	/* 日期时间 */
 	const dtText = ref('2026-10-26 11:30')
-	const dtPattern = ref('YYYY年MM月DD日 HH:mm')
+	const dtPattern = ref(t('apid.defaultPattern'))
 	const dtMode = ref<'date' | 'datetime'>('datetime')
 	const dtStep = ref(5)
 	// 缺的字段用这份草稿补齐，演示输出不跟着打开时间变。
@@ -666,18 +669,18 @@
 		return numbers.join(' / ')
 	})
 
-	const leapRows: LeapRow[] = [2024, 2025, 2026, 2027].map((year): LeapRow => {
+	const leapRows = computed((): Array<LeapRow> => [2024, 2025, 2026, 2027].map((year): LeapRow => {
 		const leap = vxDatetimeIsLeapYear(year)
 		const days = vxDatetimeDaysInMonth(year, 2)
-		return { year: year, text: (leap ? '闰年' : '平年') + ' · 二月 ' + days + ' 天' }
-	})
+		return { year: year, text: (leap ? t('apid.leapYear') : t('apid.commonYear')) + ' · ' + days + ' ' + t('apid.leapDaysUnit') }
+	}))
 
 	const dtStepsText = computed((): string => {
-		return vxDatetimeSteps(dtStep.value).join('、')
+		return vxDatetimeSteps(dtStep.value).join(t('apid.listSep'))
 	})
 
 	const dtYearsText = computed((): string => {
-		return vxDatetimeYears(2024, 2028).join('、')
+		return vxDatetimeYears(2024, 2028).join(t('apid.listSep'))
 	})
 
 	/* 日历 */
@@ -707,7 +710,7 @@
 
 	const calParseText = computed((): string => {
 		const date = vxCalendarParse(calDateText.value)
-		if (date == null) return '读不出来'
+		if (date == null) return t('apid.unreadable')
 		const formatted = vxCalendarFormat(date.year, date.month, date.day)
 		const week = vxCalendarWeekText(date.year, date.month, date.day)
 		return formatted + ' · ' + week
@@ -726,17 +729,17 @@
 
 	/* 农历 */
 	const lunarDateText = ref('2026-10-26')
-	const lunarPresets: LunarPreset[] = [
-		{ label: '起始日', value: '1900-01-31' },
-		{ label: '示例日', value: '2026-10-26' },
-		{ label: '边界日', value: '2100-12-31' }
-	]
+	const lunarPresets = computed((): Array<LunarPreset> => [
+		{ label: t('apid.startDay'), value: '1900-01-31' },
+		{ label: t('apid.sampleDay'), value: '2026-10-26' },
+		{ label: t('apid.boundaryDay'), value: '2100-12-31' }
+	])
 
 	const lunarText = computed((): string => {
 		const date = vxCalendarParse(lunarDateText.value)
-		if (date == null) return '日期格式不对'
+		if (date == null) return t('apid.badDate')
 		const lunar = vxLunarFromSolar(date.year, date.month, date.day)
-		if (lunar == null) return '超出可换算范围'
+		if (lunar == null) return t('apid.outOfRange')
 		return lunar.year + '年 ' + lunar.monthText + lunar.dayText
 	})
 
@@ -744,8 +747,8 @@
 		const date = vxCalendarParse(lunarDateText.value)
 		if (date == null) return ''
 		const lunar = vxLunarFromSolar(date.year, date.month, date.day)
-		if (lunar == null) return '1900-01-31 至 2100-12-31'
-		return '农历 ' + lunar.month + ' 月 ' + lunar.day + ' 日' + (lunar.leap ? ' · 闰月' : '')
+		if (lunar == null) return t('apid.lunarRange')
+		return t('apid.lunarText', { m: lunar.month, d: lunar.day }) + (lunar.leap ? ' · ' + t('apid.leapMonth') : '')
 	})
 
 	const lunarMonthText = computed((): string => {
@@ -788,12 +791,12 @@
 	const rateSizeText = VX_RATE_SIZE.sm + ' / ' + VX_RATE_SIZE.md + ' / ' + VX_RATE_SIZE.lg + ' px'
 
 	const gestureSwipeActions: GestureSwipeAction[] = [
-		{ text: '收藏', type: 'primary', icon: 'star' },
-		{ text: '删除', type: 'danger', icon: 'trash' }
+		{ text: t('apid.actionSave'), type: 'primary', icon: 'star' },
+		{ text: t('apid.actionDelete'), type: 'danger', icon: 'trash' }
 	]
 
 	const onGestureSwipeSelect = (index: number, item: GestureSwipeAction, name: string) => {
-		uni.showToast({ title: '滑动菜单：' + item.text, icon: 'none' })
+		uni.showToast({ title: t('apid.swipeToast', { text: item.text }), icon: 'none' })
 	}
 
 	onLoad((options) => {
@@ -812,7 +815,7 @@
 			}
 			moduleKey.value = matched ? key : 'theme'
 		}
-		uni.setNavigationBarTitle({ title: currentModule.value.name + '接口' })
+		uni.setNavigationBarTitle({ title: t('apid.navTitle', { name: apiModuleName(t, currentModule.value) }) })
 	})
 
 	onShow(() => {
