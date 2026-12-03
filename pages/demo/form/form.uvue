@@ -1,63 +1,63 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="表单" />
+		<demo-topbar :title="t('p.form.011')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical"
 			:scroll-top="demoScrollTop" scroll-with-animation @scroll="onDemoScroll">
 			<demo-hero current-key="form" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="登录表单" desc="手机号、密码和协议三项一起校验，按钮跟随 loading。" />
+					<demo-section-head :title="t('p.form.012')" :desc="t('p.form.013')" />
 					<view class="demo-card">
-						<vx-form ref="loginFormRef" label-width="72px">
+						<vx-form ref="loginFormRef" :label-width="labelWidth">
 							<view class="demo-field">
 								<vx-form-item prop="phone" :value="loginPhone" :rules="loginPhoneRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="loginPhone" label="手机号" label-width="72px" type="number"
+										<vx-input v-model="loginPhone" :label="t('p.form.014')" :label-width="labelWidth" type="number"
 											:maxlength="11" :invalid="invalid" required clearable
-											placeholder="请输入手机号" />
+											:placeholder="t('p.form.015')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
 								<vx-form-item prop="password" :value="loginPassword" :rules="loginPasswordRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="loginPassword" label="密码" label-width="72px" password
-											:invalid="invalid" required placeholder="请输入 6 位密码" />
+										<vx-input v-model="loginPassword" :label="t('p.form.016')" :label-width="labelWidth" password
+											:invalid="invalid" required :placeholder="t('p.form.017')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
 								<vx-form-item prop="agreement" :value="loginAgree" :rules="loginAgreeRules">
 									<template #default="{ invalid }">
-										<vx-checkbox v-model="loginAgree" label="我已阅读并同意《用户协议》"
+										<vx-checkbox v-model="loginAgree" :label="t('p.form.018')"
 											:border-color="invalid ? 'var(--vx-color-danger)' : ''" />
 									</template>
 								</vx-form-item>
 							</view>
-							<vx-button block type="primary" :text="signingIn ? '登录中…' : '登录'" :loading="signingIn"
+							<vx-button block type="primary" :text="signingIn ? t('p.form.079') : t('p.form.080')" :loading="signingIn"
 								@click="onLoginSubmit" />
 						</vx-form>
 						<view class="demo-datetime-status">
 							<text class="demo-datetime-status__text">{{ loginStatus }}</text>
 							<text class="demo-datetime-status__meta">validate()</text>
 						</view>
-						<text class="demo-hint">三项按注册顺序串行校验，第一项失败就停下。协议是布尔值，required 把 false 当空值。</text>
+						<text class="demo-hint">{{ t('p.form.001') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="规则一览" desc="required、len、min/max、pattern、type 五条规则各来一项。" />
+					<demo-section-head :title="t('p.form.019')" :desc="t('p.form.020')" />
 					<view class="demo-card">
-						<vx-form ref="ruleFormRef" label-width="72px">
+						<vx-form ref="ruleFormRef" :label-width="labelWidth">
 							<view class="demo-field">
 								<vx-form-item prop="required" :value="ruleRequired" :rules="ruleRequiredRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="ruleRequired" label="必填" label-width="72px" :invalid="invalid"
+										<vx-input v-model="ruleRequired" :label="t('p.form.021')" :label-width="labelWidth" :invalid="invalid"
 											required clearable placeholder="required">
 											<template #suffix>
-												<vx-button size="sm" type="primary" variant="link" text="校验"
-													@click="onRuleCheck('required', '必填')" />
+												<vx-button size="sm" type="primary" variant="link" :text="t('p.form.022')"
+													@click="onRuleCheck('required', t('p.form.021'))" />
 											</template>
 										</vx-input>
 									</template>
@@ -66,11 +66,11 @@
 							<view class="demo-field">
 								<vx-form-item prop="length" :value="ruleLength" :rules="ruleLengthRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="ruleLength" label="定长" label-width="72px" :invalid="invalid"
+										<vx-input v-model="ruleLength" :label="t('p.form.023')" :label-width="labelWidth" :invalid="invalid"
 											required clearable placeholder="len 6">
 											<template #suffix>
-												<vx-button size="sm" type="primary" variant="link" text="校验"
-													@click="onRuleCheck('length', '定长')" />
+												<vx-button size="sm" type="primary" variant="link" :text="t('p.form.022')"
+													@click="onRuleCheck('length', t('p.form.023'))" />
 											</template>
 										</vx-input>
 									</template>
@@ -79,11 +79,11 @@
 							<view class="demo-field">
 								<vx-form-item prop="range" :value="ruleRange" :rules="ruleRangeRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="ruleRange" label="范围" label-width="72px" :invalid="invalid"
-											clearable placeholder="3–8 个字">
+										<vx-input v-model="ruleRange" :label="t('p.form.024')" :label-width="labelWidth" :invalid="invalid"
+											clearable :placeholder="t('p.form.025')">
 											<template #suffix>
-												<vx-button size="sm" type="primary" variant="link" text="校验"
-													@click="onRuleCheck('range', '范围')" />
+												<vx-button size="sm" type="primary" variant="link" :text="t('p.form.022')"
+													@click="onRuleCheck('range', t('p.form.024'))" />
 											</template>
 										</vx-input>
 									</template>
@@ -92,11 +92,11 @@
 							<view class="demo-field">
 								<vx-form-item prop="pattern" :value="rulePattern" :rules="rulePatternRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="rulePattern" label="工号" label-width="72px" :invalid="invalid"
+										<vx-input v-model="rulePattern" :label="t('p.form.026')" :label-width="labelWidth" :invalid="invalid"
 											clearable placeholder="AB1234">
 											<template #suffix>
-												<vx-button size="sm" type="primary" variant="link" text="校验"
-													@click="onRuleCheck('pattern', '工号')" />
+												<vx-button size="sm" type="primary" variant="link" :text="t('p.form.022')"
+													@click="onRuleCheck('pattern', t('p.form.026'))" />
 											</template>
 										</vx-input>
 									</template>
@@ -105,11 +105,11 @@
 							<view class="demo-field demo-field--last">
 								<vx-form-item prop="email" :value="ruleEmail" :rules="ruleEmailRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="ruleEmail" label="邮箱" label-width="72px" :invalid="invalid"
+										<vx-input v-model="ruleEmail" :label="t('p.form.027')" :label-width="labelWidth" :invalid="invalid"
 											clearable placeholder="name@example.com">
 											<template #suffix>
-												<vx-button size="sm" type="primary" variant="link" text="校验"
-													@click="onRuleCheck('email', '邮箱')" />
+												<vx-button size="sm" type="primary" variant="link" :text="t('p.form.022')"
+													@click="onRuleCheck('email', t('p.form.027'))" />
 											</template>
 										</vx-input>
 									</template>
@@ -120,206 +120,206 @@
 							<text class="demo-datetime-status__text">{{ ruleStatus }}</text>
 							<text class="demo-datetime-status__meta">validateField(prop)</text>
 						</view>
-						<text class="demo-hint">每项右侧的「校验」只跑自己：必填为空、定长 6、范围 3–8、工号两个大写字母加四位数字、邮箱格式。改完再点一次就能看到通过。</text>
+						<text class="demo-hint">{{ t('p.form.002') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="错误定位" desc="第三个字段故意不合法，submit 时滚到第一个错误项。" />
+					<demo-section-head :title="t('p.form.028')" :desc="t('p.form.029')" />
 					<view class="demo-card">
-						<vx-form ref="scrollFormRef" label-width="72px" :scroll-to-error="true">
+						<vx-form ref="scrollFormRef" :label-width="labelWidth" :scroll-to-error="true">
 							<view class="demo-field">
 								<vx-form-item prop="name" :value="scrollName" :rules="scrollNameRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="scrollName" label="收货人" label-width="72px" :invalid="invalid"
-											required clearable placeholder="请输入收货人" />
+										<vx-input v-model="scrollName" :label="t('p.form.030')" :label-width="labelWidth" :invalid="invalid"
+											required clearable :placeholder="t('p.form.031')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
 								<vx-form-item prop="phone" :value="scrollPhone" :rules="scrollPhoneRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="scrollPhone" label="手机号" label-width="72px" type="number"
+										<vx-input v-model="scrollPhone" :label="t('p.form.014')" :label-width="labelWidth" type="number"
 											:maxlength="11" :invalid="invalid" required clearable
-											placeholder="请输入手机号" />
+											:placeholder="t('p.form.015')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
 								<vx-form-item prop="email" :value="scrollEmail" :rules="scrollEmailRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="scrollEmail" label="邮箱" label-width="72px" :invalid="invalid"
-											required clearable placeholder="请输入邮箱" />
+										<vx-input v-model="scrollEmail" :label="t('p.form.027')" :label-width="labelWidth" :invalid="invalid"
+											required clearable :placeholder="t('p.form.032')" />
 									</template>
 								</vx-form-item>
 							</view>
 						</vx-form>
-						<vx-button block type="primary" text="提交并定位错误" @click="onScrollSubmit" />
+						<vx-button block type="primary" :text="t('p.form.033')" @click="onScrollSubmit" />
 						<view class="demo-datetime-status">
 							<text class="demo-datetime-status__text">{{ scrollStatus }}</text>
 							<text class="demo-datetime-status__meta">scrollToError</text>
 						</view>
-						<text class="demo-hint">前两项合法、第三项不合法：validate() 停在第三项。vx-form 内部用 pageScrollTo，只作用于页面滚动；演示页外面是 scroll-view，这里由演示页补一次滚动，让定位效果可见。</text>
+						<text class="demo-hint">{{ t('p.form.003') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="非输入类字段" desc="开关、评分、多选组没有标题位，label 交给表单项。" />
+					<demo-section-head :title="t('p.form.034')" :desc="t('p.form.035')" />
 					<view class="demo-card">
 						<vx-form ref="controlFormRef" label-width="88px">
 							<view class="demo-field">
-								<vx-form-item prop="notify" label="接收通知" :value="controlNotify"
+								<vx-form-item prop="notify" :label="t('p.form.036')" :value="controlNotify"
 									:rules="controlNotifyRules">
 									<vx-switch v-model="controlNotify" />
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
-								<vx-form-item prop="score" label="服务评分" :value="controlScore" :required="true"
+								<vx-form-item prop="score" :label="t('p.form.037')" :value="controlScore" :required="true"
 									:rules="controlScoreRules">
 									<vx-rate v-model="controlScore" />
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
-								<vx-form-item prop="interests" label="兴趣标签" :value="controlInterests"
+								<vx-form-item prop="interests" :label="t('p.form.038')" :value="controlInterests"
 									:rules="controlInterestRules">
 									<vx-checkbox-group v-model="controlInterests">
-										<vx-checkbox value="design" label="设计" />
-										<vx-checkbox value="code" label="开发" />
-										<vx-checkbox value="data" label="数据" />
+										<vx-checkbox value="design" :label="t('p.form.039')" />
+										<vx-checkbox value="code" :label="t('p.form.040')" />
+										<vx-checkbox value="data" :label="t('p.form.041')" />
 									</vx-checkbox-group>
 								</vx-form-item>
 							</view>
 						</vx-form>
-						<vx-button block type="primary" text="校验三项" @click="onControlValidate" />
+						<vx-button block type="primary" :text="t('p.form.042')" @click="onControlValidate" />
 						<view class="demo-datetime-status">
 							<text class="demo-datetime-status__text">{{ controlStatus }}</text>
 							<text class="demo-datetime-status__meta">label + required</text>
 						</view>
-						<text class="demo-hint">星号落在表单项标题末尾，控件自己不画；评分用 min: 1 拦住 0 分，显式 required 只负责星号。</text>
+						<text class="demo-hint">{{ t('p.form.004') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标签位置" desc="左侧一列吃 labelWidth，顶部独占一行。" />
+					<demo-section-head :title="t('p.form.043')" :desc="t('p.form.044')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
 								<vx-button block size="sm" :type="labelPosition === 'left' ? 'primary' : 'default'"
-									text="左侧" @click="onLabelPosition('left')" />
+									:text="t('p.form.045')" @click="onLabelPosition('left')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
 								<vx-button block size="sm" :type="labelPosition === 'top' ? 'primary' : 'default'"
-									text="顶部" @click="onLabelPosition('top')" />
+									:text="t('p.form.046')" @click="onLabelPosition('top')" />
 							</view>
 						</view>
 						<vx-form :label-position="labelPosition" label-width="88px">
 							<view class="demo-field">
-								<vx-form-item label="接收推送" :value="positionNotify">
+								<vx-form-item :label="t('p.form.047')" :value="positionNotify">
 									<vx-switch v-model="positionNotify" />
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
-								<vx-form-item label="自动切换主题" :value="positionTheme">
+								<vx-form-item :label="t('p.form.048')" :value="positionTheme">
 									<vx-switch v-model="positionTheme" />
 								</vx-form-item>
 							</view>
 						</vx-form>
-						<text class="demo-hint">labelPosition 由表单统一下发；顶部时 labelWidth 不生效，标签和控件之间留 8。</text>
+						<text class="demo-hint">{{ t('p.form.005') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸三档" desc="sm / md / lg 只改标签的字号、行高和标签最小高度。" />
+					<demo-section-head :title="t('p.form.049')" :desc="t('p.form.050')" />
 					<view class="demo-card">
 						<view class="demo-field">
 							<vx-form size="sm" label-width="80px">
-								<vx-form-item label="小号标签" required :value="sizeSmNotify">
+								<vx-form-item :label="t('p.form.051')" required :value="sizeSmNotify">
 									<vx-switch v-model="sizeSmNotify" size="sm" />
 								</vx-form-item>
 							</vx-form>
 						</view>
 						<view class="demo-field">
 							<vx-form size="md" label-width="80px">
-								<vx-form-item label="中号标签" required :value="sizeMdNotify">
+								<vx-form-item :label="t('p.form.052')" required :value="sizeMdNotify">
 									<vx-switch v-model="sizeMdNotify" size="md" />
 								</vx-form-item>
 							</vx-form>
 						</view>
 						<view class="demo-field demo-field--last">
 							<vx-form size="lg" label-width="80px">
-								<vx-form-item label="大号标签" required :value="sizeLgNotify">
+								<vx-form-item :label="t('p.form.053')" required :value="sizeLgNotify">
 									<vx-switch v-model="sizeLgNotify" size="lg" />
 								</vx-form-item>
 							</vx-form>
 						</view>
-						<text class="demo-hint">控件高度由控件自己的 size 决定，表单项不替控件选高度；标签的最小高度跟着档位走，单行标题和控件居中。</text>
+						<text class="demo-hint">{{ t('p.form.006') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="禁用态" desc="整组 disabled，校验直接跳过，星号仍显示。" />
+					<demo-section-head :title="t('p.form.054')" :desc="t('p.form.055')" />
 					<view class="demo-card">
 						<vx-form ref="disabledFormRef" disabled label-width="88px">
 							<view class="demo-field">
 								<vx-form-item prop="disabledPhone" :value="disabledPhone"
 									:rules="disabledPhoneRules">
-									<vx-input v-model="disabledPhone" label="手机号" label-width="88px" required disabled
-										placeholder="整组禁用" />
+									<vx-input v-model="disabledPhone" :label="t('p.form.014')" label-width="88px" required disabled
+										:placeholder="t('p.form.056')" />
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
-								<vx-form-item prop="disabledNotify" label="接收通知" :value="disabledNotify"
+								<vx-form-item prop="disabledNotify" :label="t('p.form.036')" :value="disabledNotify"
 									:rules="disabledNotifyRules">
 									<vx-switch v-model="disabledNotify" disabled />
 								</vx-form-item>
 							</view>
 						</vx-form>
-						<vx-button block type="default" text="validate()（禁用的项应跳过）"
+						<vx-button block type="default" :text="t('p.form.057')"
 							@click="onDisabledValidate" />
 						<view class="demo-datetime-status">
 							<text class="demo-datetime-status__text">{{ disabledStatus }}</text>
 							<text class="demo-datetime-status__meta">disabled</text>
 						</view>
-						<text class="demo-hint">表单只负责跳过校验，不会替业务把控件改灰；控件的禁用态仍由各自的 disabled 传入。</text>
+						<text class="demo-hint">{{ t('p.form.007') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="受控错误" desc="外部 error 非空时以它为准，清掉后回到本地结果。" />
+					<demo-section-head :title="t('p.form.058')" :desc="t('p.form.059')" />
 					<view class="demo-card">
 						<vx-form ref="controlledFormRef" label-width="88px">
 							<view class="demo-field">
 								<vx-form-item prop="serverPhone" :value="serverPhone"
 									:rules="serverPhoneRules" :error="serverError"
-									help="外部错误优先于本地校验结果。">
+									:help="t('p.form.060')">
 									<template #default="{ invalid }">
-										<vx-input v-model="serverPhone" label="手机号" label-width="88px"
+										<vx-input v-model="serverPhone" :label="t('p.form.014')" label-width="88px"
 											type="number" :maxlength="11" :invalid="invalid" required clearable
-											placeholder="请输入手机号" />
+											:placeholder="t('p.form.015')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
 								<vx-form-item prop="helpEmail" :value="helpEmail"
-									:rules="helpEmailRules" help="举例：name@example.com">
+									:rules="helpEmailRules" :help="t('p.form.061')">
 									<template #default="{ invalid }">
-										<vx-input v-model="helpEmail" label="邮箱" label-width="88px"
-											:invalid="invalid" clearable placeholder="留下邮箱方便联系" />
+										<vx-input v-model="helpEmail" :label="t('p.form.027')" label-width="88px"
+											:invalid="invalid" clearable :placeholder="t('p.form.062')" />
 									</template>
 								</vx-form-item>
 							</view>
 						</vx-form>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="设置外部错误"
+								<vx-button block size="sm" type="default" :text="t('p.form.063')"
 									@click="onSetServerError" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="清除外部错误"
+								<vx-button block size="sm" type="default" :text="t('p.form.064')"
 									@click="onClearServerError" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="校验说明行"
+								<vx-button block size="sm" type="default" :text="t('p.form.065')"
 									@click="onHelpValidate" />
 							</view>
 						</view>
@@ -327,21 +327,21 @@
 							<text class="demo-datetime-status__text">{{ controlledStatus }}</text>
 							<text class="demo-datetime-status__meta">error · help</text>
 						</view>
-						<text class="demo-hint">error 受控：有值时忽略本地结果，清成空串后本地错误才回来。help 常驻，出错时被错误替换。</text>
+						<text class="demo-hint">{{ t('p.form.008') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与事件" desc="validate()、validateField()、clearValidate() 和 @validate。" />
+					<demo-section-head :title="t('p.form.066')" :desc="t('p.form.067')" />
 					<view class="demo-card">
-						<vx-form ref="methodFormRef" label-width="72px">
+						<vx-form ref="methodFormRef" :label-width="labelWidth">
 							<view class="demo-field">
 								<vx-form-item prop="methodPhone" :value="methodPhone"
 									:rules="methodPhoneRules" @validate="onMethodPhoneValidate">
 									<template #default="{ invalid }">
-										<vx-input v-model="methodPhone" label="手机号" label-width="72px"
+										<vx-input v-model="methodPhone" :label="t('p.form.014')" :label-width="labelWidth"
 											type="number" :maxlength="11" :invalid="invalid" required clearable
-											placeholder="请输入手机号" />
+											:placeholder="t('p.form.015')" />
 									</template>
 								</vx-form-item>
 							</view>
@@ -349,8 +349,8 @@
 								<vx-form-item prop="methodEmail" :value="methodEmail"
 									:rules="methodEmailRules" @validate="onMethodEmailValidate">
 									<template #default="{ invalid }">
-										<vx-input v-model="methodEmail" label="邮箱" label-width="72px"
-											:invalid="invalid" required clearable placeholder="请输入邮箱" />
+										<vx-input v-model="methodEmail" :label="t('p.form.027')" :label-width="labelWidth"
+											:invalid="invalid" required clearable :placeholder="t('p.form.032')" />
 									</template>
 								</vx-form-item>
 							</view>
@@ -374,29 +374,29 @@
 							<text class="demo-datetime-status__meta">ref + @validate</text>
 						</view>
 						<text class="demo-hint">@validate：{{ methodValidateEvent }}</text>
-						<text class="demo-hint">@validate 每次单项校验结束就抛，参数是 ok 和 message；validate() 按注册顺序停；clearValidate() 只清错误，不动业务值。</text>
+						<text class="demo-hint">{{ t('p.form.009') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="完整表单" desc="收货地址：输入、选择、多行和开关，一次提交走完。" />
+					<demo-section-head :title="t('p.form.068')" :desc="t('p.form.069')" />
 					<view class="demo-card">
 						<vx-form ref="addressFormRef" label-width="88px">
 							<view class="demo-field">
 								<vx-form-item prop="receiver" :value="addressReceiver"
 									:rules="addressReceiverRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="addressReceiver" label="收件人" label-width="88px"
-											:invalid="invalid" required clearable placeholder="请输入收件人" />
+										<vx-input v-model="addressReceiver" :label="t('p.form.070')" label-width="88px"
+											:invalid="invalid" required clearable :placeholder="t('p.form.071')" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
 								<vx-form-item prop="phone" :value="addressPhone" :rules="addressPhoneRules">
 									<template #default="{ invalid }">
-										<vx-input v-model="addressPhone" label="手机号" label-width="88px"
+										<vx-input v-model="addressPhone" :label="t('p.form.014')" label-width="88px"
 											type="number" :maxlength="11" :invalid="invalid" required clearable
-											placeholder="请输入手机号" />
+											:placeholder="t('p.form.015')" />
 									</template>
 								</vx-form-item>
 							</view>
@@ -404,33 +404,33 @@
 								<vx-form-item prop="region" :value="addressRegionValues"
 									:rules="addressRegionRules">
 									<template #default="{ invalid }">
-										<vx-input :model-value="addressRegionText" label="省市区"
+										<vx-input :model-value="addressRegionText" :label="t('p.form.072')"
 											label-width="88px" :invalid="invalid" required readonly arrow
-											placeholder="请选择省市区" @click="addressRegionVisible = true" />
+											:placeholder="t('p.form.073')" @click="addressRegionVisible = true" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field">
 								<vx-form-item prop="detail" :value="addressDetail" :rules="addressDetailRules">
 									<template #default="{ invalid }">
-										<vx-textarea v-model="addressDetail" label="详细地址"
+										<vx-textarea v-model="addressDetail" :label="t('p.form.074')"
 											label-width="88px" :invalid="invalid" required
-											placeholder="街道、门牌号" :maxlength="60" />
+											:placeholder="t('p.form.075')" :maxlength="60" />
 									</template>
 								</vx-form-item>
 							</view>
 							<view class="demo-field demo-field--last">
-								<vx-form-item label="设为默认" :value="addressDefault">
+								<vx-form-item :label="t('p.form.076')" :value="addressDefault">
 									<vx-switch v-model="addressDefault" />
 								</vx-form-item>
 							</view>
 						</vx-form>
-						<vx-button block type="primary" text="保存收货地址" @click="onAddressSubmit" />
+						<vx-button block type="primary" :text="t('p.form.077')" @click="onAddressSubmit" />
 						<view class="demo-datetime-status">
 							<text class="demo-datetime-status__text">{{ addressStatus }}</text>
 							<text class="demo-datetime-status__meta">complete form</text>
 						</view>
-						<text class="demo-hint">省市区用数组做 value，空数组就是没选；详细地址是 textarea，开关没有标题位所以用表单项的 label。</text>
+						<text class="demo-hint">{{ t('p.form.010') }}</text>
 					</view>
 				</view>
 
@@ -442,7 +442,7 @@
 
 		<!-- 省市区挂在页面根上，遮罩才盖得住滚动容器和固定页脚。 -->
 		<vx-picker v-model="addressRegionValues" v-model:show="addressRegionVisible" :options="regionOptions"
-			title="选择省市区" @confirm="onAddressRegionConfirm" />
+			:title="t('p.form.078')" @confirm="onAddressRegionConfirm" />
 	</view>
 </template>
 
@@ -451,6 +451,8 @@
 	import { VxPickerResult } from '@/uni_modules/vaporix-ui/libs/picker'
 	import { regionOptions } from '@/pages/demo/shared/picker-data'
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+	import { demoLocale } from '@/pages/demo/shared/locale'
 
 	// 只声明要用的三个方法，模板里的 ref 拿到的是组件的公开实例。
 	type FormApi = {
@@ -458,6 +460,10 @@
 		validateField: (prop: string) => Promise<boolean>
 		clearValidate: (prop?: string) => void
 	}
+
+	const { t } = useI18n()
+	// 英文标签比中文长，标签列按语言加宽，中文保持 72。
+	const labelWidth = computed((): string => demoLocale.value === 'en' ? '104px' : '72px')
 
 	const loginFormRef = ref<FormApi | null>(null)
 	const ruleFormRef = ref<FormApi | null>(null)
@@ -481,48 +487,48 @@
 	const loginPassword = ref('')
 	const loginAgree = ref(false)
 	const signingIn = ref(false)
-	const loginStatus = ref('等待提交')
+	const loginStatus = ref(t('p.form.081'))
 
 	const loginPhoneRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入手机号' },
+		{ required: true, message: t('p.form.015') },
 		{ type: 'phone' }
 	]
 	const loginPasswordRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入密码' },
-		{ len: 6, message: '密码为 6 位' }
+		{ required: true, message: t('p.form.082') },
+		{ len: 6, message: t('p.form.083') }
 	]
 	const loginAgreeRules: Array<VxFormRule> = [
-		{ required: true, message: '请阅读并同意《用户协议》' }
+		{ required: true, message: t('p.form.084') }
 	]
 
 	// 02 规则一览
 	const ruleRequired = ref('')
 	const ruleLength = ref('12345')
-	const ruleRange = ref('元汽UI')
+	const ruleRange = ref(t('p.form.085'))
 	const rulePattern = ref('ab12')
 	const ruleEmail = ref('hi@vaporix')
-	const ruleStatus = ref('点右侧「校验」单独触发一条规则')
+	const ruleStatus = ref(t('p.form.086'))
 
-	const ruleRequiredRules: Array<VxFormRule> = [{ required: true, message: '请填写昵称' }]
+	const ruleRequiredRules: Array<VxFormRule> = [{ required: true, message: t('p.form.087') }]
 	const ruleLengthRules: Array<VxFormRule> = [
-		{ required: true, message: '请填写订单号' },
-		{ len: 6, message: '订单号需为 6 位' }
+		{ required: true, message: t('p.form.088') },
+		{ len: 6, message: t('p.form.089') }
 	]
-	const ruleRangeRules: Array<VxFormRule> = [{ min: 3, max: 8, message: '请输入 3–8 个字' }]
+	const ruleRangeRules: Array<VxFormRule> = [{ min: 3, max: 8, message: t('p.form.090') }]
 	const rulePatternRules: Array<VxFormRule> = [
-		{ pattern: '^[A-Z]{2}\\d{4}$', message: '工号格式：两个大写字母 + 四位数字' }
+		{ pattern: '^[A-Z]{2}\\d{4}$', message: t('p.form.091') }
 	]
 	const ruleEmailRules: Array<VxFormRule> = [{ type: 'email' }]
 
 	// 03 错误定位
-	const scrollName = ref('王小明')
+	const scrollName = ref(t('p.form.092'))
 	const scrollPhone = ref('13800138000')
 	const scrollEmail = ref('hi@vaporix')
-	const scrollStatus = ref('等待提交')
+	const scrollStatus = ref(t('p.form.081'))
 
-	const scrollNameRules: Array<VxFormRule> = [{ required: true, message: '请填写收货人' }]
+	const scrollNameRules: Array<VxFormRule> = [{ required: true, message: t('p.form.093') }]
 	const scrollPhoneRules: Array<VxFormRule> = [
-		{ required: true, message: '请填写手机号' },
+		{ required: true, message: t('p.form.094') },
 		{ type: 'phone' }
 	]
 	const scrollEmailRules: Array<VxFormRule> = [{ type: 'email' }]
@@ -531,11 +537,11 @@
 	const controlNotify = ref(false)
 	const controlScore = ref(0)
 	const controlInterests = ref<Array<string>>([])
-	const controlStatus = ref('等待校验')
+	const controlStatus = ref(t('p.form.095'))
 
-	const controlNotifyRules: Array<VxFormRule> = [{ required: true, message: '请先开启通知' }]
-	const controlScoreRules: Array<VxFormRule> = [{ min: 1, message: '请先给服务打分' }]
-	const controlInterestRules: Array<VxFormRule> = [{ required: true, message: '至少选择一个标签' }]
+	const controlNotifyRules: Array<VxFormRule> = [{ required: true, message: t('p.form.096') }]
+	const controlScoreRules: Array<VxFormRule> = [{ min: 1, message: t('p.form.097') }]
+	const controlInterestRules: Array<VxFormRule> = [{ required: true, message: t('p.form.098') }]
 
 	// 05 标签位置
 	const labelPosition = ref<'left' | 'top'>('left')
@@ -550,38 +556,46 @@
 	// 07 禁用态
 	const disabledPhone = ref('')
 	const disabledNotify = ref(false)
-	const disabledStatus = ref('等待校验')
+	const disabledStatus = ref(t('p.form.095'))
 
 	const disabledPhoneRules: Array<VxFormRule> = [{ required: true }]
-	const disabledNotifyRules: Array<VxFormRule> = [{ required: true, message: '请开启通知' }]
+	const disabledNotifyRules: Array<VxFormRule> = [{ required: true, message: t('p.form.099') }]
 
 	// 08 受控错误
 	const serverPhone = ref('')
-	const serverError = ref('')
+	// 外部错误用开关存，错误文案渲染时取词条；切语言不用重新设置。
+	const serverErrorSet = ref(false)
+	const serverError = computed((): string => serverErrorSet.value ? t('p.form.117') : '')
 	const helpEmail = ref('')
-	const controlledStatus = ref('受控错误：未设置')
+	const controlledKind = ref('none')
+	const controlledStatus = computed((): string => {
+		if (controlledKind.value === 'custom') return t('p.form.controlled', { value: serverError.value })
+		if (controlledKind.value === 'emailPass') return t('p.form.118')
+		if (controlledKind.value === 'emailFail') return t('p.form.119')
+		return t('p.form.100')
+	})
 
 	const serverPhoneRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入手机号' },
+		{ required: true, message: t('p.form.015') },
 		{ type: 'phone' }
 	]
 	const helpEmailRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入邮箱' },
+		{ required: true, message: t('p.form.032') },
 		{ type: 'email' }
 	]
 
 	// 09 方法与事件
 	const methodPhone = ref('')
 	const methodEmail = ref('hi@vaporix')
-	const methodEvent = ref('还没有调用')
-	const methodValidateEvent = ref('还没有触发')
+	const methodEvent = ref(t('p.form.101'))
+	const methodValidateEvent = ref(t('p.form.102'))
 
 	const methodPhoneRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入手机号' },
+		{ required: true, message: t('p.form.015') },
 		{ type: 'phone' }
 	]
 	const methodEmailRules: Array<VxFormRule> = [
-		{ required: true, message: '请输入邮箱' },
+		{ required: true, message: t('p.form.032') },
 		{ type: 'email' }
 	]
 
@@ -593,17 +607,17 @@
 	const addressRegionVisible = ref(false)
 	const addressDetail = ref('')
 	const addressDefault = ref(true)
-	const addressStatus = ref('等待保存')
+	const addressStatus = ref(t('p.form.103'))
 
-	const addressReceiverRules: Array<VxFormRule> = [{ required: true, message: '请填写收件人' }]
+	const addressReceiverRules: Array<VxFormRule> = [{ required: true, message: t('p.form.104') }]
 	const addressPhoneRules: Array<VxFormRule> = [
-		{ required: true, message: '请填写手机号' },
+		{ required: true, message: t('p.form.094') },
 		{ type: 'phone' }
 	]
-	const addressRegionRules: Array<VxFormRule> = [{ required: true, message: '请选择省市区' }]
+	const addressRegionRules: Array<VxFormRule> = [{ required: true, message: t('p.form.073') }]
 	const addressDetailRules: Array<VxFormRule> = [
-		{ required: true, message: '请填写详细地址' },
-		{ min: 5, message: '详细地址至少 5 个字' }
+		{ required: true, message: t('p.form.105') },
+		{ min: 5, message: t('p.form.106') }
 	]
 
 	const onLoginSubmit = async () => {
@@ -614,13 +628,13 @@
 		const passed = await form.validate()
 		if (!passed) {
 			signingIn.value = false
-			loginStatus.value = '校验未通过，请检查红色文案'
+			loginStatus.value = t('p.form.107')
 			return
 		}
 		// 演示登录请求：校验通过后短暂 loading，再收起。
 		setTimeout(() => {
 			signingIn.value = false
-			loginStatus.value = '校验通过 · 演示不发请求'
+			loginStatus.value = t('p.form.108')
 		}, 600)
 	}
 
@@ -628,7 +642,7 @@
 		const form = ruleFormRef.value
 		if (form == null) return
 		const passed = await form.validateField(prop)
-		ruleStatus.value = `${label} · ${passed ? '通过' : '未通过'}`
+		ruleStatus.value = `${label} · ${passed ? t('p.form.109') : t('p.form.110')}`
 	}
 
 	const onScrollSubmit = async () => {
@@ -637,7 +651,7 @@
 		// 先把其他表单的错误收起来：页面级只找第一个错误项，避免滚到别的段落。
 		clearOtherForms()
 		const passed = await form.validate()
-		scrollStatus.value = passed ? '校验通过' : '停在第三个字段 · 已定位到第一个错误项'
+		scrollStatus.value = passed ? t('p.form.111') : t('p.form.112')
 		if (passed) return
 		nextTick(() => {
 			scrollDemoToInvalid()
@@ -688,7 +702,7 @@
 		const form = controlFormRef.value
 		if (form == null) return
 		const passed = await form.validate()
-		controlStatus.value = passed ? '三项都通过' : '有字段未通过，看红色文案'
+		controlStatus.value = passed ? t('p.form.113') : t('p.form.114')
 		if (passed) form.clearValidate()
 	}
 
@@ -700,55 +714,55 @@
 		const form = disabledFormRef.value
 		if (form == null) return
 		const passed = await form.validate()
-		disabledStatus.value = passed ? '校验通过 · 2 项已跳过' : '校验未通过'
+		disabledStatus.value = passed ? t('p.form.115') : t('p.form.116')
 	}
 
 	const onSetServerError = () => {
-		serverError.value = '该手机号已被其他账号绑定'
-		controlledStatus.value = `受控错误：${serverError.value}`
+		serverErrorSet.value = true
+		controlledKind.value = 'custom'
 	}
 
 	const onClearServerError = () => {
-		serverError.value = ''
+		serverErrorSet.value = false
 		const form = controlledFormRef.value
 		if (form != null) form.clearValidate()
-		controlledStatus.value = '受控错误：未设置'
+		controlledKind.value = 'none'
 	}
 
 	const onHelpValidate = async () => {
 		const form = controlledFormRef.value
 		if (form == null) return
 		const passed = await form.validateField('helpEmail')
-		controlledStatus.value = passed ? '邮箱说明行：通过' : '邮箱说明行：未通过'
+		controlledKind.value = passed ? 'emailPass' : 'emailFail'
 	}
 
 	const onMethodValidate = async () => {
 		const form = methodFormRef.value
 		if (form == null) return
 		const passed = await form.validate()
-		methodEvent.value = `validate() → ${passed ? '通过' : '未通过'}`
+		methodEvent.value = `validate() → ${passed ? t('p.form.109') : t('p.form.110')}`
 	}
 
 	const onMethodField = async () => {
 		const form = methodFormRef.value
 		if (form == null) return
 		const passed = await form.validateField('methodEmail')
-		methodEvent.value = `validateField('methodEmail') → ${passed ? '通过' : '未通过'}`
+		methodEvent.value = `validateField('methodEmail') → ${passed ? t('p.form.109') : t('p.form.110')}`
 	}
 
 	const onMethodClear = () => {
 		const form = methodFormRef.value
 		if (form == null) return
 		form.clearValidate()
-		methodEvent.value = 'clearValidate() 清掉全部错误'
+		methodEvent.value = t('p.form.120')
 	}
 
 	const onMethodPhoneValidate = (ok: boolean, message: string) => {
-		methodValidateEvent.value = `methodPhone · ${ok ? '通过' : '未通过：'}${message}`
+		methodValidateEvent.value = `methodPhone · ${ok ? t('p.form.109') : t('p.form.121')}${message}`
 	}
 
 	const onMethodEmailValidate = (ok: boolean, message: string) => {
-		methodValidateEvent.value = `methodEmail · ${ok ? '通过' : '未通过：'}${message}`
+		methodValidateEvent.value = `methodEmail · ${ok ? t('p.form.109') : t('p.form.121')}${message}`
 	}
 
 	const onAddressRegionConfirm = (result: VxPickerResult) => {
@@ -760,7 +774,7 @@
 		const form = addressFormRef.value
 		if (form == null) return
 		const passed = await form.validate()
-		addressStatus.value = passed ? '地址已保存 · 演示不发请求' : '有字段未通过，请看红色文案'
+		addressStatus.value = passed ? t('p.form.122') : t('p.form.123')
 	}
 
 	const isDark = demoIsDark
