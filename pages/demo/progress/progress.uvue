@@ -1,12 +1,12 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="进度条" />
+		<demo-topbar :title="t('p.progress.22')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="progress" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="percent 传 0–100，show-text 在右侧显示百分比。" />
+					<demo-section-head :title="t('p.progress.23')" :desc="t('p.progress.24')" />
 					<view class="demo-card">
 						<vx-progress :percent="0" show-text />
 						<view class="demo-progress-row demo-progress-row--spaced">
@@ -18,29 +18,29 @@
 						<view class="demo-progress-row demo-progress-row--spaced">
 							<vx-progress :percent="100" show-text />
 						</view>
-						<text class="demo-hint demo-progress-hint">越界会收敛到 0–100；默认百分比最多保留一位小数，60 显示 60%，94.5 显示 94.5%。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标签与数值" desc="label 在左，show-text 或 text 在右；数值可换成一行业务文案。" />
+					<demo-section-head :title="t('p.progress.25')" :desc="t('p.progress.26')" />
 					<view class="demo-card">
-						<vx-progress label="上传进度" :percent="64" show-text />
+						<vx-progress :label="t('p.progress.27')" :percent="64" show-text />
 						<view class="demo-progress-row demo-progress-row--spaced">
-							<vx-progress label="已用空间" :percent="76.5" show-text />
+							<vx-progress :label="t('p.progress.28')" :percent="76.5" show-text />
 						</view>
 						<view class="demo-progress-row demo-progress-row--spaced">
-							<vx-progress label="任务完成度" :percent="94.5" show-text />
+							<vx-progress :label="t('p.progress.29')" :percent="94.5" show-text />
 						</view>
 						<view class="demo-progress-row demo-progress-row--spaced">
-							<vx-progress label="同步队列" :percent="42" text="处理中" />
+							<vx-progress :label="t('p.progress.30')" :percent="42" :text="t('p.progress.31')" />
 						</view>
-						<text class="demo-hint demo-progress-hint">text 非空时优先于 show-text；标签单行省略，重要说明放在卡片或列表行里。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型" desc="type 只改填充；warning 用 warning-pressed，default 用正文色。" />
+					<demo-section-head :title="t('p.progress.32')" :desc="t('p.progress.33')" />
 					<view class="demo-card">
 						<view class="demo-progress-type">
 							<text class="demo-progress-type__name">primary</text>
@@ -66,15 +66,15 @@
 							<text class="demo-progress-type__name">default</text>
 							<vx-progress :percent="60" type="default" show-text />
 						</view>
-						<text class="demo-hint demo-progress-hint">标签和数值保持正文层级；状态不能只靠填充色表达，百分比或外面的文案要能独立说明。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形状" desc="square 平角、rounded 小圆角、pill 胶囊；这里把轨道加粗到 14 才看得出差别。" />
+					<demo-section-head :title="t('p.progress.34')" :desc="t('p.progress.35')" />
 					<view class="demo-card">
 						<view class="demo-progress-block">
-							<text class="demo-progress-caption">square · 默认</text>
+							<text class="demo-progress-caption">{{ t('p.progress.04') }}</text>
 							<vx-progress :percent="60" height="14px" show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
@@ -82,15 +82,15 @@
 							<vx-progress :percent="60" shape="rounded" height="14px" show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">pill · 胶囊</text>
+							<text class="demo-progress-caption">{{ t('p.progress.05') }}</text>
 							<vx-progress :percent="60" shape="pill" height="14px" show-text />
 						</view>
-						<text class="demo-hint demo-progress-hint">圆角同时作用于轨道和填充；细轨道上 rounded 会被夹到半个高度，和 pill 看起来接近。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="轨道 4 / 6 / 8，文字 13 / 15 / 17；height 只覆盖轨道高度。" />
+					<demo-section-head :title="t('p.progress.36')" :desc="t('p.progress.37')" />
 					<view class="demo-card">
 						<view class="demo-progress-size-row">
 							<text class="demo-progress-size-key">sm · 4</text>
@@ -116,55 +116,55 @@
 								<vx-progress :percent="60" height="14px" show-text />
 							</view>
 						</view>
-						<text class="demo-hint demo-progress-hint">height 必须带单位，只改轨道高度；标签和数值仍按 size 取 13 / 15 / 17。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="bg-color 改填充、track-color 改轨道、color 改数值，三处各管一处。" />
+					<demo-section-head :title="t('p.progress.38')" :desc="t('p.progress.39')" />
 					<view class="demo-card">
 						<view class="demo-progress-block">
-							<text class="demo-progress-caption">品牌紫 · bg-color / track-color</text>
+							<text class="demo-progress-caption">{{ t('p.progress.08') }}</text>
 							<vx-progress :percent="60" bg-color="#7c3aed" track-color="#ede9fe" show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">warning · 浅底轨道</text>
+							<text class="demo-progress-caption">{{ t('p.progress.09') }}</text>
 							<vx-progress :percent="60" bg-color="var(--vx-color-warning-pressed)"
 								track-color="var(--vx-color-warning-soft)" color="var(--vx-color-warning-ink)"
 								show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">danger · 浅底轨道</text>
+							<text class="demo-progress-caption">{{ t('p.progress.10') }}</text>
 							<vx-progress :percent="60" bg-color="var(--vx-color-danger)"
 								track-color="var(--vx-color-danger-soft)" color="var(--vx-color-danger-pressed)"
 								show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">品牌渐变 · 一屏最多一处</text>
+							<text class="demo-progress-caption">{{ t('p.progress.11') }}</text>
 							<vx-progress :percent="100" bg-color="linear-gradient(90deg, #2b6be0, #0b7c46)" />
 						</view>
-						<text class="demo-hint demo-progress-hint">自定义颜色默认按字面值使用，不跟随主题；要跟主题就传 var(--vx-color-*)。渐变只用于品牌强调，不用来表达成功或失败。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="动画与事件" desc="duration 是整段过渡的毫秒数，0 直接落位；end 在落定后抛最终值。" />
+					<demo-section-head :title="t('p.progress.40')" :desc="t('p.progress.41')" />
 					<view class="demo-card">
 						<view class="demo-progress-block">
-							<text class="demo-progress-caption">duration=0 · 直接落位</text>
+							<text class="demo-progress-caption">{{ t('p.progress.13') }}</text>
 							<vx-progress :percent="progressDemoPercent" :duration="0" show-text />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">duration=220 · 默认</text>
+							<text class="demo-progress-caption">{{ t('p.progress.14') }}</text>
 							<vx-progress :percent="progressDemoPercent" show-text @end="onProgressEnd" />
 						</view>
 						<view class="demo-progress-block demo-progress-block--spaced">
-							<text class="demo-progress-caption">duration=800 · 慢速</text>
+							<text class="demo-progress-caption">{{ t('p.progress.15') }}</text>
 							<vx-progress :percent="progressDemoPercent" :duration="800" show-text />
 						</view>
 						<view class="demo-progress-status">
 							<text class="demo-progress-status__text">{{ progressEndText }}</text>
-							<text class="demo-progress-status__meta">end 只取最后一次变化</text>
+							<text class="demo-progress-status__meta">{{ t('p.progress.16') }}</text>
 						</view>
 						<view class="demo-actions demo-progress-actions">
 							<view class="demo-progress-actions__item">
@@ -177,20 +177,20 @@
 								<vx-button block size="sm" type="primary" text="100%" @click="setProgressDemo(100)" />
 							</view>
 						</view>
-						<text class="demo-hint demo-progress-hint">连续改值时只按最后一次抛 end；首次渲染不播放入场动画，卸载时清掉计时器。</text>
+						<text class="demo-hint demo-progress-hint">{{ t('p.progress.17') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="进度条只负责比例；文件名、大小、状态和操作交给卡片。" />
-					<vx-card title="上传队列" meta="2 个文件">
+					<demo-section-head :title="t('p.progress.42')" :desc="t('p.progress.43')" />
+					<vx-card :title="t('p.progress.44')" :meta="t('p.progress.45')">
 						<view class="demo-progress-file">
 							<view class="demo-progress-file__icon">
 								<vx-icon name="file-text" size="md" type="primary" />
 							</view>
 							<view class="demo-progress-file__body">
 								<view class="demo-progress-file__top">
-									<text class="demo-progress-file__name">2026 年第三季度报告.pdf</text>
+									<text class="demo-progress-file__name">{{ t('p.progress.18') }}</text>
 									<text class="demo-progress-file__meta">6.8 / 10 MB</text>
 								</view>
 								<view class="demo-progress-file__bar">
@@ -204,22 +204,22 @@
 							</view>
 							<view class="demo-progress-file__body">
 								<view class="demo-progress-file__top">
-									<text class="demo-progress-file__name">品牌素材包.zip</text>
+									<text class="demo-progress-file__name">{{ t('p.progress.19') }}</text>
 									<text class="demo-progress-file__meta">24.6 / 24.6 MB</text>
 								</view>
 								<view class="demo-progress-file__bar">
-									<vx-progress size="sm" :percent="100" type="success" text="已完成" />
+									<vx-progress size="sm" :percent="100" type="success" :text="t('p.progress.46')" />
 								</view>
 							</view>
 						</view>
 						<template #suffix>
 							<view class="demo-progress-card__foot">
-								<text class="demo-progress-card__meta">预计 1 分钟完成</text>
-								<vx-tag size="sm" type="primary" variant="soft" text="上传中" />
+								<text class="demo-progress-card__meta">{{ t('p.progress.20') }}</text>
+								<vx-tag size="sm" type="primary" variant="soft" :text="t('p.progress.47')" />
 							</view>
 						</template>
 					</vx-card>
-					<text class="demo-hint">进度条不承载点击和按钮；上传、暂停和取消放在卡片底部或外层列表行。</text>
+					<text class="demo-hint">{{ t('p.progress.21') }}</text>
 				</view>
 
 				<demo-page-nav current-key="progress" />
@@ -232,11 +232,14 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 进度条演示：三档 duration 共用同一个目标值，按钮只改目标，过渡由组件补间。
+	const { t } = useI18n()
+
 	const progressDemoPercent = ref(60)
 
-	const progressEndText = ref('等待动画结束')
+	const progressEndText = ref(t('p.progress.48'))
 
 	const onProgressEnd = (percent: number) => {
 		progressEndText.value = `end · ${percent}%`
@@ -245,7 +248,7 @@
 	const setProgressDemo = (percent: number) => {
 		// 目标没变时组件不会抛 end，状态也保持上一次结果，避免停在「目标」上。
 		if (progressDemoPercent.value === percent) return
-		progressEndText.value = `目标 ${percent}%`
+		progressEndText.value = t('p.progress.target', { n: percent })
 		progressDemoPercent.value = percent
 	}
 

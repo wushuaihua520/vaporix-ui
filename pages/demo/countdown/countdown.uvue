@@ -1,82 +1,82 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="倒计时" />
+		<demo-topbar :title="t('p.countdown.27')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="countdown" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础用法" desc="time 传剩余秒数，默认显示时、分、秒；自然到 0 抛 end。" />
+					<demo-section-head :title="t('p.countdown.28')" :desc="t('p.countdown.29')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
-							<text class="demo-countdown-label">默认 · 冒号</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.01') }}</text>
 							<vx-countdown :time="countdownDefaultTime" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">另一组时长</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.02') }}</text>
 							<vx-countdown :time="countdownHalfTime" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">tick 每秒抛一次当前显示秒数，end 只在自然到 0 时抛一次；暂停和重置不抛 end。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="天数与单位" desc="show-days 打开天数；separator=&quot;unit&quot; 用单位文字代替冒号。" />
+					<demo-section-head :title="t('p.countdown.30')" :desc="t('p.countdown.31')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
-							<text class="demo-countdown-label">中文单位</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.04') }}</text>
 							<vx-countdown :time="countdownLongTime" show-days separator="unit" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">英文单位</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.05') }}</text>
 							<vx-countdown :time="countdownLongTime" show-days separator="unit" unit="en" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">冒号模式</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.06') }}</text>
 							<vx-countdown :time="countdownLongTime" show-days />
 						</view>
-						<text class="demo-hint demo-countdown-hint">单位语言只在 separator="unit" 时出现；冒号模式保持紧凑，不显示单位。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="隐藏单位" desc="被隐藏的上层单位并入下一个可见单位；四段全关时回落到秒。" />
+					<demo-section-head :title="t('p.countdown.32')" :desc="t('p.countdown.33')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
-							<text class="demo-countdown-label">去掉小时</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.08') }}</text>
 							<vx-countdown :time="countdownMinuteTime" :show-hours="false" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">去掉小时和分钟</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.09') }}</text>
 							<vx-countdown :time="27" :show-hours="false" :show-minutes="false" separator="unit" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">去掉秒数</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.10') }}</text>
 							<vx-countdown :time="countdownLongTime" show-days :show-seconds="false"
 								separator="unit" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">只留秒时可以显示超过 59 的秒数；只留天时同理。可见单位按从大到小接管余数。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.11') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="毫秒位" desc="show-milliseconds 在秒后加一位十分位，按 100ms 刷新。" />
+					<demo-section-head :title="t('p.countdown.34')" :desc="t('p.countdown.35')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
-							<text class="demo-countdown-label">十分位</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.12') }}</text>
 							<vx-countdown :time="countdownDefaultTime" show-milliseconds />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">带单位（隐藏小时）</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.13') }}</text>
 							<vx-countdown :time="countdownHalfTime" show-milliseconds separator="unit"
 								:show-hours="false" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">十分位依附秒数，show-seconds=false 时一起隐藏。一位数只到 100ms 精度，不需要时保持关闭。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.14') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="24 / 32 / 40，数字 13 / 15 / 17；十分位盒同步收窄。" />
+					<demo-section-head :title="t('p.countdown.36')" :desc="t('p.countdown.37')" />
 					<view class="demo-card">
 						<view class="demo-countdown-size-row">
 							<text class="demo-countdown-size-key">sm · 24</text>
@@ -96,31 +96,31 @@
 								<vx-countdown :time="countdownDefaultTime" size="lg" />
 							</view>
 						</view>
-						<text class="demo-hint demo-countdown-hint">数字盒是展示件，不借控件高度；一行放不下时优先降一档或隐藏次要单位。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.15') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形态" desc="outline 描边，soft 浅底，plain 去掉盒只留数字。" />
+					<demo-section-head :title="t('p.countdown.38')" :desc="t('p.countdown.39')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
-							<text class="demo-countdown-label">描边 · outline</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.16') }}</text>
 							<vx-countdown :time="countdownDefaultTime" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">浅底 · soft</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.17') }}</text>
 							<vx-countdown :time="countdownDefaultTime" variant="soft" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">无盒 · plain</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.18') }}</text>
 							<vx-countdown :time="countdownDefaultTime" variant="plain" separator="unit" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">plain 不画底色和描边，宽度收到文字；放进大字号标题或图片上时用这一档。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.19') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型与颜色" desc="type 用语义色；bgColor / color / borderColor 单独覆盖。" />
+					<demo-section-head :title="t('p.countdown.40')" :desc="t('p.countdown.41')" />
 					<view class="demo-card">
 						<view class="demo-countdown-item">
 							<text class="demo-countdown-label">primary</text>
@@ -135,55 +135,55 @@
 							<vx-countdown :time="countdownDefaultTime" type="warning" variant="soft" />
 						</view>
 						<view class="demo-countdown-item demo-countdown-item--spaced">
-							<text class="demo-countdown-label">品牌红底 · 自定义颜色</text>
+							<text class="demo-countdown-label">{{ t('p.countdown.20') }}</text>
 							<vx-countdown :time="countdownDefaultTime" bg-color="#d92d20" color="#ffffff"
 								unit-color="var(--vx-color-danger-pressed)" border-color="#d92d20" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">自定义颜色按字面值使用；要跟随主题就传 var(--vx-color-*)。color 只改数字，unit-color 改冒号和单位。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.21') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与事件" desc="auto-start=false 起步，start / pause / reset 控制，end 通知结束。" />
+					<demo-section-head :title="t('p.countdown.42')" :desc="t('p.countdown.43')" />
 					<view class="demo-card">
 						<vx-countdown ref="countdownRef" :time="countdownMethodSeconds" :auto-start="false"
 							@tick="onCountdownTick" @end="onCountdownEnd" />
 						<view class="demo-countdown-status">
 							<text class="demo-countdown-status__text">{{ countdownStatus }}</text>
-							<text class="demo-countdown-status__meta">剩余 {{ countdownLastTick }} 秒</text>
+							<text class="demo-countdown-status__meta">{{ t('p.countdown.remaining', { n: countdownLastTick }) }}</text>
 						</view>
 						<view class="demo-actions demo-countdown-actions">
 							<view class="demo-countdown-actions__item">
-								<vx-button block size="sm" type="primary" text="开始 / 继续" @click="startCountdown" />
+								<vx-button block size="sm" type="primary" :text="t('p.countdown.44')" @click="startCountdown" />
 							</view>
 							<view class="demo-countdown-actions__item">
-								<vx-button block size="sm" text="暂停" @click="pauseCountdown" />
+								<vx-button block size="sm" :text="t('p.countdown.45')" @click="pauseCountdown" />
 							</view>
 							<view class="demo-countdown-actions__item demo-countdown-actions__item--last">
-								<vx-button block size="sm" text="重置" @click="resetCountdown" />
+								<vx-button block size="sm" :text="t('p.countdown.46')" @click="resetCountdown" />
 							</view>
 						</view>
 						<view class="demo-countdown-zero">
-							<text class="demo-countdown-zero__label">时间到</text>
+							<text class="demo-countdown-zero__label">{{ t('p.countdown.22') }}</text>
 							<vx-countdown :time="0" />
 						</view>
-						<text class="demo-hint demo-countdown-hint">start 在结束后会从 time 重来；reset 传秒数改起点，不传回到 time。tick 只在显示秒数变化时抛。</text>
+						<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.23') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="放进秒杀卡片，倒计时只负责读数；标题、价格和操作交给外面。" />
-					<vx-card title="限时秒杀" meta="今天 20:00 结束">
+					<demo-section-head :title="t('p.countdown.47')" :desc="t('p.countdown.48')" />
+					<vx-card :title="t('p.countdown.49')" :meta="t('p.countdown.50')">
 						<view class="demo-countdown-sale">
 							<view class="demo-countdown-sale__copy">
-								<text class="demo-countdown-sale__name">Vaporix 秋季礼盒</text>
-								<text class="demo-countdown-sale__meta">前 100 件 ¥199，售完即止</text>
+								<text class="demo-countdown-sale__name">{{ t('p.countdown.24') }}</text>
+								<text class="demo-countdown-sale__meta">{{ t('p.countdown.25') }}</text>
 							</view>
 							<vx-countdown :time="countdownLongTime" show-days separator="unit" variant="soft"
 								size="sm" />
 						</view>
 					</vx-card>
-					<text class="demo-hint demo-countdown-hint">倒计时不承载点击，也不做按钮；需要抢购入口时由卡片底部或外部按钮承载。</text>
+					<text class="demo-hint demo-countdown-hint">{{ t('p.countdown.26') }}</text>
 				</view>
 
 				<demo-page-nav current-key="countdown" />
@@ -196,8 +196,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 倒计时演示：固定时长用来对照单位组合；方法区单独一个 12 秒实例。
+	const { t } = useI18n()
+
 	const countdownDefaultTime = 16 * 60 + 7
 
 	const countdownHalfTime = 32 * 60 + 47
@@ -210,7 +213,7 @@
 
 	const countdownLastTick = ref(countdownMethodSeconds)
 
-	const countdownStatus = ref('等待开始')
+	const countdownStatus = ref(t('p.countdown.51'))
 
 	const countdownRef = ref<VxCountdownComponentPublicInstance | null>(null)
 
@@ -219,25 +222,25 @@
 	}
 
 	const onCountdownEnd = () => {
-		countdownStatus.value = '已结束'
+		countdownStatus.value = t('p.countdown.52')
 	}
 
 	const startCountdown = () => {
-		if (countdownStatus.value === '已结束') {
+		if (countdownStatus.value === t('p.countdown.52')) {
 			countdownLastTick.value = countdownMethodSeconds
 		}
-		countdownStatus.value = '计时中'
+		countdownStatus.value = t('p.countdown.53')
 		countdownRef.value?.start?.()
 	}
 
 	const pauseCountdown = () => {
-		if (countdownStatus.value !== '计时中') return
-		countdownStatus.value = '已暂停'
+		if (countdownStatus.value !== t('p.countdown.53')) return
+		countdownStatus.value = t('p.countdown.54')
 		countdownRef.value?.pause?.()
 	}
 
 	const resetCountdown = () => {
-		countdownStatus.value = '计时中'
+		countdownStatus.value = t('p.countdown.53')
 		countdownLastTick.value = countdownMethodSeconds
 		countdownRef.value?.reset?.(countdownMethodSeconds)
 	}
