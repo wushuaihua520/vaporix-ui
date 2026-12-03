@@ -101,7 +101,7 @@
 									<text class="home-card__name">{{ catalogName(t, item) }}</text>
 									<vx-icon name="chevron-right" size="sm" />
 								</view>
-								<text class="home-card__desc">{{ catalogDesc(t, item) }}</text>
+								<vx-text class="home-card__desc" :text="catalogDesc(t, item)" :max-lines="2" size="sm" type="secondary" block />
 							</view>
 						</view>
 					</view>
@@ -1173,8 +1173,6 @@
 
 	.home-card__desc {
 		margin-top: var(--vx-space-sm);
-		height: 40px;
-		overflow: hidden;
 		color: var(--vx-color-text-secondary);
 		font-size: var(--vx-font-sm);
 		line-height: var(--vx-line-sm);
