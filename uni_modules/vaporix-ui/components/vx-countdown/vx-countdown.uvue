@@ -53,7 +53,8 @@
 	}
 
 	const VX_COUNTDOWN_UNIT_SECONDS: Array<number> = [86400, 3600, 60, 1]
-	const VX_COUNTDOWN_UNIT_ZH: Array<string> = ['天', '时', '分', '秒']
+	// unit="zh" 时显式用中文单位，不跟随语言；这是数据表，不是漏接文案。
+	const VX_COUNTDOWN_UNIT_ZH: Array<string> = ['天', '时', '分', '秒'] // i18n-data
 	const VX_COUNTDOWN_UNIT_EN: Array<string> = ['d', 'h', 'm', 's']
 
 	// 单位跟语言走：unit 显式传 zh / en 时用传的，不传就用当前语言。
