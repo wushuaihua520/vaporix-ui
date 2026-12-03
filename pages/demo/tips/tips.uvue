@@ -1,140 +1,140 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="消息提示" />
+		<demo-topbar :title="t('p.tips.13')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="tips" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="位置" desc="顶部铺满整条，居中、底部收成圆角浮层。" />
+					<demo-section-head :title="t('p.tips.14')" :desc="t('p.tips.15')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
 								<vx-button block size="sm" :type="tipsPosition === 'top' ? 'primary' : 'default'"
-									text="顶部提示" @click="onTipsPosition('top')" />
+									:text="t('p.tips.16')" @click="onTipsPosition('top')" />
 							</view>
 							<view class="demo-actions__item">
 								<vx-button block size="sm" :type="tipsPosition === 'center' ? 'primary' : 'default'"
-									text="居中提示" @click="onTipsPosition('center')" />
+									:text="t('p.tips.17')" @click="onTipsPosition('center')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
 								<vx-button block size="sm" :type="tipsPosition === 'bottom' ? 'primary' : 'default'"
-									text="底部提示" @click="onTipsPosition('bottom')" />
+									:text="t('p.tips.18')" @click="onTipsPosition('bottom')" />
 							</view>
 						</view>
-						<text class="demo-hint">切换位置会立刻弹一条。top 是横幅，center / bottom 是浮层。</text>
+						<text class="demo-hint">{{ t('p.tips.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型" desc="六种语义色，跟随当前选中的位置。" />
+					<demo-section-head :title="t('p.tips.19')" :desc="t('p.tips.20')" />
 					<view class="demo-card">
 						<view class="demo-cluster">
 							<view class="demo-cluster__item">
-								<vx-button size="sm" text="一般提示" @click="onTipsDefault" />
+								<vx-button size="sm" :text="t('p.tips.21')" @click="onTipsDefault" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-button size="sm" text="成功提示" @click="onTipsSuccess" />
+								<vx-button size="sm" :text="t('p.tips.22')" @click="onTipsSuccess" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-button size="sm" text="警告提示" @click="onTipsWarning" />
+								<vx-button size="sm" :text="t('p.tips.23')" @click="onTipsWarning" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-button size="sm" text="错误提示" @click="onTipsDanger" />
+								<vx-button size="sm" :text="t('p.tips.24')" @click="onTipsDanger" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-button size="sm" text="其他提示" @click="onTipsInfo" />
+								<vx-button size="sm" :text="t('p.tips.25')" @click="onTipsInfo" />
 							</view>
 							<view class="demo-cluster__item demo-cluster__item--last">
-								<vx-button size="sm" text="主色提示" @click="onTipsPrimary" />
+								<vx-button size="sm" :text="t('p.tips.26')" @click="onTipsPrimary" />
 							</view>
 						</view>
-						<text class="demo-hint">实心底配对应的 on-* 前景；warning 的琥珀底用深色字，不用白字。</text>
+						<text class="demo-hint">{{ t('p.tips.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="长文案" desc="超出最大宽度就换行，浮层跟着长高。" />
+					<demo-section-head :title="t('p.tips.27')" :desc="t('p.tips.28')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="长文字消息提示" @click="onTipsLong" />
-						<text class="demo-hint demo-tips-note">maxWidth 默认 320px，行高 22，浮层跟着长高，不裁掉后面的行。</text>
+						<vx-button block type="default" :text="t('p.tips.29')" @click="onTipsLong" />
+						<text class="demo-hint demo-tips-note">{{ t('p.tips.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="时长" desc="默认 2000ms，0 表示常驻。" />
+					<demo-section-head :title="t('p.tips.30')" :desc="t('p.tips.31')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="1 秒" @click="onTipsShort" />
+								<vx-button block size="sm" :text="t('p.tips.32')" @click="onTipsShort" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="4 秒" @click="onTipsLonger" />
+								<vx-button block size="sm" :text="t('p.tips.33')" @click="onTipsLonger" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="常驻" @click="onTipsSticky" />
+								<vx-button block size="sm" :text="t('p.tips.34')" @click="onTipsSticky" />
 							</view>
 						</view>
-						<text class="demo-hint">duration 单位毫秒。常驻的提示要配 closable，否则只能由业务调 close()。</text>
+						<text class="demo-hint">{{ t('p.tips.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="图标与关闭" desc="图标在文案前，closable 显示关闭并让整条可点。" />
+					<demo-section-head :title="t('p.tips.35')" :desc="t('p.tips.36')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="带图标" @click="onTipsIcon" />
+								<vx-button block size="sm" :text="t('p.tips.37')" @click="onTipsIcon" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="可关闭" @click="onTipsClosable" />
+								<vx-button block size="sm" :text="t('p.tips.38')" @click="onTipsClosable" />
 							</view>
 						</view>
-						<text class="demo-hint">图标颜色跟前景走；关闭图标贴右，顶部横幅的正文仍按整条居中。</text>
+						<text class="demo-hint">{{ t('p.tips.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="底色和文字各管一处，不随主题推导。" />
+					<demo-section-head :title="t('p.tips.39')" :desc="t('p.tips.40')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="深色底 + 浅色字"
+								<vx-button block size="sm" type="default" :text="t('p.tips.41')"
 									@click="onTipsCustomColor" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="半透明底色" @click="onTipsTranslucent" />
+								<vx-button block size="sm" :text="t('p.tips.42')" @click="onTipsTranslucent" />
 							</view>
 						</view>
-						<text class="demo-hint demo-tips-note">自定义色是字面值；只传一项时，其余项继续跟 type。bgOpacity 只调底色，默认 1。</text>
+						<text class="demo-hint demo-tips-note">{{ t('p.tips.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="透明度" desc="opacity 让整条一起淡；bgOpacity 只压底色，两者相乘。" />
+					<demo-section-head :title="t('p.tips.43')" :desc="t('p.tips.44')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="整条 60%" @click="onTipsOpacity" />
+								<vx-button block size="sm" type="primary" :text="t('p.tips.45')" @click="onTipsOpacity" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="底色 × 整条" @click="onTipsOpacityMixed" />
+								<vx-button block size="sm" :text="t('p.tips.46')" @click="onTipsOpacityMixed" />
 							</view>
 						</view>
-						<text class="demo-hint demo-tips-note">两条都按顶部横幅弹，方便看清压在导航栏下面。低于 1 时正文对比度归业务。</text>
+						<text class="demo-hint demo-tips-note">{{ t('p.tips.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="默认插槽" desc="两行内容用插槽，颜色和字号自己带。" />
+					<demo-section-head :title="t('p.tips.47')" :desc="t('p.tips.48')" />
 					<view class="demo-card">
-						<vx-button block type="success" text="两行内容" @click="onTipsRich" />
-						<text class="demo-hint demo-tips-note">传了默认插槽就不再渲染 text；插槽内容不继承前景色。</text>
+						<vx-button block type="success" :text="t('p.tips.49')" @click="onTipsRich" />
+						<text class="demo-hint demo-tips-note">{{ t('p.tips.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="把彩底舞台滚到屏幕中部再弹出，彩底从玻璃条下透出。示例一不传 liquidGlass，跟随『我的』页的全局控件风格；示例二显式传 true，全局关闭时也强制玻璃。" />
+					<demo-section-head :title="t('p.tips.50')" :desc="t('p.tips.51')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -146,31 +146,31 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="跟随全局" @click="onTipsGlassFollow" />
+								<vx-button block size="sm" :text="t('p.tips.52')" @click="onTipsGlassFollow" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="显式玻璃" @click="onTipsGlassForce" />
+								<vx-button block size="sm" :text="t('p.tips.53')" @click="onTipsGlassForce" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="玻璃+bgColor" @click="onTipsGlassBg" />
+								<vx-button block size="sm" :text="t('p.tips.54')" @click="onTipsGlassBg" />
 							</view>
 						</view>
-						<text class="demo-hint">玻璃面不接 bgColor，语义底色（type）同样让位：玻璃激活时底色归玻璃材质和令牌，文字用正文色。</text>
+						<text class="demo-hint">{{ t('p.tips.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法" desc="ref 拿实例，open() 重新计时，close() 立刻收起。" />
+					<demo-section-head :title="t('p.tips.55')" :desc="t('p.tips.56')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onTipsOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.tips.57')" @click="onTipsOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onTipsClose" />
+								<vx-button block size="sm" :text="t('p.tips.58')" @click="onTipsClose" />
 							</view>
 						</view>
-						<text class="demo-hint">open() 重新计时；close() 立刻收起并抛 close，自动关闭也一样。</text>
+						<text class="demo-hint">{{ t('p.tips.10') }}</text>
 					</view>
 				</view>
 
@@ -188,8 +188,8 @@
 		<!-- 默认插槽会替换 text，两行内容用独立实例，不去抢主实例的插槽。 -->
 		<vx-tips v-model:show="richTipsVisible" type="success" :duration="4000" closable>
 			<view class="demo-tips-rich">
-				<text class="demo-tips-rich__title">文件已上传</text>
-				<text class="demo-tips-rich__meta">3 个文件 · 12.4 MB</text>
+				<text class="demo-tips-rich__title">{{ t('p.tips.11') }}</text>
+				<text class="demo-tips-rich__meta">{{ t('p.tips.12') }}</text>
 			</view>
 		</vx-tips>
 
@@ -201,6 +201,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type TipsSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -221,6 +222,8 @@
 	}
 
 	// 提示只放一个实例演示全部位置和类型：先改状态再显示，文案和类型不会串到上一条。
+	const { t } = useI18n()
+
 	const tipsVisible = ref(false)
 
 	const tipsText = ref('')
@@ -276,66 +279,66 @@
 	}
 
 	const onTipsPosition = (position: TipsPosition) => {
-		if (position === 'top') showTips(position, { text: '顶部消息提示~', type: 'primary' })
-		else if (position === 'bottom') showTips(position, { text: '底部消息提示~', type: 'primary' })
-		else showTips(position, { text: '居中消息提示~', type: 'primary' })
+		if (position === 'top') showTips(position, { text: t('p.tips.59'), type: 'primary' })
+		else if (position === 'bottom') showTips(position, { text: t('p.tips.60'), type: 'primary' })
+		else showTips(position, { text: t('p.tips.61'), type: 'primary' })
 	}
 
 	const onTipsDefault = () => {
-		showTips(tipsPosition.value, { text: '一般消息提示~', type: 'default' })
+		showTips(tipsPosition.value, { text: t('p.tips.62'), type: 'default' })
 	}
 
 	const onTipsSuccess = () => {
-		showTips(tipsPosition.value, { text: '成功消息提示~', type: 'success' })
+		showTips(tipsPosition.value, { text: t('p.tips.63'), type: 'success' })
 	}
 
 	const onTipsWarning = () => {
-		showTips(tipsPosition.value, { text: '警告消息提示~', type: 'warning' })
+		showTips(tipsPosition.value, { text: t('p.tips.64'), type: 'warning' })
 	}
 
 	const onTipsDanger = () => {
-		showTips(tipsPosition.value, { text: '错误消息提示~', type: 'danger' })
+		showTips(tipsPosition.value, { text: t('p.tips.65'), type: 'danger' })
 	}
 
 	const onTipsInfo = () => {
-		showTips(tipsPosition.value, { text: '其他消息提示~', type: 'info' })
+		showTips(tipsPosition.value, { text: t('p.tips.66'), type: 'info' })
 	}
 
 	const onTipsPrimary = () => {
-		showTips(tipsPosition.value, { text: '主色消息提示~', type: 'primary' })
+		showTips(tipsPosition.value, { text: t('p.tips.67'), type: 'primary' })
 	}
 
 	const onTipsLong = () => {
 		showTips(tipsPosition.value, {
-			text: '这条提示有四十多个字，用来检查浮层在最大宽度内换行时，行高、上下留白和圆角是否仍然稳定。',
+			text: t('p.tips.68'),
 			type: 'default',
 			duration: 3000
 		})
 	}
 
 	const onTipsShort = () => {
-		showTips(tipsPosition.value, { text: '1 秒后自动收起', type: 'info', duration: 1000 })
+		showTips(tipsPosition.value, { text: t('p.tips.69'), type: 'info', duration: 1000 })
 	}
 
 	const onTipsLonger = () => {
-		showTips(tipsPosition.value, { text: '4 秒后自动收起', type: 'info', duration: 4000 })
+		showTips(tipsPosition.value, { text: t('p.tips.70'), type: 'info', duration: 4000 })
 	}
 
 	const onTipsSticky = () => {
-		showTips(tipsPosition.value, { text: '常驻提示，点一下关闭', type: 'warning', duration: 0, closable: true })
+		showTips(tipsPosition.value, { text: t('p.tips.71'), type: 'warning', duration: 0, closable: true })
 	}
 
 	const onTipsIcon = () => {
-		showTips(tipsPosition.value, { text: '已同步到全部设备', type: 'success', icon: 'check-circle' })
+		showTips(tipsPosition.value, { text: t('p.tips.72'), type: 'success', icon: 'check-circle' })
 	}
 
 	const onTipsClosable = () => {
-		showTips(tipsPosition.value, { text: '点提示任意位置都能关闭', type: 'default', duration: 0, closable: true })
+		showTips(tipsPosition.value, { text: t('p.tips.73'), type: 'default', duration: 0, closable: true })
 	}
 
 	const onTipsCustomColor = () => {
 		showTips(tipsPosition.value, {
-			text: '自定义底色和文字色',
+			text: t('p.tips.74'),
 			type: 'default',
 			bgColor: '#142033',
 			color: '#c8d3e3'
@@ -344,7 +347,7 @@
 
 	const onTipsTranslucent = () => {
 		showTips(tipsPosition.value, {
-			text: '半透明底色，文字保持不透明',
+			text: t('p.tips.75'),
 			type: 'default',
 			bgColor: '#142033',
 			bgOpacity: 0.7,
@@ -353,12 +356,12 @@
 	}
 
 	const onTipsOpacity = () => {
-		showTips('top', { text: '整条 60% 不透明', type: 'primary', opacity: 0.6 })
+		showTips('top', { text: t('p.tips.76'), type: 'primary', opacity: 0.6 })
 	}
 
 	const onTipsOpacityMixed = () => {
 		showTips('top', {
-			text: '底色 0.7 × 整条 0.8',
+			text: t('p.tips.77'),
 			type: 'primary',
 			opacity: 0.8,
 			bgOpacity: 0.7
@@ -371,26 +374,26 @@
 	}
 
 	const onTipsGlassFollow = () => {
-		showTips('center', { text: '跟随全局的玻璃提示~', type: 'default', duration: 4000 })
+		showTips('center', { text: t('p.tips.78'), type: 'default', duration: 4000 })
 	}
 
 	const onTipsGlassForce = () => {
 		glassTipsVisible.value = false
-		glassTipsText.value = '显式传 true 的玻璃提示'
+		glassTipsText.value = t('p.tips.79')
 		glassTipsBgColor.value = ''
 		glassTipsRef.value?.open?.()
 	}
 
 	const onTipsGlassBg = () => {
 		glassTipsVisible.value = false
-		glassTipsText.value = '玻璃面忽略 bgColor'
+		glassTipsText.value = t('p.tips.80')
 		glassTipsBgColor.value = '#2b6be0'
 		glassTipsRef.value?.open?.()
 	}
 
 	const onTipsOpen = () => {
 		tipsPosition.value = 'center'
-		tipsText.value = '由 open() 打开，2 秒后自动收起'
+		tipsText.value = t('p.tips.81')
 		tipsType.value = 'success'
 		tipsIcon.value = 'check-circle'
 		tipsDuration.value = 2000

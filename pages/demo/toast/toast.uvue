@@ -1,105 +1,105 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="轻提示" />
+		<demo-topbar :title="t('p.toast.10')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="toast" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础用法" desc="成功、失败、信息三种结果，图标跟着 type 换。" />
+					<demo-section-head :title="t('p.toast.11')" :desc="t('p.toast.12')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="操作成功" @click="onToastSuccess" />
+								<vx-button block size="sm" :text="t('p.toast.13')" @click="onToastSuccess" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="操作失败" @click="onToastDanger" />
+								<vx-button block size="sm" :text="t('p.toast.14')" @click="onToastDanger" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="提示信息" @click="onToastInfo" />
+								<vx-button block size="sm" :text="t('p.toast.15')" @click="onToastInfo" />
 							</view>
 						</view>
-						<text class="demo-hint">盒子固定用正文色的反相底，亮暗主题自动互换；结果由图标形状和文案表达。</text>
+						<text class="demo-hint">{{ t('p.toast.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="无图标" desc="关掉 showIcon，只留一行文案。" />
+					<demo-section-head :title="t('p.toast.16')" :desc="t('p.toast.17')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="提示信息，无icon" @click="onToastNoIcon" />
-						<text class="demo-hint">没有图标时不占那一行高度，盒子的最小宽度和左右留白不变。</text>
+						<vx-button block type="default" :text="t('p.toast.18')" @click="onToastNoIcon" />
+						<text class="demo-hint">{{ t('p.toast.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="多行文本" desc="超过最大宽度就换行，盒子跟着长高。" />
+					<demo-section-head :title="t('p.toast.19')" :desc="t('p.toast.20')" />
 					<view class="demo-card">
-						<vx-button block type="success" text="操作成功，多行文本" @click="onToastLong" />
-						<text class="demo-hint">maxWidth 默认 240px，行高 22；超过三行说明信息量太大，改用页面区块。</text>
+						<vx-button block type="success" :text="t('p.toast.21')" @click="onToastLong" />
+						<text class="demo-hint">{{ t('p.toast.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义图标" desc="字体图标传名字，图片传地址，图片优先。" />
+					<demo-section-head :title="t('p.toast.22')" :desc="t('p.toast.23')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="字体图标" @click="onToastCustomIcon" />
+								<vx-button block size="sm" :text="t('p.toast.24')" @click="onToastCustomIcon" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="图片地址" @click="onToastCustomImage" />
+								<vx-button block size="sm" :text="t('p.toast.25')" @click="onToastCustomImage" />
 							</view>
 						</view>
-						<text class="demo-hint demo-toast-note">icon 取图标名，image 传图片地址；两个都传时图片优先，固定 40 × 40 等比展示。</text>
+						<text class="demo-hint demo-toast-note">{{ t('p.toast.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="显示时间" desc="duration 单位毫秒，0 常驻。" />
+					<demo-section-head :title="t('p.toast.26')" :desc="t('p.toast.27')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="1 秒" @click="onToastShort" />
+								<vx-button block size="sm" :text="t('p.toast.28')" @click="onToastShort" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="3 秒" @click="onToastLonger" />
+								<vx-button block size="sm" :text="t('p.toast.29')" @click="onToastLonger" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="常驻" @click="onToastSticky" />
+								<vx-button block size="sm" :text="t('p.toast.30')" @click="onToastSticky" />
 							</view>
 						</view>
-						<text class="demo-hint">常驻提示点浮层或调 close() 收起，不会把页面永久挡住。</text>
+						<text class="demo-hint">{{ t('p.toast.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="底色和文字各管一处，不随主题切换。" />
+					<demo-section-head :title="t('p.toast.31')" :desc="t('p.toast.32')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="深色底 + 浅色字" @click="onToastCustomColor" />
-						<text class="demo-hint">bgColor 改底色，color 改文案和字体图标；图片不参与着色。</text>
+						<vx-button block type="default" :text="t('p.toast.33')" @click="onToastCustomColor" />
+						<text class="demo-hint">{{ t('p.toast.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="透明度" desc="底色默认 0.9，只调底色，文字和图标不跟着淡。" />
+					<demo-section-head :title="t('p.toast.34')" :desc="t('p.toast.35')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="0.9 默认" @click="onToastOpacity(0.9)" />
+								<vx-button block size="sm" :text="t('p.toast.36')" @click="onToastOpacity(0.9)" />
 							</view>
 							<view class="demo-actions__item">
 								<vx-button block size="sm" text="0.7" @click="onToastOpacity(0.7)" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="1 不透明" @click="onToastOpacity(1)" />
+								<vx-button block size="sm" :text="t('p.toast.37')" @click="onToastOpacity(1)" />
 							</view>
 						</view>
-						<text class="demo-hint">bgOpacity 范围 0–1；低于默认值时，底色和页面内容的对比度由业务保证。</text>
+						<text class="demo-hint">{{ t('p.toast.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="把彩底舞台滚到屏幕中部再弹出，彩底从玻璃盒下透出。示例一不传 liquidGlass，跟随『我的』页的全局控件风格；示例二显式传 true，全局关闭时也强制玻璃。" />
+					<demo-section-head :title="t('p.toast.38')" :desc="t('p.toast.39')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -111,31 +111,31 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="跟随全局" @click="onToastGlassFollow" />
+								<vx-button block size="sm" :text="t('p.toast.40')" @click="onToastGlassFollow" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" text="显式玻璃" @click="onToastGlassForce" />
+								<vx-button block size="sm" :text="t('p.toast.41')" @click="onToastGlassForce" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="玻璃+bgColor" @click="onToastGlassBg" />
+								<vx-button block size="sm" :text="t('p.toast.42')" @click="onToastGlassBg" />
 							</view>
 						</view>
-						<text class="demo-hint">玻璃面不接 bgColor：显式传了也被忽略，底色归玻璃材质和令牌。玻璃态文字用正文色，玻璃底是浅色调，亮暗主题各看一遍。</text>
+						<text class="demo-hint">{{ t('p.toast.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法" desc="ref 拿实例，open() 重新计时，close() 立刻收起。" />
+					<demo-section-head :title="t('p.toast.43')" :desc="t('p.toast.44')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onToastOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.toast.45')" @click="onToastOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onToastClose" />
+								<vx-button block size="sm" :text="t('p.toast.46')" @click="onToastClose" />
 							</view>
 						</view>
-						<text class="demo-hint">open() 重新计时；close() 立刻收起并抛 close，自动关闭和点浮层也一样。</text>
+						<text class="demo-hint">{{ t('p.toast.09') }}</text>
 					</view>
 				</view>
 
@@ -158,6 +158,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type ToastSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -176,6 +177,8 @@
 	}
 
 	// 轻提示同样只放一个实例：先改状态再 open()，图标、图片和时长不会串到下一条。
+	const { t } = useI18n()
+
 	const toastVisible = ref(false)
 
 	const toastText = ref('')
@@ -227,52 +230,52 @@
 	}
 
 	const onToastSuccess = () => {
-		showToast({ text: '操作成功', type: 'success' })
+		showToast({ text: t('p.toast.13'), type: 'success' })
 	}
 
 	const onToastDanger = () => {
-		showToast({ text: '操作失败', type: 'danger' })
+		showToast({ text: t('p.toast.14'), type: 'danger' })
 	}
 
 	const onToastInfo = () => {
-		showToast({ text: '提示信息', type: 'info' })
+		showToast({ text: t('p.toast.15'), type: 'info' })
 	}
 
 	const onToastNoIcon = () => {
-		showToast({ text: '提示信息，无icon', type: 'info', showIcon: false })
+		showToast({ text: t('p.toast.18'), type: 'info', showIcon: false })
 	}
 
 	const onToastLong = () => {
 		showToast({
-			text: '操作成功，这是一条多行文本，用来检查换行、行高和盒子高度是否稳定。',
+			text: t('p.toast.47'),
 			type: 'success',
 			duration: 3000
 		})
 	}
 
 	const onToastCustomIcon = () => {
-		showToast({ text: '已加入收藏', type: 'success', icon: 'heart', duration: 2500 })
+		showToast({ text: t('p.toast.48'), type: 'success', icon: 'heart', duration: 2500 })
 	}
 
 	const onToastCustomImage = () => {
-		showToast({ text: '已加入收藏', type: 'success', image: toastCustomImage, duration: 2500 })
+		showToast({ text: t('p.toast.48'), type: 'success', image: toastCustomImage, duration: 2500 })
 	}
 
 	const onToastShort = () => {
-		showToast({ text: '1 秒后自动收起', type: 'info', duration: 1000 })
+		showToast({ text: t('p.toast.49'), type: 'info', duration: 1000 })
 	}
 
 	const onToastLonger = () => {
-		showToast({ text: '3 秒后自动收起', type: 'info', duration: 3000 })
+		showToast({ text: t('p.toast.50'), type: 'info', duration: 3000 })
 	}
 
 	const onToastSticky = () => {
-		showToast({ text: '常驻提示，点一下收起', type: 'default', duration: 0 })
+		showToast({ text: t('p.toast.51'), type: 'default', duration: 0 })
 	}
 
 	const onToastCustomColor = () => {
 		showToast({
-			text: '自定义底色和文字色',
+			text: t('p.toast.52'),
 			type: 'default',
 			bgColor: '#142033',
 			color: '#c8d3e3'
@@ -280,25 +283,25 @@
 	}
 
 	const onToastOpacity = (value: number) => {
-		showToast({ text: `底色不透明度 ${value}`, type: 'success', bgOpacity: value })
+		showToast({ text: t('p.toast.opacityDemo', { value: value }), type: 'success', bgOpacity: value })
 	}
 
 	const onToastOpen = () => {
-		showToast({ text: '由 open() 打开，2 秒后自动收起', type: 'success' })
+		showToast({ text: t('p.toast.53'), type: 'success' })
 	}
 
 	const onToastGlassFollow = () => {
-		showToast({ text: '跟随全局的玻璃轻提示', type: 'info', duration: 4000 })
+		showToast({ text: t('p.toast.54'), type: 'info', duration: 4000 })
 	}
 
 	const onToastGlassForce = () => {
-		glassToastText.value = '显式传 true 的玻璃轻提示'
+		glassToastText.value = t('p.toast.55')
 		glassToastBgColor.value = ''
 		glassToastRef.value?.open?.()
 	}
 
 	const onToastGlassBg = () => {
-		glassToastText.value = '玻璃面忽略 bgColor'
+		glassToastText.value = t('p.toast.56')
 		glassToastBgColor.value = '#2b6be0'
 		glassToastRef.value?.open?.()
 	}
