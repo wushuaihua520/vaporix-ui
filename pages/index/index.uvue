@@ -1,6 +1,6 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="元汽UI" :back="false" tab />
+		<demo-topbar :title="t('brand.name')" :back="false" tab />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical" :scroll-into-view="contentScrollIntoView"
 			:scroll-with-animation="scrollWithAnimation" @scroll="onContentScroll">
 			<!-- 顶部锚点：回到顶部的落点。Web 端 scroll-top 属性不响应，统一用 scroll-into-view 落到这个 1px 占位。 -->
@@ -21,12 +21,12 @@
 									<view class="home-glow-accent"></view>
 									<view class="home-cover__body">
 										<view class="home-cover__title-row">
-											<text class="home-cover__name">元汽UI</text>
+											<text class="home-cover__name">{{ t('brand.name') }}</text>
 											<view class="home-cover__version">
 												<text class="home-cover__version-text">{{ homeVersion }}</text>
 											</view>
 										</view>
-										<text class="home-cover__meta">uni-app x 跨端组件库</text>
+										<text class="home-cover__meta">{{ t('brand.meta') }}</text>
 										<view class="home-cover__pills">
 											<view v-for="(pill, pillIndex) in homePills" :key="pill" :class="pillClass(pillIndex)">
 												<text class="home-cover__pill-text">{{ pill }}</text>
@@ -108,8 +108,8 @@
 				</view>
 
 				<view v-if="visibleGroups.length === 0" class="demo-catalog-empty">
-					<vx-no-data size="sm" icon="search" type="primary" text="没有找到组件" description="换个关键词，或清空搜索。"
-						action-text="清空搜索" @action="clearSearch" />
+					<vx-no-data size="sm" icon="search" type="primary" :text="t('index.noData')" :description="t('index.noDataDesc')"
+						:action-text="t('index.clearSearch')" @action="clearSearch" />
 				</view>
 
 				<!-- 页脚：与各组件演示页同款统一页脚，默认文案即免费库版式。 -->
@@ -449,7 +449,7 @@
 		for (let index = 0; index < visibleGroups.value.length; index++) {
 			total += visibleGroups.value[index].componentCount
 		}
-		return `找到 ${total} 个组件`
+		return t('index.found', { n: total })
 	})
 
 	// ---------- 吸顶与双向联动 ----------

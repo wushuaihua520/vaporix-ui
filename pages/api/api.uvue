@@ -9,7 +9,7 @@
 								<text class="demo-brand__mark-text">JS</text>
 							</view>
 							<view class="demo-brand__copy">
-								<text class="demo-brand__name">接口实验室</text>
+								<text class="demo-brand__name">{{ t('api.title') }}</text>
 								<text class="demo-brand__meta">LIBS · JS API</text>
 							</view>
 						</view>

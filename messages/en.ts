@@ -3819,4 +3819,17 @@ export const enMessages: Record<string, string> = {
 
 	'p.rolling-news.statusItem': 'Item {n} · {text}',
 	'p.rolling-news.statusNotice': 'Notice {n} · {text}',
+
+	'index.noData': 'No components found',
+	'index.noDataDesc': 'Try another keyword or clear the search.',
+	'index.clearSearch': 'Clear search',
+	'mine.themeHint': 'Switching the theme also repaints the native nav bar and window background, and the bottom tab bar follows through component tokens; the choice survives a restart.',
+	'mine.rowComponents': 'Components',
+	'mine.rowIcons': 'Icons',
+	'api.title': 'API lab',
+	'apid.lunarYear': '{y}',
+
+	'brand.name': 'Vaporix UI',
+	'brand.meta': 'Cross-platform component library for uni-app x',
+	'index.found': '{n} components found',
 }

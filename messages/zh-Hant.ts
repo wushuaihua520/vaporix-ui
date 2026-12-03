@@ -3875,4 +3875,17 @@ export const zhHantMessages: Record<string, string> = {
 
 	'p.rolling-news.statusItem': '第 {n} 條 · {text}',
 	'p.rolling-news.statusNotice': '通告第 {n} 條 · {text}',
+
+	'index.noData': '沒有找到組件',
+	'index.noDataDesc': '換個關鍵詞，或清空搜尋。',
+	'index.clearSearch': '清空搜尋',
+	'mine.themeHint': '切主題會同時重新整理原生導航欄和視窗底色，底部標籤欄讀組件令牌自動跟隨；重新開啟應用仍然保持上次的選擇。',
+	'mine.rowComponents': '組件',
+	'mine.rowIcons': '圖示',
+	'api.title': '介面實驗室',
+	'apid.lunarYear': '{y}年',
+
+	'brand.name': '元汽UI',
+	'brand.meta': 'uni-app x 跨端組件庫',
+	'index.found': '找到 {n} 個組件',
 }

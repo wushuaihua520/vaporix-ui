@@ -3878,4 +3878,17 @@ export const zhHansMessages: Record<string, string> = {
 
 	'p.rolling-news.statusItem': '第 {n} 条 · {text}',
 	'p.rolling-news.statusNotice': '通告第 {n} 条 · {text}',
+
+	'index.noData': '没有找到组件',
+	'index.noDataDesc': '换个关键词，或清空搜索。',
+	'index.clearSearch': '清空搜索',
+	'mine.themeHint': '切主题会同时刷新原生导航栏和窗口底色，底部标签栏读组件令牌自动跟随；重新打开应用仍然保持上次的选择。',
+	'mine.rowComponents': '组件',
+	'mine.rowIcons': '图标',
+	'api.title': '接口实验室',
+	'apid.lunarYear': '{y}年',
+
+	'brand.name': '元汽UI',
+	'brand.meta': 'uni-app x 跨端组件库',
+	'index.found': '找到 {n} 个组件',
 }

@@ -740,7 +740,7 @@
 		if (date == null) return t('apid.badDate')
 		const lunar = vxLunarFromSolar(date.year, date.month, date.day)
 		if (lunar == null) return t('apid.outOfRange')
-		return lunar.year + '年 ' + lunar.monthText + lunar.dayText
+		return t('apid.lunarYear', { y: lunar.year }) + ' ' + lunar.monthText + lunar.dayText
 	})
 
 	const lunarMeta = computed((): string => {

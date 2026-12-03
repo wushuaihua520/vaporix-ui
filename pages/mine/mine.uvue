@@ -8,7 +8,7 @@
 						<view class="demo-brand">
 							<image class="demo-brand__logo" src="/static/logo.png" mode="aspectFit" />
 							<view class="demo-brand__copy">
-								<text class="demo-brand__name">元汽UI</text>
+								<text class="demo-brand__name">{{ t('brand.name') }}</text>
 								<text class="demo-brand__meta">VAPORIX UI</text>
 							</view>
 						</view>
@@ -93,7 +93,7 @@
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">切主题会同时刷新原生导航栏和窗口底色，底部标签栏读组件令牌自动跟随；重新打开应用仍然保持上次的选择。</text>
+						<text class="demo-hint">{{ t('mine.themeHint') }}</text>
 
 						<!-- 控件风格是全局开关：玻璃档下支持玻璃化的组件默认走玻璃面，组件显式传值优先。
 						     玻璃预览铺一块主题色舞台，sheet 半透叠在上面示意，不依赖真磨砂。 -->
@@ -231,10 +231,10 @@
 							<text class="demo-section__desc">{{ t('mine.versionDesc') }}</text>
 						</view>
 					</view>
-					<vx-list-view title="元汽UI" variant="plain">
+					<vx-list-view :title="t('brand.name')" variant="plain">
 						<vx-list-cell :title="t('mine.rowVersion')" :value="versionText" :clickable="false" />
-						<vx-list-cell title="组件" :value="componentCountText" :clickable="false" />
-						<vx-list-cell title="图标" value="core 112 + extend 1000" :clickable="false" />
+						<vx-list-cell :title="t('mine.rowComponents')" :value="componentCountText" :clickable="false" />
+						<vx-list-cell :title="t('mine.rowIcons')" value="core 112 + extend 1000" :clickable="false" />
 						<vx-list-cell :title="t('mine.rowTheme')" :value="t('mine.valTheme')" :clickable="false" />
 						<vx-list-cell :title="t('mine.rowPlatform')" :value="t('mine.valPlatform')" :clickable="false" />
 						<vx-list-cell :title="t('mine.rowLicence')" value="MIT" :clickable="false" :divider="false" />
