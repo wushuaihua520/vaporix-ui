@@ -1,190 +1,190 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="抽屉" />
+		<demo-topbar :title="t('p.drawer.28')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="drawer" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="默认从右侧滑出，宽度 280；点遮罩或内容里的按钮收起。" />
+					<demo-section-head :title="t('p.drawer.29')" :desc="t('p.drawer.30')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="从右边弹出 Drawer" @click="drawerBasicVisible = true" />
-						<text class="demo-hint">遮罩盖住页面，面板贴右边、只圆左侧两角；内容比面板高时在内部滚动。</text>
+						<vx-button block type="default" :text="t('p.drawer.31')" @click="drawerBasicVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="位置" desc="left / right / top / bottom，四条边各试一次。" />
+					<demo-section-head :title="t('p.drawer.32')" :desc="t('p.drawer.33')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="从左边弹出"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.34')"
 									@click="onDrawerAt('left')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="从右边弹出"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.35')"
 									@click="onDrawerAt('right')" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="从顶部弹出"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.36')"
 									@click="onDrawerAt('top')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="从底部弹出"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.37')"
 									@click="onDrawerAt('bottom')" />
 							</view>
 						</view>
 						<view class="demo-drawer-status">
-							<text class="demo-drawer-status__text">当前方向：{{ drawerPositionText }}</text>
+							<text class="demo-drawer-status__text">{{ t('p.drawer.dirNow', { value: drawerPositionText }) }}</text>
 							<text class="demo-drawer-status__meta">position</text>
 						</view>
-						<text class="demo-hint">左右抽屉占满高度、改宽度；上下抽屉占满宽度、改高度。同一时刻只开一个，点遮罩收起。</text>
+						<text class="demo-hint">{{ t('p.drawer.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="width / height 覆盖默认宽高，必须带单位。" />
+					<demo-section-head :title="t('p.drawer.38')" :desc="t('p.drawer.39')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="右侧默认 280"
-									@click="onDrawerSize('right', '', '', '右侧 · 280px')" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.40')"
+									@click="onDrawerSize('right', '', '', t('p.drawer.97'))" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="右侧 86%"
-									@click="onDrawerSize('right', '86%', '', '右侧 · 86%')" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.41')"
+									@click="onDrawerSize('right', '86%', '', t('p.drawer.98'))" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="底部默认 45%"
-									@click="onDrawerSize('bottom', '', '', '底部 · 45%')" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.42')"
+									@click="onDrawerSize('bottom', '', '', t('p.drawer.99'))" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="底部 30%"
-									@click="onDrawerSize('bottom', '', '30%', '底部 · 30%')" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.43')"
+									@click="onDrawerSize('bottom', '', '30%', t('p.drawer.100'))" />
 							</view>
 						</view>
 						<view class="demo-drawer-status">
-							<text class="demo-drawer-status__text">当前：{{ drawerSizeLabel }}</text>
+							<text class="demo-drawer-status__text">{{ t('p.drawer.sizeNow', { value: drawerSizeLabel }) }}</text>
 							<text class="demo-drawer-status__meta">width · height</text>
 						</view>
-						<text class="demo-hint">不传时左右用 --vx-drawer-width 280px，上下用 --vx-drawer-height 45%；面板最大不超出整屏。</text>
+						<text class="demo-hint">{{ t('p.drawer.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="头部" desc="标题、关闭叉，标题前放图标、后面放标签。" />
+					<demo-section-head :title="t('p.drawer.44')" :desc="t('p.drawer.45')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="带标题的抽屉" @click="drawerHeaderVisible = true" />
-						<text class="demo-hint">title 单行省略，closable 在行尾加 44 的关闭叉；prefix 和 extra 插槽不挤占标题宽度。</text>
+						<vx-button block type="default" :text="t('p.drawer.46')" @click="drawerHeaderVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="贴边与底栏" desc="正文贴边放列表，suffix 固定在面板底部。" />
+					<demo-section-head :title="t('p.drawer.47')" :desc="t('p.drawer.48')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="订单抽屉" @click="drawerOrdersVisible = true" />
-						<text class="demo-hint">body-padded=false 去掉正文内边距；底栏不参与滚动，也带自己的 1px 分割线。</text>
+						<vx-button block type="default" :text="t('p.drawer.49')" @click="drawerOrdersVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="长内容" desc="正文在面板里滚动，头部和底栏保持不动。" />
+					<demo-section-head :title="t('p.drawer.50')" :desc="t('p.drawer.51')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="长内容抽屉" @click="drawerScrollVisible = true" />
-						<text class="demo-hint">这里放了 14 条通知；滚到底不会带动页面，底栏的「全部标记已读」一直在。</text>
+						<vx-button block type="default" :text="t('p.drawer.52')" @click="drawerScrollVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="遮罩受限" desc="maskClosable=false 时点遮罩不关闭，必须留一个出口。" />
+					<demo-section-head :title="t('p.drawer.53')" :desc="t('p.drawer.54')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="遮罩不可点击" @click="drawerMaskVisible = true" />
-						<text class="demo-hint">关闭叉和内容里的按钮都能退出；遮罩换成蓝色只影响这一处，字面值不跟随主题。</text>
+						<vx-button block type="default" :text="t('p.drawer.55')" @click="drawerMaskVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="bgColor 只改面板底色，面板里的文字色自己带。" />
+					<demo-section-head :title="t('p.drawer.56')" :desc="t('p.drawer.57')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="浅色品牌面板" @click="drawerColorVisible = true" />
-						<text class="demo-hint">这里用品牌浅底，标题和正文写死深色；换深色面板时同时换文字色，不要只改底色。</text>
+						<vx-button block type="default" :text="t('p.drawer.58')" @click="drawerColorVisible = true" />
+						<text class="demo-hint">{{ t('p.drawer.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="覆盖导航栏" desc="coverNavbar=false 让出顶部导航栏，返回和主题开关仍可点。" />
+					<demo-section-head :title="t('p.drawer.59')" :desc="t('p.drawer.60')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="左侧 · 保留导航栏"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.61')"
 									@click="onDrawerBelowNav('left')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="右侧 · 保留导航栏"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.62')"
 									@click="onDrawerBelowNav('right')" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="顶部 · 保留导航栏"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.63')"
 									@click="onDrawerBelowNav('top')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="底部 · 保留导航栏"
+								<vx-button block size="sm" type="default" :text="t('p.drawer.64')"
 									@click="onDrawerBelowNav('bottom')" />
 							</view>
 						</view>
 						<view class="demo-drawer-status">
-							<text class="demo-drawer-status__text">当前方向：{{ drawerBelowNavText }}</text>
+							<text class="demo-drawer-status__text">{{ t('p.drawer.dirNow', { value: drawerBelowNavText }) }}</text>
 							<text class="demo-drawer-status__meta">coverNavbar=false</text>
 						</view>
-						<text class="demo-hint">遮罩和面板都从导航栏下方开始，按状态栏 + 48px 行高让位；默认 true 时仍盖住整页。</text>
+						<text class="demo-hint">{{ t('p.drawer.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与事件" desc="ref 上暴露 open() / close()，close 只在用户收起时抛。" />
+					<demo-section-head :title="t('p.drawer.65')" :desc="t('p.drawer.66')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onDrawerOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.drawer.67')" @click="onDrawerOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="close() 关闭" @click="onDrawerClose" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.68')" @click="onDrawerClose" />
 							</view>
 						</view>
 						<view class="demo-drawer-status">
-							<text class="demo-drawer-status__text">最近动作：{{ drawerLastEvent }}</text>
+							<text class="demo-drawer-status__text">{{ t('p.drawer.lastEvent', { value: drawerLastEvent }) }}</text>
 							<text class="demo-drawer-status__meta">open · close · close()</text>
 						</view>
-						<text class="demo-hint">close() 只收起，不抛 close；父级把 show 改回 false 也只收起，不回抛。</text>
+						<text class="demo-hint">{{ t('p.drawer.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="商品页的筛选入口，重置和应用留在底栏。" />
+					<demo-section-head :title="t('p.drawer.69')" :desc="t('p.drawer.70')" />
 					<view class="demo-card">
 						<view class="demo-drawer-product">
 							<view class="demo-drawer-product__copy">
-								<text class="demo-drawer-product__title">旅行双肩包</text>
-								<text class="demo-drawer-product__meta">¥329 · 包邮 · 现货</text>
+								<text class="demo-drawer-product__title">{{ t('p.drawer.11') }}</text>
+								<text class="demo-drawer-product__meta">{{ t('p.drawer.12') }}</text>
 							</view>
-							<vx-button size="sm" type="default" text="筛选" @click="drawerFilterVisible = true" />
+							<vx-button size="sm" type="default" :text="t('p.drawer.71')" @click="drawerFilterVisible = true" />
 						</view>
 						<view class="demo-drawer-status">
-							<text class="demo-drawer-status__text">已选 {{ drawerFilterCount }} 个条件</text>
-							<text class="demo-drawer-status__meta">共 {{ drawerFilterResultCount }} 件</text>
+							<text class="demo-drawer-status__text">{{ t('p.drawer.filterCount', { n: drawerFilterCount }) }}</text>
+							<text class="demo-drawer-status__meta">{{ t('p.drawer.total', { n: drawerFilterResultCount }) }}</text>
 						</view>
-						<text class="demo-hint">入口在页面里，抽屉挂页面根节点；筛选结果和数量由页面状态维护，组件只负责显示和收起。</text>
+						<text class="demo-hint">{{ t('p.drawer.13') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="不传 liquidGlass 时跟随『我的』页的全局控件风格；显式传 true 强制玻璃（全局关闭时也生效）。玻璃只到抽屉面层，正文区不另垫底；玻璃态忽略 bgColor，遮罩保持实色。" />
+					<demo-section-head :title="t('p.drawer.72')" :desc="t('p.drawer.73')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -196,13 +196,13 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="跟随全局" @click="drawerGlassFollowVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.74')" @click="drawerGlassFollowVisible = true" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="强制玻璃" @click="drawerGlassVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.drawer.75')" @click="drawerGlassVisible = true" />
 							</view>
 						</view>
-						<text class="demo-hint">把舞台滚到屏幕右侧再弹出，彩底从玻璃面下透出：示例一不传 liquidGlass，跟随全局开关；示例二显式传 true，全局关闭时也强制玻璃。四个方向都支持玻璃面，头部、正文和底栏直接铺在玻璃上，亮暗主题各看一遍。iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态忽略 bgColor，遮罩保持实色。</text>
+						<text class="demo-hint">{{ t('p.drawer.14') }}</text>
 					</view>
 				</view>
 
@@ -215,17 +215,17 @@
 		<!-- 抽屉同样挂在页面根上，遮罩才盖得住滚动容器和固定页脚；一个实验室一个实例，同一时刻只开一个。 -->
 		<vx-drawer v-model:show="drawerBasicVisible">
 			<view class="demo-drawer-body">
-				<vx-button block type="danger" shape="pill" text="关闭抽屉"
+				<vx-button block type="danger" shape="pill" :text="t('p.drawer.76')"
 					@click="drawerBasicVisible = false" />
-				<text class="demo-drawer-text">导航、筛选、详情和表单都可以放进抽屉；内容比面板高时在内部滚动。</text>
+				<text class="demo-drawer-text">{{ t('p.drawer.15') }}</text>
 			</view>
 		</vx-drawer>
 
 		<vx-drawer v-model:show="drawerPositionVisible" :position="drawerPosition">
 			<view class="demo-drawer-body">
 				<text class="demo-drawer-title">{{ drawerPositionText }}</text>
-				<text class="demo-drawer-text">同一个实例改 position，内容不变；左右占满高度，上下占满宽度。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerPositionVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.16') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerPositionVisible = false" />
 			</view>
 		</vx-drawer>
 
@@ -233,105 +233,105 @@
 			:height="drawerSizeHeight">
 			<view class="demo-drawer-body">
 				<text class="demo-drawer-title">{{ drawerSizeLabel }}</text>
-				<text class="demo-drawer-text">width 只改左右宽度，height 只改上下高度，两者都要带单位。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerSizeVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.17') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerSizeVisible = false" />
 			</view>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerHeaderVisible" title="筛选" closable>
+		<vx-drawer v-model:show="drawerHeaderVisible" :title="t('p.drawer.71')" closable>
 			<template #prefix>
 				<vx-icon name="filter" type="primary" />
 			</template>
 			<template #extra>
-				<vx-tag type="primary" variant="soft" text="3 项" />
+				<vx-tag type="primary" variant="soft" :text="t('p.drawer.77')" />
 			</template>
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">标题在左，关闭叉在右；prefix 和 extra 不挤占标题宽度，标题过长时单行省略。</text>
+				<text class="demo-drawer-text">{{ t('p.drawer.18') }}</text>
 				<view class="demo-drawer-tags">
 					<view class="demo-drawer-tags__item">
-						<vx-tag type="primary" variant="soft" text="包邮" />
+						<vx-tag type="primary" variant="soft" :text="t('p.drawer.78')" />
 					</view>
 					<view class="demo-drawer-tags__item">
-						<vx-tag type="default" variant="soft" text="现货" />
+						<vx-tag type="default" variant="soft" :text="t('p.drawer.79')" />
 					</view>
 					<view class="demo-drawer-tags__item demo-drawer-tags__item--last">
-						<vx-tag type="warning" variant="soft" text="48 小时发货" />
+						<vx-tag type="warning" variant="soft" :text="t('p.drawer.80')" />
 					</view>
 				</view>
 			</view>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerOrdersVisible" title="我的订单" closable :body-padded="false">
+		<vx-drawer v-model:show="drawerOrdersVisible" :title="t('p.drawer.81')" closable :body-padded="false">
 			<view class="demo-drawer-orders">
-				<vx-list-cell :clickable="false" title="待付款" value="2 笔">
+				<vx-list-cell :clickable="false" :title="t('p.drawer.82')" :value="t('p.drawer.83')">
 					<template #prefix>
 						<vx-icon name="wallet" size="lg" type="warning" />
 					</template>
 				</vx-list-cell>
-				<vx-list-cell :clickable="false" title="待发货" value="1 笔">
+				<vx-list-cell :clickable="false" :title="t('p.drawer.84')" :value="t('p.drawer.85')">
 					<template #prefix>
 						<vx-icon name="package" size="lg" type="primary" />
 					</template>
 				</vx-list-cell>
-				<vx-list-cell :clickable="false" title="待收货" value="3 笔" :divider="false">
+				<vx-list-cell :clickable="false" :title="t('p.drawer.86')" :value="t('p.drawer.87')" :divider="false">
 					<template #prefix>
 						<vx-icon name="truck" size="lg" type="success" />
 					</template>
 				</vx-list-cell>
 			</view>
 			<template #suffix>
-				<vx-button block type="primary" text="查看全部订单" @click="onDrawerOrdersAction" />
+				<vx-button block type="primary" :text="t('p.drawer.88')" @click="onDrawerOrdersAction" />
 			</template>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerScrollVisible" title="通知" closable>
+		<vx-drawer v-model:show="drawerScrollVisible" :title="t('p.drawer.89')" closable>
 			<view class="demo-drawer-notices">
 				<view v-for="(notice, index) in drawerNoticeRows" :key="notice" class="demo-drawer-notice">
 					<text class="demo-drawer-notice__text">{{ notice }}</text>
-					<text class="demo-drawer-notice__meta">{{ index + 1 }} 分钟前</text>
+					<text class="demo-drawer-notice__meta">{{ t('p.drawer.minutesAgo', { n: index + 1 }) }}</text>
 				</view>
 			</view>
 			<template #suffix>
-				<vx-button block type="primary" text="全部标记已读" @click="onDrawerMarkAllRead" />
+				<vx-button block type="primary" :text="t('p.drawer.90')" @click="onDrawerMarkAllRead" />
 			</template>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerMaskVisible" title="提示" closable :mask-closable="false"
+		<vx-drawer v-model:show="drawerMaskVisible" :title="t('p.drawer.91')" closable :mask-closable="false"
 			mask-color="rgba(43, 107, 224, 0.28)">
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">遮罩不可点击，点它不会关闭，也不会抛 close。关闭叉和下面的按钮都能退出。</text>
-				<vx-button block type="default" text="关闭抽屉" @click="drawerMaskVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.19') }}</text>
+				<vx-button block type="default" :text="t('p.drawer.76')" @click="drawerMaskVisible = false" />
 			</view>
 		</vx-drawer>
 
 		<vx-drawer v-model:show="drawerColorVisible" bg-color="#eef3ff"
 			mask-color="rgba(43, 107, 224, 0.28)">
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-brand-title">元汽UI 会员</text>
-				<text class="demo-drawer-brand-text">专属折扣、优先发货和每月优惠券。</text>
-				<vx-button block type="primary" shape="pill" text="关闭抽屉"
+				<text class="demo-drawer-brand-title">{{ t('p.drawer.20') }}</text>
+				<text class="demo-drawer-brand-text">{{ t('p.drawer.21') }}</text>
+				<vx-button block type="primary" shape="pill" :text="t('p.drawer.76')"
 					@click="drawerColorVisible = false" />
 			</view>
 		</vx-drawer>
 
 		<vx-drawer v-model:show="drawerBelowNavVisible" :position="drawerBelowNavPosition" :cover-navbar="false"
-			title="保留导航栏" closable>
+			:title="t('p.drawer.92')" closable>
 			<view class="demo-drawer-body">
 				<text class="demo-drawer-title">{{ drawerBelowNavText }}</text>
-				<text class="demo-drawer-text">抽屉从导航栏下方开始，返回键和主题开关仍可点；遮罩也只盖导航栏以下。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerBelowNavVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.22') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerBelowNavVisible = false" />
 			</view>
 		</vx-drawer>
 
-		<vx-drawer ref="drawerRef" v-model:show="drawerMethodsVisible" title="方法" closable
+		<vx-drawer ref="drawerRef" v-model:show="drawerMethodsVisible" :title="t('p.drawer.93')" closable
 			@close="onDrawerCloseEvent">
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">用页面上的按钮调 open() 和 close()；这里点遮罩或关闭叉会抛 close。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerMethodsVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.23') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerMethodsVisible = false" />
 			</view>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerFilterVisible" title="筛选" closable>
+		<vx-drawer v-model:show="drawerFilterVisible" :title="t('p.drawer.71')" closable>
 			<template #prefix>
 				<vx-icon name="filter" type="primary" />
 			</template>
@@ -339,7 +339,7 @@
 				<vx-tag type="primary" variant="soft" :text="drawerFilterCountText" />
 			</template>
 			<view class="demo-drawer-filter">
-				<text class="demo-drawer-filter__title">服务</text>
+				<text class="demo-drawer-filter__title">{{ t('p.drawer.24') }}</text>
 				<view class="demo-drawer-filter__row">
 					<view v-for="(option, index) in drawerFilterOptions" :key="option"
 						class="demo-drawer-filter__tag" hover-class="demo-drawer-filter__tag--pressed"
@@ -348,34 +348,34 @@
 							:variant="drawerFilterSelected[index] ? 'soft' : 'plain'" :text="option" />
 					</view>
 				</view>
-				<text class="demo-drawer-filter__meta">点标签切换条件；结果数量由页面算，组件只负责显示。</text>
+				<text class="demo-drawer-filter__meta">{{ t('p.drawer.25') }}</text>
 			</view>
 			<template #suffix>
 				<view class="demo-drawer-foot">
 					<view class="demo-drawer-foot__item">
-						<vx-button block size="sm" type="default" text="重置"
+						<vx-button block size="sm" type="default" :text="t('p.drawer.94')"
 							@click="onDrawerFilterReset" />
 					</view>
 					<view class="demo-drawer-foot__item demo-drawer-foot__item--last">
 						<vx-button block size="sm" type="primary"
-							:text="`查看 ${drawerFilterResultCount} 件`" @click="onDrawerFilterApply" />
+							:text="t('p.drawer.viewCount', { n: drawerFilterResultCount })" @click="onDrawerFilterApply" />
 					</view>
 				</view>
 			</template>
 		</vx-drawer>
 
 		<!-- 液态玻璃示例：显式强制和跟随全局各一个实例，彩底舞台在页面里，弹出后彩底从玻璃面下透出。 -->
-		<vx-drawer v-model:show="drawerGlassVisible" position="right" title="液态玻璃抽屉" closable liquid-glass>
+		<vx-drawer v-model:show="drawerGlassVisible" position="right" :title="t('p.drawer.95')" closable liquid-glass>
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">显式传 liquid-glass，全局关闭时也是玻璃面；页面彩底从玻璃面下透出。玻璃只到面层，头部和正文直接铺在上面。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerGlassVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.26') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerGlassVisible = false" />
 			</view>
 		</vx-drawer>
 
-		<vx-drawer v-model:show="drawerGlassFollowVisible" position="right" title="跟随全局的抽屉" closable>
+		<vx-drawer v-model:show="drawerGlassFollowVisible" position="right" :title="t('p.drawer.96')" closable>
 			<view class="demo-drawer-body">
-				<text class="demo-drawer-text">不传 liquidGlass，跟『我的』页的全局控件风格——玻璃档磨砂透彩底，默认档实底。bgColor 在玻璃态会被忽略。</text>
-				<vx-button block type="primary" text="关闭抽屉" @click="drawerGlassFollowVisible = false" />
+				<text class="demo-drawer-text">{{ t('p.drawer.27') }}</text>
+				<vx-button block type="primary" :text="t('p.drawer.76')" @click="drawerGlassFollowVisible = false" />
 			</view>
 		</vx-drawer>
 
@@ -388,6 +388,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type ToastSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -404,6 +405,8 @@
 		bgOpacity?: number
 		color?: string
 	}
+
+	const { t } = useI18n()
 
 	const toastText = ref('')
 
@@ -461,7 +464,7 @@
 
 	const drawerSizeHeight = ref('')
 
-	const drawerSizeLabel = ref('右侧 · 280px')
+	const drawerSizeLabel = ref(t('p.drawer.97'))
 
 	const drawerHeaderVisible = ref(false)
 
@@ -479,10 +482,10 @@
 
 	const drawerBelowNavText = computed((): string => {
 		const position = drawerBelowNavPosition.value
-		if (position === 'left') return '左侧'
-		if (position === 'top') return '顶部'
-		if (position === 'bottom') return '底部'
-		return '右侧'
+		if (position === 'left') return t('p.drawer.101')
+		if (position === 'top') return t('p.drawer.102')
+		if (position === 'bottom') return t('p.drawer.103')
+		return t('p.drawer.104')
 	})
 
 	const onDrawerBelowNav = (position: DrawerDemoPosition) => {
@@ -494,7 +497,7 @@
 
 	const drawerRef = ref<DrawerApi | null>(null)
 
-	const drawerLastEvent = ref('还没有操作')
+	const drawerLastEvent = ref(t('p.drawer.105'))
 
 	const drawerFilterVisible = ref(false)
 
@@ -503,33 +506,33 @@
 
 	const drawerGlassFollowVisible = ref(false)
 
-	const drawerFilterOptions: string[] = ['包邮', '现货', '新品', '七天无理由']
+	const drawerFilterOptions: string[] = [t('p.drawer.78'), t('p.drawer.79'), t('p.drawer.106'), t('p.drawer.107')]
 
 	const drawerFilterSelected = ref<boolean[]>([false, false, false, false])
 
 	const drawerNoticeRows: string[] = [
-		'订单 20261026 已发货',
-		'优惠券将在 3 天后过期',
-		'本月会员积分已到账',
-		'您关注的商品降价了',
-		'新的系统版本可以更新',
-		'退款申请已通过审核',
-		'本月账单已生成',
-		'收货地址审核通过',
-		'积分兑换的礼品已发出',
-		'会员等级即将升级',
-		'账户在新设备登录',
-		'本周订单报告已生成',
-		'收藏的商品补货了',
-		'客服回复了您的咨询'
+		t('p.drawer.108'),
+		t('p.drawer.109'),
+		t('p.drawer.110'),
+		t('p.drawer.111'),
+		t('p.drawer.112'),
+		t('p.drawer.113'),
+		t('p.drawer.114'),
+		t('p.drawer.115'),
+		t('p.drawer.116'),
+		t('p.drawer.117'),
+		t('p.drawer.118'),
+		t('p.drawer.119'),
+		t('p.drawer.120'),
+		t('p.drawer.121')
 	]
 
 	const drawerPositionText = computed((): string => {
 		const position = drawerPosition.value
-		if (position === 'left') return '左侧'
-		if (position === 'top') return '顶部'
-		if (position === 'bottom') return '底部'
-		return '右侧'
+		if (position === 'left') return t('p.drawer.101')
+		if (position === 'top') return t('p.drawer.102')
+		if (position === 'bottom') return t('p.drawer.103')
+		return t('p.drawer.104')
 	})
 
 	const onDrawerAt = (position: DrawerDemoPosition) => {
@@ -548,12 +551,12 @@
 
 	const onDrawerOrdersAction = () => {
 		drawerOrdersVisible.value = false
-		showToast({ text: '查看全部订单', type: 'success' })
+		showToast({ text: t('p.drawer.88'), type: 'success' })
 	}
 
 	const onDrawerMarkAllRead = () => {
 		drawerScrollVisible.value = false
-		showToast({ text: '已全部标记为已读', type: 'success' })
+		showToast({ text: t('p.drawer.122'), type: 'success' })
 	}
 
 	const onDrawerOpen = () => {
@@ -580,7 +583,7 @@
 	})
 
 	const drawerFilterCountText = computed((): string => {
-		return `${drawerFilterCount.value} 项`
+		return t('p.drawer.itemsCount', { n: drawerFilterCount.value })
 	})
 
 	// 只做演示：选中的条件越多，结果越少，不接真实商品数据。
@@ -602,7 +605,7 @@
 
 	const onDrawerFilterApply = () => {
 		drawerFilterVisible.value = false
-		showToast({ text: `已应用 ${drawerFilterCount.value} 个筛选条件`, type: 'success' })
+		showToast({ text: t('p.drawer.applied', { n: drawerFilterCount.value }), type: 'success' })
 	}
 
 	const isDark = demoIsDark
