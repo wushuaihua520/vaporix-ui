@@ -130,7 +130,7 @@
 		</view>
 
 		<!-- 底部标签栏：跟随全局控件风格，玻璃档收成悬浮胶囊，正文从栏下穿过。 -->
-		<vx-tabbar v-model="tabIndex" :items="demoTabItems" active-icon-variant="fill" :placeholder="!isGlass"
+		<vx-tabbar v-model="tabIndex" :items="tabbarItems" active-icon-variant="fill" :placeholder="!isGlass"
 			@change="onTabbarChange" />
 	</view>
 </template>
@@ -140,6 +140,8 @@
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle } from '@/pages/demo/shared/style'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
+	import type { VxTabbarItem } from '@/uni_modules/vaporix-ui/components/vx-tabbar/props'
+	import { useI18n } from 'vue-i18n'
 	import { VxIconName } from '@/uni_modules/vaporix-ui/libs/icons/codepoints'
 	import { VxTabItem } from '@/uni_modules/vaporix-ui/components/vx-tabs/props'
 
@@ -162,6 +164,9 @@
 		refresh(): void
 	}
 
+	const { t } = useI18n()
+	// 标签栏文案跟着 vue-i18n 走；常量数组只算一次，所以用 computed。
+	const tabbarItems = computed((): Array<VxTabbarItem> => demoTabItems(t))
 	const isDark = demoIsDark
 	const keyword = ref('')
 	const activeTabIndex = ref(0)
@@ -174,38 +179,67 @@
 	const dockStickyRef = ref<StickyApi | null>(null)
 
 	// ---------- 顶部轮播：第一屏品牌，后面三屏优势。原生 swiper 只吃下标，内容直接写在 swiper-item 里 ----------
-	const homePills: string[] = ['统一令牌', 'MIT 开源', '独立演示']
+	const homePills = computed((): Array<string> => [
+		t('index.pillTokens'),
+		t('index.pillMit'),
+		t('index.pillDemos')
+	])
+
+	// 分类的中文是内部键（分组、图标、色点都按它查表），显示时再翻。
+	const CATEGORY_LABEL: Record<string, string> = {
+		'基础': 'cat.base',
+		'表单': 'cat.form',
+		'反馈': 'cat.feedback',
+		'布局': 'cat.layout',
+		'导航与展示': 'cat.nav'
+	}
+	const CATEGORY_GROUP: Record<string, string> = {
+		'基础': 'cat.baseGroup',
+		'表单': 'cat.formGroup',
+		'反馈': 'cat.feedbackGroup',
+		'布局': 'cat.layoutGroup',
+		'导航与展示': 'cat.navGroup'
+	}
+
+	const categoryLabel = (category: string): string => {
+		const key = CATEGORY_LABEL[category]
+		return key == null ? category : t(key)
+	}
 	// 版本号单源在 catalog.ts，统一页脚同源。
 	const homeVersion = DEMO_VERSION
 
-	const HOME_SLIDES: HomeSlide[] = [
+	const HOME_SLIDES = computed((): Array<HomeSlide> => [
 		{
 			key: 'components',
 			icon: 'package',
 			eyebrow: 'COMPONENTS',
-			title: `${DEMO_COMPONENT_COUNT} 组件，开箱即用`,
-			desc: '基础、表单、反馈、布局与导航组件，一套设计令牌贯通全部示例。'
+			title: t('index.slideComponentsTitle', { n: DEMO_COMPONENT_COUNT }),
+			desc: t('index.slideComponentsDesc')
 		},
 		{
 			key: 'platforms',
 			icon: 'rocket',
 			eyebrow: 'CROSS PLATFORM',
-			title: '一次开发，多端交付',
-			desc: 'uni-app x 原生渲染，Android、iOS、Web 与小程序同构交付。'
+			title: t('index.slidePlatformTitle'),
+			desc: t('index.slidePlatformDesc')
 		},
 		{
 			key: 'theme',
 			icon: 'moon',
 			eyebrow: 'LIGHT / DARK',
-			title: '亮暗主题，一键切换',
-			desc: '全部组件接入设计令牌，点导航栏右侧图标即刻体验暗色模式。'
+			title: t('index.slideThemeTitle'),
+			desc: t('index.slideThemeDesc')
 		}
-	]
+	])
 
-	const slideItems: Array<{ key: string }> = [{ key: 'brand' }]
-	for (let index = 0; index < HOME_SLIDES.length; index++) {
-		slideItems.push({ key: HOME_SLIDES[index].key })
-	}
+	const slideItems = computed((): Array<{ key: string }> => {
+		const list: Array<{ key: string }> = [{ key: 'brand' }]
+		const slides = HOME_SLIDES.value
+		for (let index = 0; index < slides.length; index++) {
+			list.push({ key: slides[index].key })
+		}
+		return list
+	})
 
 	const currentSlide = ref(0)
 
@@ -213,9 +247,10 @@
 	const isBrandSlide = (index: number): boolean => Number(index) === 0
 
 	const slideOf = (index: number): HomeSlide => {
+		const slides = HOME_SLIDES.value
 		const i = Number(index) - 1
-		if (i >= 0 && i < HOME_SLIDES.length) return HOME_SLIDES[i]
-		return HOME_SLIDES[0]
+		if (i >= 0 && i < slides.length) return slides[i]
+		return slides[0]
 	}
 
 	const slideClass = (index: number): string => {
@@ -228,7 +263,7 @@
 	const pillClass = (index: number): string => {
 		let cls = 'home-cover__pill'
 		if (Number(index) >= 0 && Number(index) < PILL_TINTS.length) cls += ' ' + PILL_TINTS[index]
-		if (Number(index) === homePills.length - 1) cls += ' home-cover__pill--last'
+		if (Number(index) === homePills.value.length - 1) cls += ' home-cover__pill--last'
 		return cls
 	}
 
@@ -321,14 +356,8 @@
 	}
 
 	const groupTitle = (category: string): string => {
-		switch (category) {
-			case '基础': return '基础组件'
-			case '表单': return '表单组件'
-			case '反馈': return '反馈组件'
-			case '布局': return '布局组件'
-			case '导航与展示': return '导航与展示'
-			default: return category
-		}
+		const key = CATEGORY_GROUP[category]
+		return key == null ? category : t(key)
 	}
 
 	const groupTileClass = (category: string): string => {
@@ -374,10 +403,13 @@
 	}
 
 	// ---------- 分类页签：五个分类，页签只做锚点定位 + 当前位置指示，不再承担筛选 ----------
-	const tabItems: VxTabItem[] = []
-	for (let index = 0; index < DEMO_CATEGORIES.length; index++) {
-		tabItems.push({ text: DEMO_CATEGORIES[index] })
-	}
+	const tabItems = computed((): Array<VxTabItem> => {
+		const list: Array<VxTabItem> = []
+		for (let index = 0; index < DEMO_CATEGORIES.length; index++) {
+			list.push({ text: categoryLabel(DEMO_CATEGORIES[index]) })
+		}
+		return list
+	})
 
 	const matchesKeyword = (item: DemoComponent, query: string): boolean => {
 		if (query === '') return true
@@ -826,7 +858,8 @@
 		flex: 1;
 		min-width: 0;
 		flex-direction: column;
-		align-items: flex-start;
+		/* 不写 flex-start：列方向下会让文本按内容宽排，英文长句直接横向裁掉。 */
+		align-items: stretch;
 	}
 
 	.home-slide__eyebrow {

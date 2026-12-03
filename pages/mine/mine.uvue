@@ -258,7 +258,7 @@
 		</scroll-view>
 
 		<!-- 底部标签栏：跟随全局控件风格，玻璃档收成悬浮胶囊，正文从栏下穿过。 -->
-		<vx-tabbar v-model="tabIndex" :items="demoTabItems" active-icon-variant="fill" :placeholder="!isGlass"
+		<vx-tabbar v-model="tabIndex" :items="tabItems" active-icon-variant="fill" :placeholder="!isGlass"
 			@change="onTabChange" />
 	</view>
 </template>
@@ -270,6 +270,8 @@
 	import { demoStyle, setDemoStyle } from '@/pages/demo/shared/style'
 	import { demoLocale, demoLocaleLabels, setDemoLocale } from '@/pages/demo/shared/locale'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
+	import type { VxTabbarItem } from '@/uni_modules/vaporix-ui/components/vx-tabbar/props'
+	import { useI18n } from 'vue-i18n'
 	import { VxStyleKey } from '@/uni_modules/vaporix-ui/libs/global-style'
 
 	type DemoFooterLink = {
@@ -277,6 +279,9 @@
 		value: string
 	}
 
+	const { t } = useI18n()
+	// 标签栏文案跟着 vue-i18n 走；常量数组只算一次，所以用 computed。
+	const tabItems = computed((): Array<VxTabbarItem> => demoTabItems(t))
 	const isDark = demoIsDark
 	const demoAnchor = ref('')
 	// 语言开关：radio 先写本地，再交给示例 store（写库 + 落缓存）。

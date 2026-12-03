@@ -1,6 +1,7 @@
 // 普通 .ts 模块不在 uvue 的自动引入范围内，这里显式引入 ref。
 import { ref } from 'vue'
 import { VX_LOCALE_LABEL, vxLocale, vxSetLocale } from '@/uni_modules/vaporix-ui/libs/locale'
+import { i18n } from '../../../i18n'
 
 /**
  * 示例应用的语言开关。组件实时跟库 store 走，这里只管持久化：
@@ -24,7 +25,9 @@ export const demoLocaleLabels: Array<string> = [
 /** 切语言：写库 store（组件实时跟随）+ 落缓存。 */
 export function setDemoLocale(locale: string) {
 	demoLocale.value = locale
+	// 两边一起切：库管组件自带文案，vue-i18n 管页面自己的文案。
 	vxSetLocale(locale)
+	i18n.global.locale.value = locale
 	uni.setStorageSync(VX_DEMO_LOCALE_KEY, locale)
 }
 

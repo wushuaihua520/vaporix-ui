@@ -102,7 +102,7 @@
 		</scroll-view>
 
 		<!-- 底部标签栏：跟随全局控件风格，玻璃档收成悬浮胶囊，正文从栏下穿过。 -->
-		<vx-tabbar v-model="tabIndex" :items="demoTabItems" active-icon-variant="fill" :placeholder="!isGlass"
+		<vx-tabbar v-model="tabIndex" :items="tabItems" active-icon-variant="fill" :placeholder="!isGlass"
 			@change="onTabChange" />
 	</view>
 </template>
@@ -112,6 +112,8 @@
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle } from '@/pages/demo/shared/style'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
+	import type { VxTabbarItem } from '@/uni_modules/vaporix-ui/components/vx-tabbar/props'
+	import { useI18n } from 'vue-i18n'
 
 	type ApiModule = {
 		key: string
@@ -128,6 +130,9 @@
 		items: ApiModule[]
 	}
 
+	const { t } = useI18n()
+	// 标签栏文案跟着 vue-i18n 走；常量数组只算一次，所以用 computed。
+	const tabItems = computed((): Array<VxTabbarItem> => demoTabItems(t))
 	const isDark = demoIsDark
 	// 底部标签栏：本页固定选中第二项；玻璃档占位关掉，正文从悬浮胶囊下穿过。
 	const tabIndex = ref(1)

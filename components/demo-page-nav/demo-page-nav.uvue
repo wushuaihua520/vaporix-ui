@@ -2,20 +2,20 @@
 	<view class="pnav">
 		<view :class="prevClass" hover-class="pnav__item--pressed" :hover-stay-time="120" @click="goPrev">
 			<view class="pnav__copy">
-				<text class="pnav__label">上一个</text>
+				<text class="pnav__label">{{ t('chrome.prev') }}</text>
 				<view class="pnav__name-row">
 					<view v-if="prev != null" class="pnav__tile">
 						<vx-icon :name="prev.icon" size="sm" color="var(--vx-color-primary)" />
 					</view>
-					<text class="pnav__name">{{ prev != null ? prev.name : '已经是第一个' }}</text>
+					<text class="pnav__name">{{ prev != null ? prev.name : t('chrome.first') }}</text>
 				</view>
 			</view>
 		</view>
 		<view :class="nextClass" hover-class="pnav__item--pressed" :hover-stay-time="120" @click="goNext">
 			<view class="pnav__copy pnav__copy--end">
-				<text class="pnav__label">下一个</text>
+				<text class="pnav__label">{{ t('chrome.next') }}</text>
 				<view class="pnav__name-row pnav__name-row--end">
-					<text class="pnav__name">{{ next != null ? next.name : '已经是最后一个' }}</text>
+					<text class="pnav__name">{{ next != null ? next.name : t('chrome.last') }}</text>
 					<view v-if="next != null" class="pnav__tile pnav__tile--end">
 						<vx-icon :name="next.icon" size="sm" color="var(--vx-color-primary)" />
 					</view>
@@ -31,6 +31,9 @@
 	// 图标来自目录里登记的 icon 字段，装在主色浅底的小圆角块里，和页头的徽标、分区条同一套令牌。
 	import { DEMO_COMPONENTS, demoPagePath } from '@/pages/demo/shared/catalog'
 	import type { DemoComponent } from '@/pages/demo/shared/catalog'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const props = defineProps<{
 		/** 当前页面的组件 key，如 'button' */
