@@ -10,9 +10,9 @@
 						<!-- 眉标要 1.5px 字距，vx-text 没有字距属性，这里保留自绘文本。 -->
 						<text class="dhero__eyebrow">{{ eyebrow }}</text>
 					</view>
-					<vx-tag :text="info.category" type="primary" variant="solid" size="sm" shape="rounded" />
+					<vx-tag :text="categoryText" type="primary" variant="solid" size="sm" shape="rounded" />
 				</view>
-				<text class="dhero__title">{{ info.name }}</text>
+				<text class="dhero__title">{{ nameText }}</text>
 				<view class="dhero__lead">
 					<vx-text :text="info.desc" type="secondary" size="sm" block :max-lines="2" />
 				</view>
@@ -38,6 +38,8 @@
 	// 示例页统一雨棚页头：标题、眉标、徽标、导语全部从组件目录（catalog.ts）查表，
 	// 页面只传 current-key。版式规范见 plans/demo-page-spec.md。
 	import { DEMO_COMPONENTS, type DemoComponent } from '@/pages/demo/shared/catalog'
+	import { catalogCategory, catalogName } from '@/pages/demo/shared/i18n-text'
+	import { useI18n } from 'vue-i18n'
 
 	const props = defineProps<{
 		currentKey: string
@@ -54,6 +56,11 @@
 	}
 
 	const info: DemoComponent = findInfo(props.currentKey)
+
+	const { t } = useI18n()
+	// 目录里登记的是中文兜底，显示时按当前语言取词条。
+	const nameText = computed((): string => catalogName(t, info))
+	const categoryText = computed((): string => catalogCategory(t, info.category))
 
 	const eyebrow = 'VAPORIX UI · ' + info.en.toUpperCase()
 

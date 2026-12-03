@@ -62,7 +62,7 @@
 				@change="onDockStuckChange">
 				<view class="home-dock__body">
 					<view class="home-dock__search">
-						<vx-input v-model="keyword" variant="search" placeholder="搜索组件名或 vx-xxx" clearable />
+						<vx-input v-model="keyword" variant="search" :placeholder="t('index.searchPlaceholder')" clearable />
 					</view>
 					<!-- 分类页签：line 形态，选中项带下划线；可滚动解除等宽约束，点页签滚到对应分组，滚动列表也会回选页签。 -->
 					<vx-tabs v-model="activeTabIndex" :items="tabItems" variant="line" scrollable
@@ -98,10 +98,10 @@
 									<view :class="cardTileClass(item)">
 										<vx-icon :name="item.icon" size="md" color="#ffffff" />
 									</view>
-									<text class="home-card__name">{{ item.name }}</text>
+									<text class="home-card__name">{{ catalogName(t, item) }}</text>
 									<vx-icon name="chevron-right" size="sm" />
 								</view>
-								<text class="home-card__desc">{{ item.desc }}</text>
+								<text class="home-card__desc">{{ catalogDesc(t, item) }}</text>
 							</view>
 						</view>
 					</view>
@@ -137,6 +137,7 @@
 
 <script setup>
 	import { DEMO_CATEGORIES, DEMO_COMPONENTS, DEMO_COMPONENT_COUNT, DEMO_VERSION, DemoComponent, countDemoGroupNames, demoPagePath } from '@/pages/demo/shared/catalog'
+	import { catalogDesc, catalogName } from '@/pages/demo/shared/i18n-text'
 	import { demoIsDark, setDemoTabTheme, syncDemoTabTheme } from '@/pages/demo/shared/theme'
 	import { demoStyle } from '@/pages/demo/shared/style'
 	import { demoTabItems, switchDemoTab } from '@/pages/demo/shared/tabbar'
@@ -413,7 +414,8 @@
 
 	const matchesKeyword = (item: DemoComponent, query: string): boolean => {
 		if (query === '') return true
-		const haystack = (item.name + ' ' + item.en + ' ' + item.desc + ' ' + item.category).toLowerCase()
+		// 搜索同时认中文原名和当前语言的译名，英文下输 component 名也能命中。
+		const haystack = (item.name + ' ' + catalogName(t, item) + ' ' + item.en + ' ' + item.desc + ' ' + catalogDesc(t, item) + ' ' + item.category).toLowerCase()
 		return haystack.indexOf(query) >= 0
 	}
 

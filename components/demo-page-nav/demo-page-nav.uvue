@@ -7,7 +7,7 @@
 					<view v-if="prev != null" class="pnav__tile">
 						<vx-icon :name="prev.icon" size="sm" color="var(--vx-color-primary)" />
 					</view>
-					<text class="pnav__name">{{ prev != null ? prev.name : t('chrome.first') }}</text>
+					<text class="pnav__name">{{ prev != null ? catalogName(t, prev) : t('chrome.first') }}</text>
 				</view>
 			</view>
 		</view>
@@ -15,7 +15,7 @@
 			<view class="pnav__copy pnav__copy--end">
 				<text class="pnav__label">{{ t('chrome.next') }}</text>
 				<view class="pnav__name-row pnav__name-row--end">
-					<text class="pnav__name">{{ next != null ? next.name : t('chrome.last') }}</text>
+					<text class="pnav__name">{{ next != null ? catalogName(t, next) : t('chrome.last') }}</text>
 					<view v-if="next != null" class="pnav__tile pnav__tile--end">
 						<vx-icon :name="next.icon" size="sm" color="var(--vx-color-primary)" />
 					</view>
@@ -32,6 +32,7 @@
 	import { DEMO_COMPONENTS, demoPagePath } from '@/pages/demo/shared/catalog'
 	import type { DemoComponent } from '@/pages/demo/shared/catalog'
 	import { useI18n } from 'vue-i18n'
+	import { catalogName } from '@/pages/demo/shared/i18n-text'
 
 	const { t } = useI18n()
 
