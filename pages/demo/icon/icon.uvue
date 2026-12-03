@@ -1,12 +1,12 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="图标" />
+		<demo-topbar :title="t('p.icon.04')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="icon" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="14 / 18 / 22。绘制区大约是字号的 0.9。" />
+					<demo-section-head :title="t('p.icon.05')" :desc="t('p.icon.06')" />
 					<view class="demo-card">
 						<view class="demo-size-row">
 							<view class="demo-size-row__key">
@@ -74,12 +74,12 @@
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">14px 只放箭头、关闭、勾。复杂图形用 18 或 22。</text>
+						<text class="demo-hint">{{ t('p.icon.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="语义色" desc="五种语义色。反白和灰色用 color。" />
+					<demo-section-head :title="t('p.icon.07')" :desc="t('p.icon.08')" />
 					<view class="demo-card">
 						<view class="demo-icon-row">
 							<view class="demo-icon-row__item">
@@ -104,51 +104,51 @@
 								<vx-icon name="eye" color="var(--vx-color-text-secondary)" size="lg" />
 							</view>
 						</view>
-						<text class="demo-hint">默认文字色。type 是语义色，color 临时改色。</text>
+						<text class="demo-hint">{{ t('p.icon.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="按钮与输入框" desc="反白和灰色自己传。前缀图标跟输入框尺寸。" />
+					<demo-section-head :title="t('p.icon.09')" :desc="t('p.icon.10')" />
 					<view class="demo-card">
 						<view class="demo-stack">
 							<view class="demo-stack__item">
-								<vx-button block type="primary" text="继续">
+								<vx-button block type="primary" :text="t('p.icon.11')">
 									<view class="demo-icon-inline">
 										<vx-icon name="chevron-right" color="var(--vx-color-on-primary)" />
 									</view>
 								</vx-button>
 							</view>
 							<view class="demo-stack__item">
-								<vx-button block type="primary" text="继续" variant="plain">
+								<vx-button block type="primary" :text="t('p.icon.11')" variant="plain">
 									<view class="demo-icon-inline">
 										<vx-icon name="chevron-right" color="var(--vx-color-primary-pressed)" />
 									</view>
 								</vx-button>
 							</view>
 							<view class="demo-stack__item">
-								<vx-button block type="primary" text="已保存" variant="soft">
+								<vx-button block type="primary" :text="t('p.icon.12')" variant="soft">
 									<view class="demo-icon-inline">
 										<vx-icon name="check" color="var(--vx-color-primary-pressed)" />
 									</view>
 								</vx-button>
 							</view>
 							<view class="demo-stack__item">
-								<vx-button block type="primary" text="继续" variant="link">
+								<vx-button block type="primary" :text="t('p.icon.11')" variant="link">
 									<view class="demo-icon-inline">
 										<vx-icon name="chevron-right" color="var(--vx-color-primary-pressed)" />
 									</view>
 								</vx-button>
 							</view>
 							<view class="demo-stack__item">
-								<vx-button block type="primary" text="禁用" disabled>
+								<vx-button block type="primary" :text="t('p.icon.13')" disabled>
 									<view class="demo-icon-inline">
 										<vx-icon name="chevron-right" color="var(--vx-color-disabled-text)" />
 									</view>
 								</vx-button>
 							</view>
 							<view class="demo-stack__item demo-stack__item--last">
-								<vx-button block type="primary" text="加载中" loading>
+								<vx-button block type="primary" :text="t('p.icon.14')" loading>
 									<view class="demo-icon-inline">
 										<vx-icon name="chevron-right" color="var(--vx-color-on-primary)" />
 									</view>
@@ -158,32 +158,32 @@
 					</view>
 					<view class="demo-card demo-card--spaced">
 						<view class="demo-field">
-							<vx-input v-model="iconSearchWord" placeholder="搜索关键词">
+							<vx-input v-model="iconSearchWord" :placeholder="t('p.icon.15')">
 								<template #prefix>
 									<vx-icon name="search" color="var(--vx-color-text-secondary)" />
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="iconDateValue" placeholder="选择日期" readonly arrow>
+							<vx-input v-model="iconDateValue" :placeholder="t('p.icon.16')" readonly arrow>
 								<template #prefix>
 									<vx-icon name="calendar" color="var(--vx-color-text-secondary)" />
 								</template>
 							</vx-input>
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input model-value="不可编辑" disabled>
+							<vx-input :model-value="t('p.icon.17')" disabled>
 								<template #prefix>
 									<vx-icon name="user" color="var(--vx-color-disabled-text)" />
 								</template>
 							</vx-input>
 						</view>
-						<text class="demo-hint">前缀跟输入框尺寸。反白用 color 传。</text>
+						<text class="demo-hint">{{ t('p.icon.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="核心图标" desc="core 112 个。extend 1000 个要另外引入样式。" />
+					<demo-section-head :title="t('p.icon.18')" :desc="t('p.icon.19')" />
 					<view class="demo-card">
 						<view class="demo-icon-switch">
 							<view class="demo-icon-switch__item">
@@ -204,7 +204,7 @@
 								<vx-button size="sm" type="default" variant="plain" :text="iconMoreText" @click="showAllIcons" />
 							</view>
 						</view>
-						<text class="demo-hint">先渲染 {{ visibleIconNames.length }} 个，整表 {{ iconNames.length }} 个。字体在包里，扩展字体要另外引入。</text>
+						<text class="demo-hint">{{ t('p.icon.visibleHint', { shown: visibleIconNames.length, total: iconNames.length }) }}</text>
 					</view>
 				</view>
 
@@ -218,7 +218,10 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 	import { VX_ICON_CORE_NAMES } from '@/uni_modules/vaporix-ui/libs/icons/codepoints'
+
+	const { t } = useI18n()
 
 	const iconSearchWord = ref('')
 
@@ -243,7 +246,7 @@
 	})
 
 	const iconMoreText = computed((): string => {
-		return '再看 ' + hiddenIconCount.value + ' 个'
+		return t('p.icon.more', { n: hiddenIconCount.value })
 	})
 
 	const showAllIcons = () => {

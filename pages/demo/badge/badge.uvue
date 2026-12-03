@@ -1,24 +1,24 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="徽章" />
+		<demo-topbar :title="t('p.badge.20')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="badge" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="数字角标" desc="六种语义色。默认 danger，纯计数用 default。" />
+					<demo-section-head :title="t('p.badge.21')" :desc="t('p.badge.22')" />
 					<view class="demo-card">
 						<view class="demo-badge-row">
 							<view v-for="(tone, index) in tagTones" :key="tone.type" class="demo-badge-row__item">
 								<vx-badge :type="tone.type" :value="index + 1" />
 							</view>
 						</view>
-						<text class="demo-hint">未读、待处理用 danger；普通数量用 default 或对应的语义色。</text>
+						<text class="demo-hint">{{ t('p.badge.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="计数与封顶" desc="超过 max 显示 max+，小于 1 不占位。" />
+					<demo-section-head :title="t('p.badge.23')" :desc="t('p.badge.24')" />
 					<view class="demo-card">
 						<view class="demo-badge-row">
 							<view class="demo-badge-row__item">
@@ -40,12 +40,12 @@
 								<vx-badge text="0" type="default" variant="soft" />
 							</view>
 						</view>
-						<text class="demo-hint">value 小于 1 不渲染；要显示 0 用 text="0"。text 优先于 value，也用来放短词。</text>
+						<text class="demo-hint">{{ t('p.badge.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="16 / 20 / 24，字号 12 / 13 / 14。" />
+					<demo-section-head :title="t('p.badge.25')" :desc="t('p.badge.26')" />
 					<view class="demo-card">
 						<view class="demo-size-row">
 							<view class="demo-size-row__key">
@@ -113,12 +113,12 @@
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint">单字符是正圆，多字符按内容撑宽；圆点直径 6 / 8 / 10。</text>
+						<text class="demo-hint">{{ t('p.badge.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="圆点" desc="只表达有没有，不带数字。" />
+					<demo-section-head :title="t('p.badge.09')" :desc="t('p.badge.27')" />
 					<view class="demo-card">
 						<view class="demo-badge-row">
 							<view v-for="tone in tagTones" :key="tone.type" class="demo-badge-row__item">
@@ -136,12 +136,12 @@
 								<vx-badge type="danger" dot size="lg" />
 							</view>
 						</view>
-						<text class="demo-hint">dot 优先于 value 和 text；圆点不随语义色改尺寸。</text>
+						<text class="demo-hint">{{ t('p.badge.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形态与颜色" desc="实心、浅底；自定义颜色只覆盖底色和文字。" />
+					<demo-section-head :title="t('p.badge.28')" :desc="t('p.badge.29')" />
 					<view class="demo-card">
 						<view class="demo-badge-row">
 							<view v-for="tone in tagTones" :key="tone.type" class="demo-badge-row__item">
@@ -167,12 +167,12 @@
 								<vx-badge :value="6" bg-color="#e8f1ff" color="#1d4ed8" />
 							</view>
 						</view>
-						<text class="demo-hint">实心 default 是深色中性底，浅底 default 才是浅灰底的中性计数。</text>
+						<text class="demo-hint">{{ t('p.badge.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="绝对定位" desc="默认圆心落在内容右上角，ring 用 surface 色把徽章和下层分开。" />
+					<demo-section-head :title="t('p.badge.30')" :desc="t('p.badge.31')" />
 					<view class="demo-card">
 						<view class="demo-badge-row demo-badge-row--flush">
 							<view class="demo-badge-anchor-cell">
@@ -181,7 +181,7 @@
 										<vx-icon name="bell" size="lg" />
 									</view>
 								</vx-badge>
-								<text class="demo-badge-anchor__label">默认</text>
+								<text class="demo-badge-anchor__label">{{ t('p.badge.06') }}</text>
 							</view>
 							<view class="demo-badge-anchor-cell">
 								<vx-badge absolute ring :value="9" type="danger" size="sm" :offset-x="4" :offset-y="-4">
@@ -189,7 +189,7 @@
 										<vx-icon name="mail" size="lg" />
 									</view>
 								</vx-badge>
-								<text class="demo-badge-anchor__label">外移</text>
+								<text class="demo-badge-anchor__label">{{ t('p.badge.07') }}</text>
 							</view>
 							<view class="demo-badge-anchor-cell">
 								<vx-badge absolute ring :value="9" bg-color="#ffffff" color="#d92d20" size="sm">
@@ -197,7 +197,7 @@
 										<vx-icon name="message-square" size="lg" />
 									</view>
 								</vx-badge>
-								<text class="demo-badge-anchor__label">白底</text>
+								<text class="demo-badge-anchor__label">{{ t('p.badge.08') }}</text>
 							</view>
 							<view class="demo-badge-anchor-cell demo-badge-anchor-cell--last">
 								<vx-badge absolute ring dot type="danger">
@@ -205,40 +205,40 @@
 										<vx-icon name="shopping-cart" size="lg" />
 									</view>
 								</vx-badge>
-								<text class="demo-badge-anchor__label">圆点</text>
+								<text class="demo-badge-anchor__label">{{ t('p.badge.09') }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">offsetX / offsetY 是默认位置上的微调，单位 px；正值向右、向下。定位层不接收点击。App 默认裁掉溢出，外层要写 overflow: visible，否则伸出的角会被裁。</text>
+						<text class="demo-hint">{{ t('p.badge.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="入口场景" desc="行末计数不叠 ring，页签角上只用圆点。" />
+					<demo-section-head :title="t('p.badge.32')" :desc="t('p.badge.33')" />
 					<view class="demo-card">
 						<view class="demo-badge-list">
 							<view class="demo-badge-list__row">
 								<view class="demo-badge-list__icon">
 									<vx-icon name="bell" size="sm" />
 								</view>
-								<text class="demo-badge-list__label">系统通知</text>
+								<text class="demo-badge-list__label">{{ t('p.badge.11') }}</text>
 								<vx-badge :value="12" />
 							</view>
 							<view class="demo-badge-list__row">
 								<view class="demo-badge-list__icon">
 									<vx-icon name="inbox" size="sm" />
 								</view>
-								<text class="demo-badge-list__label">待处理工单</text>
+								<text class="demo-badge-list__label">{{ t('p.badge.12') }}</text>
 								<vx-badge :value="5" type="warning" />
 							</view>
 							<view class="demo-badge-list__row demo-badge-list__row--last">
 								<view class="demo-badge-list__icon">
 									<vx-icon name="clock" size="sm" />
 								</view>
-								<text class="demo-badge-list__label">待审核</text>
+								<text class="demo-badge-list__label">{{ t('p.badge.13') }}</text>
 								<vx-badge :value="128" />
 							</view>
 						</view>
-						<text class="demo-hint">128 显示 99+；数字角标靠行末对齐，和其他控件右基线一致。</text>
+						<text class="demo-hint">{{ t('p.badge.14') }}</text>
 					</view>
 					<view class="demo-card demo-card--spaced">
 						<view class="demo-badge-tabs">
@@ -248,7 +248,7 @@
 										<vx-icon name="home" size="lg" />
 									</vx-badge>
 								</view>
-								<text class="demo-badge-tab__label">首页</text>
+								<text class="demo-badge-tab__label">{{ t('p.badge.15') }}</text>
 							</view>
 							<view class="demo-badge-tab">
 								<view class="demo-badge-tab__icon">
@@ -256,22 +256,22 @@
 										<vx-icon name="message-square" size="lg" />
 									</vx-badge>
 								</view>
-								<text class="demo-badge-tab__label">消息</text>
+								<text class="demo-badge-tab__label">{{ t('p.badge.16') }}</text>
 							</view>
 							<view class="demo-badge-tab">
 								<view class="demo-badge-tab__icon">
 									<vx-icon name="shopping-cart" size="lg" />
 								</view>
-								<text class="demo-badge-tab__label">购物车</text>
+								<text class="demo-badge-tab__label">{{ t('p.badge.17') }}</text>
 							</view>
 							<view class="demo-badge-tab">
 								<view class="demo-badge-tab__icon">
 									<vx-icon name="user" size="lg" />
 								</view>
-								<text class="demo-badge-tab__label">我的</text>
+								<text class="demo-badge-tab__label">{{ t('p.badge.18') }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">页签角上用 sm 或圆点，徽章只压住图标的一角。</text>
+						<text class="demo-hint">{{ t('p.badge.19') }}</text>
 					</view>
 				</view>
 
@@ -285,6 +285,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 演示页不引用组件库的类型：script setup 里只有 defineProps 用到的类型会被擦除，
 	// 普通 type 导入会留在运行时代码里，页面加载时报 missing export。
@@ -295,13 +296,15 @@
 		label: string
 	}
 
+	const { t } = useI18n()
+
 	const tagTones: TagTone[] = [
-		{ type: 'primary', label: '主色' },
-		{ type: 'success', label: '成功' },
-		{ type: 'info', label: '信息' },
-		{ type: 'warning', label: '警告' },
-		{ type: 'danger', label: '危险' },
-		{ type: 'default', label: '中性' }
+		{ type: 'primary', label: t('p.badge.34') },
+		{ type: 'success', label: t('p.badge.35') },
+		{ type: 'info', label: t('p.badge.36') },
+		{ type: 'warning', label: t('p.badge.37') },
+		{ type: 'danger', label: t('p.badge.38') },
+		{ type: 'default', label: t('p.badge.39') }
 	]
 
 	const isDark = demoIsDark

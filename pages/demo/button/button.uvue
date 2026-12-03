@@ -1,172 +1,172 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="按钮" />
+		<demo-topbar :title="t('p.button.04')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="button" />
 
 			<view class="demo-shell bt-shell">
 				<!-- 分区头借 ThorUI 的 tui-section：主色小竖条 + 加粗标题 + 灰色说明 -->
 				<view class="demo-section">
-					<demo-section-head title="按钮类型" desc="六种语义色实心按钮，危险操作放在最后。" />
+					<demo-section-head :title="t('p.button.05')" :desc="t('p.button.06')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="主要按钮" />
+								<vx-button block type="primary" :text="t('p.button.07')" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="default" text="默认按钮" />
+								<vx-button block type="default" :text="t('p.button.08')" />
 							</view>
 						</view>
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="info" text="信息按钮" />
+								<vx-button block type="info" :text="t('p.button.09')" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="success" text="成功按钮" />
+								<vx-button block type="success" :text="t('p.button.10')" />
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="warning" text="警告按钮" />
+								<vx-button block type="warning" :text="t('p.button.11')" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="danger" text="危险按钮" />
+								<vx-button block type="danger" :text="t('p.button.12')" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="渐变按钮" desc="gradient 只改实心背景并隐藏边框，文字和状态沿用语义色。" />
+					<demo-section-head :title="t('p.button.13')" :desc="t('p.button.14')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="主题渐变" gradient="linear-gradient(to right, var(--vx-color-primary), var(--vx-color-info))" />
+								<vx-button block type="primary" :text="t('p.button.15')" gradient="linear-gradient(to right, var(--vx-color-primary), var(--vx-color-info))" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="primary" text="品牌渐变" gradient="linear-gradient(to bottom, #6366f1, #ec4899)" />
+								<vx-button block type="primary" :text="t('p.button.16')" gradient="linear-gradient(to bottom, #6366f1, #ec4899)" />
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="加载中…" gradient="linear-gradient(to right, #6366f1, #ec4899)" loading />
+								<vx-button block type="primary" :text="t('p.button.17')" gradient="linear-gradient(to right, #6366f1, #ec4899)" loading />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="primary" text="已禁用" gradient="linear-gradient(to right, #6366f1, #ec4899)" disabled />
+								<vx-button block type="primary" :text="t('p.button.18')" gradient="linear-gradient(to right, #6366f1, #ec4899)" disabled />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="加载与禁用" desc="转圈在前、文案在后，两种状态都不改尺寸。" />
+					<demo-section-head :title="t('p.button.19')" :desc="t('p.button.20')" />
 					<view class="demo-card">
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="加载中…" loading />
+								<vx-button block type="primary" :text="t('p.button.17')" loading />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="primary" text="已禁用" disabled />
+								<vx-button block type="primary" :text="t('p.button.18')" disabled />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="空心按钮" desc="只留描边，给次要操作。" />
+					<demo-section-head :title="t('p.button.21')" :desc="t('p.button.22')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="主要按钮" variant="plain" />
+								<vx-button block type="primary" :text="t('p.button.07')" variant="plain" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="info" text="信息按钮" variant="plain" />
+								<vx-button block type="info" :text="t('p.button.09')" variant="plain" />
 							</view>
 						</view>
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="success" text="成功按钮" variant="plain" />
+								<vx-button block type="success" :text="t('p.button.10')" variant="plain" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="warning" text="警告按钮" variant="plain" />
+								<vx-button block type="warning" :text="t('p.button.11')" variant="plain" />
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="danger" text="危险按钮" variant="plain" />
+								<vx-button block type="danger" :text="t('p.button.12')" variant="plain" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="default" text="次要按钮" variant="plain" />
+								<vx-button block type="default" :text="t('p.button.23')" variant="plain" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="浅底按钮" desc="淡色底，用来做轻确认和状态。" />
+					<demo-section-head :title="t('p.button.24')" :desc="t('p.button.25')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="主要按钮" variant="soft" />
+								<vx-button block type="primary" :text="t('p.button.07')" variant="soft" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="info" text="信息按钮" variant="soft" />
+								<vx-button block type="info" :text="t('p.button.09')" variant="soft" />
 							</view>
 						</view>
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="success" text="成功按钮" variant="soft" />
+								<vx-button block type="success" :text="t('p.button.10')" variant="soft" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="warning" text="警告按钮" variant="soft" />
+								<vx-button block type="warning" :text="t('p.button.11')" variant="soft" />
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="danger" text="危险按钮" variant="soft" />
+								<vx-button block type="danger" :text="t('p.button.12')" variant="soft" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="default" text="次要按钮" variant="soft" />
+								<vx-button block type="default" :text="t('p.button.23')" variant="soft" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="纯文字按钮" desc="没有底和边框，热区仍在，按内容宽度排。" />
+					<demo-section-head :title="t('p.button.26')" :desc="t('p.button.27')" />
 					<view class="demo-card">
 						<view class="bt-flow">
 							<view class="bt-flow__item">
-								<vx-button type="primary" text="主要按钮" variant="link" />
+								<vx-button type="primary" :text="t('p.button.07')" variant="link" />
 							</view>
 							<view class="bt-flow__item">
-								<vx-button type="success" text="成功按钮" variant="link" />
+								<vx-button type="success" :text="t('p.button.10')" variant="link" />
 							</view>
 							<view class="bt-flow__item">
-								<vx-button type="info" text="信息按钮" variant="link" />
+								<vx-button type="info" :text="t('p.button.09')" variant="link" />
 							</view>
 							<view class="bt-flow__item">
-								<vx-button type="warning" text="警告按钮" variant="link" />
+								<vx-button type="warning" :text="t('p.button.11')" variant="link" />
 							</view>
 							<view class="bt-flow__item">
-								<vx-button type="danger" text="危险按钮" variant="link" />
+								<vx-button type="danger" :text="t('p.button.12')" variant="link" />
 							</view>
 							<view class="bt-flow__item">
-								<vx-button type="default" text="次要按钮" variant="link" />
+								<vx-button type="default" :text="t('p.button.23')" variant="link" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="图标与形状" desc="图标走插槽；圆角、胶囊、平角三档。" />
+					<demo-section-head :title="t('p.button.28')" :desc="t('p.button.29')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
 								<vx-button block type="primary">
 									<view class="bt-inline">
 										<vx-icon name="search" size="sm" color="var(--vx-color-on-primary)" />
-										<text class="bt-inline__text bt-inline__text--on-primary">搜索</text>
+										<text class="bt-inline__text bt-inline__text--on-primary">{{ t('p.button.01') }}</text>
 									</view>
 								</vx-button>
 							</view>
@@ -174,44 +174,44 @@
 								<vx-button block type="warning" variant="plain">
 									<view class="bt-inline">
 										<vx-icon name="heart" size="sm" color="var(--vx-color-warning-ink)" />
-										<text class="bt-inline__text bt-inline__text--warning-ink">收藏</text>
+										<text class="bt-inline__text bt-inline__text--warning-ink">{{ t('p.button.02') }}</text>
 									</view>
 								</vx-button>
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="圆角" />
+								<vx-button block type="primary" :text="t('p.button.30')" />
 							</view>
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="胶囊" shape="pill" />
+								<vx-button block type="primary" :text="t('p.button.31')" shape="pill" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="primary" text="平角" shape="square" />
+								<vx-button block type="primary" :text="t('p.button.32')" shape="square" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="带阴影按钮" desc="只加在实心和浅底上，浮层和悬浮操作用。" />
+					<demo-section-head :title="t('p.button.33')" :desc="t('p.button.34')" />
 					<view class="demo-card">
 						<view class="bt-row bt-row--shadow">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="主要按钮" shadow />
+								<vx-button block type="primary" :text="t('p.button.07')" shadow />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="danger" text="危险按钮" shadow />
+								<vx-button block type="danger" :text="t('p.button.12')" shadow />
 							</view>
 						</view>
 						<view class="bt-row bt-row--shadow">
-							<vx-button block type="primary" text="浅底按钮 · 阴影" variant="soft" shadow />
+							<vx-button block type="primary" :text="t('p.button.35')" variant="soft" shadow />
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃面" desc="中性实心、浅底和镂空换玻璃面，语义实心底、纯文字和禁用保持原样。示例显式传 true，全局关闭时也强制玻璃；不传则跟随『我的』页的全局控件风格。" />
+					<demo-section-head :title="t('p.button.36')" :desc="t('p.button.37')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -222,30 +222,30 @@
 							<text class="demo-glass-stage__word">GLASS</text>
 							<view class="bt-glass-row">
 								<view class="bt-glass-cell">
-									<vx-button size="sm" text="中性实心" liquid-glass />
+									<vx-button size="sm" :text="t('p.button.38')" liquid-glass />
 								</view>
 								<view class="bt-glass-cell">
-									<vx-button size="sm" type="primary" variant="soft" text="浅底" liquid-glass />
+									<vx-button size="sm" type="primary" variant="soft" :text="t('p.button.39')" liquid-glass />
 								</view>
 								<view class="bt-glass-cell bt-glass-cell--last">
-									<vx-button size="sm" type="primary" variant="plain" text="镂空" liquid-glass />
+									<vx-button size="sm" type="primary" variant="plain" :text="t('p.button.40')" liquid-glass />
 								</view>
 							</view>
 						</view>
 						<view class="bt-row bt-row--last">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="primary" text="语义实心（对照）" />
+								<vx-button block type="primary" :text="t('p.button.41')" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block text="玻璃 + 分层阴影" liquid-glass shadow />
+								<vx-button block :text="t('p.button.42')" liquid-glass shadow />
 							</view>
 						</view>
-						<text class="demo-hint">彩底从玻璃面下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态 gradient 不上（糊磨砂），shadow 换玻璃分层阴影；语义实心底不玻璃化，语义信号留在文字色上。</text>
+						<text class="demo-hint">{{ t('p.button.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="按钮尺寸" desc="lg 页面操作，md 默认，sm 给工具条。" />
+					<demo-section-head :title="t('p.button.43')" :desc="t('p.button.44')" />
 					<view class="demo-card">
 						<view class="bt-size">
 							<view class="bt-size__key">
@@ -253,7 +253,7 @@
 								<text class="bt-size__meta">48px</text>
 							</view>
 							<view class="bt-size__control">
-								<vx-button block type="primary" text="页面主操作" size="lg" />
+								<vx-button block type="primary" :text="t('p.button.45')" size="lg" />
 							</view>
 						</view>
 						<view class="bt-size">
@@ -262,7 +262,7 @@
 								<text class="bt-size__meta">40px</text>
 							</view>
 							<view class="bt-size__control">
-								<vx-button block type="primary" text="页面主操作" size="md" />
+								<vx-button block type="primary" :text="t('p.button.45')" size="md" />
 							</view>
 						</view>
 						<view class="bt-size bt-size--last">
@@ -271,14 +271,14 @@
 								<text class="bt-size__meta">32px</text>
 							</view>
 							<view class="bt-size__control">
-								<vx-button block type="primary" text="页面主操作" size="sm" />
+								<vx-button block type="primary" :text="t('p.button.45')" size="sm" />
 							</view>
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义尺寸" desc="特殊布局才传 width / height。" />
+					<demo-section-head :title="t('p.button.46')" :desc="t('p.button.47')" />
 					<view class="demo-card">
 						<view class="bt-flow">
 							<view class="bt-flow__item">
@@ -298,38 +298,38 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合操作" desc="主次并排，或整行提交。" />
+					<demo-section-head :title="t('p.button.48')" :desc="t('p.button.49')" />
 					<view class="demo-card">
 						<view class="bt-row">
 							<view class="bt-row__item bt-row__item--gap">
-								<vx-button block type="default" text="取消" variant="plain" />
+								<vx-button block type="default" :text="t('p.button.50')" variant="plain" />
 							</view>
 							<view class="bt-row__item">
-								<vx-button block type="primary" text="保存更改" :loading="saving" @click="onSave" />
+								<vx-button block type="primary" :text="t('p.button.51')" :loading="saving" @click="onSave" />
 							</view>
 						</view>
 						<view class="bt-block">
-							<vx-button block type="primary" text="提交订单" :loading="submitting" @click="onSubmit" />
+							<vx-button block type="primary" :text="t('p.button.52')" :loading="submitting" @click="onSubmit" />
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="配套输入框" desc="高度、圆角、描边和按钮同一套。" />
+					<demo-section-head :title="t('p.button.53')" :desc="t('p.button.54')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="keyword" placeholder="请输入关键词" clearable @change="onKeywordChange" />
+							<vx-input v-model="keyword" :placeholder="t('p.button.55')" clearable @change="onKeywordChange" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="phone" type="number" size="sm" placeholder="小号输入框" />
+							<vx-input v-model="phone" type="number" size="sm" :placeholder="t('p.button.56')" />
 						</view>
 						<view class="demo-field">
-							<vx-input v-model="note" placeholder="校验失败状态" invalid />
+							<vx-input v-model="note" :placeholder="t('p.button.57')" invalid />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input model-value="禁用状态" disabled />
+							<vx-input :model-value="t('p.button.58')" disabled />
 						</view>
-						<text class="demo-hint">v-model 当前值：{{ keyword.length > 0 ? keyword : '未填写' }}</text>
+						<text class="demo-hint">v-model 当前值：{{ keyword.length > 0 ? keyword : t('p.button.59') }}</text>
 					</view>
 				</view>
 
@@ -343,6 +343,9 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const saving = ref(false)
 
@@ -363,7 +366,7 @@
 		saving.value = true
 		setTimeout(() => {
 			saving.value = false
-			uni.showToast({ title: '演示：保存完成', icon: 'none' })
+			uni.showToast({ title: t('p.button.60'), icon: 'none' })
 		}, 1200)
 	}
 
@@ -372,7 +375,7 @@
 		submitting.value = true
 		setTimeout(() => {
 			submitting.value = false
-			uni.showToast({ title: '演示：提交完成', icon: 'none' })
+			uni.showToast({ title: t('p.button.61'), icon: 'none' })
 		}, 1200)
 	}
 
