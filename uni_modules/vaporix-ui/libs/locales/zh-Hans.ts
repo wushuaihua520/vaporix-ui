@@ -63,5 +63,6 @@ export const VX_MESSAGES_ZH_HANS: Record<string, string> = {
 	'vx.form.url': '链接格式不正确',
 	'vx.form.number': '请输入数字',
 	'vx.form.pattern': '格式不正确',
-	'vx.form.failed': '校验未通过'
+	'vx.form.failed': '校验未通过',
+	'vx.common.close': '关闭'
 }

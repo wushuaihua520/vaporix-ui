@@ -23,7 +23,7 @@
 			<!-- 关闭叉在内容上方单占一行：顶部贴边时不会钻进状态栏，也不会压住业务内容。 -->
 			<view v-if="closable" class="vx-popup__bar">
 				<!-- #ifdef WEB -->
-				<view class="vx-popup__close" role="button" aria-label="关闭"
+				<view class="vx-popup__close" role="button" :aria-label="closeLabel"
 					hover-class="vx-popup__close--pressed" :hover-stay-time="VX_PRESSED_STAY_TIME"
 					@click.stop="onCloseTap">
 					<vx-icon name="close" size="md" color="var(--vx-color-text-secondary)" />
@@ -50,6 +50,7 @@
 
 <script setup>
 	import { VxPopupPlacement, VxPopupProps } from './props'
+	import { vxT } from '../../libs/locale'
 	import {
 		VX_OVERLAY_DURATION,
 		VX_OVERLAY_DURATION_NONE,
@@ -62,6 +63,9 @@
 	} from '../../libs/overlay'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { isGlassStyle } from '../../libs/global-style'
+
+	// 关闭按钮是纯图标，读屏只能靠 aria-label，跟着当前语言走。
+	const closeLabel = computed((): string => vxT('vx.common.close'))
 
 	const props = withDefaults(defineProps<VxPopupProps>(), {
 		placement: 'bottom',

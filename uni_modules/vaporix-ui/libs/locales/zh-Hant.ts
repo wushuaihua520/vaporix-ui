@@ -63,5 +63,6 @@ export const VX_MESSAGES_ZH_HANT: Record<string, string> = {
 	'vx.form.url': '連結格式不正確',
 	'vx.form.number': '請輸入數字',
 	'vx.form.pattern': '格式不正確',
-	'vx.form.failed': '校驗未通過'
+	'vx.form.failed': '校驗未通過',
+	'vx.common.close': '關閉'
 }

@@ -69,5 +69,6 @@ export const VX_MESSAGES_EN: Record<string, string> = {
 	'vx.form.url': 'Invalid URL',
 	'vx.form.number': 'Enter a number',
 	'vx.form.pattern': 'Invalid format',
-	'vx.form.failed': 'Validation failed'
+	'vx.form.failed': 'Validation failed',
+	'vx.common.close': 'Close'
 }
