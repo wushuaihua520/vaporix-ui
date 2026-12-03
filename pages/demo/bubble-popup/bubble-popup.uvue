@@ -1,15 +1,15 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="气泡弹框" />
+		<demo-topbar :title="t('p.bubble.20')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="bubble-popup" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="右上角菜单：气泡挂在触发元素下方，右边缘对齐。" />
+					<demo-section-head :title="t('p.bubble.21')" :desc="t('p.bubble.22')" />
 					<view class="demo-card">
 						<view class="demo-bubble-bar">
-							<text class="demo-bubble-bar__label">项目主页</text>
+							<text class="demo-bubble-bar__label">{{ t('p.bubble.01') }}</text>
 							<vx-bubble-popup v-model:show="menuBasic" placement="bottom" align="end" :items="basicItems"
 								@select="onMenuSelect" @close="onMenuClose">
 								<view class="demo-bubble-icon-btn" hover-class="demo-bubble-icon-btn--pressed"
@@ -22,67 +22,67 @@
 							<text class="demo-bubble-status__label">select / close</text>
 							<text class="demo-bubble-status__text">{{ lastAction }}</text>
 						</view>
-						<text class="demo-hint">默认插槽是触发区，气泡贴着它的右边缘展开；点菜单项收起并抛 select，点外部收起并抛 close。</text>
+						<text class="demo-hint">{{ t('p.bubble.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="上方弹出" desc="placement=&quot;top&quot; 时气泡在触发元素上方，箭头朝下。" />
+					<demo-section-head :title="t('p.bubble.23')" :desc="t('p.bubble.24')" />
 					<view class="demo-card">
 						<view class="demo-bubble-center">
 							<vx-bubble-popup v-model:show="menuTop" placement="top" align="center" :items="topItems"
 								divider @select="onMenuSelect" @close="onMenuClose">
-								<vx-button type="danger" text="打开菜单" @click="menuTop = !menuTop" />
+								<vx-button type="danger" :text="t('p.bubble.25')" @click="menuTop = !menuTop" />
 							</vx-bubble-popup>
 						</view>
-						<text class="demo-hint demo-bubble-hint">三个动作用 divider 隔开；气泡和触发按钮之间留 8，箭头伸进这段空隙，不压住按钮。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型与图标" desc="主操作和危险操作用文字色标出，图标跟着同一份颜色。" />
+					<demo-section-head :title="t('p.bubble.26')" :desc="t('p.bubble.27')" />
 					<view class="demo-card">
 						<vx-bubble-popup v-model:show="menuTypes" placement="bottom" align="start" :items="typeItems"
 							divider @select="onMenuSelect" @close="onMenuClose">
-							<vx-button text="内容操作" @click="menuTypes = !menuTypes" />
+							<vx-button :text="t('p.bubble.28')" @click="menuTypes = !menuTypes" />
 						</vx-bubble-popup>
-						<text class="demo-hint demo-bubble-hint">surface 下 primary 用 primary-pressed，danger 用 danger-pressed；实心底的气泡不按项染字，统一用 on-* 前景。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="选中与禁用" desc="closeOnSelect=false 时保持打开，选中项显示勾。" />
+					<demo-section-head :title="t('p.bubble.29')" :desc="t('p.bubble.30')" />
 					<view class="demo-card">
 						<vx-bubble-popup v-model:show="menuStates" placement="bottom" align="start"
 							:items="genderItems" :close-on-select="false" @select="onGenderSelect" @close="onMenuClose">
-							<vx-button text="选择性别" @click="menuStates = !menuStates" />
+							<vx-button :text="t('p.bubble.31')" @click="menuStates = !menuStates" />
 						</vx-bubble-popup>
 						<view class="demo-bubble-status">
-							<text class="demo-bubble-status__label">当前选择</text>
+							<text class="demo-bubble-status__label">{{ t('p.bubble.05') }}</text>
 							<text class="demo-bubble-status__text">{{ gender }}</text>
 						</view>
-						<text class="demo-hint">组件不保存选中值，在 select 里改数据再传回 items；不公开一项禁用，不响应点击。</text>
+						<text class="demo-hint">{{ t('p.bubble.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="遮罩" desc="mask 打开后压暗页面，点遮罩收起；默认只有透明点击层。" />
+					<demo-section-head :title="t('p.bubble.32')" :desc="t('p.bubble.33')" />
 					<view class="demo-card">
 						<vx-bubble-popup v-model:show="menuMask" placement="bottom" align="start" :items="maskItems"
 							mask @select="onMenuSelect" @close="onMenuClose">
-							<vx-button type="primary" text="带遮罩打开" @click="menuMask = !menuMask" />
+							<vx-button type="primary" :text="t('p.bubble.34')" @click="menuMask = !menuMask" />
 						</vx-bubble-popup>
-						<text class="demo-hint demo-bubble-hint">遮罩用 --vx-color-mask，只压页面，不压气泡；maskColor 可以换成字面色值，字面值不跟随主题。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="聊天气泡" desc="inline 模式不渲染触发区，默认插槽或 content 是气泡内容。" />
+					<demo-section-head :title="t('p.bubble.35')" :desc="t('p.bubble.36')" />
 					<view class="demo-card">
 						<view class="demo-bubble-chat">
 							<view class="demo-bubble-chat__row">
 								<vx-bubble-popup inline placement="right" align="start" variant="solid" type="warning"
-									content="各位下午好">
+									:content="t('p.bubble.37')">
 									<template #prefix>
 										<view class="demo-bubble-avatar">
 											<text class="demo-bubble-avatar__text">M</text>
@@ -92,7 +92,7 @@
 							</view>
 							<view class="demo-bubble-chat__row demo-bubble-chat__row--last">
 								<vx-bubble-popup inline placement="left" align="end" variant="solid" type="success"
-									content="各位下午好，欢迎来到...直播间 直播间直播间直播间">
+									:content="t('p.bubble.38')">
 									<template #suffix>
 										<view class="demo-bubble-avatar">
 											<text class="demo-bubble-avatar__text">J</text>
@@ -101,12 +101,12 @@
 								</vx-bubble-popup>
 							</view>
 						</view>
-						<text class="demo-hint demo-bubble-hint">prefix 放左侧头像，suffix 放右侧头像；placement 决定气泡贴哪一边，align 把整行推到左或右。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="气泡颜色" desc="variant=&quot;solid&quot; 用语义实心底，前景取对应的 on-*。" />
+					<demo-section-head :title="t('p.bubble.39')" :desc="t('p.bubble.40')" />
 					<view class="demo-card">
 						<view v-for="entry in bubbleTones" :key="entry.type"
 							:class="entry.type === 'danger' ? 'demo-bubble-tone demo-bubble-tone--last' : 'demo-bubble-tone'">
@@ -114,15 +114,15 @@
 							<vx-bubble-popup inline variant="solid" :type="entry.type" :content="entry.text"
 								:arrow="false" />
 						</view>
-						<text class="demo-hint demo-bubble-hint">warning 的琥珀底配 on-warning 深色字；实心气泡不加阴影，和页面内容是同一层。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义内容" desc="只传 extra 插槽时，气泡就是一块自定义面板。" />
+					<demo-section-head :title="t('p.bubble.41')" :desc="t('p.bubble.42')" />
 					<view class="demo-card">
 						<vx-bubble-popup v-model:show="menuCustom" placement="bottom" align="start">
-							<vx-button text="账户信息" @click="menuCustom = !menuCustom" />
+							<vx-button :text="t('p.bubble.43')" @click="menuCustom = !menuCustom" />
 							<template #extra>
 								<view class="demo-bubble-profile">
 									<view class="demo-bubble-avatar demo-bubble-avatar--md demo-bubble-profile__avatar">
@@ -134,31 +134,31 @@
 									</view>
 								</view>
 								<view class="demo-bubble-profile__foot">
-									<text class="demo-bubble-profile__hint">插槽内容自己带颜色和字号</text>
-									<text class="demo-bubble-profile__link">查看资料</text>
+									<text class="demo-bubble-profile__hint">{{ t('p.bubble.10') }}</text>
+									<text class="demo-bubble-profile__link">{{ t('p.bubble.11') }}</text>
 								</view>
 							</template>
 						</vx-bubble-popup>
-						<text class="demo-hint demo-bubble-hint">extra 排在 items 和 content 之后；气泡只提供面板、圆角和内边距，内容不继承前景色。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方向与对齐" desc="placement 四向，align 三档，offset 和 arrowOffset 做微调。" />
+					<demo-section-head :title="t('p.bubble.44')" :desc="t('p.bubble.45')" />
 					<view class="demo-card">
 						<view class="demo-bubble-left">
 							<vx-bubble-popup v-model:show="menuSide" placement="right" align="center"
 								:items="sideItems" width="132px" @select="onMenuSelect" @close="onMenuClose">
-								<vx-button text="右侧菜单" @click="menuSide = !menuSide" />
+								<vx-button :text="t('p.bubble.46')" @click="menuSide = !menuSide" />
 							</vx-bubble-popup>
 						</view>
-						<text class="demo-hint demo-bubble-hint">气泡在触发元素右侧、纵向居中；固定宽度 132px，箭头离气泡上边 16。放在屏幕边缘时，记得给气泡留出展开空间。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.13') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃"
-						desc="面板接全局风格轴：传 true 强制玻璃，不传跟随『我的』页的全局控件风格；玻璃态尾巴换成玻璃三角，solid 变体不玻璃化。" />
+					<demo-section-head :title="t('p.bubble.47')"
+						:desc="t('p.bubble.48')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -178,7 +178,7 @@
 							</view>
 							<view class="demo-bubble-glass-float">
 								<vx-bubble-popup inline liquid-glass placement="right" align="start"
-									content="玻璃气泡尾巴是同款玻璃三角">
+									:content="t('p.bubble.49')">
 									<template #prefix>
 										<view class="demo-bubble-avatar">
 											<text class="demo-bubble-avatar__text">J</text>
@@ -187,18 +187,18 @@
 								</vx-bubble-popup>
 							</view>
 						</view>
-						<text class="demo-hint demo-bubble-hint">菜单气泡不传 liquidGlass，跟随全局开关；聊天气泡显式传 true，全局关闭时也强制玻璃。彩底从玻璃面板下穿过：iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。玻璃态尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），三角沿用面板的边：非 iOS 最外一圈发丝描边、里面再压 1px 深色边线，iOS 只补一圈深色边线，白底上也能分开尾巴和页面；solid 语义实心底不玻璃化，inline 沿用无阴影，遮罩保持实色。</text>
+						<text class="demo-hint demo-bubble-hint">{{ t('p.bubble.14') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法" desc="ref 拿实例，open() / close() / toggle() 控制显隐。" />
+					<demo-section-head :title="t('p.bubble.50')" :desc="t('p.bubble.51')" />
 					<view class="demo-card">
 						<view class="demo-bubble-methods">
 							<vx-bubble-popup ref="methodsRef" v-model:show="menuMethods" placement="bottom"
 								align="start" :items="methodsItems" :outside-closable="false"
 								@select="onMenuSelect">
-								<vx-button text="菜单入口" @click="menuMethods = !menuMethods" />
+								<vx-button :text="t('p.bubble.52')" @click="menuMethods = !menuMethods" />
 							</vx-bubble-popup>
 						</view>
 						<view class="demo-bubble-actions">
@@ -212,12 +212,12 @@
 								<vx-button block size="sm" text="toggle()" @click="onBubbleToggle" />
 							</view>
 						</view>
-						<text class="demo-hint">这一组关掉了 outsideClosable，点页面其他位置不会收起，方便反复调用方法；close() 只收起，不抛 close。</text>
+						<text class="demo-hint">{{ t('p.bubble.15') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="卡片头部的更多按钮打开账户菜单，选中后由页面处理。" />
+					<demo-section-head :title="t('p.bubble.53')" :desc="t('p.bubble.54')" />
 					<view class="demo-card">
 						<view class="demo-bubble-account">
 							<view class="demo-bubble-account__head">
@@ -226,7 +226,7 @@
 								</view>
 								<view class="demo-bubble-account__copy">
 									<text class="demo-bubble-account__name">Jerry Jiang</text>
-									<text class="demo-bubble-account__meta">个人版 · 已登录</text>
+									<text class="demo-bubble-account__meta">{{ t('p.bubble.16') }}</text>
 								</view>
 								<vx-bubble-popup v-model:show="menuComposition" placement="bottom" align="end"
 									:items="accountItems" divider @select="onMenuSelect" @close="onMenuClose">
@@ -236,13 +236,13 @@
 									</view>
 								</vx-bubble-popup>
 							</view>
-							<text class="demo-bubble-account__text">退出登录会清除本机登录信息，重新进入需要再次验证；危险动作在菜单里单独标色。</text>
+							<text class="demo-bubble-account__text">{{ t('p.bubble.17') }}</text>
 						</view>
 						<view class="demo-bubble-status">
-							<text class="demo-bubble-status__label">最近操作</text>
+							<text class="demo-bubble-status__label">{{ t('p.bubble.18') }}</text>
 							<text class="demo-bubble-status__text">{{ lastAction }}</text>
 						</view>
-						<text class="demo-hint">弹出层用 fixed 定位，外层 overflow: hidden 不会裁掉面板；inline 聊天跟着文档流走，边界仍由外层卡片决定。祖先节点带 transform 时，fixed 的参考系会变，气泡要避开这类容器。</text>
+						<text class="demo-hint">{{ t('p.bubble.19') }}</text>
 					</view>
 				</view>
 
@@ -256,6 +256,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 	import { VxBubblePopupItem } from '@/uni_modules/vaporix-ui/components/vx-bubble-popup/props'
 
 	type BubblePopupApi = {
@@ -269,6 +270,8 @@
 		text: string
 	}
 
+	const { t } = useI18n()
+
 	const menuBasic = ref(false)
 	const menuTop = ref(false)
 	const menuTypes = ref(false)
@@ -280,69 +283,69 @@
 	const menuMethods = ref(false)
 	const menuComposition = ref(false)
 
-	const lastAction = ref('还没有选择')
-	const gender = ref('男')
+	const lastAction = ref(t('p.bubble.55'))
+	const gender = ref(t('p.bubble.56'))
 	const methodsRef = ref<BubblePopupApi | null>(null)
 
 	// 静态菜单只改文案和图标，不在模板里拼数组，翻页时不会重新建一份。
 	const basicItems: VxBubblePopupItem[] = [
-		{ text: '首页', icon: 'home' },
-		{ text: '收藏', icon: 'star' },
-		{ text: '分享', icon: 'share' }
+		{ text: t('p.bubble.57'), icon: 'home' },
+		{ text: t('p.bubble.58'), icon: 'star' },
+		{ text: t('p.bubble.59'), icon: 'share' }
 	]
 
 	const topItems: VxBubblePopupItem[] = [
-		{ text: '菜单一' },
-		{ text: '菜单二' },
-		{ text: '菜单三' }
+		{ text: t('p.bubble.60') },
+		{ text: t('p.bubble.61') },
+		{ text: t('p.bubble.62') }
 	]
 
 	const typeItems: VxBubblePopupItem[] = [
-		{ text: '发布', icon: 'upload', type: 'primary', value: '⌘K' },
-		{ text: '收藏', icon: 'star' },
-		{ text: '分享', icon: 'share' },
-		{ text: '删除', icon: 'trash', type: 'danger' }
+		{ text: t('p.bubble.63'), icon: 'upload', type: 'primary', value: '⌘K' },
+		{ text: t('p.bubble.58'), icon: 'star' },
+		{ text: t('p.bubble.59'), icon: 'share' },
+		{ text: t('p.bubble.64'), icon: 'trash', type: 'danger' }
 	]
 
-	const maskItems: VxBubblePopupItem[] = [{ text: '知道了' }]
+	const maskItems: VxBubblePopupItem[] = [{ text: t('p.bubble.65') }]
 
 	const sideItems: VxBubblePopupItem[] = [
-		{ text: '复制', icon: 'copy' },
-		{ text: '转发', icon: 'share' },
-		{ text: '收藏', icon: 'star' }
+		{ text: t('p.bubble.66'), icon: 'copy' },
+		{ text: t('p.bubble.67'), icon: 'share' },
+		{ text: t('p.bubble.58'), icon: 'star' }
 	]
 
 	const glassItems: VxBubblePopupItem[] = [
-		{ text: '置顶', icon: 'star' },
-		{ text: '复制', icon: 'copy' },
-		{ text: '删除', icon: 'trash', type: 'danger' }
+		{ text: t('p.bubble.68'), icon: 'star' },
+		{ text: t('p.bubble.66'), icon: 'copy' },
+		{ text: t('p.bubble.64'), icon: 'trash', type: 'danger' }
 	]
 
 	const methodsItems: VxBubblePopupItem[] = [
-		{ text: '编辑', icon: 'edit' },
-		{ text: '删除', icon: 'trash', type: 'danger' }
+		{ text: t('p.bubble.69'), icon: 'edit' },
+		{ text: t('p.bubble.64'), icon: 'trash', type: 'danger' }
 	]
 
 	const accountItems: VxBubblePopupItem[] = [
-		{ text: '编辑资料', icon: 'edit' },
-		{ text: '更换头像', icon: 'camera' },
-		{ text: '退出登录', icon: 'log-out', type: 'danger' }
+		{ text: t('p.bubble.70'), icon: 'edit' },
+		{ text: t('p.bubble.71'), icon: 'camera' },
+		{ text: t('p.bubble.72'), icon: 'log-out', type: 'danger' }
 	]
 
 	const bubbleTones: BubbleTone[] = [
-		{ type: 'default', text: '系统消息用正文色反相底，适合提示和系统事件。' },
-		{ type: 'primary', text: '普通消息用主色，适合强调当前会话。' },
-		{ type: 'success', text: '成功结果用绿色，和页面里的标签、按钮同一套语义色。' },
-		{ type: 'warning', text: '提醒用琥珀底，字色是 on-warning，深色字在黄底上才够对比。' },
-		{ type: 'danger', text: '失败或风险用红色，不用于装饰。' }
+		{ type: 'default', text: t('p.bubble.73') },
+		{ type: 'primary', text: t('p.bubble.74') },
+		{ type: 'success', text: t('p.bubble.75') },
+		{ type: 'warning', text: t('p.bubble.76') },
+		{ type: 'danger', text: t('p.bubble.77') }
 	]
 
 	// 选中态由业务维护，组件只按 selected 画勾。
 	const genderItems = computed((): VxBubblePopupItem[] => {
 		return [
-			{ text: '男', selected: gender.value === '男' },
-			{ text: '女', selected: gender.value === '女' },
-			{ text: '不公开', disabled: true }
+			{ text: t('p.bubble.56'), selected: gender.value === t('p.bubble.56') },
+			{ text: t('p.bubble.78'), selected: gender.value === t('p.bubble.78') },
+			{ text: t('p.bubble.79'), disabled: true }
 		]
 	})
 
@@ -351,7 +354,7 @@
 	}
 
 	const onMenuClose = () => {
-		lastAction.value = '点了外部'
+		lastAction.value = t('p.bubble.80')
 	}
 
 	const onGenderSelect = (index: number, item: VxBubblePopupItem) => {

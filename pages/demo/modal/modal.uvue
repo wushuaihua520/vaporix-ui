@@ -1,80 +1,80 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="弹框" />
+		<demo-topbar :title="t('p.modal.15')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="modal" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="默认两个按钮，标题和正文居中，点确定收起并抛 confirm。" />
+					<demo-section-head :title="t('p.modal.16')" :desc="t('p.modal.17')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="默认弹框" @click="onModalBasic" />
+						<vx-button block type="default" :text="t('p.modal.18')" @click="onModalBasic" />
 						<view class="demo-modal-status">
-							<text class="demo-modal-status__text">最近动作：{{ modalLastAction }}</text>
+							<text class="demo-modal-status__text">{{ t('p.modal.lastAction', { last: modalLastAction }) }}</text>
 							<text class="demo-modal-status__meta">confirm / cancel</text>
 						</view>
-						<text class="demo-hint">点取消或遮罩收起并抛 cancel；点确定收起并抛 confirm。closeOnAction=false 时确定保持打开，适合异步提交。需要右上角关闭叉时传 closable，见下方「关闭按钮」。</text>
+						<text class="demo-hint">{{ t('p.modal.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="提示文本样式" desc="正文换成危险色，只改 content 一处，标题和按钮不变。" />
+					<demo-section-head :title="t('p.modal.19')" :desc="t('p.modal.20')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="危险提示文本" @click="onModalTinted" />
-						<text class="demo-hint">contentColor 只作用于 content，不影响标题和默认插槽；传 var(--vx-color-*) 时跟随亮暗主题。</text>
+						<vx-button block type="default" :text="t('p.modal.21')" @click="onModalTinted" />
+						<text class="demo-hint">{{ t('p.modal.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="危险确认" desc="删除不可逆，取消和确定都标危险色，按钮仍是一实一空。" />
+					<demo-section-head :title="t('p.modal.22')" :desc="t('p.modal.23')" />
 					<view class="demo-card">
-						<vx-button block type="danger" variant="soft" text="删除项目" @click="onModalDanger" />
-						<text class="demo-hint">危险色只表达删除、退出这类不可逆操作；文案写清后果，不只靠颜色。</text>
+						<vx-button block type="danger" variant="soft" :text="t('p.modal.24')" @click="onModalDanger" />
+						<text class="demo-hint">{{ t('p.modal.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="单个按钮" desc="showCancel=false 只留一个按钮；状态图标放在标题上方。" />
+					<demo-section-head :title="t('p.modal.25')" :desc="t('p.modal.26')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="提交成功的反馈" @click="onModalSingle" />
-						<text class="demo-hint">icon 是可选状态图标，iconType=success 时圆用 success-soft，图标用 success-pressed；不传 icon 时头部只剩标题。</text>
+						<vx-button block type="default" :text="t('p.modal.27')" @click="onModalSingle" />
+						<text class="demo-hint">{{ t('p.modal.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="多个按钮" desc="三个以上动作纵向排列，role=&quot;cancel&quot; 仍然收起并抛 cancel。" />
+					<demo-section-head :title="t('p.modal.28')" :desc="t('p.modal.29')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="未保存的修改" @click="onModalMultiple" />
+						<vx-button block type="default" :text="t('p.modal.30')" @click="onModalMultiple" />
 						<view class="demo-modal-status">
-							<text class="demo-modal-status__text">最近动作：{{ modalLastAction }}</text>
+							<text class="demo-modal-status__text">{{ t('p.modal.lastAction', { last: modalLastAction }) }}</text>
 							<text class="demo-modal-status__meta">actions</text>
 						</view>
-						<text class="demo-hint">前两个动作没有 role，点击收起并抛 action(index, action)；取消动作带 role=cancel，走 cancel 出口。</text>
+						<text class="demo-hint">{{ t('p.modal.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="圆角按钮" desc="actionShape=&quot;pill&quot; 让整组动作变胶囊，面板圆角不变。" />
+					<demo-section-head :title="t('p.modal.31')" :desc="t('p.modal.32')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="胶囊按钮" @click="onModalPill" />
-						<text class="demo-hint">形状只作用于动作，同一个弹框里保持一致；面板仍用 lg 圆角。</text>
+						<vx-button block type="default" :text="t('p.modal.33')" @click="onModalPill" />
+						<text class="demo-hint">{{ t('p.modal.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="按钮颜色" desc="自定义 actions 用三种语义色，三个动作自动改成纵向。" />
+					<demo-section-head :title="t('p.modal.34')" :desc="t('p.modal.35')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="选择支付方式" @click="onModalColors" />
+						<vx-button block type="default" :text="t('p.modal.36')" @click="onModalColors" />
 						<view class="demo-modal-status">
-							<text class="demo-modal-status__text">最近动作：{{ modalLastAction }}</text>
+							<text class="demo-modal-status__text">{{ t('p.modal.lastAction', { last: modalLastAction }) }}</text>
 							<text class="demo-modal-status__meta">type / variant</text>
 						</view>
-						<text class="demo-hint">每项各自 type 和 variant；动作超过两个时纵向排列，不挤在半行里。</text>
+						<text class="demo-hint">{{ t('p.modal.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="size 只改面板最大宽度，字号和动作高度都不变。" />
+					<demo-section-head :title="t('p.modal.37')" :desc="t('p.modal.38')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
@@ -87,63 +87,63 @@
 								<vx-button block size="sm" text="lg" @click="onModalSize('lg')" />
 							</view>
 						</view>
-						<text class="demo-hint">面板最大宽度 280 / 320 / 400；手机上仍由左右 24 的定位层内边距收窄。</text>
+						<text class="demo-hint">{{ t('p.modal.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="遮罩不可点" desc="maskClosable=false，点遮罩不关闭也不抛 cancel。" />
+					<demo-section-head :title="t('p.modal.39')" :desc="t('p.modal.40')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="遮罩不可点击" @click="onModalMaskLocked" />
-						<text class="demo-hint">强制确认时至少留一个动作出口；不要同时关掉遮罩和全部按钮。</text>
+						<vx-button block type="default" :text="t('p.modal.41')" @click="onModalMaskLocked" />
+						<text class="demo-hint">{{ t('p.modal.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="关闭按钮" desc="closable=true 后右上角显示关闭叉，点击直接收起并抛 cancel。" />
+					<demo-section-head :title="t('p.modal.42')" :desc="t('p.modal.43')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="带关闭叉的弹框" @click="onModalClosable" />
+						<vx-button block type="default" :text="t('p.modal.44')" @click="onModalClosable" />
 						<view class="demo-modal-status">
-							<text class="demo-modal-status__text">最近动作：{{ modalLastAction }}</text>
+							<text class="demo-modal-status__text">{{ t('p.modal.lastAction', { last: modalLastAction }) }}</text>
 							<text class="demo-modal-status__meta">closable</text>
 						</view>
-						<text class="demo-hint">关闭叉热区 44、图标 18；有标题时标题左右各让 24，没有标题时正文右侧让 24。关闭叉和取消共用 cancel；本例遮罩锁住，用来验证关闭叉不受 maskClosable 影响。</text>
+						<text class="demo-hint">{{ t('p.modal.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义内容" desc="默认插槽放输入框和提交按钮，showActions=false 关掉内置动作。" />
+					<demo-section-head :title="t('p.modal.45')" :desc="t('p.modal.46')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="输入邮箱" @click="onModalEmailOpen" />
-						<text class="demo-hint">自定义正文不继承正文色和字号；弹框仍只负责面板、遮罩和标题，提交逻辑由内容自己处理。</text>
+						<vx-button block type="default" :text="t('p.modal.47')" @click="onModalEmailOpen" />
+						<text class="demo-hint">{{ t('p.modal.11') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="异步确认" desc="closeOnAction=false + confirmLoading，提交完成后再 close()。" />
+					<demo-section-head :title="t('p.modal.48')" :desc="t('p.modal.49')" />
 					<view class="demo-card">
-						<vx-button block type="primary" text="提交审核" @click="onModalAsync" />
-						<text class="demo-hint">提交期间确定按钮转圈且不响应点击；遮罩锁住，取消和右上角关闭叉仍可退出，都会停表。完成后由业务收起。</text>
+						<vx-button block type="primary" :text="t('p.modal.50')" @click="onModalAsync" />
+						<text class="demo-hint">{{ t('p.modal.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法" desc="ref 拿实例，open() 打开，close() 只收起。" />
+					<demo-section-head :title="t('p.modal.51')" :desc="t('p.modal.52')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onModalOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.modal.53')" @click="onModalOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onModalClose" />
+								<vx-button block size="sm" :text="t('p.modal.54')" @click="onModalClose" />
 							</view>
 						</view>
-						<text class="demo-hint">open() 打开弹框；close() 只收起，不抛 cancel。自动收起和手动关闭都会同步 v-model:show。</text>
+						<text class="demo-hint">{{ t('p.modal.13') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="不传 liquidGlass 时跟随『我的』页的全局控件风格；显式传 true 强制玻璃（全局关闭时也生效）。正文直接铺在玻璃面上，重点看文字对比度；遮罩保持实色不玻璃化。" />
+					<demo-section-head :title="t('p.modal.55')" :desc="t('p.modal.56')" />
 					<view class="demo-card">
 						<view class="demo-glass-stage">
 							<view class="demo-glass-stage__band demo-glass-stage__band--red"></view>
@@ -155,13 +155,13 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="跟随全局" @click="modalGlassFollowVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.modal.57')" @click="modalGlassFollowVisible = true" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="强制玻璃" @click="modalGlassVisible = true" />
+								<vx-button block size="sm" type="default" :text="t('p.modal.58')" @click="modalGlassVisible = true" />
 							</view>
 						</view>
-						<text class="demo-hint">把舞台滚到屏幕中部再弹出，彩底从面板下面透出：示例一不传 liquidGlass，跟随全局开关；示例二显式传 true，全局关闭时也强制玻璃。两个示例都是文字密集内容，标题、正文段落和按钮直接落在玻璃面上，亮暗主题各看一遍，确认读得清。iOS 用 glass-effect-view 出系统液态玻璃并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。遮罩保持实色。</text>
+						<text class="demo-hint">{{ t('p.modal.14') }}</text>
 					</view>
 				</view>
 
@@ -184,25 +184,25 @@
 			@confirm="onModalConfirm" @cancel="onModalCancel" @action="onModalAction" />
 
 		<!-- 自定义正文用独立实例，默认插槽不会被主实例的动态配置影响。 -->
-		<vx-modal v-model:show="customModalVisible" title="邮箱" :show-actions="false"
+		<vx-modal v-model:show="customModalVisible" :title="t('p.modal.59')" :show-actions="false"
 			@cancel="onModalEmailCancel">
 			<view class="demo-modal-form">
-				<vx-input v-model="modalEmail" placeholder="请输入邮箱" />
+				<vx-input v-model="modalEmail" :placeholder="t('p.modal.60')" />
 				<view class="demo-modal-form__submit">
-					<vx-button block type="primary" shape="pill" text="立即提交" @click="onModalEmailSubmit" />
+					<vx-button block type="primary" shape="pill" :text="t('p.modal.61')" @click="onModalEmailSubmit" />
 				</view>
 			</view>
 		</vx-modal>
 
 		<!-- 液态玻璃示例：文字密集正文直接铺在面板上，专验玻璃面的对比度；彩底舞台在页面里，
 		     弹出后彩底从玻璃面下透出。示例一显式强制玻璃，示例二跟随全局开关。 -->
-		<vx-modal v-model:show="modalGlassVisible" title="液态玻璃弹框" confirm-text="读得清" cancel-text="关掉"
+		<vx-modal v-model:show="modalGlassVisible" :title="t('p.modal.62')" :confirm-text="t('p.modal.63')" :cancel-text="t('p.modal.64')"
 			liquid-glass
-			content="这是一段专门用来验证对比度的正文。玻璃面板不再是实底，页面颜色会透过磨砂层漫上来，标题、正文段落和按钮都直接落在玻璃面上。亮色和暗色主题、浅底页面和彩底页面各看一遍，确认文字和按钮仍然读得清；不够实时组件会在自己的玻璃样式里叠半透底提实度，不动通用令牌。">
+			:content="t('p.modal.65')">
 		</vx-modal>
 
-		<vx-modal v-model:show="modalGlassFollowVisible" title="跟随全局的弹框"
-			content="不传 liquidGlass，跟『我的』页的全局控件风格——玻璃档磨砂透彩底，默认档实底。正文同样直接铺在面板上，两档都读得清才算过。">
+		<vx-modal v-model:show="modalGlassFollowVisible" :title="t('p.modal.66')"
+			:content="t('p.modal.67')">
 		</vx-modal>
 
 		<!-- 演示页共用轻提示：showToast 先写状态再调 open()。此前漏挂这个节点，toastRef.open() 静默失效。 -->
@@ -214,6 +214,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type ToastSemantic = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'default'
 
@@ -230,6 +231,8 @@
 		bgOpacity?: number
 		color?: string
 	}
+
+	const { t } = useI18n()
 
 	const toastText = ref('')
 
@@ -332,9 +335,9 @@
 
 	const modalShowCancel = ref(true)
 
-	const modalCancelText = ref('取消')
+	const modalCancelText = ref(t('p.modal.68'))
 
-	const modalConfirmText = ref('确定')
+	const modalConfirmText = ref(t('p.modal.69'))
 
 	const modalCancelType = ref<ModalSemantic>('default')
 
@@ -354,7 +357,9 @@
 
 	const modalContentColor = ref('')
 
-	const modalLastAction = ref('还没有操作')
+	const lastActionSet = ref(false)
+	const lastActionLabel = ref('')
+	const modalLastAction = computed((): string => lastActionSet.value ? lastActionLabel.value : t('p.modal.70'))
 
 	const modalAsyncDemo = ref(false)
 
@@ -386,8 +391,8 @@
 		modalActions.value = config.actions != null ? config.actions : []
 		modalShowActions.value = config.showActions !== false
 		modalShowCancel.value = config.showCancel !== false
-		modalCancelText.value = config.cancelText != null ? config.cancelText : '取消'
-		modalConfirmText.value = config.confirmText != null ? config.confirmText : '确定'
+		modalCancelText.value = config.cancelText != null ? config.cancelText : t('p.modal.68')
+		modalConfirmText.value = config.confirmText != null ? config.confirmText : t('p.modal.69')
 		modalCancelType.value = config.cancelType != null ? config.cancelType : 'default'
 		modalConfirmType.value = config.confirmType != null ? config.confirmType : 'primary'
 		modalConfirmLoading.value = config.confirmLoading === true
@@ -407,27 +412,27 @@
 
 	const onModalBasic = () => {
 		openModal({
-			title: '提示',
-			content: '确认提交本次修改吗？',
-			confirmText: '提交'
+			title: t('p.modal.71'),
+			content: t('p.modal.72'),
+			confirmText: t('p.modal.73')
 		})
 	}
 
 	const onModalTinted = () => {
 		openModal({
-			title: '提示',
-			content: '退出登录会清除您的登录信息，确认退出吗？',
+			title: t('p.modal.71'),
+			content: t('p.modal.74'),
 			contentColor: 'var(--vx-color-danger)',
-			confirmText: '退出登录',
+			confirmText: t('p.modal.75'),
 			confirmType: 'danger'
 		})
 	}
 
 	const onModalDanger = () => {
 		openModal({
-			title: '删除项目',
-			content: '删除后无法恢复，确认删除吗？',
-			confirmText: '删除',
+			title: t('p.modal.24'),
+			content: t('p.modal.76'),
+			confirmText: t('p.modal.77'),
 			confirmType: 'danger',
 			cancelType: 'danger'
 		})
@@ -435,32 +440,32 @@
 
 	const onModalSingle = () => {
 		openModal({
-			title: '提交成功',
-			content: '申请已提交，我们会在 2 个工作日内联系你。',
+			title: t('p.modal.78'),
+			content: t('p.modal.79'),
 			icon: 'check-circle',
 			iconType: 'success',
 			showCancel: false,
-			confirmText: '知道了'
+			confirmText: t('p.modal.80')
 		})
 	}
 
 	const onModalMultiple = () => {
 		openModal({
-			title: '未保存的修改',
-			content: '离开前要保存草稿吗？',
+			title: t('p.modal.30'),
+			content: t('p.modal.81'),
 			actions: [
-				{ text: '保存草稿', type: 'primary', variant: 'soft' },
-				{ text: '不保存', type: 'danger', variant: 'plain' },
-				{ text: '取消', role: 'cancel' }
+				{ text: t('p.modal.82'), type: 'primary', variant: 'soft' },
+				{ text: t('p.modal.83'), type: 'danger', variant: 'plain' },
+				{ text: t('p.modal.68'), role: 'cancel' }
 			]
 		})
 	}
 
 	const onModalPill = () => {
 		openModal({
-			title: '删除确认',
-			content: '删除后无法恢复。',
-			confirmText: '删除',
+			title: t('p.modal.84'),
+			content: t('p.modal.85'),
+			confirmText: t('p.modal.77'),
 			confirmType: 'danger',
 			actionShape: 'pill'
 		})
@@ -468,40 +473,40 @@
 
 	const onModalColors = () => {
 		openModal({
-			content: '请选择支付方式',
+			content: t('p.modal.86'),
 			actions: [
-				{ text: '微信', type: 'success', variant: 'plain' },
-				{ text: '支付宝', type: 'primary', variant: 'plain' },
-				{ text: '银行卡', type: 'danger', variant: 'plain' }
+				{ text: t('p.modal.87'), type: 'success', variant: 'plain' },
+				{ text: t('p.modal.88'), type: 'primary', variant: 'plain' },
+				{ text: t('p.modal.89'), type: 'danger', variant: 'plain' }
 			]
 		})
 	}
 
 	const onModalSize = (size: 'sm' | 'md' | 'lg') => {
 		openModal({
-			title: '尺寸',
-			content: `size="${size}" 只改面板最大宽度，字号不变。`,
+			title: t('p.modal.37'),
+			content: t('p.modal.sizeDemo', { size: size }),
 			size: size,
-			confirmText: '知道了'
+			confirmText: t('p.modal.80')
 		})
 	}
 
 	const onModalMaskLocked = () => {
 		openModal({
-			title: '强制确认',
-			content: '遮罩不可点击，请用取消或确定退出。',
+			title: t('p.modal.90'),
+			content: t('p.modal.91'),
 			maskClosable: false,
-			confirmText: '确定'
+			confirmText: t('p.modal.69')
 		})
 	}
 
 	const onModalClosable = () => {
 		openModal({
-			title: '提示',
-			content: '点右上角关闭叉直接收起，并抛 cancel。',
+			title: t('p.modal.71'),
+			content: t('p.modal.92'),
 			closable: true,
 			maskClosable: false,
-			confirmText: '知道了'
+			confirmText: t('p.modal.80')
 		})
 	}
 
@@ -512,23 +517,25 @@
 
 	const onModalEmailSubmit = () => {
 		if (modalEmail.value.length === 0) {
-			showToast({ text: '请输入邮箱', type: 'warning' })
+			showToast({ text: t('p.modal.60'), type: 'warning' })
 			return
 		}
 		customModalVisible.value = false
-		modalLastAction.value = '提交邮箱'
-		showToast({ text: '邮箱已提交', type: 'success' })
+		lastActionSet.value = true
+		lastActionLabel.value = t('p.modal.93')
+		showToast({ text: t('p.modal.94'), type: 'success' })
 	}
 
 	const onModalEmailCancel = () => {
-		modalLastAction.value = '取消输入'
+		lastActionSet.value = true
+		lastActionLabel.value = t('p.modal.95')
 	}
 
 	const onModalAsync = () => {
 		openModal({
-			title: '提交审核',
-			content: '提交后将进入审核队列，约 1 个工作日完成。',
-			confirmText: '提交审核',
+			title: t('p.modal.50'),
+			content: t('p.modal.96'),
+			confirmText: t('p.modal.50'),
 			maskClosable: false,
 			closable: true,
 			closeOnAction: false,
@@ -544,8 +551,9 @@
 				modalAsyncTimer = 0
 				modalConfirmLoading.value = false
 				modalVisible.value = false
-				modalLastAction.value = '提交审核'
-				showToast({ text: '已提交审核', type: 'success' })
+				lastActionSet.value = true
+				lastActionLabel.value = t('p.modal.50')
+				showToast({ text: t('p.modal.97'), type: 'success' })
 			}, 1200)
 			return
 		}
@@ -559,7 +567,7 @@
 			modalAsyncTimer = 0
 			modalConfirmLoading.value = false
 		}
-		modalLastAction.value = '取消'
+		modalLastAction.value = t('p.modal.68')
 	}
 
 	const onModalAction = (_index: number, action: ModalDemoAction) => {
@@ -568,9 +576,9 @@
 
 	const onModalOpen = () => {
 		applyModalConfig({
-			title: '方法',
-			content: '用 ref 调用 open() 和 close()。',
-			confirmText: '知道了'
+			title: t('p.modal.51'),
+			content: t('p.modal.98'),
+			confirmText: t('p.modal.80')
 		})
 		modalRef.value?.open?.()
 	}
