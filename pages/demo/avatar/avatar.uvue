@@ -1,72 +1,72 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="头像" />
+		<demo-topbar :title="t('p.avatar.18')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="avatar" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="三态回落" desc="图片失败才回落首字；首字为空再用图标，图标也为空用 user。" />
+					<demo-section-head :title="t('p.avatar.19')" :desc="t('p.avatar.20')" />
 					<view class="demo-image-row">
 						<view class="demo-image-cell">
-							<text class="demo-image-label">图片</text>
+							<text class="demo-image-label">{{ t('p.avatar.01') }}</text>
 							<vx-avatar src="/static/demo/card/avatar-cs.png" />
 						</view>
 						<view class="demo-image-cell">
-							<text class="demo-image-label">首字 · 中</text>
-							<vx-avatar text="汽" />
+							<text class="demo-image-label">{{ t('p.avatar.02') }}</text>
+							<vx-avatar :text="t('p.avatar.21')" />
 						</view>
 						<view class="demo-image-cell">
-							<text class="demo-image-label">首字 · emoji</text>
+							<text class="demo-image-label">{{ t('p.avatar.03') }}</text>
 							<vx-avatar text="😀" />
 						</view>
 						<view class="demo-image-cell">
-							<text class="demo-image-label">图标</text>
+							<text class="demo-image-label">{{ t('p.avatar.04') }}</text>
 							<vx-avatar icon="camera" type="primary" />
 						</view>
 						<view class="demo-image-cell demo-image-cell--last">
-							<text class="demo-image-label">全空 · user</text>
+							<text class="demo-image-label">{{ t('p.avatar.05') }}</text>
 							<vx-avatar />
 						</view>
 					</view>
-					<text class="demo-hint">src 为空不经过图片节点；图片失败只抛一次 error，之后不再重试。</text>
+					<text class="demo-hint">{{ t('p.avatar.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸三档" desc="外框 32 / 40 / 48；首字 12 / 14 / 16，图标 14 / 16 / 18。" />
+					<demo-section-head :title="t('p.avatar.22')" :desc="t('p.avatar.23')" />
 					<view class="demo-image-row">
 						<view class="demo-image-cell">
 							<text class="demo-image-label">sm · 32</text>
-							<vx-avatar size="sm" text="汽" type="primary" />
+							<vx-avatar size="sm" :text="t('p.avatar.21')" type="primary" />
 						</view>
 						<view class="demo-image-cell">
 							<text class="demo-image-label">md · 40</text>
-							<vx-avatar text="汽" type="primary" />
+							<vx-avatar :text="t('p.avatar.21')" type="primary" />
 						</view>
 						<view class="demo-image-cell demo-image-cell--last">
 							<text class="demo-image-label">lg · 48</text>
-							<vx-avatar size="lg" text="汽" type="primary" />
+							<vx-avatar size="lg" :text="t('p.avatar.21')" type="primary" />
 						</view>
 					</view>
 					<view class="demo-image-row demo-image-row--spaced">
 						<view class="demo-image-cell">
-							<text class="demo-image-label">图标 sm · 14</text>
+							<text class="demo-image-label">{{ t('p.avatar.07') }}</text>
 							<vx-avatar size="sm" icon="heart" type="danger" />
 						</view>
 						<view class="demo-image-cell">
-							<text class="demo-image-label">图标 md · 16</text>
+							<text class="demo-image-label">{{ t('p.avatar.08') }}</text>
 							<vx-avatar icon="heart" type="danger" />
 						</view>
 						<view class="demo-image-cell demo-image-cell--last">
-							<text class="demo-image-label">图标 lg · 18</text>
+							<text class="demo-image-label">{{ t('p.avatar.09') }}</text>
 							<vx-avatar size="lg" icon="heart" type="danger" />
 						</view>
 					</view>
-					<text class="demo-hint">三档尺寸只改外框、首字和图标，不跟父级宽度缩放。</text>
+					<text class="demo-hint">{{ t('p.avatar.10') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="形状三档" desc="circle 用胶囊；rounded 按档取 radius；square 为 0。" />
+					<demo-section-head :title="t('p.avatar.24')" :desc="t('p.avatar.25')" />
 					<view class="demo-image-row">
 						<view class="demo-image-cell">
 							<text class="demo-image-label">circle</text>
@@ -81,53 +81,53 @@
 							<vx-avatar src="/static/demo/card/grid-2.jpg" shape="square" />
 						</view>
 					</view>
-					<text class="demo-hint">图片由外框的 overflow 裁切，图片本身不再写圆角。</text>
+					<text class="demo-hint">{{ t('p.avatar.11') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="语义色" desc="六种 type 的浅底首字头像，前景按浅底配对规则取。" />
+					<demo-section-head :title="t('p.avatar.26')" :desc="t('p.avatar.27')" />
 					<view class="demo-image-row">
 						<view v-for="(tone, index) in tones" :key="tone.type"
 							:class="index === tones.length - 1 ? 'demo-image-cell demo-image-cell--last' : 'demo-image-cell'">
 							<text class="demo-image-label">{{ tone.label }}</text>
-							<vx-avatar :type="tone.type" text="元" />
+							<vx-avatar :type="tone.type" :text="t('p.avatar.28')" />
 						</view>
 					</view>
-					<text class="demo-hint">primary / success / info / danger 用 pressed，warning 用 warning-ink，default 用正文色。</text>
+					<text class="demo-hint">{{ t('p.avatar.12') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="描边" desc="ring 打开后外框仍是 32 / 40 / 48；和图片组合的堆叠对照。" />
+					<demo-section-head :title="t('p.avatar.29')" :desc="t('p.avatar.30')" />
 					<view class="demo-image-row">
 						<view class="demo-image-cell">
 							<text class="demo-image-label">vx-avatar · ring</text>
 							<view class="demo-cluster">
 								<view class="demo-cluster__item">
-									<vx-avatar size="sm" ring text="汽" type="primary" />
+									<vx-avatar size="sm" ring :text="t('p.avatar.21')" type="primary" />
 								</view>
 								<view class="demo-cluster__item">
-									<vx-avatar ring text="汽" type="primary" />
+									<vx-avatar ring :text="t('p.avatar.21')" type="primary" />
 								</view>
 								<view class="demo-cluster__item">
-									<vx-avatar size="lg" ring text="汽" type="primary" />
+									<vx-avatar size="lg" ring :text="t('p.avatar.21')" type="primary" />
 								</view>
 							</view>
 						</view>
 						<view class="demo-image-cell demo-image-cell--last">
-							<text class="demo-image-label">vx-image-group · 40 · 堆叠</text>
+							<text class="demo-image-label">{{ t('p.avatar.13') }}</text>
 							<vx-image-group :items="stackItems" size="sm" shape="circle" :offset="-12" ring
 								:clickable="false" />
 						</view>
 					</view>
-					<text class="demo-hint">描边层绝对定位在 inset 0，2px 往内画；外框不加 border，整排并排时不会歪。</text>
+					<text class="demo-hint">{{ t('p.avatar.14') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="失败回落" desc="坏地址回落到首字；换一个可用地址后重新加载图片。" />
+					<demo-section-head :title="t('p.avatar.31')" :desc="t('p.avatar.32')" />
 					<view class="demo-card">
 						<view class="demo-cluster">
 							<view class="demo-cluster__item">
-								<vx-avatar :src="avatarSrc" text="汽" @error="onAvatarError" />
+								<vx-avatar :src="avatarSrc" :text="t('p.avatar.21')" @error="onAvatarError" />
 							</view>
 							<view class="demo-cluster__item demo-cluster__item--last">
 								<text class="demo-hint">{{ avatarState }}</text>
@@ -135,51 +135,51 @@
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button size="sm" type="primary" variant="soft" text="换一个坏地址"
+								<vx-button size="sm" type="primary" variant="soft" :text="t('p.avatar.33')"
 									@click="useBrokenSource" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button size="sm" type="success" variant="soft" text="换成可用地址"
+								<vx-button size="sm" type="success" variant="soft" :text="t('p.avatar.34')"
 									@click="useWorkingSource" />
 							</view>
 						</view>
-						<text class="demo-hint">同一个坏 src 只抛一次 error；只有 src 变化才重新走图片。</text>
+						<text class="demo-hint">{{ t('p.avatar.15') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="事件与自定义" desc="clickable 才抛 click；bgColor / color 各来一组。" />
+					<demo-section-head :title="t('p.avatar.35')" :desc="t('p.avatar.36')" />
 					<view class="demo-card">
 						<view class="demo-cluster">
 							<view class="demo-cluster__item">
-								<vx-avatar text="点" type="primary" clickable @click="onAvatarClick" />
+								<vx-avatar :text="t('p.avatar.37')" type="primary" clickable @click="onAvatarClick" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-avatar text="静" />
+								<vx-avatar :text="t('p.avatar.38')" />
 							</view>
 							<view class="demo-cluster__item">
 								<vx-avatar size="lg" ring type="success" text="😀" clickable @click="onAvatarClick" />
 							</view>
 						</view>
-						<text class="demo-hint">左边和右边写了 clickable，按下压到 0.8；中间没写，没有按下态，点击继续冒泡。</text>
-						<text class="demo-hint">点击：{{ clickLog }} · error 累计 {{ errorCount }} 次（来自失败回落）</text>
+						<text class="demo-hint">{{ t('p.avatar.16') }}</text>
+						<text class="demo-hint">{{ t('p.avatar.clickLog', { log: clickLog, n: errorCount }) }}</text>
 					</view>
 					<view class="demo-card demo-card--spaced">
 						<view class="demo-cluster">
 							<view class="demo-cluster__item">
-								<vx-avatar text="底" bg-color="#1f2a44" color="#ffffff" />
+								<vx-avatar :text="t('p.avatar.39')" bg-color="#1f2a44" color="#ffffff" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-avatar text="色" bg-color="#e8f1ff" />
+								<vx-avatar :text="t('p.avatar.40')" bg-color="#e8f1ff" />
 							</view>
 							<view class="demo-cluster__item">
-								<vx-avatar text="前" color="#d92d20" />
+								<vx-avatar :text="t('p.avatar.41')" color="#d92d20" />
 							</view>
 							<view class="demo-cluster__item">
 								<vx-avatar icon="heart" type="info" color="var(--vx-color-info-pressed)" />
 							</view>
 						</view>
-						<text class="demo-hint">bgColor 只盖底色，color 只盖首字和图标；字面值不跟主题，跟主题时传 var(--vx-color-*)。</text>
+						<text class="demo-hint">{{ t('p.avatar.17') }}</text>
 					</view>
 				</view>
 
@@ -195,6 +195,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 演示页不引用组件库的类型：script setup 里只有 defineProps 用到的类型会被擦除，
 	// 普通 type 导入会留在运行时代码里，页面加载时报 missing export。
@@ -210,6 +211,8 @@
 		id: string
 	}
 
+	const { t } = useI18n()
+
 	const tones: AvatarTone[] = [
 		{ type: 'primary', label: 'primary' },
 		{ type: 'success', label: 'success' },
@@ -220,10 +223,10 @@
 	]
 
 	const stackItems: AvatarStackItem[] = [
-		{ src: '/static/demo/card/avatar-cs.png', id: '头像 1' },
-		{ src: '/static/demo/card/avatar-js.png', id: '头像 2' },
-		{ src: '/static/demo/card/thumb-1.jpg', id: '头像 3' },
-		{ src: '/static/demo/card/thumb-2.jpg', id: '头像 4' }
+		{ src: '/static/demo/card/avatar-cs.png', id: t('p.avatar.42') },
+		{ src: '/static/demo/card/avatar-js.png', id: t('p.avatar.43') },
+		{ src: '/static/demo/card/thumb-1.jpg', id: t('p.avatar.44') },
+		{ src: '/static/demo/card/thumb-2.jpg', id: t('p.avatar.45') }
 	]
 
 	const isDark = demoIsDark
@@ -234,8 +237,8 @@
 
 	const prevPath: string = '/pages/demo/safe-area/safe-area'
 	const nextPath: string = ''
-	const prevName = '安全区'
-	const nextName = '已经是最后一个'
+	const prevName = t('p.avatar.46')
+	const nextName = t('p.avatar.47')
 
 	// 失败演示只换坏地址来触发新一次 error；换回可用地址后应恢复图片态。
 	const brokenSources: string[] = [
@@ -247,11 +250,11 @@
 	const avatarSrc = ref(brokenSources[0])
 	const errorCount = ref(0)
 	const clickCount = ref(0)
-	const clickLog = ref('还没有点击')
+	const clickLog = ref(t('p.avatar.48'))
 
 	const avatarState = computed((): string => {
-		if (avatarSrc.value.indexOf('missing-avatar') >= 0) return '坏地址 · 已回落首字'
-		return '可用地址 · 图片态'
+		if (avatarSrc.value.indexOf('missing-avatar') >= 0) return t('p.avatar.49')
+		return t('p.avatar.50')
 	})
 
 	const useBrokenSource = () => {
@@ -269,7 +272,7 @@
 
 	const onAvatarClick = () => {
 		clickCount.value += 1
-		clickLog.value = `已点击 ${clickCount.value} 次`
+		clickLog.value = t('p.avatar.clicked', { n: clickCount.value })
 	}
 
 	const goPrev = () => {
