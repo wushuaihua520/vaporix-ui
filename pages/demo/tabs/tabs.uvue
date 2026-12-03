@@ -1,42 +1,42 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="标签页" />
+		<demo-topbar :title="t('p.tabs.08')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="tabs" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="标签页基础" desc="等宽页签，选中项加字重并在底部画短线。" />
+					<demo-section-head :title="t('p.tabs.09')" :desc="t('p.tabs.10')" />
 					<view class="demo-card">
 						<vx-tabs v-model="tabsBasicActive" :items="tabsBasicEntries" @change="onTabsChange" />
 						<view class="demo-tabs-status">
 							<text class="demo-tabs-status__label">change</text>
 							<text class="demo-tabs-status__text">{{ tabsLastChange }}</text>
 						</view>
-						<text class="demo-hint">当前项再点一次不抛 change；负数或越界索引不选中，点击未选中项才写回 v-model。</text>
+						<text class="demo-hint">{{ t('p.tabs.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="三种外观" desc="下划线、浅底胶囊、反色条。反色条一屏最多一条。" />
+					<demo-section-head :title="t('p.tabs.11')" :desc="t('p.tabs.12')" />
 					<view class="demo-card">
 						<view class="demo-tabs-group">
-							<text class="demo-tabs-label">line · 下划线</text>
+							<text class="demo-tabs-label">{{ t('p.tabs.02') }}</text>
 							<vx-tabs v-model="tabsLineActive" :items="tabsBasicEntries" />
 						</view>
 						<view class="demo-tabs-group">
-							<text class="demo-tabs-label">soft · 浅底</text>
+							<text class="demo-tabs-label">{{ t('p.tabs.03') }}</text>
 							<vx-tabs v-model="tabsSoftActive" :items="tabsBasicEntries" variant="soft" />
 						</view>
 						<view class="demo-tabs-group demo-tabs-group--last">
-							<text class="demo-tabs-label">inverse · 反色</text>
+							<text class="demo-tabs-label">{{ t('p.tabs.04') }}</text>
 							<vx-tabs v-model="tabsInverseActive" :items="tabsBasicEntries" variant="inverse" />
 						</view>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标签页尺寸" desc="高度 44 / 48 / 52，选中胶囊 28 / 32 / 36。" />
+					<demo-section-head :title="t('p.tabs.13')" :desc="t('p.tabs.14')" />
 					<view class="demo-card">
 						<view class="demo-tabs-group">
 							<text class="demo-tabs-label">sm · 44</text>
@@ -54,15 +54,15 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="页签角标" desc="计数超过 badgeMax 显示 max+，dot 优先于计数。" />
+					<demo-section-head :title="t('p.tabs.15')" :desc="t('p.tabs.16')" />
 					<view class="demo-card">
 						<vx-tabs v-model="tabsPromoActive" :items="tabsPromoEntries" />
-						<text class="demo-hint demo-tabs-hint">角标默认 danger，不参与布局；同一含义的计数一屏只出现一处。</text>
+						<text class="demo-hint demo-tabs-hint">{{ t('p.tabs.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="禁用与状态色" desc="禁用项不响应点击；页签表达状态时可改 type。" />
+					<demo-section-head :title="t('p.tabs.17')" :desc="t('p.tabs.18')" />
 					<view class="demo-card">
 						<view class="demo-tabs-group">
 							<text class="demo-tabs-label">line · warning</text>
@@ -72,12 +72,12 @@
 							<text class="demo-tabs-label">soft · primary</text>
 							<vx-tabs v-model="tabsStateSoftActive" :items="tabsStateEntries" variant="soft" />
 						</view>
-						<text class="demo-hint demo-tabs-hint">不要把当前项设为禁用；禁用只停点击，不用来掩盖权限问题。</text>
+						<text class="demo-hint demo-tabs-hint">{{ t('p.tabs.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="底部分割线" desc="默认 1px；放进带描边的卡片时关掉。" />
+					<demo-section-head :title="t('p.tabs.19')" :desc="t('p.tabs.20')" />
 					<view class="demo-card">
 						<view class="demo-tabs-group">
 							<text class="demo-tabs-label">divider = true</text>
@@ -91,7 +91,7 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="bgColor 改整条底色，color 改未选中文字。" />
+					<demo-section-head :title="t('p.tabs.21')" :desc="t('p.tabs.22')" />
 					<view class="demo-card">
 						<view class="demo-tabs-group">
 							<text class="demo-tabs-label">bgColor + color</text>
@@ -102,12 +102,12 @@
 							<text class="demo-tabs-label">bgColor = transparent</text>
 							<vx-tabs v-model="tabsPlainActive" :items="tabsBasicEntries" bg-color="transparent" />
 						</view>
-						<text class="demo-hint demo-tabs-hint">字面值不跟随主题；传 var(--vx-color-*) 时才会亮暗各用各的。</text>
+						<text class="demo-hint demo-tabs-hint">{{ t('p.tabs.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="页签与内容" desc="页签只切视图，内容按索引换，外框交给卡片。" />
+					<demo-section-head :title="t('p.tabs.23')" :desc="t('p.tabs.24')" />
 					<view class="demo-card demo-tabs-card">
 						<vx-tabs v-model="tabsComposeActive" :items="tabsComposeEntries" :divider="false" />
 						<view class="demo-tabs-body">
@@ -118,7 +118,7 @@
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="可滚动页签" desc="scrollable 解除等宽约束，页签按文案宽度排；超出容器横向滑，选中项自动滚入可视区。" />
+					<demo-section-head :title="t('p.tabs.25')" :desc="t('p.tabs.26')" />
 					<view class="demo-card">
 						<vx-tabs v-model="tabsScrollActive" :items="tabsScrollEntries" variant="soft" scrollable
 							:divider="false" @change="onTabsScrollChange" />
@@ -138,6 +138,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 标签页演示：基础、角标、禁用和组合各用一份数据，切外观时文字不变。
 	type TabsDemoItem = {
@@ -152,49 +153,51 @@
 		body: string
 	}
 
+	const { t } = useI18n()
+
 	const tabsBasicEntries: TabsDemoItem[] = [
-		{ text: '今日特拼' },
-		{ text: '全部' },
-		{ text: '新品' },
-		{ text: '品牌' }
+		{ text: t('p.tabs.27') },
+		{ text: t('p.tabs.28') },
+		{ text: t('p.tabs.29') },
+		{ text: t('p.tabs.30') }
 	]
 
 	const tabsPromoEntries: TabsDemoItem[] = [
-		{ text: '正在疯抢', badge: 2 },
-		{ text: '即将开始', dot: true },
-		{ text: '明日预告' },
-		{ text: '全部', badge: 128 }
+		{ text: t('p.tabs.31'), badge: 2 },
+		{ text: t('p.tabs.32'), dot: true },
+		{ text: t('p.tabs.33') },
+		{ text: t('p.tabs.28'), badge: 128 }
 	]
 
 	const tabsStateEntries: TabsDemoItem[] = [
-		{ text: '全部' },
-		{ text: '待处理' },
-		{ text: '已完成' },
-		{ text: '禁用状态', disabled: true }
+		{ text: t('p.tabs.28') },
+		{ text: t('p.tabs.34') },
+		{ text: t('p.tabs.35') },
+		{ text: t('p.tabs.36'), disabled: true }
 	]
 
 	const tabsComposeEntries: TabsDemoItem[] = [
-		{ text: '正在疯抢', badge: 2 },
-		{ text: '即将开始' },
-		{ text: '明日预告' }
+		{ text: t('p.tabs.31'), badge: 2 },
+		{ text: t('p.tabs.32') },
+		{ text: t('p.tabs.33') }
 	]
 
 	// 可滚动示例：页数故意超过一屏，横向滑动和选中项自动滚入才有得看。
 	const tabsScrollEntries: TabsDemoItem[] = [
-		{ text: '推荐' },
-		{ text: '热卖' },
-		{ text: '新品首发' },
-		{ text: '家居日用' },
-		{ text: '数码电器' },
-		{ text: '服饰鞋包' },
-		{ text: '食品生鲜' },
-		{ text: '会员专享' }
+		{ text: t('p.tabs.37') },
+		{ text: t('p.tabs.38') },
+		{ text: t('p.tabs.39') },
+		{ text: t('p.tabs.40') },
+		{ text: t('p.tabs.41') },
+		{ text: t('p.tabs.42') },
+		{ text: t('p.tabs.43') },
+		{ text: t('p.tabs.44') }
 	]
 
 	const tabsComposePanels: TabsDemoPanel[] = [
-		{ title: '正在疯抢', body: '还剩 12 件，今天 20:00 结束。' },
-		{ title: '即将开始', body: '明早 10:00 开抢，提前 5 分钟提醒。' },
-		{ title: '明日预告', body: '新品首发，会员可提前 1 小时下单。' }
+		{ title: t('p.tabs.31'), body: t('p.tabs.45') },
+		{ title: t('p.tabs.32'), body: t('p.tabs.46') },
+		{ title: t('p.tabs.33'), body: t('p.tabs.47') }
 	]
 
 	const tabsBasicActive = ref(0)
@@ -204,7 +207,7 @@
 	// 可滚动示例的状态：选中下标和最近一次切换的说明。
 	const tabsScrollActive = ref(0)
 
-	const tabsScrollLastChange = ref('当前在第 1 项 · 推荐')
+	const tabsScrollLastChange = ref(t('p.tabs.48'))
 
 	const tabsSoftActive = ref(0)
 
@@ -232,16 +235,16 @@
 
 	const tabsComposeActive = ref(0)
 
-	const tabsLastChange = ref('还没有切换')
+	const tabsLastChange = ref(t('p.tabs.49'))
 
 	const onTabsChange = (index: number) => {
-		tabsLastChange.value = `切换到第 ${index + 1} 个页签`
+		tabsLastChange.value = t('p.tabs.switchTo', { n: index + 1 })
 	}
 
 	const onTabsScrollChange = (index: number) => {
 		const entry = tabsScrollEntries[index]
 		const text = entry != null && entry.text != null ? entry.text : ''
-		tabsScrollLastChange.value = `切到第 ${index + 1} 项 · ${text}；页签条自动滚到选中项`
+		tabsScrollLastChange.value = t('p.tabs.scrollTo', { n: index + 1, text: text })
 	}
 
 	const tabsComposePanel = computed((): TabsDemoPanel => {

@@ -2,24 +2,24 @@
 	<view :class="pageClass">
 		<!-- 吸顶线要贴到顶栏下沿：offsetTop 直接用导航栏内容行高（--vx-navigation-bar-height = 48，
 		     与 vx-page 插槽 navHeight 同源），滚动值走 scroll-view 的 @scroll 自己取整。 -->
-		<demo-topbar title="吸顶容器" />
+		<demo-topbar :title="t('p.sticky.28')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical" @scroll="onContentScroll">
 			<demo-hero current-key="sticky" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="吸顶基础" desc="吸顶条贴到顶栏下沿后停住，suffix 里的内容滚完再复位。" />
+					<demo-section-head :title="t('p.sticky.29')" :desc="t('p.sticky.30')" />
 					<view class="demo-sticky-card">
 						<vx-sticky :scroll-top="demoScrollTop" :offset-top="navHeight"
 							@change="onStickyBasicChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">商品详情</text>
-									<text class="demo-sticky-bar__meta">共 12 条</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.01') }}</text>
+									<text class="demo-sticky-bar__meta">{{ t('p.sticky.02') }}</text>
 								</view>
 								<vx-tag size="sm" :type="stickyBasicStuck ? 'success' : 'default'"
 									:variant="stickyBasicStuck ? 'soft' : 'plain'"
-									:text="stickyBasicStuck ? '已吸顶' : '未吸顶'" />
+									:text="stickyBasicStuck ? t('p.sticky.39') : t('p.sticky.40')" />
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -30,20 +30,20 @@
 							</template>
 						</vx-sticky>
 					</view>
-					<text class="demo-hint">吸顶条在文档流里保持透明，贴到顶部后才铺 surface 底、加 1px 分割线；不传 suffix 时会一直吸到页面末尾。</text>
+					<text class="demo-hint">{{ t('p.sticky.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="吸顶距离" desc="在安全区之外再让出 56px，吸顶位置比上一组更低，用阴影和下面的内容分开。" />
+					<demo-section-head :title="t('p.sticky.31')" :desc="t('p.sticky.32')" />
 					<view class="demo-sticky-card">
 						<vx-sticky :scroll-top="demoScrollTop" :offset-top="56" shadow
 							@change="onStickyOffsetChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">吸顶距离 56</text>
-									<text class="demo-sticky-bar__meta">距安全区 56px</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.04') }}</text>
+									<text class="demo-sticky-bar__meta">{{ t('p.sticky.05') }}</text>
 								</view>
-								<text class="demo-sticky-bar__state">{{ stickyOffsetStuck ? '吸顶中' : '未吸顶' }}</text>
+								<text class="demo-sticky-bar__state">{{ stickyOffsetStuck ? t('p.sticky.41') : t('p.sticky.40') }}</text>
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -54,22 +54,22 @@
 							</template>
 						</vx-sticky>
 					</view>
-					<text class="demo-hint">offsetTop 是在顶部安全区之外再让出的距离，单位 px；基础组让出的是顶栏内容行（48），这一组固定让 56。</text>
+					<text class="demo-hint">{{ t('p.sticky.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="指定范围" desc="两组各自带 suffix，上一组滚完把吸顶条顶出去，下一组接上。" />
+					<demo-section-head :title="t('p.sticky.33')" :desc="t('p.sticky.34')" />
 					<view class="demo-sticky-card">
 						<vx-sticky :scroll-top="demoScrollTop" :offset-top="navHeight"
 							@change="onStickyRangeFirstChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">第一组</text>
-									<text class="demo-sticky-bar__meta">待付款订单</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.07') }}</text>
+									<text class="demo-sticky-bar__meta">{{ t('p.sticky.08') }}</text>
 								</view>
 								<vx-tag size="sm" :type="stickyRangeFirstStuck ? 'primary' : 'default'"
 									:variant="stickyRangeFirstStuck ? 'soft' : 'plain'"
-									:text="stickyRangeFirstStuck ? '吸顶中' : '未吸顶'" />
+									:text="stickyRangeFirstStuck ? t('p.sticky.41') : t('p.sticky.40')" />
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -83,12 +83,12 @@
 							@change="onStickyRangeSecondChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">第二组</text>
-									<text class="demo-sticky-bar__meta">已发货订单</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.09') }}</text>
+									<text class="demo-sticky-bar__meta">{{ t('p.sticky.10') }}</text>
 								</view>
 								<vx-tag size="sm" :type="stickyRangeSecondStuck ? 'primary' : 'default'"
 									:variant="stickyRangeSecondStuck ? 'soft' : 'plain'"
-									:text="stickyRangeSecondStuck ? '吸顶中' : '未吸顶'" />
+									:text="stickyRangeSecondStuck ? t('p.sticky.41') : t('p.sticky.40')" />
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -99,20 +99,20 @@
 							</template>
 						</vx-sticky>
 					</view>
-					<text class="demo-hint">suffix 插槽放吸顶条后面的内容；两组之间用最后一行分割线收口，容器底边往上推时吸顶条一起推出，切换不跳高度。</text>
+					<text class="demo-hint">{{ t('p.sticky.11') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="阴影与底色" desc="shadow 用浮层阴影代替分割线；bgColor 不跟主题，未吸顶也生效。" />
+					<demo-section-head :title="t('p.sticky.35')" :desc="t('p.sticky.36')" />
 					<view class="demo-sticky-card">
 						<vx-sticky :scroll-top="demoScrollTop" :offset-top="navHeight" shadow
 							@change="onStickyShadowChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">浮层阴影</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.12') }}</text>
 									<text class="demo-sticky-bar__meta">shadow</text>
 								</view>
-								<text class="demo-sticky-bar__state">{{ stickyShadowStuck ? '吸顶中' : '未吸顶' }}</text>
+								<text class="demo-sticky-bar__state">{{ stickyShadowStuck ? t('p.sticky.41') : t('p.sticky.40') }}</text>
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -128,10 +128,10 @@
 							@change="onStickyBrandChange">
 							<view :class="stickyBrandBarClass">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title demo-sticky-bar__title--brand">品牌底色</text>
+									<text class="demo-sticky-bar__title demo-sticky-bar__title--brand">{{ t('p.sticky.13') }}</text>
 									<text class="demo-sticky-bar__meta demo-sticky-bar__meta--brand">bgColor #2b6be0</text>
 								</view>
-								<text class="demo-sticky-bar__state demo-sticky-bar__state--brand">{{ stickyBrandStuck ? '吸顶中' : '未吸顶' }}</text>
+								<text class="demo-sticky-bar__state demo-sticky-bar__state--brand">{{ stickyBrandStuck ? t('p.sticky.41') : t('p.sticky.40') }}</text>
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-rows">
@@ -142,33 +142,33 @@
 							</template>
 						</vx-sticky>
 					</view>
-					<text class="demo-hint">阴影只使用 --vx-shadow-md；bgColor 是字面值，亮色、暗色都保持同一个品牌色，对比度由业务保证。</text>
+					<text class="demo-hint">{{ t('p.sticky.14') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="液态玻璃" desc="吸顶后条面换玻璃：滚动的彩底从条下穿过实时折射。示例一不传 liquidGlass，跟随『我的』页的全局控件风格；示例二显式传 true，全局关闭时也强制玻璃。" />
+					<demo-section-head :title="t('p.sticky.37')" :desc="t('p.sticky.38')" />
 					<view class="demo-sticky-card">
 						<vx-sticky :scroll-top="demoScrollTop" :offset-top="navHeight"
 							@change="onStickyGlassFollowChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">跟随全局</text>
-									<text class="demo-sticky-bar__meta">不传 liquidGlass</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.15') }}</text>
+									<text class="demo-sticky-bar__meta">{{ t('p.sticky.16') }}</text>
 								</view>
-								<text class="demo-sticky-bar__state">{{ stickyGlassFollowStuck ? '吸顶中' : '未吸顶' }}</text>
+								<text class="demo-sticky-bar__state">{{ stickyGlassFollowStuck ? t('p.sticky.41') : t('p.sticky.40') }}</text>
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--red">
-									<text class="demo-sticky-glass-band__text">GLASS · 红</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.17') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--orange">
-									<text class="demo-sticky-glass-band__text">GLASS · 橙</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.18') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--green">
-									<text class="demo-sticky-glass-band__text">GLASS · 绿</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.19') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--blue demo-sticky-glass-band--last">
-									<text class="demo-sticky-glass-band__text">GLASS · 蓝</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.20') }}</text>
 								</view>
 							</template>
 						</vx-sticky>
@@ -178,31 +178,31 @@
 							@change="onStickyGlassForceChange">
 							<view class="demo-sticky-bar">
 								<view class="demo-sticky-bar__main">
-									<text class="demo-sticky-bar__title">显式开启</text>
+									<text class="demo-sticky-bar__title">{{ t('p.sticky.21') }}</text>
 									<text class="demo-sticky-bar__meta">liquid-glass</text>
 								</view>
-								<text class="demo-sticky-bar__state">{{ stickyGlassForceStuck ? '吸顶中' : '未吸顶' }}</text>
+								<text class="demo-sticky-bar__state">{{ stickyGlassForceStuck ? t('p.sticky.41') : t('p.sticky.40') }}</text>
 							</view>
 							<template #suffix>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--blue">
-									<text class="demo-sticky-glass-band__text">穿过 · 上</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.22') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--green">
-									<text class="demo-sticky-glass-band__text">穿过 · 中</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.23') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--red">
-									<text class="demo-sticky-glass-band__text">穿过 · 下</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.24') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--purple">
-									<text class="demo-sticky-glass-band__text">穿过 · 紫</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.25') }}</text>
 								</view>
 								<view class="demo-sticky-glass-band demo-sticky-glass-band--orange-deep demo-sticky-glass-band--last">
-									<text class="demo-sticky-glass-band__text">穿过 · 琥珀</text>
+									<text class="demo-sticky-glass-band__text">{{ t('p.sticky.26') }}</text>
 								</view>
 							</template>
 						</vx-sticky>
 					</view>
-					<text class="demo-hint">把这一组滚到吸顶：玻璃条浮在彩底上，内容从条下穿过。玻璃态不画分割线也不叠 --shadow，浮起感由玻璃分层阴影接管。iOS 用 glass-effect-view 系统材质并跟随系统外观；Android / 鸿蒙 / Web 磨砂，小程序实底近似。</text>
+					<text class="demo-hint">{{ t('p.sticky.27') }}</text>
 				</view>
 
 				<demo-page-nav current-key="sticky" />
@@ -215,9 +215,12 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 顶栏内容行高：--vx-navigation-bar-height 的值（48）。vx-sticky 的 offsetTop 从安全区
 	// 之外算起，让出这一档吸顶条正好停在顶栏下沿（vx-page 插槽 navHeight 同源同值）。
+	const { t } = useI18n()
+
 	const navHeight = 48
 
 	// scroll-view 的 @scroll 取整后喂给所有吸顶条；回弹的负值按 0 收口。
@@ -236,55 +239,55 @@
 	}
 
 	const stickyDetailRows: StickyDemoRow[] = [
-		{ title: '库存与价格', value: '现货' },
-		{ title: '规格参数', value: '6 种' },
-		{ title: '售后保障', value: '7 天无理由' },
-		{ title: '配送说明', value: '包邮' },
-		{ title: '常见问题', value: '12 条' },
-		{ title: '用户评价', value: '4.9 分' }
+		{ title: t('p.sticky.42'), value: t('p.sticky.43') },
+		{ title: t('p.sticky.44'), value: t('p.sticky.45') },
+		{ title: t('p.sticky.46'), value: t('p.sticky.47') },
+		{ title: t('p.sticky.48'), value: t('p.sticky.49') },
+		{ title: t('p.sticky.50'), value: t('p.sticky.51') },
+		{ title: t('p.sticky.52'), value: t('p.sticky.53') }
 	]
 
 	const stickyOffsetRows: StickyDemoRow[] = [
-		{ title: '吸顶距离', value: '56px' },
-		{ title: '阴影', value: 'shadow' },
-		{ title: '分割线', value: '不画' },
-		{ title: '覆盖关系', value: '压住内容' }
+		{ title: t('p.sticky.31'), value: '56px' },
+		{ title: t('p.sticky.54'), value: 'shadow' },
+		{ title: t('p.sticky.55'), value: t('p.sticky.56') },
+		{ title: t('p.sticky.57'), value: t('p.sticky.58') }
 	]
 
 	const stickyRangeFirstRows: StickyDemoRow[] = [
-		{ title: '订单 20261024001', value: '待付款' },
-		{ title: '订单 20261024002', value: '待付款' },
-		{ title: '订单 20261024003', value: '待付款' },
-		{ title: '订单 20261024004', value: '待付款' }
+		{ title: t('p.sticky.59'), value: t('p.sticky.60') },
+		{ title: t('p.sticky.61'), value: t('p.sticky.60') },
+		{ title: t('p.sticky.62'), value: t('p.sticky.60') },
+		{ title: t('p.sticky.63'), value: t('p.sticky.60') }
 	]
 
 	const stickyRangeSecondRows: StickyDemoRow[] = [
-		{ title: '订单 20261023008', value: '已发货' },
-		{ title: '订单 20261023009', value: '已发货' },
-		{ title: '订单 20261023010', value: '已发货' },
-		{ title: '订单 20261023011', value: '已发货' }
+		{ title: t('p.sticky.64'), value: t('p.sticky.65') },
+		{ title: t('p.sticky.66'), value: t('p.sticky.65') },
+		{ title: t('p.sticky.67'), value: t('p.sticky.65') },
+		{ title: t('p.sticky.68'), value: t('p.sticky.65') }
 	]
 
 	const stickyShadowRows: StickyDemoRow[] = [
-		{ title: '分割线', value: '换成阴影' },
-		{ title: '阴影档位', value: 'md' },
-		{ title: '底色', value: 'surface' }
+		{ title: t('p.sticky.55'), value: t('p.sticky.69') },
+		{ title: t('p.sticky.70'), value: 'md' },
+		{ title: t('p.sticky.71'), value: 'surface' }
 	]
 
 	// 最后一组的 suffix 多给几行：页面要有足够的尾部内容，最后两根条才滚得到吸顶线，
 	// shadow 和吸顶后的品牌底色才看得见。
 	const stickyBrandRows: StickyDemoRow[] = [
-		{ title: '底色来源', value: 'bgColor' },
-		{ title: '跟随主题', value: '否' },
-		{ title: '未吸顶也生效', value: '是' },
-		{ title: '吸顶后底色', value: '品牌色不变' },
-		{ title: '文字对比', value: '白字 4.5:1' },
-		{ title: '暗色模式', value: '同一品牌色' },
-		{ title: '分割线', value: '不画' },
-		{ title: '阴影', value: 'shadow' },
-		{ title: '滚过内容', value: '从条下穿过' },
-		{ title: '占位高度', value: '与条等高' },
-		{ title: '复位时机', value: 'suffix 滚完' }
+		{ title: t('p.sticky.72'), value: 'bgColor' },
+		{ title: t('p.sticky.73'), value: t('p.sticky.74') },
+		{ title: t('p.sticky.75'), value: t('p.sticky.76') },
+		{ title: t('p.sticky.77'), value: t('p.sticky.78') },
+		{ title: t('p.sticky.79'), value: t('p.sticky.80') },
+		{ title: t('p.sticky.81'), value: t('p.sticky.82') },
+		{ title: t('p.sticky.55'), value: t('p.sticky.56') },
+		{ title: t('p.sticky.54'), value: 'shadow' },
+		{ title: t('p.sticky.83'), value: t('p.sticky.84') },
+		{ title: t('p.sticky.85'), value: t('p.sticky.86') },
+		{ title: t('p.sticky.87'), value: t('p.sticky.88') }
 	]
 
 	const stickyBasicStuck = ref(false)

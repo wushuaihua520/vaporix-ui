@@ -1,12 +1,12 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="折叠面板" />
+		<demo-topbar :title="t('p.collapse.14')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="collapse" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础折叠" desc="v-model 是展开面板的 name 数组，第一项默认展开。" />
+					<demo-section-head :title="t('p.collapse.15')" :desc="t('p.collapse.16')" />
 					<view class="demo-collapse-stage">
 						<vx-collapse v-model="collapseBasicOpen">
 							<vx-collapse-item v-for="(item, index) in collapseFaq" :key="item.name" :index="index" :name="item.name"
@@ -15,11 +15,11 @@
 							</vx-collapse-item>
 						</vx-collapse>
 					</view>
-					<text class="demo-hint">name 在同一组里唯一；最后一项自动不画分割线。容器不铺内边距，页面左右边距由外层控制。</text>
+					<text class="demo-hint">{{ t('p.collapse.01') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="手风琴" desc="accordion 打开后同一时间只展开一项。" />
+					<demo-section-head :title="t('p.collapse.17')" :desc="t('p.collapse.18')" />
 					<view class="demo-collapse-stage">
 						<vx-collapse v-model="collapseAccordionOpen" accordion @change="onCollapseChange">
 							<vx-collapse-item v-for="(item, index) in collapseAccount" :key="item.name" :index="index" :name="item.name"
@@ -32,11 +32,11 @@
 							<text class="demo-collapse-status__meta">change(name, open)</text>
 						</view>
 					</view>
-					<text class="demo-hint">打开新项会收起上一项；收起当前项时数组清空。父级不要主动给手风琴写多个 name。</text>
+					<text class="demo-hint">{{ t('p.collapse.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="卡片与平面" desc="card 带描边和圆角，plain 只保留 surface 底。" />
+					<demo-section-head :title="t('p.collapse.19')" :desc="t('p.collapse.20')" />
 					<view class="demo-collapse-stage">
 						<view class="demo-collapse__group">
 							<text class="demo-collapse__label">card</text>
@@ -57,11 +57,11 @@
 							</vx-collapse>
 						</view>
 					</view>
-					<text class="demo-hint">放进卡片时用 plain，避免卡片里再套一张卡片；两种形态都不加阴影。</text>
+					<text class="demo-hint">{{ t('p.collapse.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="标题行 44 / 48 / 52，标题 13 / 15 / 17，箭头 14 / 18 / 22。" />
+					<demo-section-head :title="t('p.collapse.21')" :desc="t('p.collapse.22')" />
 					<view class="demo-collapse-stage">
 						<view class="demo-collapse__group">
 							<text class="demo-collapse__label">sm · 44</text>
@@ -91,11 +91,11 @@
 							</vx-collapse>
 						</view>
 					</view>
-					<text class="demo-hint">标题行高是下限，双行标题由内容撑高；同一组保持一个尺寸，分割线和箭头才在同一条基线上。</text>
+					<text class="demo-hint">{{ t('p.collapse.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="禁用与无箭头" desc="disabled 只挡点击，arrow=false 只去掉箭头。" />
+					<demo-section-head :title="t('p.collapse.23')" :desc="t('p.collapse.24')" />
 					<view class="demo-collapse-stage">
 						<view class="demo-collapse__group">
 							<text class="demo-collapse__label">disabled</text>
@@ -104,8 +104,8 @@
 									:title="item.title">
 									<text class="demo-collapse__body">{{ item.body }}</text>
 								</vx-collapse-item>
-								<vx-collapse-item name="disabled" title="禁用项" description="这一项暂时不可展开" disabled>
-									<text class="demo-collapse__body">禁用状态下不会响应点击。</text>
+								<vx-collapse-item name="disabled" :title="t('p.collapse.25')" :description="t('p.collapse.26')" disabled>
+									<text class="demo-collapse__body">{{ t('p.collapse.05') }}</text>
 								</vx-collapse-item>
 							</vx-collapse>
 						</view>
@@ -119,44 +119,44 @@
 							</vx-collapse>
 						</view>
 					</view>
-					<text class="demo-hint">禁用时标题、说明和箭头一起转灰，按下态停下；无箭头时标题行仍整行可点，展开状态由内容是否可见表达。</text>
+					<text class="demo-hint">{{ t('p.collapse.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="固定内容高度" desc="contentHeight 固定内容区，超出部分在内部滚动。" />
+					<demo-section-head :title="t('p.collapse.27')" :desc="t('p.collapse.28')" />
 					<view class="demo-collapse-stage">
 						<vx-collapse v-model="collapseHeightOpen">
-							<vx-collapse-item name="terms" title="服务条款" content-height="96px">
+							<vx-collapse-item name="terms" :title="t('p.collapse.29')" content-height="96px">
 								<view class="demo-collapse__scroll">
 									<text v-for="line in collapseScrollLines" :key="line" class="demo-collapse__line">
 										{{ line }}
 									</text>
 								</view>
 							</vx-collapse-item>
-							<vx-collapse-item name="invoice" title="发票说明">
+							<vx-collapse-item name="invoice" :title="t('p.collapse.30')">
 								<text class="demo-collapse__body">{{ collapseFaq[2].body }}</text>
 							</vx-collapse-item>
 						</vx-collapse>
 					</view>
-					<text class="demo-hint">固定高度必须带单位，Web 和真机都在内容区里滚动；不传时由内容自然撑高，最多 2000px。</text>
+					<text class="demo-hint">{{ t('p.collapse.07') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="前缀与角标" desc="prefix 放图标，extra 放标签、徽章或状态。" />
+					<demo-section-head :title="t('p.collapse.31')" :desc="t('p.collapse.32')" />
 					<view class="demo-collapse-stage">
 						<vx-collapse v-model="collapseSlotsOpen">
-							<vx-collapse-item name="notice" title="消息通知">
+							<vx-collapse-item name="notice" :title="t('p.collapse.33')">
 								<template #prefix>
 									<view class="demo-collapse__icon">
 										<vx-icon name="bell" size="sm" color="var(--vx-color-text-secondary)" />
 									</view>
 								</template>
 								<template #extra>
-									<vx-tag size="sm" type="success" variant="soft" text="已开启" />
+									<vx-tag size="sm" type="success" variant="soft" :text="t('p.collapse.34')" />
 								</template>
-								<text class="demo-collapse__body">订单、物流和售后进度会通过推送提醒；营销消息仍按渠道单独控制。</text>
+								<text class="demo-collapse__body">{{ t('p.collapse.08') }}</text>
 							</vx-collapse-item>
-							<vx-collapse-item name="coupon" title="优惠券">
+							<vx-collapse-item name="coupon" :title="t('p.collapse.35')">
 								<template #prefix>
 									<view class="demo-collapse__icon">
 										<vx-icon name="gift" size="sm" color="var(--vx-color-text-secondary)" />
@@ -165,29 +165,29 @@
 								<template #extra>
 									<vx-badge :value="3" type="danger" />
 								</template>
-								<text class="demo-collapse__body">当前有 3 张可用优惠券，其中 2 张将在 7 天后过期。</text>
+								<text class="demo-collapse__body">{{ t('p.collapse.09') }}</text>
 							</vx-collapse-item>
 						</vx-collapse>
 					</view>
-					<text class="demo-hint">图标外层用 flex 包住并垂直居中，颜色单独传；extra 里的按钮和开关需要自己 @click.stop，避免同时切换面板。</text>
+					<text class="demo-hint">{{ t('p.collapse.10') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="卡片组合" desc="卡片负责标题、状态和底部，plain 折叠面板只负责展开。" />
-					<vx-card title="账号设置" meta="仅保存在本机" :body-padded="false">
+					<demo-section-head :title="t('p.collapse.36')" :desc="t('p.collapse.37')" />
+					<vx-card :title="t('p.collapse.38')" :meta="t('p.collapse.39')" :body-padded="false">
 						<vx-collapse v-model="collapseComposeOpen" variant="plain">
-							<vx-collapse-item name="notice" title="消息通知">
+							<vx-collapse-item name="notice" :title="t('p.collapse.33')">
 								<template #prefix>
 									<view class="demo-collapse__icon">
 										<vx-icon name="bell" size="md" color="var(--vx-color-text-secondary)" />
 									</view>
 								</template>
 								<template #extra>
-									<vx-tag size="sm" type="success" variant="soft" text="已开启" />
+									<vx-tag size="sm" type="success" variant="soft" :text="t('p.collapse.34')" />
 								</template>
-								<text class="demo-collapse__body">订单、物流和售后进度会通过推送提醒；营销消息仍按渠道单独控制。</text>
+								<text class="demo-collapse__body">{{ t('p.collapse.08') }}</text>
 							</vx-collapse-item>
-							<vx-collapse-item name="coupon" title="优惠券">
+							<vx-collapse-item name="coupon" :title="t('p.collapse.35')">
 								<template #prefix>
 									<view class="demo-collapse__icon">
 										<vx-icon name="gift" size="md" color="var(--vx-color-text-secondary)" />
@@ -196,18 +196,18 @@
 								<template #extra>
 									<vx-badge :value="3" type="danger" />
 								</template>
-								<text class="demo-collapse__body">当前有 3 张可用优惠券，其中 2 张将在 7 天后过期。</text>
+								<text class="demo-collapse__body">{{ t('p.collapse.09') }}</text>
 							</vx-collapse-item>
 						</vx-collapse>
 						<template #suffix>
-							<text class="demo-collapse__foot">设置只影响当前设备，换设备后需要重新配置。</text>
+							<text class="demo-collapse__foot">{{ t('p.collapse.11') }}</text>
 						</template>
 					</vx-card>
-					<text class="demo-hint">卡片关闭 bodyPadded，面板标题行和卡片头部同一档内边距；底部说明放卡片 suffix，不塞进面板内容。</text>
+					<text class="demo-hint">{{ t('p.collapse.12') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="容器方法与事件" desc="ref 调 open / close / toggle，change 带 name 和 open。" />
+					<demo-section-head :title="t('p.collapse.40')" :desc="t('p.collapse.41')" />
 					<view class="demo-collapse-stage">
 						<vx-collapse ref="collapseMethodRef" v-model="collapseMethodOpen" @change="onCollapseChange">
 							<vx-collapse-item v-for="(item, index) in collapseFaq" :key="item.name" :index="index" :name="item.name"
@@ -231,7 +231,7 @@
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint">方法只改 v-model 并抛 change，不受 disabled 限制；父级也可以只用 v-model 维护展开名单。</text>
+					<text class="demo-hint">{{ t('p.collapse.13') }}</text>
 				</view>
 
 				<demo-page-nav current-key="collapse" />
@@ -244,6 +244,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type CollapseDemoItem = {
 		name: string
@@ -258,57 +259,59 @@
 	}
 
 	// 折叠面板演示：name 是展开键，容器用数组维护展开名单。
+	const { t } = useI18n()
+
 	const collapseFaq: CollapseDemoItem[] = [
 		{
 			name: 'ship',
-			title: '配送与运费',
-			body: '满 99 元包邮，偏远地区加收 10 元运费；现货商品会在 24 小时内发出，节假日顺延。'
+			title: t('p.collapse.42'),
+			body: t('p.collapse.43')
 		},
 		{
 			name: 'return',
-			title: '退换货政策',
-			body: '签收后 7 天内支持无理由退货，商品需保持吊牌完整、不影响二次销售；质量问题由我们承担来回运费。'
+			title: t('p.collapse.44'),
+			body: t('p.collapse.45')
 		},
 		{
 			name: 'invoice',
-			title: '发票说明',
-			body: '支持电子普通发票和增值税专用发票，下单时填写抬头，发货后 3 个工作日内开出并发送到邮箱。'
+			title: t('p.collapse.30'),
+			body: t('p.collapse.46')
 		}
 	]
 
 	const collapseAccount: CollapseDemoItem[] = [
 		{
 			name: 'security',
-			title: '账户安全',
-			body: '建议开启登录保护并绑定常用手机号；发现异常登录时，修改密码会立即让其他设备退出。'
+			title: t('p.collapse.47'),
+			body: t('p.collapse.48')
 		},
 		{
 			name: 'device',
-			title: '登录设备',
-			body: '当前有 3 台设备保持登录：iPhone、Mac 和 Windows。移除非本人设备后需要重新验证。'
+			title: t('p.collapse.49'),
+			body: t('p.collapse.50')
 		},
 		{
 			name: 'privacy',
-			title: '隐私设置',
-			body: '个性化推荐默认开启，关闭后不影响基础功能；浏览记录只保存在本机，可随时清空。'
+			title: t('p.collapse.51'),
+			body: t('p.collapse.52')
 		}
 	]
 
 	const collapseShort: CollapseDemoItem[] = [
-		{ name: 'profile', title: '个人信息', body: '修改昵称、头像和性别会立即生效，昵称每 30 天可以改一次。' },
-		{ name: 'notice', title: '消息通知', body: '订单、物流和售后通知不可关闭；营销消息可以按渠道单独关闭。' },
-		{ name: 'binding', title: '账号绑定', body: '已绑定手机号和邮箱，解绑前需要先绑定新的联系方式。' }
+		{ name: 'profile', title: t('p.collapse.53'), body: t('p.collapse.54') },
+		{ name: 'notice', title: t('p.collapse.33'), body: t('p.collapse.55') },
+		{ name: 'binding', title: t('p.collapse.56'), body: t('p.collapse.57') }
 	]
 
 	const collapseDisabledItems: CollapseDemoItem[] = [collapseFaq[0], collapseFaq[1]]
 
 	const collapseScrollLines: string[] = [
-		'一、本服务仅供个人使用，请勿转售或用于商业分发。',
-		'二、账号仅限本人使用，请妥善保管登录信息。',
-		'三、我们会在必要范围内收集设备信息，用于安全风控。',
-		'四、内容版权归原作者所有，转载前请取得授权。',
-		'五、如对服务有异议，可在 30 天内申请注销账号。',
-		'六、条款更新会在应用内提示，继续使用视为同意新版本。'
+		t('p.collapse.58'),
+		t('p.collapse.59'),
+		t('p.collapse.60'),
+		t('p.collapse.61'),
+		t('p.collapse.62'),
+		t('p.collapse.63')
 	]
 
 	const collapseBasicOpen = ref<Array<string>>(['ship'])
@@ -339,7 +342,7 @@
 
 	const collapseMethodRef = ref<CollapseDemoApi | null>(null)
 
-	const collapseLastChange = ref('还没有操作')
+	const collapseLastChange = ref(t('p.collapse.64'))
 
 	const collapseTitleOf = (name: string): string => {
 		for (let index = 0; index < collapseFaq.length; index++) {
@@ -355,18 +358,18 @@
 	}
 
 	const onCollapseChange = (name: string, open: boolean) => {
-		collapseLastChange.value = `${collapseTitleOf(name)}${open ? '展开' : '收起'}`
+		collapseLastChange.value = `${collapseTitleOf(name)}${open ? t('p.collapse.65') : t('p.collapse.66')}`
 	}
 
 	const collapseStatusText = computed((): string => {
 		const names = collapseMethodOpen.value
-		if (names.length === 0) return '全部收起'
+		if (names.length === 0) return t('p.collapse.67')
 		let text = ''
 		for (let index = 0; index < names.length; index++) {
 			if (text.length > 0) text += '、'
 			text += collapseTitleOf(names[index])
 		}
-		return `展开：${text}`
+		return t('p.collapse.opened', { text: text })
 	})
 
 	const onCollapseOpen = () => {
