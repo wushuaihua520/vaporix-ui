@@ -1,89 +1,89 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="分割线" />
+		<demo-topbar :title="t('p.divider.19')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="divider" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础横线" desc="1px，默认 border 色，上下各留 12；它就是一条线，没有插槽和点击。" />
+					<demo-section-head :title="t('p.divider.20')" :desc="t('p.divider.21')" />
 					<view class="demo-card">
-						<text class="demo-div-paragraph">第一段内容：分割线只负责分隔，不代替区块之间的 24 留白。</text>
+						<text class="demo-div-paragraph">{{ t('p.divider.01') }}</text>
 						<vx-divider />
-						<text class="demo-div-paragraph">第二段内容：同一个区块内部用 12，跨区块时仍由页面节奏决定。</text>
+						<text class="demo-div-paragraph">{{ t('p.divider.02') }}</text>
 						<vx-divider />
-						<text class="demo-div-paragraph">第三段内容：线色取 border，比列表行内的 divider 深一档。</text>
+						<text class="demo-div-paragraph">{{ t('p.divider.03') }}</text>
 					</view>
-					<text class="demo-hint demo-div-hint">spacing 不传时，横线上下各 12；它只是外边距，不改变线的宽度。</text>
+					<text class="demo-hint demo-div-hint">{{ t('p.divider.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="带文字三种对齐" desc="left 只画右侧线、right 只画左侧线、center 两侧各画一段等宽线。" />
+					<demo-section-head :title="t('p.divider.22')" :desc="t('p.divider.23')" />
 					<view class="demo-card">
 						<text class="demo-div-label">align="left"</text>
-						<vx-divider text="最近更新" align="left" />
+						<vx-divider :text="t('p.divider.24')" align="left" />
 						<text class="demo-div-label demo-div-label--spaced">align="center"</text>
-						<vx-divider text="分组标题" align="center" />
+						<vx-divider :text="t('p.divider.25')" align="center" />
 						<text class="demo-div-label demo-div-label--spaced">align="right"</text>
-						<vx-divider text="展开全部" align="right" />
+						<vx-divider :text="t('p.divider.26')" align="right" />
 					</view>
-					<text class="demo-hint demo-div-hint">文字 13 / 20 次要灰，和线之间留 12；left 只画右侧线、right 只画左侧线、center 两侧等宽。</text>
+					<text class="demo-hint demo-div-hint">{{ t('p.divider.05') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="虚线" desc="dashed 只把边框样式换成虚线，不画背景渐变。" />
+					<demo-section-head :title="t('p.divider.27')" :desc="t('p.divider.28')" />
 					<view class="demo-card">
-						<text class="demo-div-label">虚线横线</text>
+						<text class="demo-div-label">{{ t('p.divider.06') }}</text>
 						<vx-divider dashed />
-						<text class="demo-div-label demo-div-label--spaced">虚线 + 文字</text>
-						<vx-divider dashed text="更多内容" />
+						<text class="demo-div-label demo-div-label--spaced">{{ t('p.divider.07') }}</text>
+						<vx-divider dashed :text="t('p.divider.29')" />
 						<view class="demo-div-dash-row">
 							<view class="demo-div-dash__bar">
-								<text class="demo-div-dash__text">上一格</text>
+								<text class="demo-div-dash__text">{{ t('p.divider.08') }}</text>
 							</view>
 							<vx-divider direction="vertical" dashed spacing="12" />
 							<view class="demo-div-dash__bar">
-								<text class="demo-div-dash__text">下一格</text>
+								<text class="demo-div-dash__text">{{ t('p.divider.09') }}</text>
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint demo-div-hint">1px 虚线在屏幕上会显得略淡；要更醒目时换 color，不要加粗到 2px。</text>
+					<text class="demo-hint demo-div-hint">{{ t('p.divider.10') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="纵向" desc="高度空串时撑满父级那一行，不自动水平居中。" />
+					<demo-section-head :title="t('p.divider.30')" :desc="t('p.divider.31')" />
 					<view class="demo-card">
 						<view class="demo-div-stats">
 							<view class="demo-div-stat">
 								<text class="demo-div-stat__value">128</text>
-								<text class="demo-div-stat__label">订单</text>
+								<text class="demo-div-stat__label">{{ t('p.divider.11') }}</text>
 							</view>
 							<vx-divider direction="vertical" />
 							<view class="demo-div-stat">
 								<text class="demo-div-stat__value">36</text>
-								<text class="demo-div-stat__label">收藏</text>
+								<text class="demo-div-stat__label">{{ t('p.divider.12') }}</text>
 							</view>
 							<vx-divider direction="vertical" />
 							<view class="demo-div-stat">
 								<text class="demo-div-stat__value">4.9</text>
-								<text class="demo-div-stat__label">评分</text>
+								<text class="demo-div-stat__label">{{ t('p.divider.13') }}</text>
 							</view>
 						</view>
 						<view class="demo-div-height">
 							<view class="demo-div-height__box">
-								<text class="demo-div-height__text">上一格</text>
+								<text class="demo-div-height__text">{{ t('p.divider.08') }}</text>
 							</view>
 							<vx-divider direction="vertical" height="40px" />
 							<view class="demo-div-height__box">
-								<text class="demo-div-height__text">40 高的线</text>
+								<text class="demo-div-height__text">{{ t('p.divider.14') }}</text>
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint demo-div-hint">竖线宽 1px，由父级 flex 排布；传 height 才固定高度，不传就撑满整行。</text>
+					<text class="demo-hint demo-div-hint">{{ t('p.divider.15') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义间距与颜色" desc="spacing 数字按 px，字符串带单位；color 同时改线和文字。" />
+					<demo-section-head :title="t('p.divider.32')" :desc="t('p.divider.33')" />
 					<view class="demo-card">
 						<text class="demo-div-label">spacing 0</text>
 						<vx-divider :spacing="0" />
@@ -91,12 +91,12 @@
 						<vx-divider :spacing="24" />
 						<text class="demo-div-label demo-div-label--spaced">spacing 32px</text>
 						<vx-divider spacing="32px" />
-						<text class="demo-div-label demo-div-label--spaced">color · 主色</text>
-						<vx-divider text="品牌分隔" color="var(--vx-color-primary)" />
-						<text class="demo-div-label demo-div-label--spaced">color · 危险色</text>
-						<vx-divider dashed text="危险操作" color="var(--vx-color-danger)" />
+						<text class="demo-div-label demo-div-label--spaced">{{ t('p.divider.16') }}</text>
+						<vx-divider :text="t('p.divider.34')" color="var(--vx-color-primary)" />
+						<text class="demo-div-label demo-div-label--spaced">{{ t('p.divider.17') }}</text>
+						<vx-divider dashed :text="t('p.divider.35')" color="var(--vx-color-danger)" />
 					</view>
-					<text class="demo-hint demo-div-hint">color 是字面值，只覆盖线色和文字色，不跟随主题；跟主题时传 var(--vx-color-*)。</text>
+					<text class="demo-hint demo-div-hint">{{ t('p.divider.18') }}</text>
 				</view>
 
 				<demo-page-nav current-key="divider" />
@@ -109,6 +109,9 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const isDark = demoIsDark
 

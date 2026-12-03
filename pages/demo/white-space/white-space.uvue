@@ -1,30 +1,30 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="上下留白" />
+		<demo-topbar :title="t('p.white-space.27')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="white-space" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="默认 md 留出 12，页面上只剩一段空白。" />
+					<demo-section-head :title="t('p.white-space.28')" :desc="t('p.white-space.29')" />
 					<view class="demo-ws-stage">
 						<view class="demo-ws-panel">
 							<text class="demo-ws-panel__eyebrow">SECTION 01</text>
-							<text class="demo-ws-panel__title">上一段内容</text>
-							<text class="demo-ws-panel__body">留白没有底色、描边和阴影，看起来就是页面本身。</text>
+							<text class="demo-ws-panel__title">{{ t('p.white-space.01') }}</text>
+							<text class="demo-ws-panel__body">{{ t('p.white-space.02') }}</text>
 						</view>
 						<vx-white-space />
 						<view class="demo-ws-panel demo-ws-panel--soft">
 							<text class="demo-ws-panel__eyebrow">SECTION 02</text>
-							<text class="demo-ws-panel__title">下一段内容</text>
-							<text class="demo-ws-panel__body">两段之间只留 12，标题和正文的层级不变。</text>
+							<text class="demo-ws-panel__title">{{ t('p.white-space.03') }}</text>
+							<text class="demo-ws-panel__body">{{ t('p.white-space.04') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint demo-ws-hint">宽度跟随父级，纵向不收缩；放在纵向布局里，不要夹在并排元素之间。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.05') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="三档尺寸" desc="sm / md / lg 对应 8 / 12 / 16，直接取间距令牌。" />
+					<demo-section-head :title="t('p.white-space.30')" :desc="t('p.white-space.31')" />
 					<view class="demo-ws-scale">
 						<view class="demo-ws-scale__row">
 							<view class="demo-ws-scale__copy">
@@ -33,11 +33,11 @@
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">上一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.06') }}</text>
 								</view>
 								<vx-white-space size="sm" />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">下一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.07') }}</text>
 								</view>
 							</view>
 						</view>
@@ -48,11 +48,11 @@
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">上一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.06') }}</text>
 								</view>
 								<vx-white-space />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">下一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.07') }}</text>
 								</view>
 							</view>
 						</view>
@@ -63,99 +63,99 @@
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">上一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.06') }}</text>
 								</view>
 								<vx-white-space size="lg" />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">下一段</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.07') }}</text>
 								</view>
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint demo-ws-hint">同一层级用同一档；需要 24 时不要叠两个 md，直接用自定义高度。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.08') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义高度" desc="height 传带单位的值时盖过 size，px、rpx 和 var() 都可以。" />
+					<demo-section-head :title="t('p.white-space.32')" :desc="t('p.white-space.33')" />
 					<view class="demo-ws-scale">
 						<view class="demo-ws-scale__row">
 							<view class="demo-ws-scale__copy">
 								<text class="demo-ws-scale__name">24px</text>
-								<text class="demo-ws-scale__meta">区块</text>
+								<text class="demo-ws-scale__meta">{{ t('p.white-space.09') }}</text>
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">区块 A</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.10') }}</text>
 								</view>
 								<vx-white-space height="24px" />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">区块 B</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.11') }}</text>
 								</view>
 							</view>
 						</view>
 						<view class="demo-ws-scale__row">
 							<view class="demo-ws-scale__copy">
 								<text class="demo-ws-scale__name">32px</text>
-								<text class="demo-ws-scale__meta">章节</text>
+								<text class="demo-ws-scale__meta">{{ t('p.white-space.12') }}</text>
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">章节 A</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.13') }}</text>
 								</view>
 								<vx-white-space size="sm" height="32px" />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">章节 B</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.14') }}</text>
 								</view>
 							</view>
 						</view>
 						<view class="demo-ws-scale__row demo-ws-scale__row--last">
 							<view class="demo-ws-scale__copy">
 								<text class="demo-ws-scale__name">64rpx</text>
-								<text class="demo-ws-scale__meta">随屏宽</text>
+								<text class="demo-ws-scale__meta">{{ t('p.white-space.15') }}</text>
 							</view>
 							<view class="demo-ws-scale__track">
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">屏宽留白 A</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.16') }}</text>
 								</view>
 								<vx-white-space height="64rpx" />
 								<view class="demo-ws-bar">
-									<text class="demo-ws-bar__text">屏宽留白 B</text>
+									<text class="demo-ws-bar__text">{{ t('p.white-space.17') }}</text>
 								</view>
 							</view>
 						</view>
 					</view>
-					<text class="demo-hint demo-ws-hint">固定间距用 px；只有确实要随屏宽变化时才用 rpx。不写单位时回落到 size 档位。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.18') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="页面节奏" desc="标题、正文、标签和操作之间用 8 / 12 / 16 / 24 排。" />
+					<demo-section-head :title="t('p.white-space.34')" :desc="t('p.white-space.35')" />
 					<view class="demo-card demo-ws-article">
 						<text class="demo-ws-article__eyebrow">PRODUCT NOTE</text>
 						<vx-white-space size="sm" />
-						<text class="demo-ws-article__title">把留白写进页面节奏</text>
+						<text class="demo-ws-article__title">{{ t('p.white-space.19') }}</text>
 						<vx-white-space size="sm" />
-						<text class="demo-ws-article__body">标题和正文之间留 8，正文和标签之间留 12，标签和操作之间留 16。区块之间再由 24 接管，页面就不会忽松忽紧。</text>
+						<text class="demo-ws-article__body">{{ t('p.white-space.20') }}</text>
 						<vx-white-space />
 						<view class="demo-ws-article__tags">
 							<view class="demo-ws-article__tag">
-								<vx-tag size="sm" type="primary" variant="soft" text="布局" />
+								<vx-tag size="sm" type="primary" variant="soft" :text="t('p.white-space.36')" />
 							</view>
 							<view class="demo-ws-article__tag demo-ws-article__tag--last">
-								<vx-tag size="sm" type="default" variant="soft" text="间距" />
+								<vx-tag size="sm" type="default" variant="soft" :text="t('p.white-space.37')" />
 							</view>
 						</view>
 						<vx-white-space size="lg" />
-						<vx-button type="primary" text="查看全部" />
+						<vx-button type="primary" :text="t('p.white-space.38')" />
 						<vx-white-space height="24px" />
 						<view class="demo-ws-article__footer">
-							<text class="demo-ws-article__footer-text">下一块内容从 24 之后开始。</text>
+							<text class="demo-ws-article__footer-text">{{ t('p.white-space.21') }}</text>
 						</view>
 					</view>
-					<text class="demo-hint demo-ws-hint">留白负责间距，标题和正文负责层级；不要让每个块都靠 margin 自己排。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.22') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="背景" desc="bgColor 只给留白本身铺色；要分割线时仍用 border 或 divider。" />
+					<demo-section-head :title="t('p.white-space.39')" :desc="t('p.white-space.40')" />
 					<view class="demo-ws-stage">
 						<view class="demo-ws-band">
 							<view class="demo-ws-band__head">
@@ -179,25 +179,25 @@
 							<vx-white-space height="16px" bg-color="#ede7ff" />
 						</view>
 					</view>
-					<text class="demo-hint demo-ws-hint">自定义颜色是字面值；跟主题时传 var(--vx-color-*)。不要拿它表达状态，也不要代替分割线。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.23') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="左右交给 wing-blank，上下交给 white-space，同一个方向只留一次。" />
-					<vx-section title="页面区块" description="标题栏不包内容，间距由下面的留白排。" marker />
+					<demo-section-head :title="t('p.white-space.41')" :desc="t('p.white-space.42')" />
+					<vx-section :title="t('p.white-space.43')" :description="t('p.white-space.44')" marker />
 					<vx-white-space size="md" />
 					<vx-wing-blank size="lg">
-						<vx-card title="组合卡片" meta="0.36.0"
-							content="左右由 wing-blank 收进，上下由 white-space 分开。"
-							footer="同一个方向只留一次，嵌套时数清楚边距。" />
+						<vx-card :title="t('p.white-space.45')" meta="0.36.0"
+							:content="t('p.white-space.46')"
+							:footer="t('p.white-space.47')" />
 					</vx-wing-blank>
 					<vx-white-space height="24px" />
 					<view class="demo-ws-compose">
-						<text class="demo-ws-compose__title">什么时候用哪一个</text>
+						<text class="demo-ws-compose__title">{{ t('p.white-space.24') }}</text>
 						<vx-white-space size="sm" />
-						<text class="demo-ws-compose__body">只差纵向用 white-space；只差横向用 wing-blank；两个方向都要收时先放 wing-blank，再在内容里放 white-space。</text>
+						<text class="demo-ws-compose__body">{{ t('p.white-space.25') }}</text>
 					</view>
-					<text class="demo-hint demo-ws-hint">两个组件都不画外框、不加外部间距；卡片、描边和底色仍由 vx-card 或页面容器提供。</text>
+					<text class="demo-hint demo-ws-hint">{{ t('p.white-space.26') }}</text>
 				</view>
 
 				<demo-page-nav current-key="white-space" />
@@ -210,6 +210,9 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const isDark = demoIsDark
 

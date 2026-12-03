@@ -1,26 +1,26 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="左右留白" />
+		<demo-topbar :title="t('p.wing-blank.21')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="wing-blank" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="默认 md 在左右各留 12，内容放在默认插槽里。" />
+					<demo-section-head :title="t('p.wing-blank.22')" :desc="t('p.wing-blank.23')" />
 					<view class="demo-wb-frame">
 						<vx-wing-blank>
 							<view class="demo-wb-box">
 								<text class="demo-wb-box__eyebrow">DEFAULT SLOT</text>
-								<text class="demo-wb-box__title">内容放进左右留白</text>
-								<text class="demo-wb-box__body">组件只加左右内边距，不画外框、底色和阴影，高度由内容撑开。</text>
+								<text class="demo-wb-box__title">{{ t('p.wing-blank.01') }}</text>
+								<text class="demo-wb-box__body">{{ t('p.wing-blank.02') }}</text>
 							</view>
 						</vx-wing-blank>
 					</view>
-					<text class="demo-hint demo-wb-hint">宽度跟随父级；左右各 12，移动端内容不会贴住屏幕边缘。</text>
+					<text class="demo-hint demo-wb-hint">{{ t('p.wing-blank.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="三档尺寸" desc="sm / md / lg 对应 8 / 12 / 16，直接取间距令牌。" />
+					<demo-section-head :title="t('p.wing-blank.24')" :desc="t('p.wing-blank.25')" />
 					<view class="demo-wb-scale">
 						<view class="demo-wb-scale__head">
 							<text class="demo-wb-scale__name">sm</text>
@@ -29,7 +29,7 @@
 						<view class="demo-wb-frame">
 							<vx-wing-blank size="sm">
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">左右各留 8，适合紧凑的工具条和密集列表。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.04') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
@@ -42,7 +42,7 @@
 						<view class="demo-wb-frame">
 							<vx-wing-blank>
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">左右各留 12，是页面里最常用的一档。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.05') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
@@ -55,25 +55,25 @@
 						<view class="demo-wb-frame">
 							<vx-wing-blank size="lg">
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">左右各留 16，和页面左右边距同值。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.06') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
 					</view>
-					<text class="demo-hint demo-wb-hint">同一层级用同一档；页面已经有 16 边距时，再套 lg 就是 32。</text>
+					<text class="demo-hint demo-wb-hint">{{ t('p.wing-blank.07') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义间距" desc="gap 传带单位的值时盖过 size，px、rpx 和百分比都可以。" />
+					<demo-section-head :title="t('p.wing-blank.26')" :desc="t('p.wing-blank.27')" />
 					<view class="demo-wb-scale">
 						<view class="demo-wb-scale__head">
 							<text class="demo-wb-scale__name">24px</text>
-							<text class="demo-wb-scale__meta">区块</text>
+							<text class="demo-wb-scale__meta">{{ t('p.wing-blank.08') }}</text>
 						</view>
 						<view class="demo-wb-frame">
 							<vx-wing-blank gap="24px">
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">左右各留 24，内容再收进一段。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.09') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
@@ -81,12 +81,12 @@
 					<view class="demo-wb-scale">
 						<view class="demo-wb-scale__head">
 							<text class="demo-wb-scale__name">32px</text>
-							<text class="demo-wb-scale__meta">章节</text>
+							<text class="demo-wb-scale__meta">{{ t('p.wing-blank.10') }}</text>
 						</view>
 						<view class="demo-wb-frame">
 							<vx-wing-blank size="sm" gap="32px">
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">size 被 gap 盖过，标称档位不再参与。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.11') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
@@ -94,54 +94,54 @@
 					<view class="demo-wb-scale demo-wb-scale--last">
 						<view class="demo-wb-scale__head">
 							<text class="demo-wb-scale__name">64rpx</text>
-							<text class="demo-wb-scale__meta">随屏宽</text>
+							<text class="demo-wb-scale__meta">{{ t('p.wing-blank.12') }}</text>
 						</view>
 						<view class="demo-wb-frame">
 							<vx-wing-blank gap="64rpx">
 								<view class="demo-wb-box demo-wb-box--compact">
-									<text class="demo-wb-box__body">只有确实要随屏宽变化时才用 rpx。</text>
+									<text class="demo-wb-box__body">{{ t('p.wing-blank.13') }}</text>
 								</view>
 							</vx-wing-blank>
 						</view>
 					</view>
-					<text class="demo-hint demo-wb-hint">gap 是左右内边距，不是子项间距；百分比按父级宽度算，记得给内容留足宽度。</text>
+					<text class="demo-hint demo-wb-hint">{{ t('p.wing-blank.14') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="页面边距" desc="通栏区块用 lg 把内容拉回页面边距，和上面的标题对齐。" />
+					<demo-section-head :title="t('p.wing-blank.28')" :desc="t('p.wing-blank.29')" />
 					<view class="demo-wb-page">
 						<text class="demo-wb-page__eyebrow">PAGE MARGIN</text>
-						<text class="demo-wb-page__title">页面标题</text>
-						<text class="demo-wb-page__body">下面是一块通栏卡片，左右不再留页面边距。</text>
+						<text class="demo-wb-page__title">{{ t('p.wing-blank.15') }}</text>
+						<text class="demo-wb-page__body">{{ t('p.wing-blank.16') }}</text>
 						<view class="demo-wb-bleed">
 							<vx-wing-blank size="lg">
-								<text class="demo-wb-page__title">卡片内容</text>
-								<text class="demo-wb-page__body">靠 wing-blank 的 16 和上面的标题左对齐。</text>
+								<text class="demo-wb-page__title">{{ t('p.wing-blank.17') }}</text>
+								<text class="demo-wb-page__body">{{ t('p.wing-blank.18') }}</text>
 							</vx-wing-blank>
 						</view>
 					</view>
-					<text class="demo-hint demo-wb-hint">页面边距只留一次；通栏卡片自己贴边，再用 lg 把内容收回来。</text>
+					<text class="demo-hint demo-wb-hint">{{ t('p.wing-blank.19') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="左右交给 wing-blank，上下交给 white-space，内容再用列表和标题栏排。" />
+					<demo-section-head :title="t('p.wing-blank.30')" :desc="t('p.wing-blank.31')" />
 					<view class="demo-wb-bleed">
 						<vx-wing-blank size="lg">
-							<vx-section title="账户与安全" description="最近 30 天内更新" marker />
+							<vx-section :title="t('p.wing-blank.32')" :description="t('p.wing-blank.33')" marker />
 							<vx-white-space size="md" />
 							<vx-list-view variant="card">
-								<vx-list-cell title="登录密码" value="已设置" arrow @click="onCellClick('登录密码')">
+								<vx-list-cell :title="t('p.wing-blank.34')" :value="t('p.wing-blank.35')" arrow @click="onCellClick(t('p.wing-blank.34'))">
 									<template #prefix>
 										<vx-icon name="lock" size="md" type="primary" />
 									</template>
 								</vx-list-cell>
-								<vx-list-cell title="绑定手机" value="138****8888" arrow @click="onCellClick('绑定手机')">
+								<vx-list-cell :title="t('p.wing-blank.36')" value="138****8888" arrow @click="onCellClick(t('p.wing-blank.36'))">
 									<template #prefix>
 										<vx-icon name="smartphone" size="md" type="info" />
 									</template>
 								</vx-list-cell>
-								<vx-list-cell title="登录设备" value="3 台" arrow :divider="false"
-									@click="onCellClick('登录设备')">
+								<vx-list-cell :title="t('p.wing-blank.37')" :value="t('p.wing-blank.38')" arrow :divider="false"
+									@click="onCellClick(t('p.wing-blank.37'))">
 									<template #prefix>
 										<vx-icon name="laptop" size="md" type="success" />
 									</template>
@@ -150,7 +150,7 @@
 							<vx-white-space height="24px" />
 						</vx-wing-blank>
 					</view>
-					<text class="demo-hint demo-wb-hint">两个组件都不承载点击；行、按钮和链接由插槽内容自己提供。</text>
+					<text class="demo-hint demo-wb-hint">{{ t('p.wing-blank.20') }}</text>
 				</view>
 
 				<demo-page-nav current-key="wing-blank" />
@@ -163,6 +163,9 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
 
 	const isDark = demoIsDark
 
@@ -172,8 +175,8 @@
 
 	const prevPath: string = '/pages/demo/white-space/white-space'
 	const nextPath: string = '/pages/demo/grid/grid'
-	const prevName = '上下留白'
-	const nextName = '宫格'
+	const prevName = t('p.wing-blank.39')
+	const nextName = t('p.wing-blank.40')
 
 	const onCellClick = (label: string) => {
 		uni.showToast({ title: label, icon: 'none' })
