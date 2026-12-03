@@ -4,7 +4,9 @@
 - 文案取值规则统一成一条：不传 prop 用当前语言，传值用传的，传空串仍然表示不显示这一行。
   中文默认值不再写死在组件里；不传 prop 时中文外观与 0.92.0 一致。
   改到的组件：actionsheet、calendar、datetime、loading、loadmore、modal、no-data、nomore、
-  picker、qrcode、countdown、link。
+  picker、qrcode、countdown、link、popup。
+- `vx-popup` 的关闭按钮是纯图标，Web 上 `aria-label` 接语言包（中文「关闭」/ 英文 Close）；
+  其余可见文案不变。
 - libs 里的常量跟着语言走：日历星期行、月份标题、区间连接词、日期时间滚轮单位、表单校验文案、
   链接复制提示。`VX_CALENDAR_WEEK_LABELS` 与 `VX_DATETIME_UNITS` 保留给直接引 libs 的老代码，
   组件改用 `vxCalendarWeekLabels()` 与 `vxDatetimeUnit()`；新增 `vxCalendarRangeText()`、
