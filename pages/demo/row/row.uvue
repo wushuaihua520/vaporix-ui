@@ -1,12 +1,12 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="栅格布局" />
+		<demo-topbar :title="t('p.row.24')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="row" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="三个 span=8 正好占满一行；行本身不画底色和描边。" />
+					<demo-section-head :title="t('p.row.25')" :desc="t('p.row.26')" />
 					<view class="demo-row-stage">
 						<vx-row :gutter="12">
 							<vx-col :span="8">
@@ -26,11 +26,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">8 + 8 + 8 = 24。列宽向下取到 6 位小数，24 个 1 加起来不会超过 100%，最后一列不会被挤到下一行。</text>
+					<text class="demo-hint">{{ t('p.row.01') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="列间距" desc="gutter 0 / 12 / 24。只改列的内边距，列宽不变。" />
+					<demo-section-head :title="t('p.row.27')" :desc="t('p.row.28')" />
 					<view class="demo-row-stage">
 						<text class="demo-row-label">gutter=0</text>
 						<vx-row>
@@ -91,11 +91,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">gutter 四舍五入取整，0 和负数不铺，超过 48 按 48；第一列和最后一列的内容仍贴住父级内边距。</text>
+					<text class="demo-hint">{{ t('p.row.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="行间距" desc="gutter 12 配 lineGutter 12，换行后每一列的上方留一格。" />
+					<demo-section-head :title="t('p.row.29')" :desc="t('p.row.30')" />
 					<view class="demo-row-stage">
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="8">
@@ -130,13 +130,13 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">行间距落在换行后每一列的上外边距，行抵掉第一行；多行网格要把它和 gutter 一起传。</text>
+					<text class="demo-hint">{{ t('p.row.03') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="水平排列" desc="一行只占 8 列时，剩余的 16 列怎么分，由 justify 决定。" />
+					<demo-section-head :title="t('p.row.31')" :desc="t('p.row.32')" />
 					<view class="demo-row-stage">
-						<text class="demo-row-label">justify="start" · 默认贴左</text>
+						<text class="demo-row-label">{{ t('p.row.04') }}</text>
 						<vx-row justify="start" :gutter="12">
 							<vx-col :span="4">
 								<view class="demo-row-box demo-row-box--soft">
@@ -225,27 +225,27 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">列占满 24 份时看不出区别；between 首尾贴边，around 两侧各半格，evenly 连两侧也均分。</text>
+					<text class="demo-hint">{{ t('p.row.05') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="垂直对齐" desc="同一行的列高不一致时，按 align 贴顶、居中、贴底或拉平。" />
+					<demo-section-head :title="t('p.row.33')" :desc="t('p.row.34')" />
 					<view class="demo-row-stage">
 						<text class="demo-row-label">align="start"</text>
 						<vx-row align="start" :gutter="12">
 							<vx-col :span="8">
 								<view class="demo-row-box">
-									<text class="demo-row-box__text">一行</text>
+									<text class="demo-row-box__text">{{ t('p.row.06') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--tall">
-									<text class="demo-row-box__text">两行</text>
+									<text class="demo-row-box__text">{{ t('p.row.07') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--taller">
-									<text class="demo-row-box__text">三行</text>
+									<text class="demo-row-box__text">{{ t('p.row.08') }}</text>
 								</view>
 							</vx-col>
 						</vx-row>
@@ -255,17 +255,17 @@
 						<vx-row align="center" :gutter="12">
 							<vx-col :span="8">
 								<view class="demo-row-box">
-									<text class="demo-row-box__text">一行</text>
+									<text class="demo-row-box__text">{{ t('p.row.06') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--tall">
-									<text class="demo-row-box__text">两行</text>
+									<text class="demo-row-box__text">{{ t('p.row.07') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--taller">
-									<text class="demo-row-box__text">三行</text>
+									<text class="demo-row-box__text">{{ t('p.row.08') }}</text>
 								</view>
 							</vx-col>
 						</vx-row>
@@ -275,48 +275,48 @@
 						<vx-row align="end" :gutter="12">
 							<vx-col :span="8">
 								<view class="demo-row-box">
-									<text class="demo-row-box__text">一行</text>
+									<text class="demo-row-box__text">{{ t('p.row.06') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--tall">
-									<text class="demo-row-box__text">两行</text>
+									<text class="demo-row-box__text">{{ t('p.row.07') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--taller">
-									<text class="demo-row-box__text">三行</text>
+									<text class="demo-row-box__text">{{ t('p.row.08') }}</text>
 								</view>
 							</vx-col>
 						</vx-row>
 					</view>
 					<view class="demo-row-stage demo-row-stage--next">
-						<text class="demo-row-label">align="stretch" · 默认，列等高</text>
+						<text class="demo-row-label">{{ t('p.row.09') }}</text>
 						<vx-row align="stretch" :gutter="12">
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--fill">
-									<text class="demo-row-box__text">一行</text>
+									<text class="demo-row-box__text">{{ t('p.row.06') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--tall demo-row-box--fill">
-									<text class="demo-row-box__text">两行</text>
+									<text class="demo-row-box__text">{{ t('p.row.07') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="8">
 								<view class="demo-row-box demo-row-box--taller demo-row-box--fill">
-									<text class="demo-row-box__text">三行</text>
+									<text class="demo-row-box__text">{{ t('p.row.08') }}</text>
 								</view>
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">默认 stretch 让同一行的列等高；列里的卡片要一起撑满还得自己写 flex: 1。</text>
+					<text class="demo-hint">{{ t('p.row.10') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="换行" desc="五个 span=6 超过一行；默认换行，关掉后按比例压缩。" />
+					<demo-section-head :title="t('p.row.35')" :desc="t('p.row.36')" />
 					<view class="demo-row-stage">
-						<text class="demo-row-label">wrap=true · 默认</text>
+						<text class="demo-row-label">{{ t('p.row.11') }}</text>
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="6">
 								<view class="demo-row-box">
@@ -346,7 +346,7 @@
 						</vx-row>
 					</view>
 					<view class="demo-row-stage demo-row-stage--next">
-						<text class="demo-row-label">wrap=false · 一行压缩</text>
+						<text class="demo-row-label">{{ t('p.row.12') }}</text>
 						<vx-row :wrap="false" :gutter="12">
 							<vx-col :span="6">
 								<view class="demo-row-box demo-row-box--soft">
@@ -375,11 +375,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">关掉换行后，超出的列按比例压缩，不会掉到下一行；五个 6 变成各占 20%。</text>
+					<text class="demo-hint">{{ t('p.row.13') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="嵌套" desc="16 + 8 两栏，左栏里再开一行。内层的 24 份按外层列宽算。" />
+					<demo-section-head :title="t('p.row.37')" :desc="t('p.row.38')" />
 					<view class="demo-row-stage">
 						<vx-row :gutter="12">
 							<vx-col :span="16">
@@ -403,40 +403,40 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">嵌套只建议一层；行不写宽度，靠 align-self: stretch 撑满纵向容器，放进横向 flex 容器时按内容宽度排。</text>
+					<text class="demo-hint">{{ t('p.row.14') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="四张卡片：手机一列，平板两列，桌面三列和四列。" />
+					<demo-section-head :title="t('p.row.39')" :desc="t('p.row.40')" />
 					<view class="demo-row-stage">
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="24" :sm="12" :md="8" :lg="6">
 								<view class="demo-row-card">
-									<text class="demo-row-card__title">积分兑换</text>
-									<text class="demo-row-card__desc">1800 分抵 18 元</text>
+									<text class="demo-row-card__title">{{ t('p.row.15') }}</text>
+									<text class="demo-row-card__desc">{{ t('p.row.16') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="24" :sm="12" :md="8" :lg="6">
 								<view class="demo-row-card">
-									<text class="demo-row-card__title">优惠券</text>
-									<text class="demo-row-card__desc">3 张本周到期</text>
+									<text class="demo-row-card__title">{{ t('p.row.17') }}</text>
+									<text class="demo-row-card__desc">{{ t('p.row.18') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="24" :sm="12" :md="8" :lg="6">
 								<view class="demo-row-card">
-									<text class="demo-row-card__title">专属客服</text>
-									<text class="demo-row-card__desc">9:00–21:00 在线</text>
+									<text class="demo-row-card__title">{{ t('p.row.19') }}</text>
+									<text class="demo-row-card__desc">{{ t('p.row.20') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="24" :sm="12" :md="8" :lg="6">
 								<view class="demo-row-card">
-									<text class="demo-row-card__title">生日礼遇</text>
-									<text class="demo-row-card__desc">本月可领一份</text>
+									<text class="demo-row-card__title">{{ t('p.row.21') }}</text>
+									<text class="demo-row-card__desc">{{ t('p.row.22') }}</text>
 								</view>
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">断点写在列上：span 管最窄的一档，sm / md / lg 分别从 576 / 768 / 992 往上覆盖。</text>
+					<text class="demo-hint">{{ t('p.row.23') }}</text>
 				</view>
 
 				<demo-page-nav current-key="row" />
@@ -451,8 +451,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 栅格演示：行管排列，列管宽度；每组的列数都写死在 span 上，一眼能对上。
+	const { t } = useI18n()
+
 	const isDark = demoIsDark
 
 	const pageClass = computed((): string => {

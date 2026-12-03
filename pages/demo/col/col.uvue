@@ -1,17 +1,17 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="多端适配" />
+		<demo-topbar :title="t('p.col.13')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="col" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="跨度" desc="span 24 / 12 / 8 / 6，默认 24 占满一整行。" />
+					<demo-section-head :title="t('p.col.14')" :desc="t('p.col.15')" />
 					<view class="demo-col-stage">
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="24">
 								<view class="demo-col-box demo-col-box--soft">
-									<text class="demo-col-box__text demo-col-box__text--soft">span 24 · 整行</text>
+									<text class="demo-col-box__text demo-col-box__text--soft">{{ t('p.col.01') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="12">
@@ -61,11 +61,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">span 取 1–24 的整数，0 表示这一档不显示，负数按 0，超过 24 按整行。</text>
+					<text class="demo-hint">{{ t('p.col.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="偏移" desc="offset 在左边空出几列，上限是 24 - span。" />
+					<demo-section-head :title="t('p.col.16')" :desc="t('p.col.17')" />
 					<view class="demo-col-stage">
 						<text class="demo-col-label">offset=0</text>
 						<vx-row :gutter="12">
@@ -77,7 +77,7 @@
 						</vx-row>
 					</view>
 					<view class="demo-col-stage demo-col-stage--next">
-						<text class="demo-col-label">offset=4 · 空出四列</text>
+						<text class="demo-col-label">{{ t('p.col.03') }}</text>
 						<vx-row :gutter="12">
 							<vx-col :span="8" :offset="4">
 								<view class="demo-col-box demo-col-box--soft">
@@ -96,11 +96,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">偏移和跨度一起收口：8 + 8 = 16 ≤ 24，写超了按上限算，不会把列挤到下一行。</text>
+					<text class="demo-hint">{{ t('p.col.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="位移" desc="push 右移、pull 左移，只改视觉位置，占位不变。" />
+					<demo-section-head :title="t('p.col.18')" :desc="t('p.col.19')" />
 					<view class="demo-col-stage">
 						<text class="demo-col-label">push=4</text>
 						<vx-row :gutter="12">
@@ -112,7 +112,7 @@
 						</vx-row>
 					</view>
 					<view class="demo-col-stage demo-col-stage--next">
-						<text class="demo-col-label">offset=8 + pull=4 · 左移回 4</text>
+						<text class="demo-col-label">{{ t('p.col.05') }}</text>
 						<vx-row :gutter="12">
 							<vx-col :span="8" :offset="8" :pull="4">
 								<view class="demo-col-box demo-col-box--soft">
@@ -121,11 +121,11 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">同时传 push 和 pull 取净值；位移不改变占位，后面的列不会跟着挪。</text>
+					<text class="demo-hint">{{ t('p.col.06') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="隐藏" desc="三列里中间那列写 span=0：这一档不显示，但仍留在页面里。" />
+					<demo-section-head :title="t('p.col.20')" :desc="t('p.col.21')" />
 					<view class="demo-col-stage">
 						<vx-row :gutter="12">
 							<vx-col :span="8">
@@ -145,15 +145,15 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">span=0 是 display: none，不是不渲染；切回宽屏时不用重建。断点也能传 0，例如 md=0 表示桌面收起。</text>
+					<text class="demo-hint">{{ t('p.col.07') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="断点" desc="span=24 sm=12 md=8 lg=6，按窗口宽度往上覆盖。" />
+					<demo-section-head :title="t('p.col.22')" :desc="t('p.col.23')" />
 					<view class="demo-col-stage">
 						<view class="demo-col-meter">
-							<text class="demo-col-meter__value">窗口 {{ windowWidth }}px</text>
-							<text class="demo-col-meter__tier">当前档位 {{ tier }}</text>
+							<text class="demo-col-meter__value">{{ t('p.col.windowWidth', { w: windowWidth }) }}</text>
+							<text class="demo-col-meter__tier">{{ t('p.col.tierNow', { tier: tier }) }}</text>
 						</view>
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="24" :sm="12" :md="8" :lg="6">
@@ -178,28 +178,28 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">断点只改 span，offset / push / pull 在所有宽度上同一个值；sm / md / lg / xl 分别从 576 / 768 / 992 / 1200 起。</text>
+					<text class="demo-hint">{{ t('p.col.08') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="四个数据格排两行，下面一张通栏卡片。" />
+					<demo-section-head :title="t('p.col.24')" :desc="t('p.col.25')" />
 					<view class="demo-col-stage">
 						<vx-row :gutter="12" :line-gutter="12">
 							<vx-col :span="12" :md="6">
 								<view class="demo-col-card">
 									<text class="demo-col-card__value">1 284</text>
-									<text class="demo-col-card__label">今日访问</text>
+									<text class="demo-col-card__label">{{ t('p.col.09') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="12" :md="6">
 								<view class="demo-col-card">
 									<text class="demo-col-card__value">32</text>
-									<text class="demo-col-card__label">待处理</text>
+									<text class="demo-col-card__label">{{ t('p.col.10') }}</text>
 								</view>
 							</vx-col>
 							<vx-col :span="24">
 								<view class="demo-col-card demo-col-card--plain">
-									<text class="demo-col-card__label">近七天趋势</text>
+									<text class="demo-col-card__label">{{ t('p.col.11') }}</text>
 									<view class="demo-col-chart">
 										<view class="demo-col-chart__bar demo-col-chart__bar--1"></view>
 										<view class="demo-col-chart__bar demo-col-chart__bar--2"></view>
@@ -213,7 +213,7 @@
 							</vx-col>
 						</vx-row>
 					</view>
-					<text class="demo-hint">列只负责宽度，卡片的外框、内边距和内容都在列里；同一行用同一种卡片，行距交给 lineGutter。</text>
+					<text class="demo-hint">{{ t('p.col.12') }}</text>
 				</view>
 
 				<demo-page-nav current-key="col" />
@@ -226,8 +226,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 多端适配演示：断点按窗口宽度算，这里把当前宽度和档位读出来给用户对照。
+	const { t } = useI18n()
+
 	const isDark = demoIsDark
 
 	const pageClass = computed((): string => {
@@ -237,11 +240,11 @@
 	const windowWidth = ref(0)
 
 	const tier = computed((): string => {
-		if (windowWidth.value >= 1200) return 'xl · 宽屏'
-		if (windowWidth.value >= 992) return 'lg · 桌面'
-		if (windowWidth.value >= 768) return 'md · 平板横屏'
-		if (windowWidth.value >= 576) return 'sm · 平板竖屏'
-		return 'span · 手机'
+		if (windowWidth.value >= 1200) return t('p.col.26')
+		if (windowWidth.value >= 992) return t('p.col.27')
+		if (windowWidth.value >= 768) return t('p.col.28')
+		if (windowWidth.value >= 576) return t('p.col.29')
+		return t('p.col.30')
 	})
 
 
