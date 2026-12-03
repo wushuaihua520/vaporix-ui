@@ -1,12 +1,12 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="通告栏" />
+		<demo-topbar :title="t('p.notice-bar.16')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="notice-bar" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="单行省略，图标可选；整条可点，关闭单独抛事件。" />
+					<demo-section-head :title="t('p.notice-bar.17')" :desc="t('p.notice-bar.18')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
@@ -21,20 +21,20 @@
 							<text class="demo-notice-status__label">click / close</text>
 							<text class="demo-notice-status__text">{{ noticeStatus }}</text>
 						</view>
-						<text class="demo-hint">文案默认单行省略；点击整条抛 click，点右侧关闭只抛 close，不触发整条 click。</text>
+						<text class="demo-hint">{{ t('p.notice-bar.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="多行展示" desc="打开 wrap，文案自然换行，高度由内容撑开。" />
+					<demo-section-head :title="t('p.notice-bar.19')" :desc="t('p.notice-bar.20')" />
 					<view class="demo-card">
 						<vx-notice-bar :text="noticeLong" icon="volume-high" wrap />
-						<text class="demo-hint demo-notice-hint">wrap 时最小高度仍是这一档，上下各留 8；行高不随内容变化。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="类型" desc="默认 warning；普通公告用 info，中性说明用 default，结果用 success / danger。" />
+					<demo-section-head :title="t('p.notice-bar.21')" :desc="t('p.notice-bar.22')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view v-for="entry in noticeTypes" :key="entry.type" :class="entry.groupClass">
@@ -42,36 +42,36 @@
 								<vx-notice-bar :text="entry.text" :type="entry.type" />
 							</view>
 						</view>
-						<text class="demo-hint demo-notice-hint">浅底用 *-soft，文字和图标取 *-pressed；warning 用 warning-ink，深色主题自动换一套值。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="视觉变体" desc="soft 语义浅底，solid 语义实心，plain 透明并交给外层。" />
+					<demo-section-head :title="t('p.notice-bar.23')" :desc="t('p.notice-bar.24')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
-								<text class="demo-notice-label">soft · 默认</text>
+								<text class="demo-notice-label">{{ t('p.notice-bar.04') }}</text>
 								<vx-notice-bar :text="noticeShort" icon="volume-high" />
 							</view>
 							<view class="demo-notice-group">
-								<text class="demo-notice-label">solid · 实心</text>
+								<text class="demo-notice-label">{{ t('p.notice-bar.05') }}</text>
 								<vx-notice-bar :text="noticeShort" type="primary" variant="solid" icon="volume-high" />
 							</view>
 							<view class="demo-notice-group demo-notice-group--last">
-								<text class="demo-notice-label">plain · 透明</text>
+								<text class="demo-notice-label">{{ t('p.notice-bar.06') }}</text>
 								<view class="demo-notice-stage">
 									<vx-notice-bar :text="noticeLong" type="primary" variant="plain" icon="bell"
 										wrap :closable="false" />
 								</view>
 							</view>
 						</view>
-						<text class="demo-hint demo-notice-hint">plain 不铺底色、不收左右内边距，放进已经带内边距的卡片或区块。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="尺寸" desc="行高 32 / 40 / 48，字号 13 / 15 / 17，图标同档。" />
+					<demo-section-head :title="t('p.notice-bar.25')" :desc="t('p.notice-bar.26')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
@@ -87,12 +87,12 @@
 								<vx-notice-bar :text="noticeShort" size="lg" icon="volume-high" />
 							</view>
 						</view>
-						<text class="demo-hint demo-notice-hint">三档高度走 --vx-notice-bar-height-*，不并入控件三档；关闭热区宽度等于行高。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="bgColor、color、iconColor 各改一处；字面值不跟随主题。" />
+					<demo-section-head :title="t('p.notice-bar.27')" :desc="t('p.notice-bar.28')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
@@ -104,21 +104,21 @@
 									icon-color="#b3341f" icon="alert-circle" />
 							</view>
 						</view>
-						<text class="demo-hint demo-notice-hint">自定义底色和文字色一起传；组件不做明暗推导，亮暗两套主题的对比度由业务保证。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="滚动通告" desc="长文案超出视口时横向匀速走完，重新从右侧进入。" />
+					<demo-section-head :title="t('p.notice-bar.29')" :desc="t('p.notice-bar.30')" />
 					<view class="demo-card">
 						<vx-notice-bar :text="noticeScroll" icon="volume-high" scrollable :speed="60"
 							:closable="false" />
-						<text class="demo-hint demo-notice-hint">文字放得下时停在原位；滚动只接受 text，默认插槽内容不参与位移。5.26 的 App 用 transition，不依赖关键帧。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="速度与起点" desc="speed 是每秒移动的像素；activeMode 只改第一轮从哪里开始。" />
+					<demo-section-head :title="t('p.notice-bar.31')" :desc="t('p.notice-bar.32')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
@@ -135,28 +135,28 @@
 									active-mode="forwards" :speed="60" />
 							</view>
 						</view>
-						<text class="demo-hint demo-notice-hint">forwards 的第一轮跳过右侧入场，直接从左侧起点开始；之后的循环仍从右侧重新进入。这里集中展示速度差异，实际页面一屏只留一条滚动通告。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.11') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="关闭" desc="closable 显示关闭叉，v-model:show 管显隐，close 交给业务。" />
+					<demo-section-head :title="t('p.notice-bar.33')" :desc="t('p.notice-bar.34')" />
 					<view class="demo-card">
 						<vx-notice-bar v-model:show="noticeVisible" :text="noticeLong" type="danger"
 							icon="alert-triangle" closable @close="onDismiss" />
 						<view v-if="!noticeVisible" class="demo-notice-actions">
-							<vx-button size="sm" text="重新显示" @click="reopenNotice" />
+							<vx-button size="sm" :text="t('p.notice-bar.35')" @click="reopenNotice" />
 						</view>
 						<view class="demo-notice-status">
 							<text class="demo-notice-status__label">show</text>
-							<text class="demo-notice-status__text">{{ noticeVisible ? '显示中' : '已关闭' }}</text>
+							<text class="demo-notice-status__text">{{ noticeVisible ? t('p.notice-bar.43') : t('p.notice-bar.44') }}</text>
 						</view>
-						<text class="demo-hint demo-notice-hint">关闭只收起并发 close；父级改回 show 不会回抛事件。需要用 ref 收起时调 close()。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.12') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="图标与插槽" desc="iconColor 只改图标；prefix / suffix 是独立目标。" />
+					<demo-section-head :title="t('p.notice-bar.36')" :desc="t('p.notice-bar.37')" />
 					<view class="demo-card">
 						<view class="demo-notice-stack">
 							<view class="demo-notice-group">
@@ -168,12 +168,12 @@
 								<text class="demo-notice-label">prefix + suffix</text>
 								<vx-notice-bar :text="noticeLong" type="primary" @click="onNoticeClick">
 									<template #prefix>
-										<vx-tag type="primary" variant="soft" size="sm" text="公告" />
+										<vx-tag type="primary" variant="soft" size="sm" :text="t('p.notice-bar.38')" />
 									</template>
 									<template #suffix>
 										<view class="demo-notice-action" hover-class="demo-notice-action--pressed"
 											@click.stop="onNoticeSuffix">
-											<text class="demo-notice-action__text">查看</text>
+											<text class="demo-notice-action__text">{{ t('p.notice-bar.13') }}</text>
 											<vx-icon name="chevron-right" size="sm" />
 										</view>
 									</template>
@@ -184,17 +184,17 @@
 							<text class="demo-notice-status__label">click / suffix</text>
 							<text class="demo-notice-status__text">{{ noticeStatus }}</text>
 						</view>
-						<text class="demo-hint demo-notice-hint">prefix 替换内置图标，suffix 排在关闭前；点它们不触发整条 click，插槽内容自己带颜色和字号。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.14') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="组合" desc="页面级用平角通栏，卡片里用 plain 或 rounded；需要吸顶交给 vx-sticky。" />
+					<demo-section-head :title="t('p.notice-bar.39')" :desc="t('p.notice-bar.40')" />
 					<view class="demo-card">
 						<vx-notice-bar :text="noticeLong" type="warning" icon="volume-high" closable
 							@close="onNoticeClose" />
 						<view class="demo-notice-card">
-							<vx-card title="系统公告" meta="今天 09:00 更新">
+							<vx-card :title="t('p.notice-bar.41')" :meta="t('p.notice-bar.42')">
 								<vx-notice-bar :text="noticeShort" variant="plain" size="sm" type="default"
 									icon="bell" :clickable="false" />
 							</vx-card>
@@ -202,7 +202,7 @@
 						<view class="demo-notice-stage demo-notice-stage--rounded">
 							<vx-notice-bar :text="noticeShort" type="info" shape="rounded" icon="info" />
 						</view>
-						<text class="demo-hint demo-notice-hint">通告栏默认留在文档流；固定或吸顶由页面决定，组件不加阴影、不做浮层。</text>
+						<text class="demo-hint demo-notice-hint">{{ t('p.notice-bar.15') }}</text>
 					</view>
 				</view>
 
@@ -216,6 +216,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type NoticeBarDemoType = {
 		type: 'default' | 'primary' | 'success' | 'info' | 'warning' | 'danger'
@@ -223,43 +224,45 @@
 		groupClass: string
 	}
 
+	const { t } = useI18n()
+
 	const noticeLong =
-		'激发人才创新活力 携手全球合作共赢——第十九届中国国际人才交流大会在深圳隆重举行！'
-	const noticeShort = '受台风影响，明天部分线路停运，出行前请查询最新时刻。'
+		t('p.notice-bar.45')
+	const noticeShort = t('p.notice-bar.46')
 	const noticeScroll =
-		'激发人才创新活力 携手全球合作共赢——第十九届中国国际人才交流大会在深圳隆重举行！'
+		t('p.notice-bar.45')
 
 	// 同一个短句换六种语义色，只看类型之间的差别，不掺别的变量。
 	const noticeTypes: NoticeBarDemoType[] = [
-		{ type: 'default', text: '系统已完成例行维护，服务正常。', groupClass: 'demo-notice-group' },
-		{ type: 'primary', text: '新版本已经发布，本次更新带来 12 项改进。', groupClass: 'demo-notice-group' },
-		{ type: 'success', text: '订单已发货，预计明天送达。', groupClass: 'demo-notice-group' },
-		{ type: 'info', text: '客服服务时间调整为 9:00–18:00。', groupClass: 'demo-notice-group' },
-		{ type: 'warning', text: '受台风影响，明天部分线路停运。', groupClass: 'demo-notice-group' },
+		{ type: 'default', text: t('p.notice-bar.47'), groupClass: 'demo-notice-group' },
+		{ type: 'primary', text: t('p.notice-bar.48'), groupClass: 'demo-notice-group' },
+		{ type: 'success', text: t('p.notice-bar.49'), groupClass: 'demo-notice-group' },
+		{ type: 'info', text: t('p.notice-bar.50'), groupClass: 'demo-notice-group' },
+		{ type: 'warning', text: t('p.notice-bar.51'), groupClass: 'demo-notice-group' },
 		{
 			type: 'danger',
-			text: '支付通道暂时不可用，请稍后再试。',
+			text: t('p.notice-bar.52'),
 			groupClass: 'demo-notice-group demo-notice-group--last'
 		}
 	]
 
-	const noticeStatus = ref('还没有点击')
+	const noticeStatus = ref(t('p.notice-bar.53'))
 	const noticeVisible = ref(true)
 
 	const onNoticeClick = () => {
-		noticeStatus.value = '点击了整条 · 记录点击或跳转详情'
+		noticeStatus.value = t('p.notice-bar.54')
 	}
 
 	const onNoticeSuffix = () => {
-		noticeStatus.value = '点了 suffix · 没有触发整条 click'
+		noticeStatus.value = t('p.notice-bar.55')
 	}
 
 	const onNoticeClose = () => {
-		noticeStatus.value = '点了关闭 · 只抛 close'
+		noticeStatus.value = t('p.notice-bar.56')
 	}
 
 	const onDismiss = () => {
-		noticeStatus.value = '关闭了通告 · v-model:show 已写回 false'
+		noticeStatus.value = t('p.notice-bar.57')
 	}
 
 	const reopenNotice = () => {
