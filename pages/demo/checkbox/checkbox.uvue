@@ -1,129 +1,129 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="多项选择器" />
+		<demo-topbar :title="t('p.checkbox.12')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="checkbox" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="基础" desc="v-model 绑 value 数组，顺序按勾选先后追加。" />
+					<demo-section-head :title="t('p.checkbox.13')" :desc="t('p.checkbox.14')" />
 					<view class="demo-cb-stage">
 						<vx-checkbox-group v-model="toppings">
-							<vx-checkbox value="cheese" label="芝士" />
-							<vx-checkbox value="bacon" label="培根" />
-							<vx-checkbox value="onion" label="洋葱" />
-							<vx-checkbox value="olive" label="橄榄" />
+							<vx-checkbox value="cheese" :label="t('p.checkbox.15')" />
+							<vx-checkbox value="bacon" :label="t('p.checkbox.16')" />
+							<vx-checkbox value="onion" :label="t('p.checkbox.17')" />
+							<vx-checkbox value="olive" :label="t('p.checkbox.18')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">当前选中：{{ toppingText }}。空数组表示一项都没选，数组顺序就是点选顺序。</text>
+					<text class="demo-hint">{{ t('p.checkbox.current', { value: toppingText }) }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="列表与卡片" desc="layout=&quot;list&quot; 一项一行；card 收进描边卡片，divider 画分割线。" />
+					<demo-section-head :title="t('p.checkbox.19')" :desc="t('p.checkbox.20')" />
 					<view class="demo-cb-stage">
 						<vx-checkbox-group v-model="services" layout="list" card>
-							<vx-checkbox value="photo" label="相册" description="上传图片时需要" />
-							<vx-checkbox value="camera" label="相机" description="扫码和拍照要用" />
-							<vx-checkbox value="location" label="位置" description="附近门店和配送范围" />
+							<vx-checkbox value="photo" :label="t('p.checkbox.21')" :description="t('p.checkbox.22')" />
+							<vx-checkbox value="camera" :label="t('p.checkbox.23')" :description="t('p.checkbox.24')" />
+							<vx-checkbox value="location" :label="t('p.checkbox.25')" :description="t('p.checkbox.26')" />
 						</vx-checkbox-group>
 					</view>
 					<view class="demo-cb-stage demo-cb-stage--next">
-						<text class="demo-cb-label">layout="list" · 无卡片 · 无分割线</text>
+						<text class="demo-cb-label">{{ t('p.checkbox.01') }}</text>
 						<vx-checkbox-group v-model="services" layout="list" :card="false" :divider="false">
-							<vx-checkbox value="photo" label="相册" />
-							<vx-checkbox value="camera" label="相机" />
+							<vx-checkbox value="photo" :label="t('p.checkbox.21')" />
+							<vx-checkbox value="camera" :label="t('p.checkbox.23')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">card 只在 list 下生效；分割线默认打开，最后一项不画。</text>
+					<text class="demo-hint">{{ t('p.checkbox.02') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标记位置" desc="placement=&quot;start&quot; 在文案前，end 推到行尾。" />
+					<demo-section-head :title="t('p.checkbox.27')" :desc="t('p.checkbox.28')" />
 					<view class="demo-cb-stage">
-						<text class="demo-cb-label">placement="start" · 默认</text>
+						<text class="demo-cb-label">{{ t('p.checkbox.03') }}</text>
 						<vx-checkbox-group v-model="toppings" layout="list">
-							<vx-checkbox value="cheese" label="芝士" />
-							<vx-checkbox value="bacon" label="培根" />
+							<vx-checkbox value="cheese" :label="t('p.checkbox.15')" />
+							<vx-checkbox value="bacon" :label="t('p.checkbox.16')" />
 						</vx-checkbox-group>
 					</view>
 					<view class="demo-cb-stage demo-cb-stage--next">
 						<text class="demo-cb-label">placement="end"</text>
 						<vx-checkbox-group v-model="toppings" layout="list" placement="end">
-							<vx-checkbox value="cheese" label="芝士" />
-							<vx-checkbox value="bacon" label="培根" />
+							<vx-checkbox value="cheese" :label="t('p.checkbox.15')" />
+							<vx-checkbox value="bacon" :label="t('p.checkbox.16')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">整行可点；标记推到行尾时，文案和标记之间是弹性留白。</text>
+					<text class="demo-hint">{{ t('p.checkbox.04') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="样式与尺寸" desc="variant 切方框或只画对号；size 三档 28 / 32 / 36。" />
+					<demo-section-head :title="t('p.checkbox.29')" :desc="t('p.checkbox.30')" />
 					<view class="demo-cb-stage">
-						<text class="demo-cb-label">variant="box" · 默认</text>
+						<text class="demo-cb-label">{{ t('p.checkbox.05') }}</text>
 						<vx-checkbox-group v-model="toppings">
-							<vx-checkbox value="cheese" label="方框" />
-							<vx-checkbox value="bacon" label="加对号" />
+							<vx-checkbox value="cheese" :label="t('p.checkbox.31')" />
+							<vx-checkbox value="bacon" :label="t('p.checkbox.32')" />
 						</vx-checkbox-group>
 					</view>
 					<view class="demo-cb-stage demo-cb-stage--next">
-						<text class="demo-cb-label">variant="check" · 只画对号</text>
+						<text class="demo-cb-label">{{ t('p.checkbox.06') }}</text>
 						<vx-checkbox-group v-model="toppings" variant="check">
-							<vx-checkbox value="cheese" label="芝士" />
-							<vx-checkbox value="bacon" label="培根" />
+							<vx-checkbox value="cheese" :label="t('p.checkbox.15')" />
+							<vx-checkbox value="bacon" :label="t('p.checkbox.16')" />
 						</vx-checkbox-group>
 					</view>
 					<view class="demo-cb-stage demo-cb-stage--next">
 						<text class="demo-cb-label">size="sm" / "md" / "lg"</text>
 						<vx-checkbox-group v-model="sizeDemo" size="sm">
 							<vx-checkbox value="a" label="sm" />
-							<vx-checkbox value="b" label="sm 组" />
+							<vx-checkbox value="b" :label="t('p.checkbox.33')" />
 						</vx-checkbox-group>
 						<view class="demo-cb-gap">
 							<vx-checkbox-group v-model="sizeDemo" size="md">
 								<vx-checkbox value="a" label="md" />
-								<vx-checkbox value="b" label="md 组" />
+								<vx-checkbox value="b" :label="t('p.checkbox.34')" />
 							</vx-checkbox-group>
 						</view>
 						<view class="demo-cb-gap">
 							<vx-checkbox-group v-model="sizeDemo" size="lg">
 								<vx-checkbox value="a" label="lg" />
-								<vx-checkbox value="b" label="lg 组" />
+								<vx-checkbox value="b" :label="t('p.checkbox.35')" />
 							</vx-checkbox-group>
 						</view>
 					</view>
-					<text class="demo-hint">同一组只用一档尺寸；对号样式没有描边，borderColor 对它不生效。</text>
+					<text class="demo-hint">{{ t('p.checkbox.07') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="可选上限" desc="max 到上限后点未选项被拦下并抛 exceed，已选项仍可取消。" />
+					<demo-section-head :title="t('p.checkbox.36')" :desc="t('p.checkbox.37')" />
 					<view class="demo-cb-stage">
 						<vx-checkbox-group v-model="tags" :max="2" @exceed="onExceed" @change="onTagsChange">
-							<vx-checkbox value="new" label="新品" />
-							<vx-checkbox value="hot" label="热销" />
-							<vx-checkbox value="sale" label="特价" />
-							<vx-checkbox value="gift" label="赠品" />
+							<vx-checkbox value="new" :label="t('p.checkbox.38')" />
+							<vx-checkbox value="hot" :label="t('p.checkbox.39')" />
+							<vx-checkbox value="sale" :label="t('p.checkbox.40')" />
+							<vx-checkbox value="gift" :label="t('p.checkbox.41')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">已选 {{ tags.length }} / 2。{{ exceedText }}</text>
+					<text class="demo-hint">{{ t('p.checkbox.selected', { n: tags.length, text: exceedText }) }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="全选与部分选中" desc="全选是一个独立的 checkbox；部分选中用 indeterminate。" />
+					<demo-section-head :title="t('p.checkbox.42')" :desc="t('p.checkbox.43')" />
 					<view class="demo-cb-stage">
-						<vx-checkbox :model-value="allPicked" :indeterminate="partialPicked" label="全选"
+						<vx-checkbox :model-value="allPicked" :indeterminate="partialPicked" :label="t('p.checkbox.44')"
 							@change="onToggleAll" />
 						<view class="demo-cb-divider"></view>
 						<vx-checkbox-group v-model="picked">
-							<vx-checkbox value="a" label="选项 A" />
-							<vx-checkbox value="b" label="选项 B" />
-							<vx-checkbox value="c" label="选项 C" />
+							<vx-checkbox value="a" :label="t('p.checkbox.45')" />
+							<vx-checkbox value="b" :label="t('p.checkbox.46')" />
+							<vx-checkbox value="c" :label="t('p.checkbox.47')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">部分选中只在单独使用、未选中且为方框样式时生效；分组里的选中状态由分组决定。</text>
+					<text class="demo-hint">{{ t('p.checkbox.08') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义颜色" desc="color 改填充，borderColor 改未选中描边，checkColor 改对号和横线。" />
+					<demo-section-head :title="t('p.checkbox.48')" :desc="t('p.checkbox.49')" />
 					<view class="demo-cb-stage">
 						<vx-checkbox-group v-model="colorDemo">
 							<vx-checkbox value="a" label="color · #8a2b33" color="#8a2b33" />
@@ -133,33 +133,33 @@
 					<view class="demo-cb-stage demo-cb-stage--next">
 						<vx-checkbox-group v-model="colorDemo" variant="check">
 							<vx-checkbox value="a" label="checkColor · #7a5b13" check-color="#7a5b13" />
-							<vx-checkbox value="b" label="默认 primary" />
+							<vx-checkbox value="b" :label="t('p.checkbox.50')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">三者都是字面值、不跟随主题；checkColor 同时改对号和部分选中的横线。</text>
+					<text class="demo-hint">{{ t('p.checkbox.09') }}</text>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="状态与组合" desc="单项禁用不抛 change；整组禁用一起转灰；extra 贴行尾。" />
+					<demo-section-head :title="t('p.checkbox.51')" :desc="t('p.checkbox.52')" />
 					<view class="demo-cb-stage">
 						<vx-checkbox-group v-model="services" layout="list" card>
-							<vx-checkbox value="photo" label="相册" description="已授权" />
-							<vx-checkbox value="camera" label="相机" description="系统未授权" disabled />
-							<vx-checkbox value="location" label="位置" description="用于附近门店">
+							<vx-checkbox value="photo" :label="t('p.checkbox.21')" :description="t('p.checkbox.53')" />
+							<vx-checkbox value="camera" :label="t('p.checkbox.23')" :description="t('p.checkbox.54')" disabled />
+							<vx-checkbox value="location" :label="t('p.checkbox.25')" :description="t('p.checkbox.55')">
 								<template #extra>
-									<vx-tag type="primary" variant="soft" size="sm" text="推荐" />
+									<vx-tag type="primary" variant="soft" size="sm" :text="t('p.checkbox.56')" />
 								</template>
 							</vx-checkbox>
 						</vx-checkbox-group>
 					</view>
 					<view class="demo-cb-stage demo-cb-stage--next">
-						<text class="demo-cb-label">整组禁用</text>
+						<text class="demo-cb-label">{{ t('p.checkbox.10') }}</text>
 						<vx-checkbox-group v-model="services" disabled>
-							<vx-checkbox value="photo" label="相册" />
-							<vx-checkbox value="camera" label="相机" />
+							<vx-checkbox value="photo" :label="t('p.checkbox.21')" />
+							<vx-checkbox value="camera" :label="t('p.checkbox.23')" />
 						</vx-checkbox-group>
 					</view>
-					<text class="demo-hint">disabled 只停这一项；整组 disabled 让所有项一起转灰。禁用原因写在外层说明里。</text>
+					<text class="demo-hint">{{ t('p.checkbox.11') }}</text>
 				</view>
 
 				<demo-page-nav current-key="checkbox" />
@@ -172,8 +172,11 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 多选演示：整组共用一个数组，全选和部分选中由父级算出来。
+	const { t } = useI18n()
+
 	const isDark = demoIsDark
 
 	const pageClass = computed((): string => {
@@ -186,13 +189,20 @@
 	const sizeDemo = ref<string[]>(['a'])
 	const colorDemo = ref<string[]>(['a'])
 	const picked = ref<string[]>(['a'])
-	const exceedText = ref('最多选 2 项。')
+	// 提示按「类型 + 参数」存，渲染时取词条，切语言不用重放操作。
+	const exceedKind = ref('limit')
+	const exceedArg = ref('')
+	const exceedText = computed((): string => {
+		if (exceedKind.value === 'max') return t('p.checkbox.maxHint', { n: 2 })
+		if (exceedKind.value === 'current') return t('p.checkbox.currentHint', { values: exceedArg.value })
+		return t('p.checkbox.limitHint')
+	})
 
 	const allValues: string[] = ['a', 'b', 'c']
 
 	const toppingText = computed((): string => {
-		if (toppings.value.length === 0) return '还没选'
-		return toppings.value.join('、')
+		if (toppings.value.length === 0) return t('p.checkbox.none')
+		return toppings.value.join(t('p.checkbox.sep'))
 	})
 
 	const allPicked = computed((): boolean => {
@@ -208,11 +218,12 @@
 	}
 
 	const onExceed = (limit: number) => {
-		exceedText.value = '已到上限 ' + limit + ' 项，先取消一项再选。'
+		exceedKind.value = 'max'
 	}
 
 	const onTagsChange = (values: string[]) => {
-		exceedText.value = '当前是 ' + values.join('、') + '。'
+		exceedKind.value = 'current'
+		exceedArg.value = values.join(t('p.checkbox.sep'))
 	}
 
 
