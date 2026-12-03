@@ -1,105 +1,105 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="日期时间" />
+		<demo-topbar :title="t('p.datetime.11')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="datetime" />
 
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="日期加时间" desc="默认模式，年月日加时分，打开时停在已选值。" />
+					<demo-section-head :title="t('p.datetime.12')" :desc="t('p.datetime.13')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="选择日期时间" @click="onDatetimeBasic" />
+						<vx-button block type="default" :text="t('p.datetime.14')" @click="onDatetimeBasic" />
 						<view class="demo-datetime-status">
-							<text class="demo-datetime-status__text">已选：{{ datetimeValue }}</text>
+							<text class="demo-datetime-status__text">{{ t('p.datetime.selected', { value: datetimeValue }) }}</text>
 							<text class="demo-datetime-status__meta">datetime</text>
 						</view>
-						<text class="demo-hint">点确定才写回 v-model；取消、遮罩和 close() 都不改已提交的值，再次打开还是上一次的结果。</text>
+						<text class="demo-hint">{{ t('p.datetime.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="日期模式" desc="年、年月、月日，一直到年月日时分秒，列数跟着模式走。" />
+					<demo-section-head :title="t('p.datetime.15')" :desc="t('p.datetime.16')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="年" @click="onDatetimeYear" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.17')" @click="onDatetimeYear" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="年月" @click="onDatetimeYearMonth" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.18')" @click="onDatetimeYearMonth" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="月日" @click="onDatetimeMonthDay" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.19')" @click="onDatetimeMonthDay" />
 							</view>
 						</view>
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="年月日" @click="onDatetimeDate" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.20')" @click="onDatetimeDate" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="年月日时" @click="onDatetimeDateHour" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.21')" @click="onDatetimeDateHour" />
 							</view>
 						</view>
-						<vx-button block size="sm" type="default" text="年月日时分秒"
+						<vx-button block size="sm" type="default" :text="t('p.datetime.22')"
 							@click="onDatetimeDatetimeSecond" />
-						<text class="demo-hint">六列时数值自动收一档字号，年月日时分秒也不会被列宽截断；月份和日期补零，年份保持四位。</text>
+						<text class="demo-hint">{{ t('p.datetime.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="时间模式" desc="时分、时分秒、分秒，只出现时间列。" />
+					<demo-section-head :title="t('p.datetime.23')" :desc="t('p.datetime.24')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="时分" @click="onDatetimeTime" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.25')" @click="onDatetimeTime" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="时分秒" @click="onDatetimeTimeSecond" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.26')" @click="onDatetimeTimeSecond" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="分秒" @click="onDatetimeMinuteSecond" />
+								<vx-button block size="sm" type="default" :text="t('p.datetime.27')" @click="onDatetimeMinuteSecond" />
 							</view>
 						</view>
-						<text class="demo-hint">时间模式不出现年份列，读不出来时用当前时间；分钟和秒都补两位。</text>
+						<text class="demo-hint">{{ t('p.datetime.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="默认值与年份区间" desc="value 决定打开时停在哪，年份区间限定可选范围。" />
+					<demo-section-head :title="t('p.datetime.28')" :desc="t('p.datetime.29')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="设置默认显示 2019-09-12 18:01"
+						<vx-button block type="default" :text="t('p.datetime.30')"
 							@click="onDatetimePreset" />
-						<text class="demo-hint">这里把年份区间收到 2013–2026：打开时停在设好的 2019 年，年份列只有这 14 个值。</text>
+						<text class="demo-hint">{{ t('p.datetime.04') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="步长" desc="分钟、秒按步长分组，适合预约和提醒。" />
+					<demo-section-head :title="t('p.datetime.31')" :desc="t('p.datetime.32')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="5 分钟"
+								<vx-button block size="sm" type="default" :text="t('p.datetime.33')"
 									@click="onDatetimeMinuteStep" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="15 分 + 15 秒"
+								<vx-button block size="sm" type="default" :text="t('p.datetime.34')"
 									@click="onDatetimeSecondStep" />
 							</view>
 						</view>
-						<text class="demo-hint">minuteStep / secondStep 取 1–30；已选值不在步长网格上时，打开前对齐到最近的刻度。</text>
+						<text class="demo-hint">{{ t('p.datetime.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="单位置顶" desc="unit-position=&quot;top&quot; 时单位单独排一行，滚轮只留数字。" />
+					<demo-section-head :title="t('p.datetime.35')" :desc="t('p.datetime.36')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="单位置顶" @click="onDatetimeUnitTop" />
-						<text class="demo-hint">单位条和滚轮列等分对齐；默认 inline 把年、月、日跟在数值后面，六列时更省宽度。</text>
+						<vx-button block type="default" :text="t('p.datetime.35')" @click="onDatetimeUnitTop" />
+						<text class="demo-hint">{{ t('p.datetime.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="自定义格式" desc="format 只改输出文本，不改变哪些列可以选。" />
+					<demo-section-head :title="t('p.datetime.37')" :desc="t('p.datetime.38')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
@@ -107,54 +107,54 @@
 									@click="onDatetimeSlashFormat" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="MM 月 DD 日"
+								<vx-button block size="sm" type="default" :text="t('p.datetime.39')"
 									@click="onDatetimeCnFormat" />
 							</view>
 						</view>
-						<text class="demo-hint">格式串认 YYYY / MM / DD / HH / mm / ss，其余字符原样保留；这里是月日模式加中文后缀。</text>
+						<text class="demo-hint">{{ t('p.datetime.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标题与遮罩" desc="title 放在头部中间，maskColor 只改遮罩。" />
+					<demo-section-head :title="t('p.datetime.40')" :desc="t('p.datetime.41')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="标题 + 品牌遮罩" @click="onDatetimeBrand" />
-						<text class="demo-hint">遮罩传 var(--vx-color-*) 时跟随亮暗主题，传字面值时对比度由业务保证。</text>
+						<vx-button block type="default" :text="t('p.datetime.42')" @click="onDatetimeBrand" />
+						<text class="demo-hint">{{ t('p.datetime.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与变更事件" desc="open() 打开，close() 只收起；滚动停止才抛 change。" />
+					<demo-section-head :title="t('p.datetime.43')" :desc="t('p.datetime.44')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开"
+								<vx-button block size="sm" type="primary" :text="t('p.datetime.45')"
 									@click="onDatetimeOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onDatetimeClose" />
+								<vx-button block size="sm" :text="t('p.datetime.46')" @click="onDatetimeClose" />
 							</view>
 						</view>
 						<view class="demo-datetime-status">
-							<text class="demo-datetime-status__text">最近滚动：{{ datetimeLastChange }}</text>
+							<text class="demo-datetime-status__text">{{ t('p.datetime.lastChange', { value: lastChangeText }) }}</text>
 							<text class="demo-datetime-status__meta">change</text>
 						</view>
-						<text class="demo-hint">close() 只收起，不抛 cancel；change 在滚动停止、值真的变了之后才抛，业务可以据此联动第二级选择器。</text>
+						<text class="demo-hint">{{ t('p.datetime.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="表单组合" desc="只读输入行加箭头，点整行打开选择器。" />
+					<demo-section-head :title="t('p.datetime.47')" :desc="t('p.datetime.48')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="bookingDate" label="预约日期" label-width="88px" readonly arrow
-								placeholder="请选择日期" @click="onBookingOpen" />
+							<vx-input v-model="bookingDate" :label="t('p.datetime.49')" label-width="88px" readonly arrow
+								:placeholder="t('p.datetime.50')" @click="onBookingOpen" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input v-model="remindTime" label="提醒时间" label-width="88px" readonly arrow
-								placeholder="请选择时间" @click="onRemindOpen" />
+							<vx-input v-model="remindTime" :label="t('p.datetime.51')" label-width="88px" readonly arrow
+								:placeholder="t('p.datetime.52')" @click="onRemindOpen" />
 						</view>
-						<text class="demo-hint">两个实例各管一个值：日期用 date 模式，时间用 time 模式；确定后直接写回输入框的 v-model。</text>
+						<text class="demo-hint">{{ t('p.datetime.10') }}</text>
 					</view>
 				</view>
 
@@ -173,10 +173,10 @@
 
 		<!-- 表单组合各自一个实例；关着时整只不挂载，避免同页多个同组件实例争用渲染节点。 -->
 		<vx-datetime v-if="bookingVisible" v-model="bookingDate" v-model:show="bookingVisible" mode="date"
-			title="选择预约日期" />
+			:title="t('p.datetime.53')" />
 
 		<vx-datetime v-if="remindVisible" v-model="remindTime" v-model:show="remindVisible" mode="time"
-			title="选择提醒时间" format="HH:mm" />
+			:title="t('p.datetime.54')" format="HH:mm" />
 
 
 	</view>
@@ -184,6 +184,7 @@
 
 <script setup>
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	// 日期时间选择器：一个共享实例跑完实验室，两个独立实例给表单组合用。
 	type DatetimeDemoMode =
@@ -219,6 +220,8 @@
 		maskColor?: string
 	}
 
+	const { t } = useI18n()
+
 	const datetimeVisible = ref(false)
 
 	const datetimeValue = ref('2026-10-26 11:30')
@@ -241,7 +244,8 @@
 
 	const datetimeMaskColor = ref('')
 
-	const datetimeLastChange = ref('还没有滚动')
+	const datetimeLastChange = ref('')
+	const lastChangeText = computed((): string => datetimeLastChange.value.length > 0 ? datetimeLastChange.value : t('p.datetime.notScrolled'))
 
 	const datetimeRef = ref<DatetimeDemoApi | null>(null)
 
@@ -278,7 +282,7 @@
 	}
 
 	const onDatetimeBasic = () => {
-		applyDatetimeConfig({ mode: 'datetime', title: '选择日期时间' })
+		applyDatetimeConfig({ mode: 'datetime', title: t('p.datetime.14') })
 	}
 
 	const onDatetimeYear = () => {
@@ -339,13 +343,13 @@
 	}
 
 	const onDatetimeCnFormat = () => {
-		applyDatetimeConfig({ mode: 'month-day', format: 'MM 月 DD 日' })
+		applyDatetimeConfig({ mode: 'month-day', format: t('p.datetime.39') })
 	}
 
 	const onDatetimeBrand = () => {
 		applyDatetimeConfig({
 			mode: 'date',
-			title: '选择出行日期',
+			title: t('p.datetime.55'),
 			maskColor: 'rgba(43, 107, 224, 0.28)'
 		})
 	}

@@ -1,37 +1,37 @@
 <template>
 	<view :class="pageClass">
-		<demo-topbar title="联动选择" />
+		<demo-topbar :title="t('p.picker.13')" />
 		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
 			<demo-hero current-key="picker" />
 
 			<view class="demo-shell">
 				<view class="demo-section">
-					<demo-section-head title="三级联动" desc="省、市、区三列，换省时下面两列自动回到第一项。" />
+					<demo-section-head :title="t('p.picker.14')" :desc="t('p.picker.15')" />
 					<view class="demo-card">
-						<vx-button block type="primary" text="请选择省市区" @click="onOpenBasic" />
+						<vx-button block type="primary" :text="t('p.picker.16')" @click="onOpenBasic" />
 						<view class="demo-picker-status">
 							<text class="demo-picker-status__text">{{ pickerText }}</text>
 							<text class="demo-picker-status__meta">v-model</text>
 						</view>
-						<text class="demo-hint">打开时按 v-model 的值停在对应行；第一次确定会提交当前停在的那条路径。</text>
+						<text class="demo-hint">{{ t('p.picker.01') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="三条关闭路径"
-						desc="单列实例：三个按钮各开一次，分别用确定、取消、遮罩关掉，便于连续各开 5 次。" />
+					<demo-section-head :title="t('p.picker.17')"
+						:desc="t('p.picker.18')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="确定关闭"
+								<vx-button block size="sm" type="primary" :text="t('p.picker.19')"
 									@click="onOpenClosePath('confirm')" />
 							</view>
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="取消关闭"
+								<vx-button block size="sm" type="default" :text="t('p.picker.20')"
 									@click="onOpenClosePath('cancel')" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="遮罩关闭"
+								<vx-button block size="sm" type="default" :text="t('p.picker.21')"
 									@click="onOpenClosePath('mask')" />
 							</view>
 						</view>
@@ -39,19 +39,19 @@
 							<text class="demo-picker-status__text">{{ closePathStatus }}</text>
 							<text class="demo-picker-status__meta">confirm / cancel</text>
 						</view>
-						<text class="demo-hint">确定写回 v-model 并抛 confirm，取消抛 cancel，遮罩按取消处理。三个按钮都可以反复点，关掉再开就是下一次；面板标题写着这次该用哪条出口。</text>
+						<text class="demo-hint">{{ t('p.picker.02') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="数据层级" desc="列数由树深度决定：两级省市、四级园区房间。" />
+					<demo-section-head :title="t('p.picker.22')" :desc="t('p.picker.23')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="两级 · 省市" @click="onOpenTwoLevel" />
+								<vx-button block size="sm" type="default" :text="t('p.picker.24')" @click="onOpenTwoLevel" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="四级 · 园区房间"
+								<vx-button block size="sm" type="default" :text="t('p.picker.25')"
 									@click="onOpenFourLevel" />
 							</view>
 						</view>
@@ -59,67 +59,67 @@
 							<text class="demo-picker-status__text">{{ levelText }}</text>
 							<text class="demo-picker-status__meta">columns · {{ levelColumns }}</text>
 						</view>
-						<text class="demo-hint">层级不写死在组件里：叶子节点没有 children，当前分支就只有几列；四列起文字自动收一档，长地名不会顶到相邻列。</text>
+						<text class="demo-hint">{{ t('p.picker.03') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="默认值" desc="v-model 存每一级的值，打开时定位到保存过的路径。" />
+					<demo-section-head :title="t('p.picker.26')" :desc="t('p.picker.27')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="打开广东省 / 深圳市 / 南山区" @click="onOpenPreset" />
+						<vx-button block type="default" :text="t('p.picker.28')" @click="onOpenPreset" />
 						<view class="demo-picker-status">
-							<text class="demo-picker-status__text">广东省 / 深圳市 / 南山区</text>
+							<text class="demo-picker-status__text">{{ t('p.picker.04') }}</text>
 							<text class="demo-picker-status__meta">440000 · 440300 · 440305</text>
 						</view>
-						<text class="demo-hint">value 省略的节点按 text 匹配；整套文本数组也能直接当 v-model，从 ThorUI 迁过来不用改数据。</text>
+						<text class="demo-hint">{{ t('p.picker.05') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="禁用选项" desc="不可选的节点留在滚轮里转灰，停上去时确定置灰。" />
+					<demo-section-head :title="t('p.picker.29')" :desc="t('p.picker.30')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="打开含不可选项的地区" @click="onOpenDisabled" />
-						<text class="demo-hint">深圳市龙岗区、宁波市镇海区、绵阳市安州区、九龙深水埗区标了 disabled。滚到这些行时头部换成「该选项不可选」，确定置灰，取消和遮罩仍可退出。</text>
+						<vx-button block type="default" :text="t('p.picker.31')" @click="onOpenDisabled" />
+						<text class="demo-hint">{{ t('p.picker.06') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="禁用状态" desc="入口由业务提供，不可用时禁用只读行或按钮。" />
+					<demo-section-head :title="t('p.picker.32')" :desc="t('p.picker.33')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input v-model="disabledRegion" label="所在地区" label-width="88px" readonly arrow disabled
-								placeholder="请选择地区" />
+							<vx-input v-model="disabledRegion" :label="t('p.picker.34')" label-width="88px" readonly arrow disabled
+								:placeholder="t('p.picker.35')" />
 						</view>
-						<vx-button block disabled text="请选择地区" />
-						<text class="demo-hint">选择器本身没有 disabled：禁用入口就不会打开面板；如果只是想展示值，用 disabled 的行，别用只读行冒充不可用。</text>
+						<vx-button block disabled :text="t('p.picker.35')" />
+						<text class="demo-hint">{{ t('p.picker.07') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="空数据" desc="options 为空时留一块和滚轮等高的空状态。" />
+					<demo-section-head :title="t('p.picker.36')" :desc="t('p.picker.37')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="打开空数据" @click="onOpenEmpty" />
-						<text class="demo-hint">空树不渲染 picker-view，面板高度不跳；确定置灰，取消和遮罩仍能退出。</text>
+						<vx-button block type="default" :text="t('p.picker.38')" @click="onOpenEmpty" />
+						<text class="demo-hint">{{ t('p.picker.08') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="标题与遮罩" desc="title 居中，maskColor 只改遮罩。" />
+					<demo-section-head :title="t('p.picker.39')" :desc="t('p.picker.40')" />
 					<view class="demo-card">
-						<vx-button block type="default" text="标题 + 品牌遮罩" @click="onOpenCustom" />
-						<text class="demo-hint">标题太长时单行省略；遮罩传 var(--vx-color-*) 时跟随亮暗主题，传字面值时对比度由业务保证。</text>
+						<vx-button block type="default" :text="t('p.picker.41')" @click="onOpenCustom" />
+						<text class="demo-hint">{{ t('p.picker.09') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="方法与事件" desc="open() 打开，close() 只收起；change 只在路径可选且变了时抛。" />
+					<demo-section-head :title="t('p.picker.42')" :desc="t('p.picker.43')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="primary" text="open() 打开" @click="onMethodsOpen" />
+								<vx-button block size="sm" type="primary" :text="t('p.picker.44')" @click="onMethodsOpen" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" text="close() 关闭" @click="onMethodsClose" />
+								<vx-button block size="sm" :text="t('p.picker.45')" @click="onMethodsClose" />
 							</view>
 						</view>
 						<view class="demo-picker-status">
@@ -127,22 +127,22 @@
 							<text class="demo-picker-status__meta">event</text>
 						</view>
 						<view class="demo-picker-status">
-							<text class="demo-picker-status__text">{{ lastChange }}</text>
+							<text class="demo-picker-status__text">{{ lastChangeText }}</text>
 							<text class="demo-picker-status__meta">change</text>
 						</view>
-						<text class="demo-hint">滚到不可选项时 change 不抛，避免业务拿到不能提交的路径；close() 不抛 cancel，也不改已确定的值。</text>
+						<text class="demo-hint">{{ t('p.picker.10') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="分隔符与结果" desc="confirm 带 values、texts、indices 和拼好的 text。" />
+					<demo-section-head :title="t('p.picker.46')" :desc="t('p.picker.47')" />
 					<view class="demo-card">
 						<view class="demo-actions">
 							<view class="demo-actions__item">
-								<vx-button block size="sm" type="default" text="默认分隔" @click="onOpenResultDefault" />
+								<vx-button block size="sm" type="default" :text="t('p.picker.48')" @click="onOpenResultDefault" />
 							</view>
 							<view class="demo-actions__item demo-actions__item--last">
-								<vx-button block size="sm" type="default" text="· 分隔" @click="onOpenResultDot" />
+								<vx-button block size="sm" type="default" :text="t('p.picker.49')" @click="onOpenResultDot" />
 							</view>
 						</view>
 						<view class="demo-picker-result">
@@ -159,22 +159,22 @@
 								<text class="demo-picker-result__value">{{ confirmedIndices }}</text>
 							</view>
 						</view>
-						<text class="demo-hint">separator 只改 text，不改 texts 和 values；确定后 v-model 只存 values，展示文案可以用 libs/picker.ts 的 vxPickerText 自己拼。</text>
+						<text class="demo-hint">{{ t('p.picker.11') }}</text>
 					</view>
 				</view>
 
 				<view class="demo-section">
-					<demo-section-head title="表单组合" desc="只读输入行加箭头，点整行打开；两个值各用一个实例。" />
+					<demo-section-head :title="t('p.picker.50')" :desc="t('p.picker.51')" />
 					<view class="demo-card">
 						<view class="demo-field">
-							<vx-input :model-value="receiveLabel" label="所在地区" label-width="88px" readonly arrow
-								placeholder="请选择地区" @click="receiveVisible = true" />
+							<vx-input :model-value="receiveLabel" :label="t('p.picker.34')" label-width="88px" readonly arrow
+								:placeholder="t('p.picker.35')" @click="receiveVisible = true" />
 						</view>
 						<view class="demo-field demo-field--last">
-							<vx-input :model-value="roomLabel" label="房间" label-width="88px" readonly arrow
-								placeholder="请选择房间" @click="buildingVisible = true" />
+							<vx-input :model-value="roomLabel" :label="t('p.picker.52')" label-width="88px" readonly arrow
+								:placeholder="t('p.picker.53')" @click="buildingVisible = true" />
 						</view>
-						<text class="demo-hint">入口值从 v-model 拼出来，确定后写回同一个模型；地区三级、房间四级，互不影响。</text>
+						<text class="demo-hint">{{ t('p.picker.12') }}</text>
 					</view>
 				</view>
 
@@ -201,10 +201,10 @@
 
 		<!-- 表单组合各一个实例：地区和房间的 options、值互不影响。 -->
 		<vx-picker v-model="receiveRegion" v-model:show="receiveVisible" :options="regionOptions"
-			title="选择所在地区" @confirm="onReceiveConfirm" />
+			:title="t('p.picker.54')" @confirm="onReceiveConfirm" />
 
 		<vx-picker v-model="roomValues" v-model:show="buildingVisible" :options="buildingOptions"
-			title="选择房间" @confirm="onRoomConfirm" />
+			:title="t('p.picker.55')" @confirm="onRoomConfirm" />
 	</view>
 </template>
 
@@ -225,6 +225,7 @@
 		vxPickerText
 	} from '@/uni_modules/vaporix-ui/libs/picker'
 	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
 
 	type PickerDemoApi = {
 		open?: () => void
@@ -240,6 +241,8 @@
 		maskColor: string
 	}
 
+	const { t } = useI18n()
+
 	const pickerVisible = ref(false)
 
 	const pickerOptions = ref<Array<VxPickerOption>>(regionOptions)
@@ -254,43 +257,62 @@
 
 	const pickerRef = ref<PickerDemoApi | null>(null)
 
-	const lastEvent = ref('还没有操作')
+	// 状态文案按「类型 + 参数」存，渲染时取词条，切语言不用重放操作。
+	const eventKind = ref('none')
+	const eventArg = ref('')
+	const lastEvent = computed((): string => {
+		if (eventKind.value === 'open') return t('p.picker.openMethod')
+		if (eventKind.value === 'close') return t('p.picker.closeMethod')
+		if (eventKind.value === 'confirm') return t('p.picker.eventConfirm', { text: eventArg.value })
+		if (eventKind.value === 'cancel') return t('p.picker.eventCancel')
+		return t('p.picker.notOpened')
+	})
 
-	const lastChange = ref('还没有滚动')
+	const lastChange = ref('')
+	const lastChangeText = computed((): string => lastChange.value.length > 0 ? lastChange.value : t('p.picker.notScrolled'))
 
 	const confirmed = ref<VxPickerResult>({ values: [], texts: [], indices: [], text: '' })
 
 	const pickerText = computed((): string => {
-		if (pickerValues.value.length === 0) return '请选择'
+		if (pickerValues.value.length === 0) return t('p.picker.56')
 		return vxPickerText(pickerOptions.value, pickerValues.value, pickerSeparator.value)
 	})
 
 	// 三条关闭路径：单列数据，三个按钮只改标题再打开，面板里的确定 / 取消 / 遮罩各走一次。
 	const closePathVisible = ref(false)
 	const closePathRef = ref<PickerDemoApi | null>(null)
-	const closePathTitle = ref('确定关闭')
-	const closePathStatus = ref('还没有关闭')
+	const closePathTitle = ref(t('p.picker.19'))
+	const closeKind = ref('none')
+	const closeArg = ref('')
+	const closePathStatus = computed((): string => {
+		if (closeKind.value === 'opened') return t('p.picker.closeOpened', { title: closeArg.value })
+		if (closeKind.value === 'confirm') return t('p.picker.eventConfirm', { text: closeArg.value })
+		if (closeKind.value === 'cancel') return t('p.picker.closeCancel')
+		return t('p.picker.notClosed')
+	})
 	const closePathValues = ref<Array<string>>(['a'])
 	const closePathOptions: Array<VxPickerOption> = [
-		{ text: '选项一', value: 'a' },
-		{ text: '选项二', value: 'b' },
-		{ text: '选项三', value: 'c' }
+		{ text: t('p.picker.58'), value: 'a' },
+		{ text: t('p.picker.59'), value: 'b' },
+		{ text: t('p.picker.60'), value: 'c' }
 	]
 
 	const onOpenClosePath = (path: string) => {
-		if (path === 'confirm') closePathTitle.value = '确定关闭'
-		else if (path === 'cancel') closePathTitle.value = '取消关闭'
-		else closePathTitle.value = '遮罩关闭'
+		if (path === 'confirm') closePathTitle.value = t('p.picker.19')
+		else if (path === 'cancel') closePathTitle.value = t('p.picker.20')
+		else closePathTitle.value = t('p.picker.21')
 		closePathVisible.value = true
-		closePathStatus.value = '已打开 · ' + closePathTitle.value
+		closeKind.value = 'opened'
+		closeArg.value = closePathTitle.value
 	}
 
 	const onClosePathConfirm = (result: VxPickerResult) => {
-		closePathStatus.value = 'confirm · ' + result.text
+		closeKind.value = 'confirm'
+		closeArg.value = result.text
 	}
 
 	const onClosePathCancel = () => {
-		closePathStatus.value = 'cancel · 面板已关闭'
+		closeKind.value = 'cancel'
 	}
 
 	// 数据层级单独一台选择器：两级和四级切换时只改这里，不碰地区实验室的当前值。
@@ -300,10 +322,10 @@
 
 	const levelValues = ref<Array<string>>(provinceCityDefaultValues.slice())
 
-	const levelTitle = ref('选择省市')
+	const levelTitle = ref(t('p.picker.62'))
 
 	const levelText = computed((): string => {
-		if (levelValues.value.length === 0) return '请选择'
+		if (levelValues.value.length === 0) return t('p.picker.56')
 		return vxPickerText(levelOptions.value, levelValues.value, ' / ')
 	})
 
@@ -313,7 +335,7 @@
 		return vxPickerColumns(levelOptions.value, indices).length
 	})
 
-	const confirmedText = computed((): string => (confirmed.value.text.length > 0 ? confirmed.value.text : '还没有确定'))
+	const confirmedText = computed((): string => confirmed.value.text.length > 0 ? confirmed.value.text : t('p.picker.notConfirmed'))
 
 	const confirmedValues = computed((): string => {
 		if (confirmed.value.values.length === 0) return '—'
@@ -342,7 +364,7 @@
 		openPicker({
 			options: regionOptions,
 			values: pickerValues.value,
-			title: '选择省市区',
+			title: t('p.picker.63'),
 			separator: ' / ',
 			maskColor: ''
 		})
@@ -351,14 +373,14 @@
 	const onOpenTwoLevel = () => {
 		levelOptions.value = provinceCityOptions
 		levelValues.value = provinceCityDefaultValues.slice()
-		levelTitle.value = '选择省市'
+		levelTitle.value = t('p.picker.62')
 		levelVisible.value = true
 	}
 
 	const onOpenFourLevel = () => {
 		levelOptions.value = buildingOptions
 		levelValues.value = buildingDefaultValues.slice()
-		levelTitle.value = '选择房间'
+		levelTitle.value = t('p.picker.55')
 		levelVisible.value = true
 	}
 
@@ -366,7 +388,7 @@
 		openPicker({
 			options: regionOptions,
 			values: regionDefaultValues,
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' / ',
 			maskColor: ''
 		})
@@ -376,7 +398,7 @@
 		openPicker({
 			options: regionOptions,
 			values: regionDefaultValues,
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' / ',
 			maskColor: ''
 		})
@@ -386,7 +408,7 @@
 		openPicker({
 			options: [],
 			values: [],
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' / ',
 			maskColor: ''
 		})
@@ -396,7 +418,7 @@
 		openPicker({
 			options: regionOptions,
 			values: ['330000', '330100', '330106'],
-			title: '选择收货地区',
+			title: t('p.picker.65'),
 			separator: ' / ',
 			maskColor: 'rgba(43, 107, 224, 0.28)'
 		})
@@ -406,24 +428,24 @@
 		applyPicker({
 			options: regionOptions,
 			values: pickerValues.value,
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' / ',
 			maskColor: ''
 		})
 		pickerRef.value?.open?.()
-		lastEvent.value = 'open() 打开'
+		eventKind.value = 'open'
 	}
 
 	const onMethodsClose = () => {
 		pickerRef.value?.close?.()
-		lastEvent.value = 'close() 只收起'
+		eventKind.value = 'close'
 	}
 
 	const onOpenResultDefault = () => {
 		openPicker({
 			options: regionOptions,
 			values: regionDefaultValues,
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' / ',
 			maskColor: ''
 		})
@@ -433,7 +455,7 @@
 		openPicker({
 			options: regionOptions,
 			values: regionDefaultValues,
-			title: '选择地区',
+			title: t('p.picker.64'),
 			separator: ' · ',
 			maskColor: ''
 		})
@@ -441,7 +463,8 @@
 
 	const onPickerConfirm = (result: VxPickerResult) => {
 		confirmed.value = result
-		lastEvent.value = 'confirm · ' + result.text
+		eventKind.value = 'confirm'
+		eventArg.value = result.text
 	}
 
 	const onPickerChange = (result: VxPickerResult) => {
@@ -449,11 +472,11 @@
 	}
 
 	const onPickerCancel = () => {
-		lastEvent.value = 'cancel'
+		eventKind.value = 'cancel'
 	}
 
 	// 禁用状态的示意值：入口本身不可用，点击不会打开面板。
-	const disabledRegion = ref('广东省 / 深圳市 / 南山区')
+	const disabledRegion = ref(t('p.picker.04'))
 
 	const receiveRegion = ref<Array<string>>(regionDefaultValues.slice())
 
