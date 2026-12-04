@@ -396,7 +396,6 @@
 		background-color: transparent;
 		color: var(--vx-color-text);
 		font-size: var(--vx-font-control-md);
-		line-height: var(--vx-line-md);
 		font-weight: var(--vx-weight-regular);
 		text-align: center;
 	}
@@ -404,14 +403,28 @@
 	.vx-number-box__value--lg {
 		width: var(--vx-number-box-field-lg);
 		font-size: var(--vx-font-control-lg);
-		line-height: var(--vx-line-lg);
 	}
 
 	.vx-number-box__value--sm {
 		width: var(--vx-number-box-field-sm);
 		font-size: var(--vx-font-control-sm);
+	}
+
+	/* 原生 input 不吃行高，原因见 vx-input 的 .vx-input__control：
+	   鸿蒙把 line-height 落到 TextInput 的 lineHeight 上，输入的数字不显示。 */
+	/* #ifndef APP */
+	.vx-number-box__value {
+		line-height: var(--vx-line-md);
+	}
+
+	.vx-number-box__value--lg {
+		line-height: var(--vx-line-lg);
+	}
+
+	.vx-number-box__value--sm {
 		line-height: var(--vx-line-sm);
 	}
+	/* #endif */
 
 	.vx-number-box__value--disabled {
 		color: var(--vx-color-disabled-text);

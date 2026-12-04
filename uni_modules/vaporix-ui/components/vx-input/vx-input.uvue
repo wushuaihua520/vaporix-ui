@@ -475,7 +475,6 @@
 
 	.vx-input__required,
 	.vx-input__label-text,
-	.vx-input__control,
 	.vx-input__value,
 	.vx-input__unit {
 		font-size: var(--vx-font-control-md);
@@ -484,7 +483,6 @@
 
 	.vx-input__required--lg,
 	.vx-input__label-text--lg,
-	.vx-input__control--lg,
 	.vx-input__value--lg,
 	.vx-input__unit--lg {
 		font-size: var(--vx-font-control-lg);
@@ -493,12 +491,41 @@
 
 	.vx-input__required--sm,
 	.vx-input__label-text--sm,
-	.vx-input__control--sm,
 	.vx-input__value--sm,
 	.vx-input__unit--sm {
 		font-size: var(--vx-font-control-sm);
 		line-height: var(--vx-line-sm);
 	}
+
+	/* 输入框只写字号。App 端 line-height 只对 text / button / textarea 生效，鸿蒙仍会把它
+	   落到原生 TextInput 的 lineHeight 上，行高按字高裁，输入的文字整段不显示。
+	   控件高度由外层 40 / 48 / 56 撑开，文字默认居中。 */
+	.vx-input__control {
+		font-size: var(--vx-font-control-md);
+	}
+
+	.vx-input__control--lg {
+		font-size: var(--vx-font-control-lg);
+	}
+
+	.vx-input__control--sm {
+		font-size: var(--vx-font-control-sm);
+	}
+
+	/* Web 和小程序的 input 认行高，补回来保持原有基线。 */
+	/* #ifndef APP */
+	.vx-input__control {
+		line-height: var(--vx-line-md);
+	}
+
+	.vx-input__control--lg {
+		line-height: var(--vx-line-lg);
+	}
+
+	.vx-input__control--sm {
+		line-height: var(--vx-line-sm);
+	}
+	/* #endif */
 
 	.vx-input__required {
 		flex-shrink: 0;

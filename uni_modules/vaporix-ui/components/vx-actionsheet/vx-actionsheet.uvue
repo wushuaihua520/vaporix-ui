@@ -2,7 +2,7 @@
 	<!-- 操作菜单是底部弹层：遮罩铺满页面，面板贴底。挂在页面根节点，放进 scroll-view 会被裁掉。 -->
 	<!-- 点遮罩、点取消都收起并抛 cancel；点动作默认收起并抛 select，由业务决定后续跳转。 -->
 	<!-- 触摸只拦遮罩、头部和取消栏：动作行不监听，根节点接住后 App 上的 scroll-view 不再滚动。 -->
-	<view v-if="rendered" class="vx-actionsheet" :style="rootStyle">
+	<view v-if="rendered" :class="rootClass" :style="rootStyle">
 		<view :class="maskClass" :style="maskStyle" @click="onMaskTap" @touchmove.stop.prevent></view>
 
 		<!-- 外层只负责阴影和滑入；内层裁按下态，避免 overflow 把阴影一起裁掉。
@@ -88,31 +88,25 @@
 		return show.value && itemsValue.value.length > 0
 	})
 
-	// 退场：根节点是 v-if，关掉时先挂上退场态让节点多留一帧动画时长再摘，
-	// 和弹框、抽屉、弹出层的两帧式进出场同一思路（那三个是常驻，这里是现摘）。
-	// 退场期间重新打开就取消计时、摘掉退场态；关键帧会换成入场那条，从底部重新滑入，
-	// 不会留下第二层，但也不会从半路接着往上（关键帧没有这种能力）。
-	const leaving = ref(false)
+	// 首开后根节点常驻，和弹框、抽屉、弹出层同一套：
+	// rendered 管节点在不在，hidden 管整层 display: none，inState 管面板在不在终点。
+	// 现建现摘的做法没有起点帧，鸿蒙上会先按终点画一帧再跳回底部滑入，看起来就是闪一下。
+	const rendered = ref(visible.value)
+	const hidden = ref(!visible.value)
+	const inState = ref(visible.value)
+	let settleTimer = 0
 	let leaveTimer = 0
 
-	const rendered = computed((): boolean => visible.value || leaving.value)
+	const clearSettle = () => {
+		if (settleTimer === 0) return
+		clearTimeout(settleTimer)
+		settleTimer = 0
+	}
 
 	const clearLeave = () => {
 		if (leaveTimer === 0) return
 		clearTimeout(leaveTimer)
 		leaveTimer = 0
-	}
-
-	const startLeave = () => {
-		clearLeave()
-		// 在 watch 里同步挂上，这一拍渲染才不会先把节点摘掉。
-		leaving.value = true
-		leaveTimer = setTimeout(() => {
-			leaveTimer = 0
-			leaving.value = false
-			// 页面滚动锁等整段动画走完再解，退场期间页面不跟着滚。
-			setPageLock(false)
-		}, VX_OVERLAY_DURATION + VX_OVERLAY_FRAME)
 	}
 
 	const hasHeader = computed((): boolean => {
@@ -144,13 +138,21 @@
 	// 不可关闭的遮罩不是按钮，Web 上不给指针。
 	const maskClass = computed((): string => {
 		let name = props.maskClosable ? 'vx-actionsheet__mask vx-actionsheet__mask--closable' : 'vx-actionsheet__mask'
-		if (leaving.value) name += ' vx-actionsheet__mask--leaving'
+		if (inState.value) name += ' vx-actionsheet__mask--in'
 		return name
 	})
 
-	// 退场那一下的 class；只挂到遮罩和面板上，根节点不需要状态位。
+	// 落位那一下的 class；只挂到遮罩和面板上，根节点只管在不在和隐不隐藏。
 	const sheetClass = computed((): string => {
-		return leaving.value ? 'vx-actionsheet__sheet vx-actionsheet__sheet--leaving' : 'vx-actionsheet__sheet'
+		let name = 'vx-actionsheet__sheet'
+		if (inState.value) name += ' vx-actionsheet__sheet--in'
+		return name
+	})
+
+	// class 顺序：基础 → 隐藏。样式表顺序与此一致。
+	const rootClass = computed((): string => {
+		if (hidden.value) return 'vx-actionsheet vx-actionsheet--hidden'
+		return 'vx-actionsheet'
 	})
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
@@ -341,8 +343,8 @@
 
 	// 点击停在动作上，禁用项不抛事件；默认先收起再抛，父级在事件里改 show 也不会被覆盖。
 	const onSelect = (index: number) => {
-		// 退场动画期间面板正在往外走，再点一次只会多抛一次 select。
-		if (leaving.value) return
+		// 退场期间面板正在往外走，再点一次只会多抛一次 select。
+		if (!visible.value) return
 		const item = itemsValue.value[index]
 		if (item == null || item.disabled === true) return
 		if (props.closeOnSelect) show.value = false
@@ -350,7 +352,7 @@
 	}
 
 	const onCancelTap = () => {
-		if (!show.value || leaving.value) return
+		if (!show.value || !visible.value) return
 		show.value = false
 		emit('cancel')
 	}
@@ -396,26 +398,61 @@
 		if (visible) openedAt = Date.now()
 	})
 
-	watch(visible, (open: boolean) => {
-		// 根节点随 visible 重建，但组件实例不重建：打开这一下重读窗口并量层高，
-		// 关着时窗口可能已经变了，重读放在打开这一下。
-		if (open) {
-			// 退场没走完又打开：节点还在，取消计时把它拉回终点。
-			clearLeave()
-			leaving.value = false
-			setPageLock(true)
-			readWindowHeight()
-			nextTick(() => {
-				if (visible.value) measureLayer()
-			})
+	// 打开：收起态先落在起点，隔一帧再挂终点类，过渡才有起点；首开和从 display: none
+	// 回来都要这一帧。已经开着再点一次只把状态拉回终点，不从半路重播。
+	const enter = () => {
+		clearSettle()
+		clearLeave()
+		const justMounted = !rendered.value
+		const wasHidden = hidden.value
+		rendered.value = true
+		hidden.value = false
+		if (justMounted || wasHidden) {
+			settleTimer = setTimeout(() => {
+				settleTimer = 0
+				if (!visible.value) return
+				inState.value = true
+			}, VX_OVERLAY_FRAME)
+		} else {
+			inState.value = true
+		}
+		setPageLock(true)
+		readWindowHeight()
+		nextTick(() => {
+			if (visible.value) measureLayer()
+		})
+	}
+
+	// 收起：面板先退回起点，过渡走完再 display: none；退场期间重新打开会取消计时，从当前位置回来。
+	const leave = () => {
+		clearSettle()
+		clearLeave()
+		if (!rendered.value) {
+			setPageLock(false)
 			return
 		}
-		measureId++
-		clearMeasureTimer()
-		measureCount = 0
-		layerHeight.value = 0
-		// 滚动锁在退场动画走完时由 startLeave 的计时解开，这里不再立刻解。
-		startLeave()
+		if (!inState.value) {
+			hidden.value = true
+			setPageLock(false)
+			return
+		}
+		inState.value = false
+		leaveTimer = setTimeout(() => {
+			leaveTimer = 0
+			hidden.value = true
+			setPageLock(false)
+			// 收起后再清限高：退场途中面板高度不变，免得走到一半被拉高。
+			measureId++
+			clearMeasureTimer()
+			measureCount = 0
+			layerHeight.value = 0
+		}, VX_OVERLAY_DURATION + VX_OVERLAY_FRAME)
+	}
+
+	watch(visible, (open: boolean) => {
+		// 打开这一下重读窗口并量层高：关着时窗口可能已经变了。
+		if (open) enter()
+		else leave()
 	})
 
 	// 挂载时已经打开的，watch 不会走，保护窗和滚动锁从这一帧算起。
@@ -437,6 +474,7 @@
 
 	onUnmounted(() => {
 		clearMeasureTimer()
+		clearSettle()
 		clearLeave()
 		// #ifdef WEB
 		if (typeof window !== 'undefined') window.removeEventListener('resize', onWindowResize)
@@ -486,8 +524,18 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: flex-end;
+		/* 面板收起时整块在屏幕下方，这一层不裁就会把页面撑出滚动条。 */
+		overflow: hidden;
 	}
 
+	/* 首开后根节点常驻，收起用 display: none 停绘制，原生子树不销毁。
+	   class 字符串排在最后，样式表顺序也放在基础规则之后。 */
+	.vx-actionsheet--hidden {
+		display: none;
+	}
+
+	/* 遮罩和面板的起点写在基础规则里：首帧先画成透明和屏外，隔一帧再挂 --in 走到终点。
+	   这样即使落位那一拍晚到，也不会先闪一帧终点。 */
 	.vx-actionsheet__mask {
 		position: absolute;
 		top: 0;
@@ -496,6 +544,14 @@
 		left: 0;
 		z-index: 0;
 		background-color: var(--vx-color-mask);
+		opacity: 0;
+		transition-property: opacity;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
+	}
+
+	.vx-actionsheet__mask--in {
+		opacity: 1;
 	}
 
 	/* 外层留顶部圆角。上限按实测层高算成像素写在行内，这里不再写百分比：
@@ -512,6 +568,14 @@
 		border-top-left-radius: var(--vx-radius-lg);
 		border-top-right-radius: var(--vx-radius-lg);
 		overflow: visible;
+		transform: translateY(100%);
+		transition-property: transform;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
+	}
+
+	.vx-actionsheet__sheet--in {
+		transform: translateY(0);
 	}
 
 	/* 内层裁按下态的四角，底色和安全区都在这一层。圆角和外层一致，轮廓才重合。
@@ -770,92 +834,9 @@
 		background-color: var(--vx-glass-bg-blur);
 	}
 
-	/* 滑入和淡入：5.31 起 App 端支持 @keyframes（vx-loading 的转圈同款语法）。
-	   根节点是 v-if，但关闭时先给遮罩和面板挂 --leaving 让节点多活一帧时长，
-	   退场动画播完才摘，所以进出场都有动画；重新打开会取消计时，节点不重建。
-	   5.26–5.30 的 App 端不支持关键帧，元素直接按正常样式出现，不会留在透明态。
-	   这一层接住触摸，页面在菜单打开期间不跟着滚。 */
-	/* 默认 fill-mode 是 none：动画一播完（220ms）属性就弹回自身样式，
-	   遮罩从全透明跳回全黑、面板从屏幕外跳回原位，而节点要等 220+16ms 的计时才摘，
-	   中间这段（小程序上 setTimeout 还可能更晚）就是关闭时看到的闪动。
-	   forwards 让退场终点保持到节点摘掉。Web / 小程序用 both，backwards 让入场首帧落在起点。
-	   App 只接受 forwards，写 both 会被整条丢掉，退场闪动会回来。 */
-	.vx-actionsheet__mask {
-		animation-name: vx-actionsheet-fade;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-		/* #ifdef APP */
-		animation-fill-mode: forwards;
-		/* #endif */
-		/* #ifndef APP */
-		animation-fill-mode: both;
-		/* #endif */
-	}
-
-	.vx-actionsheet__sheet {
-		animation-name: vx-actionsheet-up;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-		/* #ifdef APP */
-		animation-fill-mode: forwards;
-		/* #endif */
-		/* #ifndef APP */
-		animation-fill-mode: both;
-		/* #endif */
-	}
-
-	/* 退场：换一条反向动画，时长和曲线跟入场一致；节点在计时结束时才摘掉。 */
-	.vx-actionsheet__mask--leaving {
-		animation-name: vx-actionsheet-fade-out;
-	}
-
-	.vx-actionsheet__sheet--leaving {
-		animation-name: vx-actionsheet-down;
-	}
-
-	/* 退场期间照常接住点击，不关 pointer-events：关掉之后 Web 上这一下会穿透到
-	   页面里，正好点到刚收起的浮层下面那个按钮。挡重复操作交给事件里的 leaving 判断，
-	   遮罩和面板也继续拦住页面滚动。 */
-
-	@keyframes vx-actionsheet-fade {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes vx-actionsheet-up {
-		from {
-			transform: translateY(100%);
-		}
-
-		to {
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes vx-actionsheet-fade-out {
-		from {
-			opacity: 1;
-		}
-
-		to {
-			opacity: 0;
-		}
-	}
-
-	@keyframes vx-actionsheet-down {
-		from {
-			transform: translateY(0);
-		}
-
-		to {
-			transform: translateY(100%);
-		}
-	}
+	/* 进出场走 class 切换的 transition，不再依赖 @keyframes：关键帧在鸿蒙拍平后
+	   可能整条不生效，首帧又会先按终点画一帧，打开时就是闪一下。transition 不支持时
+	   直接换到终点，和 vx-popup / vx-modal 的降级一致。 */
 
 	/* #ifdef WEB */
 	.vx-actionsheet {

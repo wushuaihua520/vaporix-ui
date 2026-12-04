@@ -116,6 +116,10 @@
 	let measureTimer = 0
 	let measureGen = 0
 	let measureAttempt = 0
+	// 查询回调一直不来时（鸿蒙上量不到节点就不回调），awaiting 会把 body 按在 0px，
+	// 面板从此展不开。这个上限到点就退回 max-height，面板先出来，动画不要了。
+	const VX_COLLAPSE_MEASURE_TIMEOUT = 120
+	let measureDeadline = 0
 
 	const clearContentTimer = () => {
 		if (contentTimer === 0) return
@@ -129,10 +133,17 @@
 		measureTimer = 0
 	}
 
+	const clearMeasureDeadline = () => {
+		if (measureDeadline === 0) return
+		clearTimeout(measureDeadline)
+		measureDeadline = 0
+	}
+
 	const cancelMeasure = () => {
 		measureGen += 1
 		measureAttempt = 0
 		clearMeasureTimer()
+		clearMeasureDeadline()
 	}
 
 	const finishMeasure = (gen: number, height: number) => {
@@ -147,10 +158,12 @@
 				}, 16)
 				return
 			}
+			clearMeasureDeadline()
 			awaiting.value = false
 			expandPx.value = 0
 			return
 		}
+		clearMeasureDeadline()
 		measureAttempt = 0
 		expandPx.value = Math.ceil(height)
 		awaiting.value = false
@@ -190,6 +203,13 @@
 		const gen = measureGen
 		measureFromClosed.value = animated.value
 		awaiting.value = true
+		// 回调丢了也要把 awaiting 解开，否则 bodyStyle 一直是 height: 0px。
+		measureDeadline = setTimeout(() => {
+			measureDeadline = 0
+			if (gen !== measureGen || !isOpen.value) return
+			awaiting.value = false
+			expandPx.value = 0
+		}, VX_COLLAPSE_MEASURE_TIMEOUT)
 		nextTick(() => {
 			readContentHeight(gen)
 		})
