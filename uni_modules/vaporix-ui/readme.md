@@ -177,6 +177,73 @@ easycom 自动扫描，组件直接使用。同时安装 `vaporix-ui-pro` 时也
 
 包内 `api/` 每个组件一个文件，文件名是 `api/vx-<name>.md`。顺序固定：示例、属性、事件、插槽、方法、说明，缺的部分不出现。多个组件共用的约定在 [`api/README.md`](./api/README.md) 末尾。
 
+## 网络请求
+
+`libs/request.ts` 是 `uni.request` 的传输层封装：拼地址、序列化、超时、取消、去重、解信封、错误归一。它不是组件，不占组件清单，也不弹任何 UI。
+
+```uts
+import { vxRequest, VX_ENVELOPE_CODE_MSG_DATA } from '@/uni_modules/vaporix-ui/libs/request'
+
+export const request = vxRequest({
+	baseURL: 'https://api.example.com',
+	envelope: VX_ENVELOPE_CODE_MSG_DATA,
+	prepare: (options) => {
+		const token = uni.getStorageSync('token') as string
+		if (token.length > 0) options.headers = { authorization: `Bearer ${token}` }
+		return options
+	}
+})
+```
+
+页面里直接用，不需要挂组件：
+
+```uts
+const rows = await request.get('order/list', { page: 1 })
+const created = await request.post('order', { sku: 'A1' })
+request.abort('order-list')
+```
+
+上传和下载共用同一份实例配置（`baseURL`、`headers`、`prepare`、`onError`）：
+
+```uts
+await request.upload({
+	url: 'file/avatar',
+	filePath: '/local/a.png',
+	formData: { biz: 'avatar' },
+	onProgress: (progress) => { console.log(progress.percent) }
+})
+
+const file = await request.download({ url: 'cdn/report.pdf' })
+```
+
+`upload` 会把返回的字符串解析成 JSON，再走和 `request` 完全相同的判定；`download` 不套信封，但会校验状态码。下载失败时 `VxRequestError.tempFile` 带上已经落下的临时路径，删不删由业务决定。
+
+响应体由库里按文本收回来自己解析，不依赖 `dataType`：Web 上没有 `JSON.parseObject`，iOS 上 `dataType: 'json'` 遇到 HTML 错误页会直接走 fail 并把状态码一起丢掉。实测过的平台差异写在文档站「网络请求」页的「平台差异」一节。
+
+顺带一条：`upload` / `download` 不继承实例的 `timeout`，默认 120000。接口 15 秒超时不该把上传 10MB 也掐掉。
+
+默认不重试。要开就配在实例上：
+
+```uts
+const request = vxRequest({ retry: { count: 2 } }) // 只重试断网和超时，指数退避
+```
+
+`upload` 永远不重试（非幂等），`cancel` 也永远不重试，哪怕把它写进 `kinds`。
+
+三条边界，别指望它替你做：
+
+- **不落盘**。token 由 `prepare` 每次现算，库不读存储。`prepare` 返回 `null` 表示这次不发，reject 成 `cancel`。
+- **不内置文案**。失败只给 `kind`（`network` / `timeout` / `http` / `parse` / `business` / `cancel` / `config`）和 `code`，提示语由业务决定。
+- **不做类型解包**。`request()` 交回响应体本身；跨端把 `UTSJSONObject` 转成具体 type 只有 Android 有官方 `parse<T>()`，库里强行解包会在 iOS 静默降级，类型收口写在业务侧。
+
+`envelope` 默认关闭。内置预设的成功码是 **0**，这是本项目的后端约定，不是通用规则；后端用 `200` 或 `true` 表示成功时，必须显式改 `successCodes`。
+
+`query` 只序列化 `string` / `number` / `boolean`，数组和对象会被**跳过**（不是转成 JSON）。需要重复键时自己拼成逗号分隔的字符串再传。
+
+失败时 reject 的是 `VxRequestError` 对象，不是 `Error` 实例，判 `kind` / `code` 就够。`cancel` 不会进 `onError`，避免取消把埋点的失败率顶满。
+
+`pages/probe/net` 是这套纯函数的探针页，改过拼地址、序列化或信封逻辑后跑一次。设计取舍和平台差异见仓库根目录的 `DESIGN-request.md`。
+
 ## 约定
 
 - `<script setup>`，不写 `lang`。5.26 按 uts2js 编译，5.31 起默认 TypeScript。
