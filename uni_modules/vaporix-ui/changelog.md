@@ -1,3 +1,54 @@
+## 0.94.0 (2026-12-09)
+- 新增 `libs/request.ts`：`uni.request` 的传输层封装。不是组件，不占组件清单，也不弹任何 UI，
+  按需 `import` 即可。对外提供 `request` / `get` / `post` / `put` / `patch` / `del` / `upload` /
+  `download` / `abort` / `create`，覆盖拼地址、query 序列化、请求头合并、超时、取消、去重
+  （`tag` + `dedupe`）、解信封和错误归一。
+- 信封是声明式的，**默认关闭**：内置 `VX_ENVELOPE_CODE_MSG_DATA`、`VX_ENVELOPE_CODE_MESSAGE_DATA`、
+  `VX_ENVELOPE_SUCCESS_DATA` 三个预设，前两个成功码是 `0`，布尔式的是 `1`。`0` 是本项目的后端约定，
+  不是通用规则；后端用 `200` 表示成功时改 `successCodes` 即可。
+- 失败 reject 的是 `VxRequestError` 对象，不是 `Error` 实例。`kind` 分 `config` / `network` /
+  `timeout` / `http` / `parse` / `business` / `cancel`，`code` 是稳定字符串（`HTTP_401`、`BIZ_10086`）。
+  平台 API 同步抛异常也会归一成 `config`，调用方拿到的永远是这一种。
+- `cancel` 不进 `onError`——否则搜索联想每敲一个字都会往埋点里记一条失败。`onError` 在整次请求结束时
+  调一次，不按尝试次数重复；`onResponse` 相反，每次拿到响应都调。
+- 三条边界写在实现里而不是文档里：库不落盘（token 走 `prepare` 注入）、不内置文案（只给 `kind`）、
+  不做类型解包（`request()` 交回响应体本身）。跨端把 `UTSJSONObject` 转成具体 type 只有 Android 有
+  官方 `parse<T>()`，库里强行解包会在 iOS 和鸿蒙上静默降级，类型收口留给业务侧。
+- 新增 `upload()`（单文件）和 `download()`。`upload` 的响应体在 `uploadFile` 里永远是字符串（没有
+  `dataType` 选项），库里解析后走与 `request` **完全相同**的判定：状态码 → 解析 → 信封，同一个后端
+  不会在两条路径上出现两套结论。`download` 不套信封，但会校验状态码——`downloadFile` 遇到 404 也走
+  success，不校验就会把一张错误页存成文件；失败时 `VxRequestError.tempFile` 带上已经落下的临时路径，
+  删不删由业务决定，库不碰文件系统。
+- 新增进度归一 `vxRequestProgress()`：上传和下载的进度回调字段名不同（`*ToSend` / `*ToWrite`），
+  统一成 `{ percent, loaded, total }`。总量未知时 `percent` 是 -1 而不是 0，业务才能把「不知道总量」
+  和「进度 0」分开。**末次不保证是 100**：小程序实测同一份代码跑出 97 和 100，进度条要收尾请自己在
+  `then` 里补。
+- 新增可选重试 `retry: { count, kinds, delay }`，**默认关闭**。只对 `network` / `timeout` 重试，
+  指数退避、上限是基数的 8 倍。`cancel` 永远不重试；`upload` 不看这个配置（非幂等，重传会在服务端
+  留下重复数据）。重试的等待期也登记进取消表：第一次失败到第二次发出之间那个空档里取消同样生效，
+  不会出现「用户已经离开，请求还是发出去了」。
+- 响应体由库里按文本收回来自己解析，不依赖 `dataType`。三端实测都不按文档走：Web 上 `JSON.parseObject`
+  是 `undefined`（调用直接 TypeError），iOS 上 `dataType: 'json'` 遇到 HTML 错误页会直接走 fail 并把
+  状态码一起丢掉——修之前 404 会被报成 `network`。Web 上的对象字面量也没有 `get` / `getString` 这些
+  实例方法，读写一律走下标。
+- 平台差异记一笔：下载 4xx 在 Web 和小程序走 success（库里靠状态码拒掉，能拿到 `HTTP_404` 和
+  `tempFile`），在 iOS 直接走传输层 fail，报出来是 `network`，既没有状态码也没有临时文件。
+- `upload` / `download` 不继承实例的 `timeout`，默认 120000（平台默认）：接口 15 秒超时不该把上传
+  10MB 也掐掉。
+- 取消登记的是 abort 闭包而不是任务对象：`RequestTask` / `UploadTask` / `DownloadTask` 类型各端不同，
+  闭包能把「已结束不再 abort」和「abort 后不再 resolve」关在一起。
+- 新增 `pages/probe/net` 探针页：7 组 66 条断言，只跑纯函数，一次请求都不发。改过拼地址、序列化、
+  信封、进度或重试逻辑后跑一次。这次挂进了 `pages.json`——不挂就永远不会被编译，等于零验证。
+- 三端实测：Web（Chrome）、iOS 模拟器、微信小程序各跑一遍，编译全过（59 个页面），探针均 66/66，
+  真实请求与下载均 6/6。本机没有 Android 模拟器和鸿蒙 hdc，这两端未验证。
+- 演示工程「接口」页新增「网络与数据」分组，`libs/request.ts` 与 `datetime` / `lunar` 同层可见。
+- 文档站新增「接口」分区（中英双语）：把 `libs/` 里能单独 import 的 8 个模块各写一页——主题取色、
+  图标表、语言层、日期时间、日历、农历、动效与手势、网络请求。此前只有网络请求有页面，其余 7 个
+  只能在演示工程的 JS API 页里翻。
+- `manifest.json` 的 `versionName` 从 0.80.0 对齐到 0.94.0、`versionCode` 8000 → 9400，此前落后于
+  `package.json` 三个小版本。
+- 设计取舍与平台实测记录见仓库根目录 `DESIGN-request.md`。
+- 版本 `vaporix-ui` 0.94.0。
 ## 0.93.0 (2026-12-03)
 - 新增多语言：组件自带的文案收进 `libs/locale.ts`，内置简体中文、繁體中文、English 三套，
   `vxSetLocale()` 一行切换。和全局风格同一套模块级 store，在屏组件实时跟随，不重建页面。
