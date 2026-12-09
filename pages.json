@@ -397,6 +397,12 @@
 			}
 		},
 		{
+			"path": "pages/probe/net/net",
+			"style": {
+				"navigationBarTitleText": "网络请求探针"
+			}
+		},
+		{
 			"path": "pages/demo/avatar/avatar",
 			"style": {
 				"navigationStyle": "custom",

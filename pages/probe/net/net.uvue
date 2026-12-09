@@ -1,0 +1,391 @@
+<template>
+	<!-- 网络请求探针：只断言 libs/request.ts 里的纯函数，不发一次请求。
+	     地址拼接、序列化、信封、错误码这些分支最容易错，也最不该靠人肉点页面来验。
+	     传输层本身（uni.request 的成功 / 失败 / 取消）要走真机手测，不在这里。 -->
+	<view class="probe vx-theme-light">
+		<scroll-view class="probe__scroll" direction="vertical">
+			<view class="probe__head">
+				<text class="probe__title">网络请求探针</text>
+				<text class="probe__lead">每项都在本地算完再比，不联网。全绿说明纯函数这一层是对的；传输层要真机手测。</text>
+				<text :class="summaryClass">{{ summaryText }}</text>
+			</view>
+
+			<view v-for="group in groups" :key="group.key" class="probe__group">
+				<text class="probe__group-title">{{ group.title }}</text>
+				<view v-for="item in group.cases" :key="item.key" class="probe__case">
+					<view class="probe__case-head">
+						<text class="probe__name">{{ item.name }}</text>
+						<text :class="item.resultClass">{{ item.resultText }}</text>
+					</view>
+					<text class="probe__expect">期望 {{ item.expect }} · 实测 {{ item.actual }}</text>
+				</view>
+			</view>
+
+			<view class="probe__foot">
+				<text class="probe__foot-text">
+					失败项先看 request.ts 对应函数，别改断言去迁就实现。信封失败要重点看 successCodes：
+					默认只认 0，后端若用 200 表示成功必须显式覆盖，这是最容易被抄错的一条。
+				</text>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup>
+	import {
+		VX_ENVELOPE_CODE_MSG_DATA,
+		VX_ENVELOPE_SUCCESS_DATA,
+		VxEnvelope,
+		VxRequest,
+		VxRetry,
+		vxRequestBodyMessage,
+		vxRequestBuildUrl,
+		vxRequestEnvelopeRead,
+		vxRequestErrorCode,
+		vxRequestFailureMessage,
+		vxRequestIsAbsoluteUrl,
+		vxRequestJoinUrl,
+		vxRequestMergeHeaders,
+		vxRequestProgress,
+		vxRequestQueryString,
+		vxRequestQueryValue,
+		vxRequestRetryable,
+		vxRequestRetryDelay,
+		vxRequestShorten,
+		vxRequestStatusOk,
+		vxRequest
+	} from '@/uni_modules/vaporix-ui/libs/request'
+
+	type ProbeCase = {
+		key: string
+		name: string
+		expect: string
+		actual: string
+		pass: boolean
+		resultText: string
+		resultClass: string
+	}
+
+	type ProbeGroup = {
+		key: string
+		title: string
+		cases: Array<ProbeCase>
+	}
+
+	const PASS_TEXT = '通过'
+	const FAIL_TEXT = '失败'
+	const PASS_CLASS = 'probe__result probe__result--pass'
+	const FAIL_CLASS = 'probe__result probe__result--fail'
+
+	const caseOf = (key: string, name: string, expect: string, actual: string, pass: boolean): ProbeCase => {
+		return {
+			key: key,
+			name: name,
+			expect: expect,
+			actual: actual,
+			pass: pass,
+			resultText: pass ? PASS_TEXT : FAIL_TEXT,
+			resultClass: pass ? PASS_CLASS : FAIL_CLASS
+		}
+	}
+
+	const boolCase = (key: string, name: string, expect: boolean, actual: boolean): ProbeCase => {
+		return caseOf(key, name, expect ? 'true' : 'false', actual ? 'true' : 'false', expect === actual)
+	}
+
+	const textCase = (key: string, name: string, expect: string, actual: string): ProbeCase => {
+		return caseOf(key, name, expect, actual, expect === actual)
+	}
+
+	/** 数字要单独处理 NaN：NaN 不等于自己，但「两边都读不到」就该算通过。 */
+	const numCase = (key: string, name: string, expect: number, actual: number): ProbeCase => {
+		const bothNaN = isNaN(expect) && isNaN(actual)
+		const expectText = isNaN(expect) ? 'NaN' : `${expect}`
+		const actualText = isNaN(actual) ? 'NaN' : `${actual}`
+		return caseOf(key, name, expectText, actualText, bothNaN || expect === actual)
+	}
+
+	const body = (pairs: UTSJSONObject): UTSJSONObject => {
+		return pairs
+	}
+
+	// ---------- 01 地址拼接 ----------
+	const urlCases: Array<ProbeCase> = [
+		boolCase('url-abs-http', 'http:// 开头的算绝对地址', true, vxRequestIsAbsoluteUrl('http://a.com/x')),
+		boolCase('url-abs-https', 'https:// 开头的算绝对地址', true, vxRequestIsAbsoluteUrl('https://a.com/x')),
+		boolCase('url-abs-proto', '// 开头的协议相对地址算绝对地址', true, vxRequestIsAbsoluteUrl('//a.com/x')),
+		boolCase('url-abs-rel', '普通路径不算绝对地址', false, vxRequestIsAbsoluteUrl('/user/list')),
+		textCase('url-join-plain', 'base 与路径都不带斜杠，中间补一个', 'https://a.com/user', vxRequestJoinUrl('https://a.com', 'user')),
+		textCase('url-join-base-slash', 'base 末尾带斜杠，不重复', 'https://a.com/user', vxRequestJoinUrl('https://a.com/', 'user')),
+		textCase('url-join-both', '两侧都带斜杠，只留一个', 'https://a.com/user', vxRequestJoinUrl('https://a.com/', '/user')),
+		textCase('url-join-absolute', '绝对地址不拼 baseURL', 'https://b.com/x', vxRequestJoinUrl('https://a.com', 'https://b.com/x')),
+		textCase('url-join-query-only', '只有 query 时不补斜杠', 'https://a.com/api?a=1', vxRequestJoinUrl('https://a.com/api', '?a=1')),
+		textCase('url-join-empty-base', 'baseURL 为空时原样返回', '/user', vxRequestJoinUrl('', '/user'))
+	]
+
+	// ---------- 02 query ----------
+	const queryCases: Array<ProbeCase> = [
+		textCase('q-value-null', 'null 跳过', 'null', vxRequestQueryValue(null) ?? 'null'),
+		textCase('q-value-zero', '数字 0 保留，不能当空值扔掉', '0', vxRequestQueryValue(0) ?? 'null'),
+		textCase('q-value-false', '布尔 false 保留', 'false', vxRequestQueryValue(false) ?? 'null'),
+		textCase('q-value-nan', 'NaN 跳过', 'null', vxRequestQueryValue(NaN) ?? 'null'),
+		textCase('q-value-object', '对象跳过，由业务自己拼字符串', 'null', vxRequestQueryValue(body({ a: 1 })) ?? 'null'),
+		textCase('q-string-empty', '没有参数时返回空串', '', vxRequestQueryString(null)),
+		textCase('q-string-pair', '成对拼接', 'b=1', vxRequestQueryString(body({ a: null, b: '1' }))),
+		textCase('q-string-chinese', '中文按 UTF-8 编码', 'kw=%E4%B8%AD%E6%96%87', vxRequestQueryString(body({ kw: '中文' }))),
+		textCase('q-string-escape', '空格与 & 不能把地址拆坏', 'q=a%20b%26c', vxRequestQueryString(body({ q: 'a b&c' }))),
+		textCase('q-url-plain', '没参数时不加问号', 'https://a.com/u', vxRequestBuildUrl('https://a.com', 'u', null)),
+		textCase('q-url-append', '有参数时补问号', 'https://a.com/u?p=1', vxRequestBuildUrl('https://a.com', 'u', body({ p: '1' }))),
+		textCase('q-url-existing', '地址里已有问号时用 & 接', 'https://a.com/u?x=1&p=1', vxRequestBuildUrl('https://a.com', 'u?x=1', body({ p: '1' })))
+	]
+
+	// ---------- 03 请求头 ----------
+	const baseHeaders: UTSJSONObject = { a: '1', b: '2' }
+	const mergedHeaders = vxRequestMergeHeaders(baseHeaders, body({ b: 'x', c: '3' }))
+	const headerCases: Array<ProbeCase> = [
+		// 读合并结果用下标，不用 getString：对象字面量在 Web 上是普通对象，没有实例方法。
+		textCase('h-override', '后传的覆盖先传的', 'x', `${mergedHeaders['b']}`),
+		textCase('h-keep', '不冲突的键都保留', '1,3', `${mergedHeaders['a']},${mergedHeaders['c']}`),
+		textCase('h-source-intact', '不改调用方传进来的那份', '2', `${baseHeaders['b']}`),
+		numCase('h-both-null', '两边都没有时返回空对象', 0, vxRequestMergeHeaders(null, null)['a'] == null ? 0 : 1)
+	]
+
+	// ---------- 04 信封 ----------
+	// 覆盖成功码用的自定义信封：只写要改的那一项，其余走默认。
+	const customEnvelope: VxEnvelope = { successCodes: [200] }
+	const envelopeCases: Array<ProbeCase> = [
+		boolCase('e-ok', '业务码 0 判成功', true, vxRequestEnvelopeRead(body({ code: 0, msg: '', data: 'D' }), VX_ENVELOPE_CODE_MSG_DATA).ok),
+		boolCase('e-200-fail', '业务码 200 不算成功（默认只认 0）', false, vxRequestEnvelopeRead(body({ code: 200, data: null }), VX_ENVELOPE_CODE_MSG_DATA).ok),
+		boolCase('e-custom-200', 'successCodes 覆盖成 200 后才认', true, vxRequestEnvelopeRead(body({ code: 200, data: 1 }), customEnvelope).ok),
+		boolCase('e-string-code', '业务码写成字符串 "0" 也要认', true, vxRequestEnvelopeRead(body({ code: '0', data: 'S' }), VX_ENVELOPE_CODE_MSG_DATA).ok),
+		boolCase('e-missing-code', '读不到业务码按失败处理', false, vxRequestEnvelopeRead(body({ data: 'D' }), VX_ENVELOPE_CODE_MSG_DATA).ok),
+		numCase('e-missing-code-nan', '读不到业务码时 code 是 NaN', NaN, vxRequestEnvelopeRead(body({ data: 'D' }), VX_ENVELOPE_CODE_MSG_DATA).code),
+		textCase('e-data', '成功时取出 data 字段', 'D', vxRequestEnvelopeRead(body({ code: 0, msg: '', data: 'D' }), VX_ENVELOPE_CODE_MSG_DATA).data as string),
+		textCase('e-message', '失败时取业务消息', '库存不足', vxRequestEnvelopeRead(body({ code: 9, msg: '库存不足' }), VX_ENVELOPE_CODE_MSG_DATA).message),
+		boolCase('e-bool-preset', 'success 预设：1 算成功', true, vxRequestEnvelopeRead(body({ success: 1, message: 'ok', data: 7 }), VX_ENVELOPE_SUCCESS_DATA).ok),
+		textCase('e-body-null', '没有响应体时拿不到消息，且不崩', '', vxRequestBodyMessage(null, null))
+	]
+
+	// ---------- 05 状态码与错误码 ----------
+	const statusCases: Array<ProbeCase> = [
+		boolCase('s-200', '200 通过', true, vxRequestStatusOk(200)),
+		boolCase('s-299', '299 通过', true, vxRequestStatusOk(299)),
+		boolCase('s-199', '199 不通过', false, vxRequestStatusOk(199)),
+		boolCase('s-300', '300 不通过', false, vxRequestStatusOk(300)),
+		boolCase('s-500', '500 不通过', false, vxRequestStatusOk(500)),
+		textCase('ec-cancel', '取消的稳定码', 'ERR_CANCELED', vxRequestErrorCode('cancel', 0, '')),
+		textCase('ec-http', 'HTTP 错误码带状态码', 'HTTP_401', vxRequestErrorCode('http', 401, '')),
+		textCase('ec-business', '业务错误码带业务码', 'BIZ_10086', vxRequestErrorCode('business', 200, '10086')),
+		textCase('ec-network', '网络错误码', 'NETWORK', vxRequestErrorCode('network', 0, '')),
+		textCase('ec-timeout', '超时错误码', 'TIMEOUT', vxRequestErrorCode('timeout', 0, '')),
+		textCase('short-keep', '短文本不截断', 'abc', vxRequestShorten('abc', 10)),
+		textCase('short-cut', '长文本按上限截断', 'abc', vxRequestShorten('abcdef', 3)),
+		textCase('fm-body-first', '失败消息优先取业务消息', '库存不足',
+			vxRequestFailureMessage(body({ code: 9, msg: '库存不足' }), '<html>500</html>', null)),
+		textCase('fm-raw-fallback', 'body 解析不出对象时退回原始文本', '<html>500</html>',
+			vxRequestFailureMessage(null, '<html>500</html>', null)),
+		textCase('fm-empty', '两样都没有时给空串，不编文案', '',
+			vxRequestFailureMessage(null, '', null))
+	]
+
+	// ---------- 06 进度与重试 ----------
+	const twoRetry: VxRetry = { count: 2 }
+	const cancelRetry: VxRetry = { count: 5, kinds: ['cancel'] }
+	const baseDelay: VxRetry = { delay: 300 }
+	const progressCases: Array<ProbeCase> = [
+		numCase('pr-total', '有总量时按字节算百分比', 50, vxRequestProgress(50, 100, 0).percent),
+		numCase('pr-round', '百分比四舍五入', 33, vxRequestProgress(1, 3, 0).percent),
+		numCase('pr-clamp', '超过总量收敛到 100', 100, vxRequestProgress(120, 100, 0).percent),
+		numCase('pr-fallback', '总量为 0 时退回平台百分比', 30, vxRequestProgress(0, 0, 30).percent),
+		numCase('pr-unknown', '两样都没有给 -1，不是 0', -1, vxRequestProgress(0, 0, -1).percent),
+		boolCase('rt-network', '网络错误值得重试', true, vxRequestRetryable('network', twoRetry)),
+		boolCase('rt-http', 'http 错误默认不重试', false, vxRequestRetryable('http', twoRetry)),
+		boolCase('rt-cancel', 'cancel 即便列进 kinds 也不重试', false, vxRequestRetryable('cancel', cancelRetry)),
+		numCase('rd-first', '第一次重试等一个基数', 300, vxRequestRetryDelay(baseDelay, 1)),
+		numCase('rd-cap', '指数退避封顶在基数的 8 倍', 2400, vxRequestRetryDelay(baseDelay, 9))
+	]
+
+	// ---------- 07 实例装配 ----------
+
+	/** 没登记过的 tag 也要能安全取消：调用方不用自己判有没有在飞。 */
+	const abortSafe = (target: VxRequest): boolean => {
+		target.abort()
+		target.abort('not-exist')
+		return true
+	}
+
+	const client = vxRequest({ baseURL: 'https://a.com', envelope: VX_ENVELOPE_CODE_MSG_DATA })
+	const derived = client.create({ baseURL: 'https://b.com' })
+	const plain = vxRequest()
+	const instanceCases: Array<ProbeCase> = [
+		boolCase('i-methods', '十个方法都在', true,
+			typeof client.request === 'function'
+				&& typeof client.get === 'function'
+				&& typeof client.post === 'function'
+				&& typeof client.put === 'function'
+				&& typeof client.patch === 'function'
+				&& typeof client.del === 'function'
+				&& typeof client.upload === 'function'
+				&& typeof client.download === 'function'
+				&& typeof client.abort === 'function'
+				&& typeof client.create === 'function'),
+		boolCase('i-derive', 'create 返回新实例', true, derived !== client),
+		boolCase('i-no-config', '不传配置也能建实例', true, typeof plain.get === 'function'),
+		boolCase('i-abort-safe', '没登记的 tag 取消不报错', true, abortSafe(plain)),
+		boolCase('i-shorten-zero', '截断上限为 0 时返回空串', true, vxRequestShorten('abc', 0) === '')
+	]
+
+	const groups: Array<ProbeGroup> = [
+		{ key: 'g-url', title: '01 地址拼接', cases: urlCases },
+		{ key: 'g-query', title: '02 query 序列化', cases: queryCases },
+		{ key: 'g-header', title: '03 请求头合并', cases: headerCases },
+		{ key: 'g-envelope', title: '04 信封', cases: envelopeCases },
+		{ key: 'g-status', title: '05 状态码与错误码', cases: statusCases },
+		{ key: 'g-progress', title: '06 进度与重试', cases: progressCases },
+		{ key: 'g-instance', title: '07 实例装配', cases: instanceCases }
+	]
+
+	const totalCount = computed((): number => {
+		let total = 0
+		for (let index = 0; index < groups.length; index++) total += groups[index].cases.length
+		return total
+	})
+
+	const passedCount = computed((): number => {
+		let total = 0
+		for (let index = 0; index < groups.length; index++) {
+			const items = groups[index].cases
+			for (let offset = 0; offset < items.length; offset++) {
+				if (items[offset].pass) total++
+			}
+		}
+		return total
+	})
+
+	const summaryText = computed((): string => `通过 ${passedCount.value} / ${totalCount.value}`)
+
+	const summaryClass = computed((): string => {
+		if (passedCount.value === totalCount.value) return 'probe__summary probe__summary--pass'
+		return 'probe__summary probe__summary--fail'
+	})
+</script>
+
+<style>
+	/* 探针用亮色令牌固定排版：它只验证逻辑，不跟随演示页的主题切换。 */
+	.probe {
+		flex: 1;
+		background-color: var(--vx-color-bg);
+	}
+
+	.probe__scroll {
+		flex: 1;
+	}
+
+	.probe__head {
+		flex-direction: column;
+		padding: var(--vx-space-xl) var(--vx-space-lg) var(--vx-space-lg);
+	}
+
+	.probe__title {
+		color: var(--vx-color-text);
+		font-size: var(--vx-font-xl);
+		line-height: var(--vx-line-xl);
+		font-weight: var(--vx-weight-bold);
+	}
+
+	.probe__lead {
+		margin-top: var(--vx-space-sm);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.probe__summary {
+		margin-top: var(--vx-space-md);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.probe__summary--pass {
+		color: var(--vx-color-success);
+	}
+
+	.probe__summary--fail {
+		color: var(--vx-color-warning-ink);
+	}
+
+	.probe__group {
+		flex-direction: column;
+		margin-top: var(--vx-space-lg);
+	}
+
+	.probe__group-title {
+		margin: 0 var(--vx-space-lg);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.probe__case {
+		flex-direction: column;
+		margin: var(--vx-space-sm) var(--vx-space-lg) 0;
+		padding: var(--vx-space-md) var(--vx-space-lg);
+		border-width: var(--vx-border-width);
+		border-style: solid;
+		border-color: var(--vx-color-border);
+		border-radius: var(--vx-radius-md);
+		background-color: var(--vx-color-surface);
+	}
+
+	.probe__case-head {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.probe__name {
+		flex-shrink: 1;
+		min-width: 0;
+		color: var(--vx-color-text);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-medium);
+	}
+
+	.probe__result {
+		flex-shrink: 0;
+		margin-left: var(--vx-space-sm);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.probe__result--pass {
+		color: var(--vx-color-success);
+	}
+
+	.probe__result--fail {
+		color: var(--vx-color-danger);
+	}
+
+	.probe__expect {
+		margin-top: var(--vx-space-xs);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.probe__foot {
+		flex-direction: column;
+		margin: var(--vx-space-lg);
+	}
+
+	.probe__foot-text {
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+</style>
