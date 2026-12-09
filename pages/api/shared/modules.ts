@@ -131,6 +131,27 @@ const localeModule: DemoApiModule = {
 	]
 }
 
+const requestModule: DemoApiModule = {
+	key: 'request',
+	name: '网络请求',
+	en: 'request',
+	icon: 'wifi',
+	path: 'libs/request.ts',
+	summary: '拼地址、序列化、超时、取消、去重和解信封。',
+	exports: [
+		'vxRequest',
+		'VX_ENVELOPE_CODE_MSG_DATA',
+		'VX_ENVELOPE_CODE_MESSAGE_DATA',
+		'VX_ENVELOPE_SUCCESS_DATA',
+		'VX_REQUEST_TIMEOUT',
+		'VX_TRANSFER_TIMEOUT',
+		'VxRequestConfig',
+		'VxRequestOptions',
+		'VxEnvelope',
+		'VxRequestError'
+	]
+}
+
 export const DEMO_API_MODULES: DemoApiModule[] = [
 	themeModule,
 	iconsModule,
@@ -138,7 +159,8 @@ export const DEMO_API_MODULES: DemoApiModule[] = [
 	datetimeModule,
 	calendarModule,
 	lunarModule,
-	gestureModule
+	gestureModule,
+	requestModule
 ]
 
 export const DEMO_API_GROUPS: DemoApiGroup[] = [
@@ -153,5 +175,9 @@ export const DEMO_API_GROUPS: DemoApiGroup[] = [
 	{
 		title: '交互与动效',
 		items: [gestureModule]
+	},
+	{
+		title: '网络与数据',
+		items: [requestModule]
 	}
 ]

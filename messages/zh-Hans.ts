@@ -217,10 +217,12 @@ export const zhHansMessages: Record<string, string> = {
 	'api.gesture.summary': '按下、旋转、评分与滑动常量。',
 	'api.locale.name': '语言',
 	'api.locale.summary': '组件自带文案的切换：内置简中、繁中、英三套。',
+	'api.request.name': '网络请求',
+	'api.request.summary': '拼地址、序列化、超时、取消、去重和解信封。',
 	'api.titleA': '接口实验室',
 	'api.heroTitleA': '不用组件',
 	'api.heroTitleB': '也能用的接口',
-	'api.heroLead': '主题、图标表、日期时间、日历、农历和手势常量都在 libs 里，业务页面可以直接 import。',
+	'api.heroLead': '主题、图标表、日期时间、日历、农历、手势常量和网络请求都在 libs 里，业务页面可以直接 import。',
 	'api.statModules': '模块',
 	'api.statExports': '重点接口',
 	'api.statPages': '页面依赖',
@@ -232,6 +234,7 @@ export const zhHansMessages: Record<string, string> = {
 	'api.group0': '主题与视觉',
 	'api.group1': '日期与时间',
 	'api.group2': '交互与动效',
+	'api.group3': '网络与数据',
 
 	// ---------- 接口详情页 ----------
 	'apid.crumb': '接口',

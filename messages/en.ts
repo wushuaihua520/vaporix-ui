@@ -214,10 +214,12 @@ export const enMessages: Record<string, string> = {
 	'api.gesture.summary': 'Press, spin, rating and swipe constants.',
 	'api.locale.name': 'Language',
 	'api.locale.summary': 'Switching component copy: Chinese, Traditional Chinese and English built in.',
+	'api.request.name': 'Request',
+	'api.request.summary': 'URL joining, serialization, timeout, cancel, dedupe and envelope.',
 	'api.titleA': 'API lab',
 	'api.heroTitleA': 'Use the libs',
 	'api.heroTitleB': 'without components',
-	'api.heroLead': 'Theme, the icon table, datetime, calendar, lunar and motion constants all live in libs and can be imported straight into a page.',
+	'api.heroLead': 'Theme, the icon table, datetime, calendar, lunar, motion constants and the request client all live in libs and can be imported straight into a page.',
 	'api.statModules': 'Modules',
 	'api.statExports': 'Key exports',
 	'api.statPages': 'Page deps',
@@ -229,6 +231,7 @@ export const enMessages: Record<string, string> = {
 	'api.group0': 'Theme and visuals',
 	'api.group1': 'Date and time',
 	'api.group2': 'Interaction and motion',
+	'api.group3': 'Network and data',
 
 	// ---------- 接口详情页 ----------
 	'apid.crumb': 'API',

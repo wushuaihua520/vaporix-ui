@@ -214,10 +214,12 @@ export const zhHantMessages: Record<string, string> = {
 	'api.gesture.summary': '按下、旋轉、評分與滑動常量。',
 	'api.locale.name': '語言',
 	'api.locale.summary': '組件自帶文案的切換：內建簡中、繁中、英三套。',
+	'api.request.name': '網路請求',
+	'api.request.summary': '拼位址、序列化、逾時、取消、去重和解信封。',
 	'api.titleA': '介面實驗室',
 	'api.heroTitleA': '不用組件',
 	'api.heroTitleB': '也能用的介面',
-	'api.heroLead': '主題、圖示表、日期時間、日曆、農曆和手勢常量都在 libs 裡，業務頁面可以直接 import。',
+	'api.heroLead': '主題、圖示表、日期時間、日曆、農曆、手勢常量和網路請求都在 libs 裡，業務頁面可以直接 import。',
 	'api.statModules': '模組',
 	'api.statExports': '重點介面',
 	'api.statPages': '頁面依賴',
@@ -229,6 +231,7 @@ export const zhHantMessages: Record<string, string> = {
 	'api.group0': '主題與視覺',
 	'api.group1': '日期與時間',
 	'api.group2': '互動與動效',
+	'api.group3': '網路與資料',
 
 	// ---------- 接口详情页 ----------
 	'apid.crumb': '介面',
