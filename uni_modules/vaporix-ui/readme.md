@@ -68,7 +68,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| **AI 可写** | 官方技能包把 94 个组件、令牌和 uvue 约束交给 AI：先扫版本，再给映射表，确认后写能编译的 `.uvue`。免费包已上架 SkillHub，Pro 配方随授权提供。 |
+| **AI 可写** | 官方技能包提供 94 个组件目录、令牌和 uvue 约束。AI 先读版本，给组件映射；确认后写 `.uvue`。免费包已上架 SkillHub 与 WorkBuddy，Pro 配方随授权提供。 |
 | **高性能** | Android、iOS 把 uvue 编译成原生视图。页面由 AI 写还是手写，产物都是原生视图；滚动和按下走原生，首屏不用先解析 HTML。 |
 | **高颜值** | 冷色、低饱和、1px 描边。字号、间距、圆角、高度全走 `--vx-*`，亮暗各一套。 |
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
@@ -90,7 +90,7 @@
 
 把元汽UI 交给 AI，不用把文档来回复制。
 
-技能包是 Markdown 加参考资料：组件目录、设计令牌、uvue 约束和页面配方。复制[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)粘进 Cursor、Claude Code、CodeBuddy 等工具，或从 [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) 安装。
+技能包是 Markdown 加参考资料：组件目录、设计令牌、uvue 约束和页面配方。复制[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)粘进 Cursor、Claude Code、CodeBuddy 等工具，或从 [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) 安装。
 
 AI 先读 `uni_modules` 版本和 `pages.json`，再给页面拆解和组件映射表；确认后才写 `.uvue`。没装 `vaporix-ui-pro` 时，不会生成 Pro 标签。
 
