@@ -6,7 +6,7 @@
 
 <p align="center">
 	高性能、高颜值的原生渲染组件库<br>
-	液态玻璃风格 · 长期支持 · uni-app x 蒸汽模式
+	AI 写得对 · 蒸汽模式原生渲染 · 液态玻璃风格 · 长期支持
 </p>
 
 <p align="center">
@@ -17,6 +17,7 @@
 	<a href="https://www.vaporix-ui.com">文档</a> ·
 	<a href="https://www.vaporix-ui.com/components">组件</a> ·
 	<a href="https://www.vaporix-ui.com/docs/install">安装</a> ·
+	<a href="https://www.vaporix-ui.com/ai">AI 编程</a> ·
 	<a href="https://ext.dcloud.net.cn/plugin?name=vaporix-ui">插件市场</a> ·
 	<a href="https://www.vaporix-ui.com/docs/pro">Pro 组件</a> ·
 	<a href="uni_modules/vaporix-ui/changelog.md">更新日志</a> ·
@@ -25,6 +26,7 @@
 
 <p align="center">
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-%E8%92%B8%E6%B1%BD%E6%A8%A1%E5%BC%8F-2b6be0?style=flat-square" alt="uni-app x 蒸汽模式"></a>
+	<a href="https://www.vaporix-ui.com/ai"><img src="https://img.shields.io/badge/AI-%E6%8A%80%E8%83%BD%E5%8C%85-7c3aed?style=flat-square" alt="AI 技能包"></a>
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.26%2B-6b7280?style=flat-square" alt="HBuilderX 5.26 及以上"></a>
 	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-60-2b6be0?style=flat-square" alt="60+ 个组件"></a>
 	<a href="https://www.vaporix-ui.com/components/icon"><img src="https://img.shields.io/badge/%E5%9B%BE%E6%A0%87-1112-0b7c46?style=flat-square" alt="1112 个图标"></a>
@@ -67,7 +69,8 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| **高性能** | Android、iOS 把 uvue 编译成原生视图。滚动和按下走原生，首屏不用先解析 HTML。 |
+| **AI 可写** | 官方技能包把 94 个组件、令牌和 uvue 约束交给 AI：先扫版本，再给映射表，确认后写能编译的 `.uvue`。免费包已上架 SkillHub，Pro 配方随授权提供。 |
+| **高性能** | Android、iOS 把 uvue 编译成原生视图。页面由 AI 写还是手写，产物都是原生视图；滚动和按下走原生，首屏不用先解析 HTML。 |
 | **高颜值** | 冷色、低饱和、1px 描边。字号、间距、圆角、高度全走 `--vx-*`，亮暗各一套。 |
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
 | **液态玻璃** | 底栏、导航、弹层和中性按钮可切液态玻璃。iOS 26 及以上是系统液态玻璃，15 到 25 降为系统毛玻璃。Android、鸿蒙、Web 用磨砂，小程序是实底近似。 |
@@ -76,6 +79,22 @@
 | **复制即用** | `uni_modules` 加 easycom，放目录、引令牌、开蒸汽模式三步。 |
 | **多语言** | 组件自带文案内置简中 / 繁中 / 英三套，`vxSetLocale('en')` 一行切换，和主题一样实时生效；其他语言用 `vxSetMessages()` 自己加。 |
 | **图标够用** | Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。 |
+
+## AI 编程
+
+把元汽UI 交给 AI，不用把文档来回复制。
+
+| 项 | 内容 |
+| --- | --- |
+| 技能包 | 94 个组件目录、设计令牌、uvue 约束，加登录、列表、表单 3 个免费配方 |
+| 装法 | 复制[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)粘进 AI 工具，或从 [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) 安装 |
+| 工具 | Cursor、Claude Code、CodeBuddy、Trae、Qoder、WorkBuddy |
+| Pro | Pro 组件选型规则，加表格、上传、会员页 3 个配方，随 Pro 授权提供 |
+| 边界 | AI 生成代码，你构建验证；Pro 源码不进公开包 |
+
+技能先读 `uni_modules` 版本、`pages.json` 和现有页面，再给页面拆解和组件映射表；你确认后才写 `.uvue`，并过一遍构建前自检清单。没装 `vaporix-ui-pro` 时，不会生成 Pro 标签。
+
+MCP 只读版已就绪：搜索组件、读 API、看令牌、校验页面四个工具；npm 发布后可用。状态和配置见 [MCP 服务](https://www.vaporix-ui.com/docs/mcp)。
 
 ## 快速开始
 
@@ -138,6 +157,8 @@ import "@/uni_modules/vaporix-ui/libs/style/variables.css"
 
 easycom 自动扫描，不用写 `custom` 正则。属性表见[组件文档](https://www.vaporix-ui.com/components)。
 
+也可以把[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)交给 AI 工具，让它按映射表生成页面；见 [AI 编程包](https://www.vaporix-ui.com/ai)。
+
 ## 组件一览
 
 | 分类 | 数量 | 组件 |
@@ -152,7 +173,7 @@ easycom 自动扫描，不用写 `custom` 正则。属性表见[组件文档](ht
 
 ## Pro 组件
 
-31 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。
+34 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。
 
 | 类型 | 组件 |
 | --- | --- |
@@ -214,7 +235,7 @@ vaporix-ui/
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
 | 免费层 `vaporix-ui` | 60 个组件、1112 个图标、设计令牌 | [MIT](./LICENSE)，个人和商业项目都能用 |
-| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 31 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
+| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `uni_modules/vaporix-ui/libs/icons/LICENSE`。
 

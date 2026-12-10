@@ -6,7 +6,7 @@
 
 <p align="center">
 	High-performance, polished, native-rendered components<br>
-	Liquid glass · long-term support · uni-app x vapor mode
+	AI writes it right · native rendering in vapor mode · liquid glass · long-term support
 </p>
 
 <p align="center">
@@ -17,6 +17,7 @@
 	<a href="https://www.vaporix-ui.com/en">Docs</a> ·
 	<a href="https://www.vaporix-ui.com/en/components">Components</a> ·
 	<a href="https://www.vaporix-ui.com/en/docs/install">Install</a> ·
+	<a href="https://www.vaporix-ui.com/en/ai">AI pack</a> ·
 	<a href="https://ext.dcloud.net.cn/plugin?name=vaporix-ui">Plugin market</a> ·
 	<a href="https://www.vaporix-ui.com/en/docs/pro">Pro components</a> ·
 	<a href="uni_modules/vaporix-ui/changelog.md">Changelog</a> ·
@@ -25,6 +26,7 @@
 
 <p align="center">
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-vapor%20mode-2b6be0?style=flat-square" alt="uni-app x vapor mode"></a>
+	<a href="https://www.vaporix-ui.com/en/ai"><img src="https://img.shields.io/badge/AI-ready-7c3aed?style=flat-square" alt="AI-ready skill pack"></a>
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.26%2B-6b7280?style=flat-square" alt="HBuilderX 5.26 or newer"></a>
 	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-60-2b6be0?style=flat-square" alt="60+ components"></a>
 	<a href="https://www.vaporix-ui.com/en/components/icon"><img src="https://img.shields.io/badge/icons-1112-0b7c46?style=flat-square" alt="1112 icons"></a>
@@ -67,7 +69,8 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **Performance** | On Android and iOS, vapor mode compiles uvue into native views. Scrolling and press feedback stay native, and first paint does not wait on HTML. |
+| **AI-writable** | The official skill pack hands your AI the 94-component catalog, tokens and uvue constraints. It scans versions, proposes a component mapping, then writes compilable `.uvue` after you confirm. The free pack is on SkillHub; Pro recipes come with a license. |
+| **Performance** | On Android and iOS, vapor mode compiles uvue into native views. AI-written and hand-written pages compile to the same native views; scrolling and press feedback stay native, and first paint does not wait on HTML. |
 | **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
 | **Liquid glass** | Tab bars, navigation, sheets and neutral buttons can switch to liquid glass. iOS 26 and newer get system liquid glass; iOS 15 to 25 fall back to system blur. Android, HarmonyOS and Web use blur. Mini programs use a solid fill. |
@@ -76,6 +79,22 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 | **Copy and use** | `uni_modules` plus easycom: drop the folder in, import tokens, enable vapor mode. |
 | **Multi-language** | Built-in copy ships in Simplified Chinese, Traditional Chinese and English; `vxSetLocale('en')` switches live like the theme. Add any other language with `vxSetMessages()`. |
 | **Enough icons** | Phosphor 2.1.2, 112 core icons by default plus 1000 extended on demand. |
+
+## AI pack
+
+Give Vaporix UI to your AI instead of pasting docs back and forth.
+
+| Item | Details |
+| --- | --- |
+| Pack | 94-component catalog, design tokens, uvue constraints, plus 3 free recipes: login, list, form |
+| Install | Paste the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) into your AI tool, or install from [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) |
+| Tools | Cursor, Claude Code, CodeBuddy, Trae, Qoder, WorkBuddy |
+| Pro | Pro selection rules and 3 Pro recipes for table, upload and member pages, included with a Pro license |
+| Limits | The AI writes; you build and verify. Pro source is never in the public pack |
+
+The skill reads your `uni_modules` versions, `pages.json` and existing pages, then returns a page breakdown and a component mapping. Code comes after you confirm, followed by a pre-build checklist. Without `vaporix-ui-pro` installed, it will not emit Pro tags.
+
+A read-only MCP server is ready: component search, component API, tokens and page validation. It becomes available after the npm release; see [MCP server](https://www.vaporix-ui.com/en/docs/mcp).
 
 ## Quick start
 
@@ -138,6 +157,8 @@ Put `vx-theme-light` or `vx-theme-dark` on the page root:
 
 Easycom auto-scans, so no `custom` regex is needed. Prop tables live in the [component docs](https://www.vaporix-ui.com/en/components).
 
+You can also hand the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) to your AI tool and let it generate pages from a mapping. See the [AI pack](https://www.vaporix-ui.com/en/ai).
+
 ## Components
 
 | Group | Count | Components |
@@ -152,7 +173,7 @@ The table covers the free tier; Pro is the next section.
 
 ## Pro components
 
-31 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
+34 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
 
 | Type | Components |
 | --- | --- |
@@ -214,7 +235,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 | Tier | Contents | License |
 | --- | --- | --- |
 | Free `vaporix-ui` | 60 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
-| Advanced `vaporix-ui-pro` | 31 components including table, virtual list, image preview | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
+| Advanced `vaporix-ui-pro` | 34 components including table, virtual list, image preview | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
 
 Icons come from Phosphor 2.1.2 (MIT); the license ships at `uni_modules/vaporix-ui/libs/icons/LICENSE`.
 
