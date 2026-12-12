@@ -3,7 +3,6 @@
   容器尺寸量一次，格数按「宽高 ÷ 间距 + 2」算，四周各多一格；平铺层 `pointer-events: none`，
   不挡插槽点击。间距、角度、颜色和层级都可配，不引 canvas。
 - 免费层 60 → 61 件；组件一览、`DESIGN.md` 六族表与两个 README 的件数同步。
-
 ## 0.95.0 (2026-12-12)
 - **破坏性变更**：最低 HBuilderX 从 5.26 抬到 **5.31**。5.26–5.30 不再支持，请升级后使用。
 - 弹层时序统一：picker、calendar、datetime 改走 `vxOverlayTransition` 的 `transform` 过渡，

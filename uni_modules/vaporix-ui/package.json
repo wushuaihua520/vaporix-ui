@@ -2,15 +2,13 @@
 	"id": "vaporix-ui",
 	"displayName": "元汽UI（Vaporix UI）- 液态玻璃风格、高性能原生渲染组件库",
 	"version": "0.96.0",
-	"description": "元汽UI（Vaporix UI），AI 可写、原生渲染的 uni-app x 组件库，液态玻璃风格，支持蒸汽模式",
+	"description": "元汽UI（Vaporix UI），uni-app x 的 AI 组件库：支持液态玻璃风格和蒸汽模式",
 	"keywords": [
     "uni-app",
     "x",
     "蒸汽模式",
     "原生渲染",
-    "组件库",
-    "AI",
-    "AI 编程"
+    "组件库"
   ],
 	"license": "MIT",
 	"repository": "https://gitee.com/DonkeySmall/vaporix-ui",
