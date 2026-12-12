@@ -19,7 +19,7 @@
 ```
 
 ```ts
-import type { VxActionBarItem } from '@/uni_modules/vaporix-ui/components/vx-action-bar/props'
+import { VxActionBarItem } from '@/uni_modules/vaporix-ui/components/vx-action-bar/props'
 
 const actions: VxActionBarItem[] = [
 	{ text: '驳回', variant: 'plain' },
@@ -27,7 +27,7 @@ const actions: VxActionBarItem[] = [
 ]
 
 const orderActions: VxActionBarItem[] = [
-	{ text: '加入购物车', variant: 'soft', type: 'primary' },
+	{ text: '加购', variant: 'soft', type: 'primary' },
 	{ text: '立即购买', type: 'primary' }
 ]
 
@@ -77,7 +77,8 @@ const onAction = (index: number, item: VxActionBarItem) => {
 
 ## 说明
 
-- 动作等宽：1 个动作铺满整行，2–3 个平分剩余宽度；前缀区按内容宽度占位，不参与平分。4 个及以上会挤成一行窄按钮，建议换成更多页面。
+- 动作只接受文案，不放图标；客服、购物车这类图标入口放在 `prefix`，事件和读屏文案由业务自己接。
+- 动作等宽：1 个动作铺满右侧，2–3 个平分剩余宽度；前缀区按内容宽度占位，不参与平分。4 个及以上会挤成一行窄按钮，建议换成更多页面。
 - 栏高由 `size` 定：`sm` 48、`md` 56、`lg` 64，等于按钮高度上下各留 8。前缀区内容不要高过这一档（两行价格说明正好，三行会顶出栏外）。
 - 占位跟着组件走：固定在页面根节点时，占位把整页高度撑出来；放进滚动区末尾时，占位留在内容底部。两种放法都不会被栏盖住，不要两处都放。
 - 手势条留白只在 `fixed` 时生效；`fixed=false` 时传了 `safeArea` 也不会多出一条空档。底色由组件自己铺到屏幕底边，页面不需要再垫一层。

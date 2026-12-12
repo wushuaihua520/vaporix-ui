@@ -69,7 +69,7 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **AI-writable** | The official skill pack has the 95-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
+| **AI-writable** | The official skill pack has the 96-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
 | **Performance** | On Android and iOS, vapor mode compiles uvue into native views. AI-written and hand-written pages compile to the same native views; scrolling and press feedback stay native, and first paint does not wait on HTML. |
 | **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
@@ -86,7 +86,7 @@ Give Vaporix UI to your AI instead of pasting docs back and forth.
 
 | Item | Details |
 | --- | --- |
-| Pack | 95-component catalog, design tokens, uvue constraints, plus 3 free recipes: login, list, form |
+| Pack | 96-component catalog, design tokens, uvue constraints, plus 3 free recipes: login, list, form |
 | Install | Paste the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) into your AI tool, or install from [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) |
 | Tools | Cursor, Claude Code, CodeBuddy, Trae, Qoder, WorkBuddy |
 | Pro | Pro selection rules and 3 Pro recipes for table, upload and member pages, included with a Pro license |
