@@ -1,0 +1,224 @@
+<template>
+	<view :class="pageClass">
+		<demo-topbar :title="t('p.action-bar.10')" />
+		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
+			<demo-hero current-key="action-bar" />
+
+			<view class="demo-shell">
+				<view class="demo-section">
+					<demo-section-head :title="t('p.action-bar.11')" :desc="t('p.action-bar.12')" />
+					<view class="demo-action-bar-stage">
+						<view class="demo-action-bar-body">
+							<text class="demo-action-bar-title">{{ t('p.action-bar.orderTitle') }}</text>
+							<text class="demo-action-bar-note">{{ t('p.action-bar.orderNote') }}</text>
+						</view>
+						<vx-action-bar :items="basicActions" :fixed="false" @click="onAction" />
+					</view>
+					<text class="demo-hint">{{ t('p.action-bar.01') }}</text>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.action-bar.13')" :desc="t('p.action-bar.14')" />
+					<view class="demo-action-bar-stage">
+						<view class="demo-action-bar-body">
+							<text class="demo-action-bar-title">{{ t('p.action-bar.productTitle') }}</text>
+							<text class="demo-action-bar-note">{{ t('p.action-bar.productNote') }}</text>
+						</view>
+						<vx-action-bar :items="cartActions" :fixed="false" @click="onAction">
+							<template #prefix>
+								<view class="demo-action-bar-prefix">
+									<text class="demo-action-bar-price">{{ t('p.action-bar.total') }}</text>
+									<text class="demo-action-bar-prefix-note">{{ t('p.action-bar.selected') }}</text>
+								</view>
+							</template>
+						</vx-action-bar>
+					</view>
+					<text class="demo-hint">{{ t('p.action-bar.02') }}</text>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.action-bar.15')" :desc="t('p.action-bar.16')" />
+					<view class="demo-action-bar-stack">
+						<view class="demo-action-bar-stage">
+							<vx-action-bar :items="saveAction" size="sm" :fixed="false" @click="onAction" />
+						</view>
+						<view class="demo-action-bar-stage">
+							<vx-action-bar :items="saveAction" size="md" :fixed="false" @click="onAction" />
+						</view>
+						<view class="demo-action-bar-stage">
+							<vx-action-bar :items="saveAction" size="lg" :fixed="false" @click="onAction" />
+						</view>
+					</view>
+					<text class="demo-hint">{{ t('p.action-bar.03') }}</text>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.action-bar.17')" :desc="t('p.action-bar.18')" />
+					<view class="demo-card">
+						<view class="demo-action-bar-toggle">
+							<text class="demo-action-bar-toggle-label">{{ t('p.action-bar.showFixed') }}</text>
+							<vx-switch v-model="fixedVisible" />
+						</view>
+						<view class="demo-action-bar-toggle">
+							<text class="demo-action-bar-toggle-label">{{ t('p.action-bar.glassOn') }}</text>
+							<vx-switch v-model="glassOn" />
+						</view>
+						<text class="demo-hint">{{ t('p.action-bar.04') }}</text>
+					</view>
+					<text class="demo-hint">{{ t('p.action-bar.05') }}</text>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.action-bar.19')" :desc="t('p.action-bar.20')" />
+					<view class="demo-action-bar-stage demo-action-bar-stage--tinted">
+						<view class="demo-action-bar-body">
+							<text class="demo-action-bar-title">{{ t('p.action-bar.customTitle') }}</text>
+							<text class="demo-action-bar-note">{{ t('p.action-bar.customNote') }}</text>
+						</view>
+						<vx-action-bar :items="customActions" :fixed="false" bg-color="#eef3ff" border-color="#c9d7ff"
+							@click="onAction" />
+					</view>
+					<text class="demo-hint">{{ t('p.action-bar.06') }}</text>
+				</view>
+
+				<demo-page-nav current-key="action-bar" />
+
+				<demo-footer />
+			</view>
+		</scroll-view>
+
+		<!-- 固定栏跟滚动容器平级：占位把滚动区托起来，栏本身贴住安全区。
+		     玻璃态关掉占位，正文从玻璃下穿过；主题 class 在外层，安全区变量还能继承。 -->
+		<vx-action-bar v-if="fixedVisible" fixed :items="fixedActions" :placeholder="!glassOn" :liquid-glass="glassOn"
+			@click="onAction" />
+	</view>
+</template>
+
+<script setup>
+	import { VxActionBarItem } from '@/uni_modules/vaporix-ui/components/vx-action-bar/props'
+	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	const { t } = useI18n()
+
+	const basicActions: VxActionBarItem[] = [
+		{ text: t('p.action-bar.reject'), variant: 'plain' },
+		{ text: t('p.action-bar.approve'), type: 'primary' }
+	]
+
+	const cartActions: VxActionBarItem[] = [
+		{ text: t('p.action-bar.addCart'), type: 'primary', variant: 'soft' },
+		{ text: t('p.action-bar.buyNow'), type: 'primary' }
+	]
+
+	const saveAction: VxActionBarItem[] = [{ text: t('p.action-bar.save') }]
+
+	const fixedActions: VxActionBarItem[] = [
+		{ text: t('p.action-bar.reject'), variant: 'plain' },
+		{ text: t('p.action-bar.approve'), type: 'primary' }
+	]
+
+	const customActions: VxActionBarItem[] = [
+		{ text: t('p.action-bar.cancel'), variant: 'plain' },
+		{ text: t('p.action-bar.confirm'), type: 'primary' }
+	]
+
+	const fixedVisible = ref(false)
+
+	const glassOn = ref(false)
+
+	const onAction = (index: number, item: VxActionBarItem) => {
+		uni.showToast({ title: t('p.action-bar.tapToast', { name: item.text }), icon: 'none' })
+	}
+
+	const isDark = demoIsDark
+
+	const pageClass = computed((): string => {
+		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
+	})
+
+	onShow(() => {
+		syncDemoTheme()
+	})
+</script>
+
+<style>
+	.demo-action-bar-stage {
+		overflow: hidden;
+		width: 100%;
+		border-top-left-radius: var(--vx-radius-lg);
+		border-top-right-radius: var(--vx-radius-lg);
+		border-bottom-right-radius: var(--vx-radius-lg);
+		border-bottom-left-radius: var(--vx-radius-lg);
+		border-width: var(--vx-border-width);
+		border-style: solid;
+		border-color: var(--vx-color-border);
+		background-color: var(--vx-color-bg);
+	}
+
+	.demo-action-bar-stage--tinted {
+		background-color: var(--vx-color-default-soft);
+	}
+
+	.demo-action-bar-body {
+		flex-direction: column;
+		padding-top: var(--vx-space-lg);
+		padding-right: var(--vx-space-lg);
+		padding-bottom: var(--vx-space-md);
+		padding-left: var(--vx-space-lg);
+	}
+
+	.demo-action-bar-title {
+		color: var(--vx-color-text);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.demo-action-bar-note {
+		margin-top: var(--vx-space-xs);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.demo-action-bar-prefix {
+		flex-direction: column;
+	}
+
+	.demo-action-bar-price {
+		color: var(--vx-color-danger);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.demo-action-bar-prefix-note {
+		margin-top: 2px;
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.demo-action-bar-stack {
+		flex-direction: column;
+	}
+
+	.demo-action-bar-stack .demo-action-bar-stage {
+		margin-bottom: var(--vx-space-md);
+	}
+
+	.demo-action-bar-toggle {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding-top: var(--vx-space-sm);
+		padding-bottom: var(--vx-space-sm);
+	}
+
+	.demo-action-bar-toggle-label {
+		color: var(--vx-color-text);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+	}
+</style>

@@ -1,0 +1,299 @@
+<template>
+	<!-- 底部操作条：左侧放摘要（价格、已选数量），右侧 1–3 个动作。默认固定，固定时补一个等高占位。 -->
+	<view v-if="items.length > 0" class="vx-action-bar">
+		<!-- 固定占位：栏身同高，外加手势条那一条；不固定时不留。 -->
+		<view v-if="showSpacer" class="vx-action-bar__spacer">
+			<view class="vx-action-bar__spacer-bar" :style="barHeightStyle"></view>
+			<view v-if="safeVisible" class="vx-action-bar__spacer-safe"></view>
+		</view>
+
+		<view :class="rootClass" :style="rootStyle">
+			<!-- 底色层铺满整条（含底部安全区），顶部分割线画在这一层。
+			     玻璃态换玻璃面：iOS 用 glass-effect-view 出系统材质（材质自带发丝描边），
+			     其余平台的磨砂由样式表按平台开关；bgColor / borderColor 在玻璃态不生效。 -->
+			<!-- #ifdef APP-IOS -->
+			<glass-effect-view v-if="glassActive" class="vx-action-bar__surface vx-action-bar__surface--glass"
+				glass-style="regular"></glass-effect-view>
+			<view v-else :class="surfaceClass" :style="surfaceStyle"></view>
+			<!-- #endif -->
+			<!-- #ifndef APP-IOS -->
+			<view :class="surfaceClass" :style="surfaceStyle"></view>
+			<!-- #endif -->
+
+			<view class="vx-action-bar__row" :style="barHeightStyle">
+				<!-- 左侧摘要：价格、合计、已选数量、客服入口。放不下时由业务自己收字。 -->
+				<view v-if="$slots['prefix'] != null" class="vx-action-bar__prefix">
+					<slot name="prefix"></slot>
+				</view>
+				<!-- 动作区吃满剩余宽度：1 个动作铺满，2–3 个等宽。 -->
+				<view class="vx-action-bar__items">
+					<view v-for="row in rows" :key="row.key" :class="cellClass(row.key)">
+						<vx-button block :size="sizeName" :text="row.text" :type="row.type" :variant="row.variant"
+							:disabled="row.disabled" :loading="row.loading" @click="onItemClick(row.key)" />
+					</view>
+				</view>
+			</view>
+
+			<!-- 手势条留白：底色在上面的 surface 层，这一层只占高度。 -->
+			<view v-if="safeVisible" class="vx-action-bar__safe"></view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { VxActionBarItem, VxActionBarProps } from './props'
+	import { VxButtonVariant, VxSemantic, VxSize } from '../../libs/types/common'
+	import { vxGlassActive } from '../../libs/global-style'
+
+	const props = withDefaults(defineProps<VxActionBarProps>(), {
+		items: (): Array<VxActionBarItem> => [],
+		size: 'md',
+		fixed: true,
+		placeholder: true,
+		safeArea: true,
+		divider: true,
+		zIndex: 1,
+		bgColor: '',
+		borderColor: ''
+	})
+
+	const emit = defineEmits<{
+		click: [index: number, item: VxActionBarItem]
+	}>()
+
+	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
+	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
+
+	// 档位只管三档：非法值按 md 处理，按钮和栏高才不会各走一档。
+	const sizeName = computed((): VxSize => {
+		if (props.size === 'sm') return 'sm'
+		if (props.size === 'lg') return 'lg'
+		return 'md'
+	})
+
+	// 栏高 = 控件高度（32 / 40 / 48）上下各留 8。占位和栏身共用这一个数，
+	// 所以只在这里写一次；改 --vx-control-height-* 时这三行要一起改（App 读不到 CSS 变量）。
+	const barHeight = computed((): number => {
+		if (sizeName.value === 'sm') return 48
+		if (sizeName.value === 'lg') return 64
+		return 56
+	})
+
+	// 手势条留白只在固定时才有意义：栏不在屏幕底边时留白会变成一条空档。
+	const safeVisible = computed((): boolean => props.fixed && props.safeArea)
+
+	const showSpacer = computed((): boolean => props.fixed && props.placeholder && props.items.length > 0)
+
+	type ActionBarRow = {
+		key: number
+		text: string
+		type: VxSemantic
+		variant: VxButtonVariant
+		disabled: boolean
+		loading: boolean
+	}
+
+	const rows = computed((): Array<ActionBarRow> => {
+		const list: Array<ActionBarRow> = []
+		const source = props.items
+		for (let index = 0; index < source.length; index++) {
+			const entry = source[index]
+			// 不认识的语义色和层级按默认处理，别把非法值拼进 class。
+			const tone: VxSemantic = entry.type === 'primary' || entry.type === 'success' || entry.type === 'info' ||
+				entry.type === 'warning' || entry.type === 'danger' ? entry.type : 'default'
+			const look: VxButtonVariant = entry.variant === 'plain' || entry.variant === 'soft' ||
+				entry.variant === 'link' ? entry.variant : 'solid'
+			list.push({
+				key: index,
+				text: entry.text != null ? entry.text : '',
+				type: tone,
+				variant: look,
+				disabled: entry.disabled === true,
+				loading: entry.loading === true
+			})
+		}
+		return list
+	})
+
+	const barHeightStyle = computed((): string => `height: ${barHeight.value}px;`)
+
+	const rootClass = computed((): string => {
+		let name = 'vx-action-bar__root'
+		if (props.fixed) name += ' vx-action-bar__root--fixed'
+		return name
+	})
+
+	// 固定用传入层级；不固定写 0，把底色层和内容收进同一层，不和页面别的定位元素抢。
+	const rootStyle = computed((): string => {
+		if (!props.fixed) return 'z-index: 0;'
+		return `z-index: ${props.zIndex};`
+	})
+
+	const surfaceClass = computed((): string => {
+		let name = 'vx-action-bar__surface'
+		if (!props.divider) name += ' vx-action-bar__surface--no-divider'
+		if (glassActive.value) name += ' vx-action-bar__surface--glass'
+		return name
+	})
+
+	// 玻璃态不接 bgColor / borderColor：底色与描边归玻璃令牌，用户色会把磨砂糊死。
+	const surfaceStyle = computed((): string => {
+		if (glassActive.value) return ''
+		const parts: Array<string> = []
+		if (props.bgColor.length > 0) parts.push(`background-color: ${props.bgColor}`)
+		if (props.borderColor.length > 0) parts.push(`border-top-color: ${props.borderColor}`)
+		return parts.join('; ')
+	})
+
+	const cellClass = (index: number): string => {
+		let name = 'vx-action-bar__cell'
+		if (index > 0) name += ' vx-action-bar__cell--gap'
+		return name
+	}
+
+	const onItemClick = (index: number) => {
+		const item = props.items[index]
+		if (item == null) return
+		emit('click', index, item)
+	}
+</script>
+
+<style>
+	/* 宿主：占位和固定栏都挂在这里。 */
+	.vx-action-bar {
+		flex-direction: column;
+		width: 100%;
+	}
+
+	/* 固定栏贴住左右与底边；左右让开横屏安全区，和标签栏、固定页脚一致。 */
+	.vx-action-bar__root {
+		position: relative;
+		flex-direction: column;
+	}
+
+	.vx-action-bar__root--fixed {
+		position: fixed;
+		right: var(--uni-safe-area-inset-right, 0px);
+		bottom: 0;
+		left: var(--uni-safe-area-inset-left, 0px);
+	}
+
+	/* 底色层铺满整条（含底部安全区），顶部 1px 分割线画在这里。
+	   只画线、不投阴影：底栏是页面骨架，不是浮层。 */
+	.vx-action-bar__surface {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		border-top-width: var(--vx-border-width);
+		border-top-style: solid;
+		border-top-color: var(--vx-color-border);
+		background-color: var(--vx-color-surface);
+	}
+
+	/* 只关掉线宽，底色仍保留。 */
+	.vx-action-bar__surface--no-divider {
+		border-top-width: 0;
+	}
+
+	/* 一行：左摘要 + 右侧动作。高度由脚本给（占位同高），按钮垂直居中。
+	   压在底色层上，避免绝对定位的 surface 盖住内容。 */
+	.vx-action-bar__row {
+		position: relative;
+		z-index: 1;
+		flex-direction: row;
+		align-items: center;
+		padding-left: var(--vx-space-lg);
+		padding-right: var(--vx-space-lg);
+	}
+
+	.vx-action-bar__prefix {
+		flex-shrink: 0;
+		flex-direction: column;
+		justify-content: center;
+		margin-right: var(--vx-space-md);
+	}
+
+	/* 动作区吃满剩余宽度：1 个动作铺满，2–3 个等宽；格与格之间留 8。 */
+	.vx-action-bar__items {
+		flex: 1;
+		flex-direction: row;
+		min-width: 0;
+	}
+
+	.vx-action-bar__cell {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.vx-action-bar__cell--gap {
+		margin-left: var(--vx-space-sm);
+	}
+
+	/* 手势条留白：高度取系统安全区；底色已由 surface 铺到屏幕底边。 */
+	.vx-action-bar__safe {
+		height: var(--uni-safe-area-inset-bottom, 0px);
+	}
+
+	/* 固定占位：栏身同高，外加手势条那一条。透明，不画任何东西。 */
+	.vx-action-bar__spacer {
+		flex-direction: column;
+	}
+
+	.vx-action-bar__spacer-bar {
+		width: 100%;
+	}
+
+	.vx-action-bar__spacer-safe {
+		height: var(--uni-safe-area-inset-bottom, 0px);
+	}
+
+	/* 玻璃面：顶部发丝描边代替分割线，底色换透档；贴边的底栏不投玻璃阴影。
+	   磨砂分平台：iOS 上玻璃换 glass-effect-view（APP-IOS 块剥自绘，材质自带边缘处理）；
+	   Android / 鸿蒙蒸汽 5.25+ 用 backdrop-filter（只认 blur()）；小程序没有模糊，MP 块
+	   换给足不透明度的实底；Web 老引擎先落实底，@supports 里才换透档。 */
+	.vx-action-bar__surface--glass {
+		border-top-width: 1px;
+		border-top-color: var(--vx-glass-border);
+		background-color: var(--vx-glass-bg-blur);
+	}
+
+	/* #ifdef APP-IOS */
+	/* 条身交给系统材质，自绘描边剥掉；主题底写在材质节点上，把材质压回应用主题的亮暗档。 */
+	.vx-action-bar__surface--glass {
+		border-top-width: 0;
+		background-color: var(--vx-glass-material-bg);
+	}
+	/* #endif */
+
+	/* #ifdef MP */
+	/* 小程序没有背景模糊，底色不透明度给足，发丝描边保留。 */
+	.vx-action-bar__surface--glass {
+		background-color: var(--vx-glass-bg);
+	}
+	/* #endif */
+
+	/* #ifdef APP-ANDROID || APP-HARMONY */
+	/* App 蒸汽模式 5.25+ 支持 backdrop-filter（只认 blur()），透底沿用通用令牌。 */
+	.vx-action-bar__surface--glass {
+		backdrop-filter: blur(var(--vx-glass-blur));
+	}
+	/* #endif */
+
+	/* #ifdef WEB */
+	/* 不支持 backdrop-filter 的引擎先落回给足不透明度的实底，@supports 里才换透档。 */
+	.vx-action-bar__surface--glass {
+		background-color: var(--vx-glass-bg);
+	}
+
+	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		.vx-action-bar__surface--glass {
+			-webkit-backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			backdrop-filter: blur(var(--vx-glass-blur)) saturate(1.8);
+			background-color: var(--vx-glass-bg-blur);
+		}
+	}
+	/* #endif */
+</style>

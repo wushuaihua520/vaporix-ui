@@ -1,3 +1,11 @@
+## 0.97.0 (2026-12-12)
+- 新增 `vx-action-bar`：页面底部主操作条。左侧 `prefix` 摘要（价格、已选数量），右侧 1–3 个动作等宽；
+  动作复用 `vx-button`，`type` / `variant` / `disabled` / `loading` 全部沿用按钮语义。
+- 默认固定并补等高占位（栏高 48 / 56 / 64），手势条留白放在栏内、底色铺到屏幕底边；
+  `zIndex` 默认 1，和标签栏、固定页脚同档。
+- 玻璃面按新组件接入指南接入：iOS 用 `glass-effect-view` 系统材质，Android / 鸿蒙 / Web 走
+  `backdrop-filter`，小程序实底近似；玻璃态不接 `bgColor` / `borderColor`。
+- 免费层 61 → 62 件；组件一览、`DESIGN.md` 六族表与两个 README 的件数同步。
 ## 0.96.0 (2026-12-12)
 - 新增 `vx-watermark`：文字或图片按固定间距平铺在内容上，每格绕自身中心旋转，整层共用一档不透明度。
   容器尺寸量一次，格数按「宽高 ÷ 间距 + 2」算，四周各多一格；平铺层 `pointer-events: none`，

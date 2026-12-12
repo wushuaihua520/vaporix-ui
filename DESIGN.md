@@ -526,18 +526,18 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 
 ### 免费层的最低配置
 
-六族分发，合计 61。少一件，就有一类页面拼不出来。
+六族分发，合计 62。少一件，就有一类页面拼不出来。
 
 | 族 | 数 | 件 |
 | --- | --- | --- |
 | 基础 | 6 | button、icon、input、textarea、text、link |
 | 表单 | 10 | number-box、radio、checkbox、switch、rate、datetime、picker、calendar、form、form-item |
 | 展示 | 15 | avatar、tag、badge、card、section、image、image-group、qrcode、watermark、collapse、collapse-item、time-axis、countdown、steps、progress |
-| 导航 | 7 | navigation-bar、status-bar、sticky、tabs、swipe-action、tabbar、footer |
+| 导航 | 8 | navigation-bar、status-bar、sticky、tabs、swipe-action、tabbar、footer、action-bar |
 | 反馈 | 13 | tips、toast、loading、loadmore、nomore、no-data、modal、drawer、actionsheet、popup、bubble-popup、rolling-news、notice-bar |
 | 布局 | 10 | row、col、grid、grid-item、list-view、list-cell、white-space、wing-blank、divider、safe-area |
 
-分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 63 个，按组件清单是 61 个。
+分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 64 个，按组件清单是 62 个。
 
 ### 付费层的准入
 
@@ -883,6 +883,10 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 页脚默认留在文档流；固定页脚 `fixed` 由业务按页面显式开启。底栏整块抬到安全区外，页面底部要留出页脚高度，再加 `--uni-safe-area-inset-bottom`，否则最后一段内容会被盖住。
 - 页脚链接的点击热区高度取紧凑高度 `md` 的 32px，左右各留 8px；相邻链接之间放 1px、12px 高的竖分隔线，首尾不放。
 - 独立主操作的可点区域建议不小于 44×44：交互控件 `lg` 为 48px，默认达标；`md` 40px、`sm` 32px 只用于密集场景，并靠外层间距或 `height` 补足。
+- 底部操作条的动作复用 `vx-button`：默认 `solid`，次操作走 `plain` 或 `soft`，主操作显式传 `type="primary"`；1 个动作铺满右侧，2–3 个等宽平分，格间距 8，前缀区在左、按内容宽度占位、不参与平分；文案 2–4 个字，三个动作时再短一档。
+- 操作条栏高 = 按钮高度上下各留 8：`sm` 48、`md` 56、`lg` 64；左右内边距 16。前缀区内容不要高过栏高，两行价格说明正好。
+- 固定操作条的底色铺到屏幕底边，手势条留白放在栏内（`--uni-safe-area-inset-bottom`），和固定页脚「整块抬到安全区之上」不同：底栏要有底色兜底。顶部只画 1px `border` 分割线，不投阴影。
+- 固定时占位和栏身同高；玻璃态关掉占位（业务传 `placeholder="false"`），正文从玻璃下穿过。不要和 `vx-tabbar` 叠在同一条底边。
 
 - 验证码输入框的格子单独三档 40 / 48 / 56（`--vx-code-cell-*`），默认正方形，数字 18 / 22 / 26（`--vx-code-font-*`），密码圆点 6 / 8 / 10（`--vx-code-dot-*`），光标 20 / 24 / 28（`--vx-code-caret-*`）。整行居中，间距默认 8（0–24）；总宽不够时格子只收窄，`fluid` 均分父级，`width` 用绝对单位固定宽度且不再收窄，不要传百分比。4 位用 md / lg，6 位用 md / fluid，8 位用 sm / fluid。
 - 数字键盘的键高单独三档 44 / 52 / 60（`--vx-keyboard-key-*`），数字 20 / 24 / 28（`--vx-keyboard-font-*`），不并入控件高度和列表行 44 / 48 / 52；三列等宽、四行等高的格子铺满面板，动作键和退格键各占一格，0 占中间。标题 17 / 24 / 600、说明 13 / 20，头部上 24、下 16，插槽区到按键 24，动作键文案 15 / 22。
@@ -1978,7 +1982,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 
 ### glass-ready 组件清单
 
-十一件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支（材质节点叠 `--vx-glass-material-bg` 主题底色）→ 玻璃 modifier class → 平台 CSS 块。
+十二件，接入模式一致：两态 prop → `glassActive` computed（两态公式 + 组件条件）→ iOS `glass-effect-view` 分支（材质节点叠 `--vx-glass-material-bg` 主题底色）→ 玻璃 modifier class → 平台 CSS 块。
 
 | 组件 | 版本 | 玻璃面 | 备注 |
 | --- | --- | --- | --- |
@@ -1993,6 +1997,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 | `vx-tips` | 0.86.0 | box（轻提示盒） | 语义底色让位，玻璃态文字用正文色 |
 | `vx-bubble-popup` | 0.88.0 | panel（气泡面板） | 玻璃态尾巴换玻璃三角，三角自带一圈描边（非 iOS 外圈 `--vx-glass-border` + 内侧 `--vx-glass-edge`，iOS 只用 `--vx-glass-edge`），仍不补接缝；仅 surface 生效，inline 无分层阴影 |
 | `vx-button` | 0.90.0 | face（按钮面） | 仅中性 solid、soft、plain：底色描边让位、语义信号留在文字色上（对齐 iOS 26 玻璃按钮，突出按钮保持填充实色）；语义实心底、link、禁用不玻璃化；玻璃态 `gradient` 不上，`shadow` 换玻璃分层阴影；iOS 玻璃垫层圆角随 size × shape 自声明（`__glass--lg/-sm/-pill/-square`） |
+| `vx-action-bar` | 0.97.0 | bar（底部操作条整条） | 贴边不投玻璃阴影，分割线换发丝描边；固定穿底时业务传 `placeholder="false"`，正文从玻璃下穿过，内容末尾自己留白 |
 
 ### 弹层接入约定
 

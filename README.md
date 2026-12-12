@@ -28,7 +28,7 @@
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-%E8%92%B8%E6%B1%BD%E6%A8%A1%E5%BC%8F-2b6be0?style=flat-square" alt="uni-app x 蒸汽模式"></a>
 	<a href="https://www.vaporix-ui.com/ai"><img src="https://img.shields.io/badge/AI-%E6%8A%80%E8%83%BD%E5%8C%85-7c3aed?style=flat-square" alt="AI 技能包"></a>
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 及以上"></a>
-	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-61-2b6be0?style=flat-square" alt="60+ 个组件"></a>
+	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-62-2b6be0?style=flat-square" alt="60+ 个组件"></a>
 	<a href="https://www.vaporix-ui.com/components/icon"><img src="https://img.shields.io/badge/%E5%9B%BE%E6%A0%87-1112-0b7c46?style=flat-square" alt="1112 个图标"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT 许可"></a>
 </p>
@@ -75,7 +75,7 @@
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
 | **液态玻璃** | 底栏、导航、弹层和中性按钮可切液态玻璃。iOS 26 及以上是系统液态玻璃，15 到 25 降为系统毛玻璃。Android、鸿蒙、Web 用磨砂，小程序是实底近似。 |
 | **长期支持** | 免费层 MIT，持续发版。Pro 自购买起 12 个月内 1.x 更新免费，已交付版本留在项目里。 |
-| **免费层不缺件** | 61 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
+| **免费层不缺件** | 62 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
 | **复制即用** | `uni_modules` 加 easycom，放目录、引令牌、开蒸汽模式三步。 |
 | **多语言** | 组件自带文案内置简中 / 繁中 / 英三套，`vxSetLocale('en')` 一行切换，和主题一样实时生效；其他语言用 `vxSetMessages()` 自己加。 |
 | **图标够用** | Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。 |
@@ -169,7 +169,7 @@ easycom 自动扫描，不用写 `custom` 正则。属性表见[组件文档](ht
 | 表单 | 12 | [输入框](https://www.vaporix-ui.com/components/input) · [多行输入框](https://www.vaporix-ui.com/components/textarea) · [数字框](https://www.vaporix-ui.com/components/number-box) · [单项选择器](https://www.vaporix-ui.com/components/radio) · [多项选择器](https://www.vaporix-ui.com/components/checkbox) · [开关选择器](https://www.vaporix-ui.com/components/switch) · [评分](https://www.vaporix-ui.com/components/rate) · [日期时间](https://www.vaporix-ui.com/components/datetime) · [联动选择](https://www.vaporix-ui.com/components/picker) · [日历](https://www.vaporix-ui.com/components/calendar) · [表单](https://www.vaporix-ui.com/components/form) · [表单项](https://www.vaporix-ui.com/components/form-item) |
 | 反馈 | 11 | [消息提示](https://www.vaporix-ui.com/components/tips) · [轻提示](https://www.vaporix-ui.com/components/toast) · [加载中](https://www.vaporix-ui.com/components/loading) · [加载更多](https://www.vaporix-ui.com/components/loadmore) · [没有更多](https://www.vaporix-ui.com/components/nomore) · [暂无数据](https://www.vaporix-ui.com/components/no-data) · [操作菜单](https://www.vaporix-ui.com/components/actionsheet) · [弹框](https://www.vaporix-ui.com/components/modal) · [抽屉](https://www.vaporix-ui.com/components/drawer) · [气泡弹框](https://www.vaporix-ui.com/components/bubble-popup) · [弹出层](https://www.vaporix-ui.com/components/popup) |
 | 布局 | 18 | [列表分组](https://www.vaporix-ui.com/components/list-view) · [列表行](https://www.vaporix-ui.com/components/list-cell) · [卡片](https://www.vaporix-ui.com/components/card) · [标题栏](https://www.vaporix-ui.com/components/section) · [上下留白](https://www.vaporix-ui.com/components/white-space) · [左右留白](https://www.vaporix-ui.com/components/wing-blank) · [宫格](https://www.vaporix-ui.com/components/grid) · [宫格项](https://www.vaporix-ui.com/components/grid-item) · [栅格布局](https://www.vaporix-ui.com/components/row) · [多端适配](https://www.vaporix-ui.com/components/col) · [图片组合](https://www.vaporix-ui.com/components/image-group) · [折叠面板](https://www.vaporix-ui.com/components/collapse) · [折叠项](https://www.vaporix-ui.com/components/collapse-item) · [标签页](https://www.vaporix-ui.com/components/tabs) · [吸顶容器](https://www.vaporix-ui.com/components/sticky) · [图片](https://www.vaporix-ui.com/components/image) · [分割线](https://www.vaporix-ui.com/components/divider) · [安全区](https://www.vaporix-ui.com/components/safe-area) |
-| 导航与展示 | 14 | [二维码](https://www.vaporix-ui.com/components/qrcode) · [水印](https://www.vaporix-ui.com/components/watermark) · [导航栏](https://www.vaporix-ui.com/components/navigation-bar) · [状态栏](https://www.vaporix-ui.com/components/status-bar) · [标签栏](https://www.vaporix-ui.com/components/tabbar) · [页脚](https://www.vaporix-ui.com/components/footer) · [滑动菜单](https://www.vaporix-ui.com/components/swipe-action) · [时间轴](https://www.vaporix-ui.com/components/time-axis) · [步骤条](https://www.vaporix-ui.com/components/steps) · [进度条](https://www.vaporix-ui.com/components/progress) · [倒计时](https://www.vaporix-ui.com/components/countdown) · [滚动消息](https://www.vaporix-ui.com/components/rolling-news) · [通告栏](https://www.vaporix-ui.com/components/notice-bar) · [头像](https://www.vaporix-ui.com/components/avatar) |
+| 导航与展示 | 15 | [二维码](https://www.vaporix-ui.com/components/qrcode) · [水印](https://www.vaporix-ui.com/components/watermark) · [导航栏](https://www.vaporix-ui.com/components/navigation-bar) · [状态栏](https://www.vaporix-ui.com/components/status-bar) · [标签栏](https://www.vaporix-ui.com/components/tabbar) · [页脚](https://www.vaporix-ui.com/components/footer) · [底部操作条](https://www.vaporix-ui.com/components/action-bar) · [滑动菜单](https://www.vaporix-ui.com/components/swipe-action) · [时间轴](https://www.vaporix-ui.com/components/time-axis) · [步骤条](https://www.vaporix-ui.com/components/steps) · [进度条](https://www.vaporix-ui.com/components/progress) · [倒计时](https://www.vaporix-ui.com/components/countdown) · [滚动消息](https://www.vaporix-ui.com/components/rolling-news) · [通告栏](https://www.vaporix-ui.com/components/notice-bar) · [头像](https://www.vaporix-ui.com/components/avatar) |
 
 上表是免费层，Pro 见下一节。
 
@@ -236,7 +236,7 @@ vaporix-ui/
 
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
-| 免费层 `vaporix-ui` | 61 个组件、1112 个图标、设计令牌 | [MIT](./LICENSE)，个人和商业项目都能用 |
+| 免费层 `vaporix-ui` | 62 个组件、1112 个图标、设计令牌 | [MIT](./LICENSE)，个人和商业项目都能用 |
 | 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `uni_modules/vaporix-ui/libs/icons/LICENSE`。

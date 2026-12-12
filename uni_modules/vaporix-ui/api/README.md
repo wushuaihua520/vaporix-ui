@@ -105,6 +105,7 @@
 | [vx-status-bar](./vx-status-bar.md) | 状态栏占位 |
 | [vx-tabbar](./vx-tabbar.md) | 底部标签栏，凸起主按钮 |
 | [vx-footer](./vx-footer.md) | 页脚，版权和链接 |
+| [vx-action-bar](./vx-action-bar.md) | 底部操作条，摘要在左、动作在右 |
 | [vx-swipe-action](./vx-swipe-action.md) | 滑动菜单 |
 | [vx-time-axis](./vx-time-axis.md) | 时间轴 |
 | [vx-steps](./vx-steps.md) | 步骤条 |

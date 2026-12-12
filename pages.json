@@ -327,6 +327,13 @@
 			}
 		},
 		{
+			"path": "pages/demo/action-bar/action-bar",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "底部操作条"
+			}
+		},
+		{
 			"path": "pages/demo/swipe-action/swipe-action",
 			"style": {
 				"navigationStyle": "custom",

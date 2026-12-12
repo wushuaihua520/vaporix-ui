@@ -55,6 +55,7 @@ export const DEMO_COMPONENTS: DemoComponent[] = [
 	{ key: 'status-bar', name: '状态栏', en: 'vx-status-bar', icon: 'app-window', category: '导航与展示', desc: '只为系统状态栏留高和铺底色，时间、信号和电池仍由平台绘制。默认取安全区变量，Web 上高度是 0，示例都用 height 画出来。' },
 	{ key: 'tabbar', name: '标签栏', en: 'vx-tabbar', icon: 'layout-dashboard', category: '导航与展示', desc: '自定义底部标签栏：图标与文案、计数角标、凸起主按钮；固定时贴住安全区，内容不被盖住。' },
 	{ key: 'footer', name: '页脚', en: 'vx-footer', icon: 'link', category: '导航与展示', desc: '页脚只做收尾，不放主操作；固定时整块抬到安全区之上，避免盖住最后一段。' },
+	{ key: 'action-bar', name: '底部操作条', en: 'vx-action-bar', icon: 'layout-dashboard', category: '导航与展示', desc: '底部主操作条：左侧摘要，右侧 1–3 个动作等宽；默认固定并补占位，支持玻璃面。' },
 	{ key: 'swipe-action', name: '滑动菜单', en: 'vx-swipe-action', icon: 'arrow-left', category: '导航与展示', desc: '一次只展开一行，拖动超过一半或快速轻扫才展开；点内容只收起不触发行点击。' },
 	{ key: 'time-axis', name: '时间轴', en: 'vx-time-axis', icon: 'clock', category: '导航与展示', desc: '阶段名和说明按尺寸取档，时间固定次要色；首尾竖线收在节点中心。' },
 	{ key: 'steps', name: '步骤条', en: 'vx-steps', icon: 'list-checks', category: '导航与展示', desc: '节点固定正圆，连线 1px；待处理态只换描边和文字色，不提供形状选项。' },
@@ -96,7 +97,7 @@ function countNamedComponents(): number {
 }
 
 // 版本号单源：页脚、首页胶囊都引这里，发版时与 uni_modules/vaporix-ui/package.json 一致。
-export const DEMO_VERSION = 'v0.93.0'
+export const DEMO_VERSION = 'v0.97.0'
 
 export const DEMO_PAGE_COUNT = DEMO_COMPONENTS.length
 export const DEMO_COMPONENT_COUNT = countNamedComponents()
