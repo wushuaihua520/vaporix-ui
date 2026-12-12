@@ -27,6 +27,7 @@
 | safeArea | boolean | `true` | 为底部手势条留白，栏底色一直铺到屏幕底边 |
 | divider | boolean | `true` | 顶部 1px 分割线 |
 | island | boolean | `false` | 灵动岛：整条收成居中的悬浮胶囊，未选中项只留图标，选中项展开成图标加文案的浅色胶囊；凸起项和分割线在这个风格里不生效 |
+| animated | boolean | `true` | 切换选中项时的回弹动画：新选中的图标先收一档再弹回，文案同时上浮归位；关闭后直接落位 |
 | liquidGlass | boolean | `false` | 液态玻璃风格：整条收成悬浮胶囊，磨砂玻璃底加发丝描边，选中项用 type 的浅色胶囊滑动指示 |
 | glassStyle | `regular` \| `clear` | `regular` | 玻璃透档：clear 更透（iOS 换系统 clear 材质，Android / 鸿蒙 / Web 换更透的底色）；小程序无磨砂不生效。仅在 `liquidGlass` 下有意义 |
 | width | number \| string | `''` | 固定时整条（胶囊）的宽度，数字是 px，也接受字面值；默认自适应，灵动岛按列宽求和。仅 `fixed` 生效 |

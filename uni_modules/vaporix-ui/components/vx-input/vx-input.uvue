@@ -38,7 +38,7 @@
 			:hover-stay-time="VX_PRESSED_STAY_TIME" @mousedown.prevent="onSearchCancelDown"
 			@touchstart="onSearchCancelDown" @touchmove="onSearchCancelMove" @touchcancel="onSearchCancelUp"
 			@click.stop="onSearchCancel">
-			<text :class="searchCancelTextClass">取消</text>
+			<text :class="searchCancelTextClass">{{ searchCancelLabel }}</text>
 		</view>
 
 		<view v-if="$slots['suffix'] != null" class="vx-input__suffix">
@@ -54,6 +54,7 @@
 <script setup>
 	import { VxInputProps, VxInputConfirmType } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxInputProps>(), {
 		type: 'text',
@@ -215,6 +216,9 @@
 	const searchCancelTextClass = computed((): string => {
 		return partClass('vx-input__search-cancel-text', props.size, props.disabled ? 'disabled' : '')
 	})
+
+	// 取消文案走语言包：搜索框没有 cancelText 属性，这一行是组件固定的界面文案。
+	const searchCancelLabel = computed((): string => vxT('vx.common.cancel'))
 
 	const searchCancelHoverClass = computed((): string => {
 		return props.disabled ? 'none' : 'vx-input__search-cancel--pressed'

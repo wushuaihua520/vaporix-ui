@@ -45,6 +45,8 @@
 | divider | boolean | `false` | `list` 下画当前行底部的 1px 分割线；最后一行不要打开 |
 | disabled | boolean | `false` | 停用整只开关，不响应点按，也不抛 `change` |
 | loading | boolean | `false` | 请求进行中：滑块里显示缺口圆环并拦下点击 |
+| onText | string | `''` | 打开时轨道另一侧的文字，建议 1 个汉字或 2–3 个英文字母；`on` 插槽优先 |
+| offText | string | `''` | 关闭时轨道另一侧的文字；`off` 插槽优先 |
 | color | string | `''` | 自定义打开轨道色，字面值；滑块仍按 `type` 取 `on-*` |
 | trackColor | string | `''` | 自定义关闭轨道色，字面值 |
 | thumbColor | string | `''` | 自定义滑块底色，字面值；两种状态都生效 |

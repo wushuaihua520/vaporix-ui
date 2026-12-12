@@ -58,8 +58,8 @@
 <script setup>
 	import { VxDrawerPosition, VxDrawerProps } from './props'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_DURATION, VX_OVERLAY_DURATION_NONE, VX_OVERLAY_FRAME, VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
+	import { vxGlassActive } from '../../libs/global-style'
 
 	const props = withDefaults(defineProps<VxDrawerProps>(), {
 		position: 'right',
@@ -92,9 +92,6 @@
 	// 落位态：false 时面板停在起手 transform、遮罩全透明；挂上一帧后置 true 触发过渡。
 	// 与 vx-popup 同款两帧式进出场（2026-11-14 起 App 端也有动画，此前关键帧只在 Web）。
 	const inState = ref(show.value === true)
-
-	let settleTimer = 0
-	let leaveTimer = 0
 
 	// 进出场时长：与 vx-popup 同源。5.36 alpha 的 uts2js 类型缓存不会因 props.ts 新增
 	// 字段而失效（duration prop 编译不进去，实测 props.duration 恒为 undefined），
@@ -132,9 +129,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	const sheetClass = computed((): string => {
 		let name = `vx-drawer__sheet vx-drawer__sheet--${placement.value}`
@@ -253,74 +248,26 @@
 	}
 
 	// 打开期间只记一次。叠了两个弹层时由底座计数，最后一个收起才解锁。
-	let pageLocked = false
-
-	const setPageLock = (locked: boolean) => {
-		if (pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
-
 	// 打开：首次挂上根节点，之后只去掉隐藏 class；正文的原生 scroll-view 只创建一次。
-	// duration>0 时先挂起手 class、等一帧再落位，过渡才有起点（与 vx-popup 同款）。
+	// duration>0 时先挂起手 class、等一帧再落位，过渡才有起点。
+	// 时序本身在 libs/overlay.ts 里统一了，这里只补打开前要重读的窗口高度和正文滚动位置。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => animateDuration.value
+	})
+
 	const enter = () => {
 		openedAt = Date.now()
 		viewportHeight.value = uni.getWindowInfo().windowHeight
-		clearSettle()
-		clearLeave()
-		const justMounted = !rendered.value
-		const wasHidden = hidden.value
-		rendered.value = true
-		hidden.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			inState.value = true
-		} else if (justMounted || wasHidden) {
-			settleTimer = setTimeout(() => {
-				settleTimer = 0
-				inState.value = true
-			}, VX_OVERLAY_FRAME)
-		} else {
-			inState.value = true
-		}
+		// 与改动前同序：先把正文滚回顶部，再上锁落位。
 		resetBodyScrollTop()
-		setPageLock(true)
+		transition.enter()
 	}
 
-	// 关闭：先退到起手位，duration 加一帧后只加隐藏 class；根节点和正文的原生子树都保留。
-	// duration=0、还没落位就关，都直接隐藏；滚动锁跟着解开。
 	const leave = () => {
-		clearSettle()
-		clearLeave()
-		if (!rendered.value) return
-		if (!inState.value) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		inState.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		leaveTimer = setTimeout(() => {
-			leaveTimer = 0
-			hidden.value = true
-			setPageLock(false)
-		}, animateDuration.value + VX_OVERLAY_FRAME)
-	}
-
-	const clearSettle = () => {
-		if (settleTimer === 0) return
-		clearTimeout(settleTimer)
-		settleTimer = 0
-	}
-
-	const clearLeave = () => {
-		if (leaveTimer === 0) return
-		clearTimeout(leaveTimer)
-		leaveTimer = 0
+		transition.leave()
 	}
 
 	watch(show, (visible: boolean) => {
@@ -328,16 +275,14 @@
 		else leave()
 	})
 
-	// 挂载时已经打开的，watch 不会走，保护窗和滚动锁从这一帧算起。
+	// 挂载时已经打开的，watch 不会走：保护窗从这一帧算起，滚动锁交给 enter 补上。
 	if (show.value) {
 		openedAt = Date.now()
-		setPageLock(true)
+		transition.enter()
 	}
 
 	onUnmounted(() => {
-		clearSettle()
-		clearLeave()
-		setPageLock(false)
+		transition.dispose()
 	})
 
 	const onCloseTap = () => {

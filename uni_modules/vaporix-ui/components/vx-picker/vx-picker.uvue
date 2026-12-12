@@ -7,7 +7,7 @@
 		<view :class="maskClass" :style="maskStyle" @click="onMaskTap" @touchmove.stop.prevent></view>
 
 		<!-- 外层只负责阴影和滑入；内层裁底色和按下态，避免 overflow 把阴影一起裁掉。 -->
-		<view class="vx-picker__sheet" @click.stop>
+		<view :class="sheetClass" @click.stop>
 			<view class="vx-picker__panel">
 				<!-- 头部固定 52：取消在左、确定在右。两侧动作等分，标题才在整行正中；没有标题时两个按钮贴着两端。 -->
 				<view class="vx-picker__header" @touchmove.stop.prevent>
@@ -55,9 +55,9 @@
 		vxPickerTree
 	} from '../../libs/picker'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
+	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
 	import { VxPickerProps } from './props'
-	import { vxT } from '../../libs/locale'
+	import { vxT, vxEmptyText } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxPickerProps>(), {
 		options: () => [],
@@ -71,7 +71,7 @@
 	// 四个文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
 	const cancelLabel = computed((): string => props.cancelText ?? vxT('vx.common.cancel'))
 	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
-	const emptyLabel = computed((): string => props.emptyText ?? vxT('vx.picker.empty'))
+	const emptyLabel = computed((): string => vxEmptyText(props.emptyText, vxT('vx.picker.empty')))
 	const invalidLabel = computed((): string => props.invalidText ?? vxT('vx.picker.invalid'))
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
@@ -96,6 +96,8 @@
 	// 首次渲染就显示时直接挂上；之后 rendered 只从 false 变 true，不再回头。
 	const rendered = ref(show.value === true)
 	const hidden = ref(show.value !== true)
+	// 面板在不在终点：进出场只过渡它，和 popup / modal 同一套三态。
+	const inState = ref(show.value === true)
 
 	/** 一行滚轮项。选中态不写进行对象，滚动时才能留着同一批行。 */
 	type PickerRow = {
@@ -275,9 +277,18 @@
 
 	const confirmHoverClass = computed((): string => (canConfirm.value ? 'vx-picker__action--pressed' : 'none'))
 
+	// class 顺序：基础 → 可关闭 → 过渡 → 落位。样式表顺序与此一致。
 	const maskClass = computed((): string => {
-		if (props.maskClosable) return 'vx-picker__mask vx-picker__mask--closable'
-		return 'vx-picker__mask'
+		let name = props.maskClosable ? 'vx-picker__mask vx-picker__mask--closable' : 'vx-picker__mask'
+		name += ' vx-picker__mask--animated'
+		if (inState.value) name += ' vx-picker__mask--in'
+		return name
+	})
+
+	const sheetClass = computed((): string => {
+		let name = 'vx-picker__sheet vx-picker__sheet--animated'
+		if (inState.value) name += ' vx-picker__sheet--in'
+		return name
 	})
 
 	// indicator-style 读不到 CSS 变量。写进 var() 时 App 可能把整段丢掉，行高一起失效。
@@ -439,30 +450,24 @@
 	let openedAt = 0
 
 	// 打开期间只记一次。叠了两个弹层时由底座计数，最后一个收起才解锁。
-	let pageLocked = false
-
-	const setPageLock = (locked: boolean) => {
-		if (pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
+	// 进出场时序统一走 libs/overlay：先挂节点去掉隐藏、等一帧落位，关闭时退回起点再隐藏。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => VX_OVERLAY_DURATION
+	})
 
 	// 打开：首次挂上根节点，之后只去掉隐藏 class；fixed 层和滚轮都只创建一次。
-	// prepare 每次打开都跑，把滚轮的 value 拨回当前草稿。
+	// prepare 放在 enter 之后：滚轮的 value 要在节点已经可见时写，写早了几端表现不一致。
 	const enter = () => {
 		openedAt = Date.now()
-		rendered.value = true
-		hidden.value = false
-		setPageLock(true)
+		transition.enter()
 		prepare()
 	}
 
-	// 关闭：现有实现没有退场，直接切隐藏 class；根节点和滚轮保留，滚动锁跟着解开。
 	const leave = () => {
-		if (!rendered.value) return
-		hidden.value = true
-		setPageLock(false)
+		transition.leave()
 	}
 
 	// 打开时重新读 options 和 v-model，滚轮挂载时就能停在正确的位置。
@@ -483,12 +488,12 @@
 	// watch 不会走，遮罩保护窗和滚动锁也从这一帧算起。
 	if (show.value) {
 		openedAt = Date.now()
-		setPageLock(true)
+		transition.enter()
 		prepare()
 	}
 
 	onUnmounted(() => {
-		setPageLock(false)
+		transition.dispose()
 	})
 
 	defineExpose({
@@ -528,6 +533,7 @@
 		bottom: 0;
 		left: 0;
 		z-index: 0;
+		opacity: 0;
 		background-color: var(--vx-color-mask);
 	}
 
@@ -544,6 +550,7 @@
 		border-top-left-radius: var(--vx-radius-lg);
 		border-top-right-radius: var(--vx-radius-lg);
 		overflow: visible;
+		transform: translateY(100%);
 	}
 
 	/* 内层裁按压态和底色，圆角与外层一致，轮廓才重合。安全区作为内边距，滚轮不压住手势条。 */
@@ -728,21 +735,17 @@
 		background-image: none;
 	}
 
-	/* 5.26 的 App 端没有 CSS 关键帧，滑入和淡入只在 Web 生效；
-	   不支持动画时元素直接按正常样式出现，不会留在透明态。
-	   根节点首开后常驻；隐藏时 display: none 会终止下面的关键帧，
-	   去掉隐藏类后浏览器从头再播一遍，入场不靠重新挂载。
-	   定位层的 touch-action 关掉浏览器默认手势，页面在面板打开期间不跟着滚；
-	   滚轮自己用 JS 接手势，不受影响。 */
-	/* #ifdef WEB */
-	.vx-picker {
-		touch-action: none;
+	/* 遮罩淡入、面板从底部滑入，五端同一套 transform / opacity 过渡。
+	   起点写在基础类（遮罩 opacity 0、面板 translateY(100%)），落位只加 --in。
+	   根节点首开后常驻，隐藏只切 display: none，滚轮不重建。 */
+	.vx-picker__mask--animated {
+		transition-property: opacity;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
 	}
 
-	.vx-picker__mask {
-		animation-name: vx-picker-fade;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
+	.vx-picker__mask--in {
+		opacity: 1;
 	}
 
 	.vx-picker__mask--closable {
@@ -757,81 +760,21 @@
 		cursor: default;
 	}
 
-	.vx-picker__sheet {
-		animation-name: vx-picker-up;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
+	.vx-picker__sheet--animated {
+		transition-property: transform;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
 	}
 
-	@keyframes vx-picker-fade {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
+	.vx-picker__sheet--in {
+		transform: translateY(0);
 	}
 
-	@keyframes vx-picker-up {
-		from {
-			transform: translateY(100%);
-		}
-
-		to {
-			transform: translateY(0);
-		}
-	}
-	/* #endif */
-
-	/* 小程序端与 Web 同源的关键帧：App 不支持 CSS 动画（审计 2026-11-19）。 */
+	/* 定位层的 touch-action 关掉浏览器默认手势，页面在面板打开期间不跟着滚；
+	   滚轮自己用 JS 接手势，不受影响。 */
 	/* #ifndef APP */
 	.vx-picker {
 		touch-action: none;
-	}
-
-	.vx-picker__mask {
-		animation-name: vx-picker-fade;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-	}
-
-	.vx-picker__mask--closable {
-		cursor: pointer;
-	}
-
-	.vx-picker__action {
-		cursor: pointer;
-	}
-
-	.vx-picker__action--disabled {
-		cursor: default;
-	}
-
-	.vx-picker__sheet {
-		animation-name: vx-picker-up;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-	}
-
-	@keyframes vx-picker-fade {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes vx-picker-up {
-		from {
-			transform: translateY(100%);
-		}
-
-		to {
-			transform: translateY(0);
-		}
 	}
 	/* #endif */
 </style>

@@ -96,5 +96,5 @@
 - 换 `items` 数组或改数量会自动重测；原地改文案或换 `extra` 内容后调 `refresh()`。
 - 遮罩默认关闭但点击层始终接住外部点击；`outsideClosable=false` 时保留触发区、菜单项或 `close()` 作为出口。
 - 页面滚动、Web 上的 Esc 和点外部都抛 `close`；`close()` 只收起不抛事件。
-- 层级 1000，和操作菜单、抽屉同档；Web 上量完位置淡入并放大，5.26 的 App 直接出现。
+- 层级 1000，和操作菜单、抽屉同档；量完位置后淡入并放大，五端一致。
 - 从 ThorUI `tui-bubble-popup` 迁移：默认插槽从内容改成触发区，菜单用 `items`、单段内容用 `content`、自定义面板用 `extra`；`direction` → `placement`（表示气泡在锚点哪一侧）；`maskBgColor` → `maskColor`，行内消息用 `inline`。

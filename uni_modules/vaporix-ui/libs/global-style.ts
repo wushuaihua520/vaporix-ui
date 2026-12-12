@@ -19,3 +19,16 @@ export const isGlassStyle = computed((): boolean => vxStyle.value === 'liquid-gl
 export function vxSetStyle(style : VxStyleKey) : void {
 	vxStyle.value = style
 }
+
+/**
+ * 组件玻璃开关的判定：传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格。
+ *
+ * 11 个组件过去各自写一遍 `props.liquidGlass === true || isGlassStyle.value`，
+ * 规则本身（以及「不做三态」的理由）只留在这一个函数里。
+ * 组件自己的适用条件（按钮的禁用 / 纯文字、气泡的 surface 变体）仍写在各自那一行。
+ *
+ * 在组件的 computed 里调用时，读 isGlassStyle.value 仍会被依赖收集，切风格会实时重算。
+ */
+export function vxGlassActive(liquidGlass?: boolean): boolean {
+	return liquidGlass === true || isGlassStyle.value
+}

@@ -27,7 +27,7 @@
 <p align="center">
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-vapor%20mode-2b6be0?style=flat-square" alt="uni-app x vapor mode"></a>
 	<a href="https://www.vaporix-ui.com/en/ai"><img src="https://img.shields.io/badge/AI-ready-7c3aed?style=flat-square" alt="AI-ready skill pack"></a>
-	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.26%2B-6b7280?style=flat-square" alt="HBuilderX 5.26 or newer"></a>
+	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 or newer"></a>
 	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-60-2b6be0?style=flat-square" alt="60+ components"></a>
 	<a href="https://www.vaporix-ui.com/en/components/icon"><img src="https://img.shields.io/badge/icons-1112-0b7c46?style=flat-square" alt="1112 icons"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT license"></a>
@@ -102,7 +102,7 @@ A read-only MCP server is ready: component search, component API, tokens and pag
 
 | Item | Requirement |
 | --- | --- |
-| HBuilderX | 5.26 or newer |
+| HBuilderX | 5.31 or newer |
 | Project | uni-app x with vapor mode |
 | Style isolation | 2.0 enabled in `manifest.json` |
 | App animation | `@keyframes` needs 5.31+; spinners stay still on earlier builds |
@@ -216,7 +216,7 @@ vaporix-ui/
 
 ## Run locally
 
-1. Open this directory in HBuilderX 5.26 or newer.
+1. Open this directory in HBuilderX 5.31 or newer.
 2. Confirm vapor mode is on in `manifest.json`. After moving machines, click "regenerate" for your own appid.
 3. Run to a browser or a device. The browser build uses VDOM and does not represent App vapor rendering.
 
@@ -226,7 +226,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 
 ## Conventions
 
-1. `<script setup>` without `lang`. 5.26 compiles through uts2js; from 5.31 the default is TypeScript.
+1. `<script setup>` without `lang`. From 5.31 the default is TypeScript.
 2. No UTS in components; native plugins go under `utssdk/`.
 3. `size` is `sm | md | lg`, default `md`.
 4. Single-class selectors; combined states use one class, such as `vx-button--plain-primary`.

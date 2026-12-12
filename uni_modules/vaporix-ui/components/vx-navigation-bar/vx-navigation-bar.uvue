@@ -52,7 +52,7 @@
 <script setup>
 	import { VxNavigationBarProps, VxNavigationBarInfo } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { vxGlassActive } from '../../libs/global-style'
 
 	const props = withDefaults(defineProps<VxNavigationBarProps>(), {
 		title: '',
@@ -115,9 +115,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	// 透明直接 0，未开渐显直接 1，这两支不读 scrollTop，滚动时不会跟着算。
 	// 宽度还没量到时按 1 算，滚动 0 仍然是全透明。0、负数和 NaN 收口，避免透明度跑出 0–1。

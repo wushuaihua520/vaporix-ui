@@ -3771,7 +3771,7 @@ export const enMessages: Record<string, string> = {
 	'p.notice-bar.07': 'plain adds no fill and drops side padding, for cards or blocks that already have it.',
 	'p.notice-bar.08': 'The three heights use --vx-notice-bar-height-* and never join the control steps; the close hit area equals the row height.',
 	'p.notice-bar.09': 'Pass a custom fill and text color together; the component derives nothing and the app guarantees contrast in both themes.',
-	'p.notice-bar.10': 'Text that fits stays put; scrolling only accepts text and never moves default slot content. App 5.26 uses a transition rather than keyframes.',
+	'p.notice-bar.10': 'Text that fits stays put; scrolling only accepts text and never moves default slot content. Scrolling uses a transition rather than keyframes, the same on all platforms.',
 	'p.notice-bar.11': 'The first forwards pass skips the right entrance and starts from the left edge, while later loops re-enter from the right. This section gathers the speeds for comparison, but a real page keeps one scrolling notice.',
 	'p.notice-bar.12': 'Closing only dismisses and emits close; setting show back in the parent never re-emits. Call close() on the ref to dismiss from code.',
 	'p.notice-bar.13': 'View',

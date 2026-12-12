@@ -100,7 +100,7 @@
 	} from '../../libs/calendar'
 	import { vxLunarFromSolar } from '../../libs/lunar'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
+	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
 	import { VxCalendarMark, VxCalendarProps } from './props'
 	import { vxT } from '../../libs/locale'
 
@@ -229,6 +229,8 @@
 	// 隐藏只在弹层模式用；平铺模式始终渲染，也不带隐藏 class。
 	const rendered = ref(!props.popup || show.value)
 	const hidden = ref(props.popup && !show.value)
+	// 面板在不在终点。平铺模式永远在终点，弹层模式跟着进出场走。
+	const inState = ref(!props.popup || show.value)
 
 	const tone = computed((): string => {
 		const value = props.type
@@ -622,8 +624,12 @@
 		return 'vx-calendar vx-calendar--popup'
 	})
 
+	// class 顺序：基础 → 弹层 → 过渡 → 落位。样式表顺序与此一致。
 	const sheetClass = computed((): string => {
-		return props.popup ? 'vx-calendar__sheet vx-calendar__sheet--popup' : 'vx-calendar__sheet'
+		if (!props.popup) return 'vx-calendar__sheet'
+		let name = 'vx-calendar__sheet vx-calendar__sheet--popup vx-calendar__sheet--animated'
+		if (inState.value) name += ' vx-calendar__sheet--in'
+		return name
 	})
 
 	const panelClass = computed((): string => {
@@ -631,8 +637,10 @@
 	})
 
 	const maskClass = computed((): string => {
-		if (props.maskClosable) return 'vx-calendar__mask vx-calendar__mask--closable'
-		return 'vx-calendar__mask'
+		let name = props.maskClosable ? 'vx-calendar__mask vx-calendar__mask--closable' : 'vx-calendar__mask'
+		name += ' vx-calendar__mask--animated'
+		if (inState.value) name += ' vx-calendar__mask--in'
+		return name
 	})
 
 	const maskStyle = computed((): string => {
@@ -757,28 +765,24 @@
 	// 最近一次打开的时刻，遮罩保护窗用它判断这一下是不是「打开那一下的抬手」。
 	let openedAt = 0
 
-	// 平铺日历留在文档流里，不锁页面。弹层打开期间只记一次。
-	let pageLocked = false
-
-	const setPageLock = (locked: boolean) => {
-		if (pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
+	// 平铺日历留在文档流里，不锁页面：lock 只在弹层模式生效。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => VX_OVERLAY_DURATION,
+		lock: (): boolean => props.popup
+	})
 
 	// 打开时重新读模型，草稿和显示月都跟着回到已选位置。
 	// 关闭只切隐藏 class，根节点和子层都留着；下一帧再开去掉 class 就落屏，不等任何过渡结束。
 	watch(show, (visible: boolean) => {
 		if (!props.popup) return
 		if (!visible) {
-			if (rendered.value) hidden.value = true
-			setPageLock(false)
+			transition.leave()
 			return
 		}
-		rendered.value = true
-		hidden.value = false
-		setPageLock(true)
+		transition.enter()
 		openedAt = Date.now()
 		prepare()
 	})
@@ -787,14 +791,19 @@
 	watch(() => props.popup, (popup: boolean) => {
 		if (!popup) {
 			// 平铺模式始终渲染：从没以弹层形式打开过的实例 rendered 还是 false，这里要补上，否则整块不画。
+			transition.dispose()
 			rendered.value = true
 			hidden.value = false
-			setPageLock(false)
+			inState.value = true
 			return
 		}
 		rendered.value = true
-		hidden.value = !show.value
-		setPageLock(show.value)
+		if (show.value) {
+			transition.enter()
+		} else {
+			hidden.value = true
+			inState.value = false
+		}
 	})
 
 	// 平铺模式常驻，父级换值时只同步草稿，不动当前显示的月份。
@@ -826,12 +835,12 @@
 	// 挂载时已经打开的，先对齐再出第一帧；平铺模式也要先读一次模型，否则首帧是空的。
 	if (props.popup && show.value) {
 		openedAt = Date.now()
-		setPageLock(true)
+		transition.enter()
 	}
 	prepare()
 
 	onUnmounted(() => {
-		setPageLock(false)
+		transition.dispose()
 	})
 
 	defineExpose({
@@ -876,6 +885,7 @@
 		bottom: 0;
 		left: 0;
 		z-index: 0;
+		opacity: 0;
 		background-color: var(--vx-color-mask);
 	}
 
@@ -895,6 +905,7 @@
 		max-width: var(--vx-calendar-max-width);
 		border-top-left-radius: var(--vx-radius-lg);
 		border-top-right-radius: var(--vx-radius-lg);
+		transform: translateY(100%);
 	}
 
 	/* 内层裁底色，圆角与外层一致，轮廓才重合。安全区作为内边距，确定按钮不压住手势条。 */
@@ -1273,15 +1284,17 @@
 	/* 5.26 的 App 端没有 CSS 关键帧，滑入和淡入只在 Web 生效；
 	   不支持动画时元素直接按正常样式出现，不会留在透明态。
 	   弹层期间关掉浏览器默认手势，页面不跟着滚；平铺模式在文档流里，不能关。 */
-	/* #ifdef WEB */
-	.vx-calendar--popup {
-		touch-action: none;
+	/* 遮罩淡入、面板从底部滑入，五端同一套 transform / opacity 过渡。
+	   起点写在基础类上（遮罩 opacity 0、弹层面板 translateY(100%)），落位只加 --in。
+	   平铺模式的 sheet 不带 --popup，也就不带起点位移。 */
+	.vx-calendar__mask--animated {
+		transition-property: opacity;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
 	}
 
-	.vx-calendar__mask {
-		animation-name: vx-calendar-fade;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
+	.vx-calendar__mask--in {
+		opacity: 1;
 	}
 
 	.vx-calendar__mask--closable {
@@ -1316,101 +1329,20 @@
 		cursor: not-allowed;
 	}
 
-	.vx-calendar__sheet--popup {
-		animation-name: vx-calendar-up;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
+	.vx-calendar__sheet--animated {
+		transition-property: transform;
+		transition-duration: var(--vx-duration-normal);
+		transition-timing-function: var(--vx-ease-standard);
 	}
 
-	@keyframes vx-calendar-fade {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
+	.vx-calendar__sheet--in {
+		transform: translateY(0);
 	}
 
-	@keyframes vx-calendar-up {
-		from {
-			transform: translateY(100%);
-		}
-
-		to {
-			transform: translateY(0);
-		}
-	}
-	/* #endif */
-
-	/* 小程序端与 Web 同源的关键帧：App 不支持 CSS 动画，保持静态姿态（审计 2026-11-19）。 */
+	/* 弹层期间关掉浏览器默认手势，页面不跟着滚；平铺模式在文档流里，不能关。 */
 	/* #ifndef APP */
 	.vx-calendar--popup {
 		touch-action: none;
-	}
-
-	.vx-calendar__mask {
-		animation-name: vx-calendar-fade;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-	}
-
-	.vx-calendar__mask--closable {
-		cursor: pointer;
-	}
-
-	.vx-calendar__close {
-		cursor: pointer;
-	}
-
-	.vx-calendar__arrow {
-		cursor: pointer;
-	}
-
-	.vx-calendar__cell {
-		cursor: pointer;
-	}
-
-	.vx-calendar__cell--disabled {
-		cursor: default;
-	}
-
-	.vx-calendar__arrow--disabled {
-		cursor: default;
-	}
-
-	.vx-calendar__confirm {
-		cursor: pointer;
-	}
-
-	.vx-calendar__confirm--disabled {
-		cursor: not-allowed;
-	}
-
-	.vx-calendar__sheet--popup {
-		animation-name: vx-calendar-up;
-		animation-duration: var(--vx-duration-normal);
-		animation-timing-function: var(--vx-ease-standard);
-	}
-
-	@keyframes vx-calendar-fade {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes vx-calendar-up {
-		from {
-			transform: translateY(100%);
-		}
-
-		to {
-			transform: translateY(0);
-		}
 	}
 	/* #endif */
 </style>

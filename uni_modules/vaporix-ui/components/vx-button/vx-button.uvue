@@ -19,7 +19,7 @@
 <script setup>
 	import { VxButtonProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { vxGlassActive } from '../../libs/global-style'
 
 	const props = withDefaults(defineProps<VxButtonProps>(), {
 		type: 'default',
@@ -61,7 +61,7 @@
 	const glassActive = computed((): boolean => {
 		if (props.disabled || resolvedVariant.value === 'link') return false
 		if (resolvedVariant.value === 'solid' && props.type !== 'default') return false
-		return props.liquidGlass === true || isGlassStyle.value
+		return vxGlassActive(props.liquidGlass)
 	})
 
 	// iOS 玻璃垫层的圆角跟随尺寸和形状：md + rounded 是基础类，其余挂档位修饰类。

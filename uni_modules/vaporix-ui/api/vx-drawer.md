@@ -44,6 +44,7 @@
 | coverNavbar | boolean | `true` | 是否盖住自定义导航栏；`false` 时遮罩和面板整体让出状态栏 + 48px 导航栏行高，导航栏保持可见可点 |
 | maskColor | string | `''` | 自定义遮罩色，字面值 |
 | bgColor | string | `''` | 自定义面板底色，字面值 |
+| liquidGlass | boolean | — | 液态玻璃抽屉面：磨砂底加发丝描边和浮起阴影，只到 sheet 面层，正文区不玻璃化。传 `true` 强制玻璃，不传跟随全局控件风格；iOS 走系统材质，Android / 鸿蒙 / Web 磨砂，小程序实底近似。遮罩始终实色，玻璃态下 `bgColor` 忽略 |
 | zIndex | number | `1000` | 浮层层级 |
 
 ## 事件

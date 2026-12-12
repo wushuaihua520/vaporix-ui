@@ -3776,7 +3776,7 @@ export const zhHansMessages: Record<string, string> = {
 	'p.notice-bar.07': 'plain 不铺底色、不收左右内边距，放进已经带内边距的卡片或区块。',
 	'p.notice-bar.08': '三档高度走 --vx-notice-bar-height-*，不并入控件三档；关闭热区宽度等于行高。',
 	'p.notice-bar.09': '自定义底色和文字色一起传；组件不做明暗推导，亮暗两套主题的对比度由业务保证。',
-	'p.notice-bar.10': '文字放得下时停在原位；滚动只接受 text，默认插槽内容不参与位移。5.26 的 App 用 transition，不依赖关键帧。',
+	'p.notice-bar.10': '文字放得下时停在原位；滚动只接受 text，默认插槽内容不参与位移。滚动用 transition，不依赖关键帧，五端一致。',
 	'p.notice-bar.11': 'forwards 的第一轮跳过右侧入场，直接从左侧起点开始；之后的循环仍从右侧重新进入。这里集中展示速度差异，实际页面一屏只留一条滚动通告。',
 	'p.notice-bar.12': '关闭只收起并发 close；父级改回 show 不会回抛事件。需要用 ref 收起时调 close()。',
 	'p.notice-bar.13': '查看',

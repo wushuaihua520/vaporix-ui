@@ -37,6 +37,7 @@ const onScroll = (event: UniScrollEvent) => {
 | zIndex | number | `10` | 吸顶时的浮层层级 |
 | shadow | boolean | `false` | 吸顶时用 `--vx-shadow-md` 代替底部分割线 |
 | bgColor | string | `''` | 吸顶条底色，字面值；不传时未吸顶透明、吸顶后 `surface` |
+| liquidGlass | boolean | — | 吸顶后的条面换液态玻璃：磨砂透底加发丝描边，内容从条下穿过。传 `true` 强制玻璃，不传跟随全局控件风格；只在吸顶态生效，未吸顶保持透明。玻璃面不接 `bgColor`，分割线与 `shadow` 在玻璃态不画 |
 
 ## 事件
 

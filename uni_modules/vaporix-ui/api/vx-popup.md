@@ -46,6 +46,7 @@
 | open | 面板开始入场时触发，`v-model:show` 改 `true` 和调 `open()` 都算；首次渲染就显示时不触发 | 无 |
 | close | 用户点可关闭的遮罩、关闭叉，或页面调 `cancel()` 时触发；默认先收起 | 无 |
 | click-mask | 点遮罩总是触发；`maskClosable=false` 时只触发它，不关闭 | 无 |
+| closed | 退场动画走完、整层真的 `display: none` 之后触发一次；要在收起后释放原生子树（例如日期时间卸滚轮）时等它，别等 `close` | 无 |
 | update:show | `v-model:show` 同步，收起时回传 `false` | boolean |
 
 ## 插槽

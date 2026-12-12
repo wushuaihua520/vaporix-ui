@@ -34,7 +34,7 @@
 
 <script setup>
 	import { VxStickyProps } from './props'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { vxGlassActive } from '../../libs/global-style'
 
 	const props = withDefaults(defineProps<VxStickyProps>(), {
 		scrollTop: 0,
@@ -71,9 +71,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	// NaN 比大小永远是 false，不限定范围的条会被直接当成已吸顶。负数留着，回弹时才能松开。
 	const resolvedScrollTop = computed((): number => {

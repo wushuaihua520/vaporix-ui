@@ -3,8 +3,9 @@
 	<!-- 滚轮只改草稿，点确定才写回 v-model；取消、遮罩和 close() 都不动已提交的值。 -->
 	<!-- 触摸只拦遮罩、头部和单位条：滚轮本身要接住手势，根节点不能统一 prevent，否则轮子拖不动。 -->
 	<!-- 弹层底座复用 vx-popup：遮罩、贴底面板、安全区都由底座负责。 -->
-	<vx-popup v-model:show="show" placement="bottom" :duration="0" :safe-area="false"
-		:mask-closable="maskClosable" :mask-color="maskColor" :z-index="zIndex" @close="onPopupClose">
+	<vx-popup v-model:show="show" placement="bottom" :safe-area="false"
+		:mask-closable="maskClosable" :mask-color="maskColor" :z-index="zIndex"
+		@close="onPopupClose" @closed="onPopupClosed">
 		<view class="vx-datetime__panel">
 				<!-- 头部固定 52：取消在左、确定在右。两侧动作等分，标题才在整行正中；没有标题时两个按钮贴着两端。 -->
 				<view class="vx-datetime__header" @touchmove.stop.prevent>
@@ -412,15 +413,17 @@
 
 	// 打开时重新读 value，滚轮挂载时就能停在正确的位置。
 	// 打开期间父级改 value 不跟，避免把正在滚的轮子拽走。
-	// 关闭时卸回占位：底座 duration 固定为 0，卸载和隐藏落在同一拍，收起过程看不到滚轮消失。
+	// 关闭不在这里卸滚轮：等底座退场动画走完（@closed）再卸，否则收起过程中滚轮先消失。
 	watch(show, (visible: boolean) => {
-		if (!visible) {
-			wheelMounted.value = false
-			return
-		}
+		if (!visible) return
 		prepare()
 		mountWheel()
 	})
+
+	// 底座完全收起后再卸滚轮，下次打开重挂一次，初始位置才对。
+	const onPopupClosed = () => {
+		wheelMounted.value = false
+	}
 
 	// 换模式时列变了，下标也要跟着重算。
 	watch(() => props.mode, () => {

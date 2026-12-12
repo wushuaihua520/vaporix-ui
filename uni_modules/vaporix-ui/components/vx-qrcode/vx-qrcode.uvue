@@ -32,7 +32,7 @@
 		vxQrcodeEncode,
 		vxQrcodeRuns
 	} from '../../libs/qrcode'
-	import { vxT } from '../../libs/locale'
+	import { vxT, vxEmptyText } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxQrcodeProps>(), {
 		text: '',
@@ -47,7 +47,7 @@
 	})
 
 	// 两种占位文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
-	const emptyLabel = computed((): string => props.emptyText ?? vxT('vx.qrcode.empty'))
+	const emptyLabel = computed((): string => vxEmptyText(props.emptyText, vxT('vx.qrcode.empty')))
 	const errorLabel = computed((): string => props.errorText ?? vxT('vx.qrcode.overflow'))
 
 	// 数据和纠错级别变了才要重算模块；色值和尺寸不参与编码。

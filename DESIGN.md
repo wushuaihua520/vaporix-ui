@@ -346,8 +346,8 @@ loader:
   duration:
     bar: 900ms
     dot: 960ms
-    wave: 2800ms
-    waveAlt: 3200ms
+    wave: 1800ms
+    waveAlt: 2200ms
 nomore:
   dot: 6px
 noData:
@@ -501,6 +501,8 @@ motion:
 uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程序。
 
 冷色、低饱和、细描边。层级靠留白和描边，不靠阴影和渐变。按钮 `shadow` 与徽章 `ring` 是例外。图片预览是唯一固定黑底的组件，用来把页面层次压掉。数值在 `variables.css` 的 `--vx-*`，和本文档一起改。
+
+开头那份 YAML 令牌清单不是纯镜像：347 条对得上 `variables.css` 的令牌，另有 20 条是组件实现常量或文档元数据（轻提示的 240px 宽、卡片三档内边距、步骤条的负偏移、图标的 24 网格等），CSS 里没有对应令牌。对得上的那 347 条由文档站的 `pnpm check:tokens` 逐条核对，值不一致会直接失败；改令牌忘了改这份清单，构建就会拦下来。
 
 ## 组件分层
 
@@ -865,7 +867,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 标签栏栏高单独三档：`sm` 48px、`md` 56px、`lg` 64px（`--vx-tabbar-height-*`），图标位 20 / 24 / 28（`--vx-tabbar-media-*`），不并入图标、控件和列表行三档。一屏 3–5 个，按格等宽，不横向滚动；文案 2–4 个字，单行省略。图标和文案间距 2 / 2 / 4（`--vx-tabbar-gap-*`），不借页面留白。
 - 有凸起项时栏顶再让出 22 / 24 / 26（`--vx-tabbar-raise-lift-*`），整行高 70 / 80 / 90（`--vx-tabbar-row-raised-*`）；凸起圆钮 44 / 52 / 60（`--vx-tabbar-raise-size-*`），固定正圆，和所在列等宽对齐。每一列都按伸出段下移内容，图标位仍在栏内居中，标签才落在同一条线上。只有圆钮是热区，透明带把点击让给页面。多传凸起项时只认第一个。
 - 液态玻璃把整条收成悬浮胶囊：左右和底部各让 12（`--vx-tabbar-glass-inset-x` / `--vx-tabbar-glass-inset-bottom`），选中胶囊按列数等宽、四周收边 4（`--vx-tabbar-glass-thumb-gap-*`），`transform` 滑到当前列。玻璃底只铺栏身，底部安全区段和悬浮间隙没有 view，透出页面内容；固定时要内容穿过栏底，页面关掉占位（`placeholder=false`）让滚动区铺满全屏，内容末尾自己留白。玻璃风格里凸起圆钮按普通项渲染，顶部分割线由整圈发丝描边替代。
-- 灵动岛把整条收成居中的胶囊，宽度是各列之和：未选中列只放图标，列宽 = 图标位 + 左右各 12（`--vx-tabbar-island-pad`）；选中列向右展开，再加 6 的间距和 60 的文案位，列宽 44 / 48 / 52、展开列 110 / 114 / 118。胶囊高沿用 `--vx-tabbar-height-*`，内边距 4（`--vx-tabbar-island-inset`），离底边 12（`--vx-tabbar-island-bottom`）。列宽要逐帧过渡，App 5.26 不能 calc，由脚本算成数值；固定时定位层只包住胶囊，两侧不是 view，那一片的点击落到页面。
+- 灵动岛把整条收成居中的胶囊，宽度是各列之和：未选中列只放图标，列宽 = 图标位 + 左右各 12（`--vx-tabbar-island-pad`）；选中列向右展开，再加 6 的间距和 60 的文案位，列宽 44 / 48 / 52、展开列 110 / 114 / 118。胶囊高沿用 `--vx-tabbar-height-*`，内边距 4（`--vx-tabbar-island-inset`），离底边 12（`--vx-tabbar-island-bottom`）。列宽要逐帧过渡，由脚本算成数值，不依赖 calc；固定时定位层只包住胶囊，两侧不是 view，那一片的点击落到页面。
 - 固定标签栏的占位只算可见栏高加 `--uni-safe-area-inset-bottom`，凸起圆钮伸出的透明段不占位；栏底色一直铺到屏幕底边，图标和文案仍落在手势条之上。水平方向让开 `--uni-safe-area-inset-left` / `--uni-safe-area-inset-right`。
 - 滑动菜单一行动作 1–3 条，按数组顺序从左到右排；每条默认宽 72px，`extra` 插槽默认宽 80px，宽度都是像素，不跟屏宽缩放。动作文案 2–3 个字，4 个字或英文长标签时把 `width` 加到 96 这类值，不缩小字号、不换行。
 - 滑动菜单整行高度由内容决定，建议不低于 44px；带图标时 18 + 4 + 22 正好 44，低于 44 只用文案。展开距离等于所有动作宽度之和，拖动超过一半或快速轻扫时展开。
@@ -1082,7 +1084,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - `normal` 220ms 用于一般过渡。
 - `spin` 700ms 只用于加载旋转，节奏为 linear。
 - 按下用 `--vx-opacity-pressed` 0.8，加载用 `--vx-opacity-loading` 0.7，反色底上的禁用文字用 `--vx-opacity-disabled` 0.5。不另画一套实色按下样式，除非某个浮层明确需要 `*-pressed` 色。列表行和宫格格子是例外：整块按下用 `--vx-color-surface-pressed` 底，文字保持不透明；格子有 `bgColor` 时改用整体透明度。
-- 开关的滑块用 `transform` 位移、轨道和滑块同时换色，时长 `normal` 220ms、`--vx-ease-standard`；首次渲染直接落在当前状态，不播放入场。不做缩放、回弹和轨道拉伸，按下时列表铺 `surface-pressed`、单行只压 `--vx-opacity-pressed`。加载圈用 `--vx-duration-spin` 700ms 线性旋转，5.26 的 App 没有关键帧时停在静态缺口圆环。
+- 开关的滑块用 `transform` 位移、轨道和滑块同时换色，时长 `normal` 220ms、`--vx-ease-standard`；首次渲染直接落在当前状态，不播放入场。不做缩放、回弹和轨道拉伸，按下时列表铺 `surface-pressed`、单行只压 `--vx-opacity-pressed`。加载圈用 `--vx-duration-spin` 700ms 线性旋转，转不起来时停在静态缺口圆环（关键帧在 App 端需要 HBuilderX 5.31 及以上）。
 - 分段器切换直接换底色和字重，不做滑块位移、缩放、颜色过渡和入场；`divider` 直接出现或消失，不参与过渡。按下压到 `--vx-opacity-pressed` 0.8，禁用不进入按下态。这样 Web、App 和小程序的落点一致，也不用测量段宽。
 - 分页器翻页直接换页码和按钮状态，不做位移、缩放、页码翻转和入场；按下压到 `--vx-opacity-pressed` 0.8，端点的按钮淡到 0.5，整条禁用再淡一次 0.5。`hover-stay-time` 取 `VX_PRESSED_STAY_TIME`，和按钮同值。
 - 瀑布流不做入场、位移和缩放：卡片按下只压 `--vx-opacity-pressed` 0.8，`extra` 的内容自己给反馈。列平衡和追加只改卡片顺序，不加过渡；图片加载前后由 `ratio` 预留高度，也不做高度动画。
@@ -1090,33 +1092,33 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 索引列表不播放入场动画：滚动时吸顶标题按下一组标题的位置逐帧上推，不加过渡；点索引字母或滑过索引条立即定位，不做缓动。指示器按下即出现，松手即消失，不做淡入淡出。行按下铺 `surface-pressed`，不做缩放和位移。
 - 树型菜单不做展开过渡、位移和缩放：点箭头或整行直接换可见行，箭头从 chevron-right 换成 chevron-down，不加旋转动画；按下只压 `--vx-opacity-pressed` 0.8，选中直接换底色和文字色。`hover-stay-time` 和按钮同值。
 - 图片组合按下用 `--vx-opacity-pressed`，整张图连同圆环一起变淡；没有滑入、缩放和切换动画，`offset` 和 `wrap` 都直接落位。
-- 图片预览在 Web 上用 `--vx-duration-normal` 淡入；App 5.26 直接出现，关闭即移除，不做退场。左右翻页用 `transform` 的 `--vx-duration-normal` 过渡，拖动期间不挂过渡，松手才补；缩放和双击复位同样用 `transform` 过渡。第一张向右、最后一张向左的回弹也走同一个时长。`zoom=false` 时没有缩放和双击，`swipeable=false` 时没有拖动。
+- 图片预览淡入 `--vx-duration-normal`，五端同一套关键帧；关闭即移除，不做退场。左右翻页用 `transform` 的 `--vx-duration-normal` 过渡，拖动期间不挂过渡，松手才补；缩放和双击复位同样用 `transform` 过渡。第一张向右、最后一张向左的回弹也走同一个时长。`zoom=false` 时没有缩放和双击，`swipeable=false` 时没有拖动。
 - 图片上传只做按下透明度，不做格子缩放、淡入和进度条补间；进度宽度直接跟 `progress`，状态切换直接换遮罩。删除、重试和选择都立即落位；预览层的淡入和翻页沿用 `vx-gallery`。
-- 压屏窗在 Web 上遮罩淡入、内容从 0.96 放大到 1，时长 `--vx-duration-normal`、`--vx-ease-standard`；5.26 的 App 直接出现，不做退场。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。Web 的 `prefers-reduced-motion` 停掉两条动画。
+- 压屏窗遮罩淡入、内容从 0.96 放大到 1，五端同一套 `transform` / `opacity` 过渡，收起反向缩回；时长 `--vx-duration-normal`、`--vx-ease-standard`。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。Web 的 `prefers-reduced-motion` 停掉两条动画。
 - `hover-stay-time` 只接受数字，`vx-button`、`vx-tag`、`vx-list-cell` 从 `libs/motion.ts` 的 `VX_PRESSED_STAY_TIME` 取值，与 `--vx-duration-fast` 同值。iOS 与鸿蒙不透传该属性，实际停留 400ms。
-- 消息提示在 Web 上用 `--vx-duration-normal` 淡入；App 5.26 没有 CSS 关键帧，元素直接出现。关闭即移除，不做退场动画。
+- 消息提示淡入 `--vx-duration-normal`，五端同一套关键帧。关闭即移除，不做退场动画。
 - 轻提示和消息提示同一套淡入；App 上直接出现，点浮层关闭也不做退场。
-- 操作菜单用 `--vx-duration-normal` 淡入遮罩、从底部滑入面板，关闭时反向淡出、滑出；关键帧没有平台条件编译，App 和 Web 是同一套（5.31 起 App 支持 `@keyframes`，5.26–5.30 直接出现，不会卡在透明态；这两种版本上没有退场动画，表现为多停约 220ms 再消失）。根节点是 `v-if`，关闭时先挂退场态让节点多留一帧时长再摘，所以进退场都有动画；退场期间重新打开会取消计时、摘掉退场态，关键帧换成入场那条从底部重新滑入，不会叠出第二个面板（关键帧做不到从半路接着走）。
+- 操作菜单用 `--vx-duration-normal` 淡入遮罩、从底部滑入面板，关闭时反向淡出、滑出；走两帧式 `transform` 过渡，App 和 Web 是同一套，不依赖关键帧。根节点是 `v-if`，关闭时先挂退场态让节点多留一帧时长再摘，所以进退场都有动画；退场期间重新打开会取消计时、摘掉退场态，关键帧换成入场那条从底部重新滑入，不会叠出第二个面板（关键帧做不到从半路接着走）。
 - 抽屉和操作菜单同一套时长和曲线，走两帧式 `transform` 过渡（先挂着起点，下一帧再落位），App 和 Web 都有进退场，关闭时滑出所在边。抽屉第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。正文滚动不和页面串联，滚到底不把页面一起带走。
 - 弹出层只过渡 `transform` 和 `opacity`：贴边面板从所在边滑入，居中面板只淡入不缩放，遮罩同时淡入。默认 `--vx-duration-normal` 220ms、`--vx-ease-standard`；`duration=0` 和 Web 的 `prefers-reduced-motion: reduce` 都直接切换，不挂过渡类。关闭动画走完（`duration` 加 16ms 一帧）只加隐藏 class：第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。关闭过程中再打开会从当前位置回到终点，不会叠出第二个面板。
 - 弹出层的高度和宽度直接落位，不做展开、收起和尺寸过渡；改 `placement` 也不补间，换边即换边。
-- 日期时间选择器沿用底部弹层的时长和曲线：Web 上淡入遮罩、从底部滑入面板，关键帧只写在 Web 里，App 上直接出现。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。滚轮的惯性和吸附由原生 `picker-view` 负责，组件不额外加动画。
-- 联动选择沿用底部弹层的时长和曲线：Web 上淡入遮罩、从底部滑入面板，关键帧只写在 Web 里，App 上直接出现。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。列数变化时重挂滚轮，不做跨列过渡；滚轮的惯性和吸附由原生 `picker-view` 负责。
-- 日历弹层沿用底部弹层的时长和曲线：Web 上淡入遮罩、从底部滑入面板，关键帧只写在 Web 里，App 上直接出现。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。翻月、选中和区间都不做过渡，点完直接换色，避免 42 高的格子逐格动。平铺模式没有动效。
-- 选择框沿用底部弹层的时长和曲线：Web 上淡入遮罩、从底部滑入面板，关键帧只写在 Web 里，App 上直接出现。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。点选只换标记，确定才收起，不做缩放、位移和颜色过渡。
+- 日期时间选择器的弹层底座就是 `vx-popup`：遮罩淡入、面板从底部滑入，App 和 Web 同一套 `transform` 过渡，时长 `--vx-duration-normal`。滚轮（原生 `picker-view`）在 `@closed` 之后才卸载，收起过程里它还在，不会先消失；下次打开重挂一次，初始位置才对。滚轮的惯性和吸附由原生 `picker-view` 负责，组件不额外加动画。
+- 联动选择沿用底部弹层的时长和曲线：遮罩淡入、面板从底部滑入，五端同一套 `transform` / `opacity` 过渡，收起反向滑出。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。列数变化时重挂滚轮，不做跨列过渡；滚轮的惯性和吸附由原生 `picker-view` 负责。
+- 日历弹层沿用底部弹层的时长和曲线：遮罩淡入、面板从底部滑入，五端同一套 `transform` / `opacity` 过渡，收起反向滑出。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。翻月、选中和区间都不做过渡，点完直接换色，避免 42 高的格子逐格动。平铺模式没有动效。
+- 选择框沿用底部弹层的时长和曲线：遮罩淡入、面板从底部滑入，五端同一套 `transform` / `opacity` 过渡，收起反向滑出。第一次打开后根节点常驻，关闭只切 `display: none`，原生子组件不销毁；原生层在 App 上反复创建会整层不画。点选只换标记，确定才收起，不做缩放、位移和颜色过渡。
 - 文本没有入场、切换和颜色过渡；`clickable` 按下压到 `--vx-opacity-pressed` 0.8，松手即恢复；`copyable` 调系统剪贴板，组件不调用轻提示（系统提示除外）。
 - 链接没有入场、下划线动画和颜色过渡；按下压到 `--vx-opacity-pressed` 0.8，松手即恢复。禁用和 `action="none"` 都不产生位移和缩放，复制反馈由系统轻提示承担。
-- 加载转圈用 `--vx-duration-spin` 700ms、linear；圆环、开口弧、十二瓣三种形态共用这个节奏。Web 上加一层 `normal` 淡入，5.26 的 App 直接出现；十二瓣在 5.26 真机上可能不旋转，文案要能独立说明状态。
-- 加载动画的圆环 700ms linear；音律柱 900ms `ease-in-out` 交替，五根柱子按 130ms 错开；弹跳点 960ms，影子同一条时间轴缩放；液面两片椭圆分别 2.8s / 3.2s 交替，只横向移动椭圆，不移动整块。循环时长取 `--vx-loader-duration-*`，和令牌一起改。浮层在 Web 上用 `normal` 淡入；5.26 的 App 没有关键帧，四种形态都停在静态姿态，文案要能独立说明等待。Web 上 `prefers-reduced-motion` 关掉循环动画。
-- 骨架屏的 pulse 1400ms 在 100% 与 70% 之间呼吸；shimmer 1600ms 让一道 64% 宽的高光从左扫到右。循环时长取 `--vx-skeleton-duration-*`，和令牌一起改。5.26 的 App 没有关键帧：pulse 停在 100%，shimmer 的扫光层保持透明。5.31 起 pulse 恢复；shimmer 的渐变在蒸汽模式不保证。Web 上 `prefers-reduced-motion` 同时停掉两条动画，静态骨架仍表达结构。
-- 折叠面板展开用 `normal` 220ms：内容透明度 0 → 1、上移 8px 归位，`max-height` 从 0 到 2000px；收起反向。固定高度改用 `height` 从 0 到指定高度。第一帧不挂过渡，默认展开的面板不会滑进来。`max-height` 在 5.26 的 App 上不支持过渡时直接换高度，透明度仍然过渡。
+- 加载转圈用 `--vx-duration-spin` 700ms、linear；圆环、开口弧、十二瓣三种形态共用这个节奏。淡入、转圈和音律柱都用关键帧，五端一致。文案要能独立说明状态。
+- 加载动画的圆环 700ms linear；音律柱 900ms `ease-in-out` 交替，五根柱子按 130ms 错开；弹跳点 960ms，影子同一条时间轴缩放；液面两片椭圆分别 1.8s / 2.2s 交替，只横向移动椭圆，不移动整块。循环时长取 `--vx-loader-duration-*`，和令牌一起改。浮层淡入和四种形态的循环动画都用关键帧，五端一致。文案要能独立说明等待。Web 上 `prefers-reduced-motion` 关掉循环动画。
+- 骨架屏的 pulse 1400ms 在 100% 与 70% 之间呼吸；shimmer 1600ms 让一道 64% 宽的高光从左扫到右。循环时长取 `--vx-skeleton-duration-*`，和令牌一起改。两者都依赖关键帧，App 端需要 HBuilderX 5.31 及以上；不支持时 pulse 停在 100%、shimmer 的扫光层保持透明。shimmer 还依赖渐变背景，蒸汽模式不保证显示。Web 上 `prefers-reduced-motion` 同时停掉两条动画，静态骨架仍表达结构。
+- 折叠面板展开用 `normal` 220ms：内容透明度 0 → 1、上移 8px 归位，`max-height` 从 0 到 2000px；收起反向。固定高度改用 `height` 从 0 到指定高度。第一帧不挂过渡，默认展开的面板不会滑进来。`max-height` 在不支持过渡的平台上直接换高度，透明度仍然过渡。
 - 标签页 `line` 形态的横向短线是一条跨项滑动的指示线：等宽形态挂在根节点上，格子按 `100 / 数量 %` 等分、`transform` 整格平移，几何全是百分比，Web 和 App 落点一致，也不需要测量；承载它的外框只占底部一条线高（`--vx-border-width-strong` 2px），不铺满整行——铺满时 App 上 `pointer-events` 不保证，整排页签的点击会被这一层接走。线要盖住底边分割线时靠 `overflow: visible` 下移 1px 画出去，不靠加高外框。`scrollable` 形态页签不等宽，用 `createSelectorQuery` 实测选中项中心 x（和轨道同一批取样，滑动中量也准），量不到就退回逐项渲染，线仍然画在当前项下。时长 `normal` 220ms、`--vx-ease-standard`，只过渡 `transform`，不做淡入淡出。`soft` / `inverse` 的选中胶囊和竖排的左侧竖条仍直接落位，不做位移动画。点当前项不重播；索引失效（负数、越界）先摘线，重新选中直接落在位置上，不播入场。按下用 `--vx-opacity-pressed`。
 - 标签栏不画指示线；切换选中的动效是回弹（`animated`，默认打开）：新选中的图标位先收一档（缩到 0.82）再弹回 1，文案同时从下方 3px 上浮归位，时长 `normal` 220ms、`--vx-ease-standard`，只过渡 `transform`。App 没有 CSS 关键帧，收起帧不带时长当帧落位，弹回帧由行内给时长，两帧接力出回弹。首次渲染直接落在当前状态，不播放入场；`animated` 关掉后切换直接落位。纯文案栏没有图标位，整组轻微收放（0.96）。`action` 项没有选中态，凸起圆钮不缩放、不位移，都不参与回弹。其余照旧：切换换文字色、字重和图标，按下整列用 `--vx-opacity-pressed`。
 - 区块标题栏没有入场、展开和位移；唯一的状态过渡是 `clickable` 按下变淡，复用 `--vx-opacity-pressed`。
 - 留白组件没有动效：改 `size` / `height` / `gap` 时直接落位，不做展开、收起或过渡；滚动和页面切换由外层承载。
 - 滚动消息每格用 `normal` 220ms 的 `transform` 过渡：当前条滑出、下一条滑入，两层在视口外对调，不往回滚。按下整条时暂停，松手后重新计时；改文案或方向从第一条重来，改间隔只重新计时，不做跨条动画。
-- 通告栏的滚动用 `transform` 的线性 `transition`，时长按「视口宽 + 文字宽」和 `speed` 计算，5.26 的 App 端不用关键帧。文字放得下时停在原位；一轮走完在两端都看不见的位置复位，再从右侧进入。`forwards` 只让第一轮跳过右侧入场，从左侧起点开始。改文案、尺寸、图标、关闭叉会重新测量并从第一轮重来；改 `speed` / `activeMode` 只重置节奏。复位和起跑之间留 `VX_NOTICE_BAR_SETTLE` 一帧，避免过渡被并进同一次样式更新。
-- 气泡弹框在量完位置后淡入，面板从 0.96 放大到 1，时长 `normal`；5.26 的 App 直接出现，关闭即移除，不做退场。页面滚动、点外部和 Web 上的 Esc 都会收起。
+- 通告栏的滚动用 `transform` 的线性 `transition`，时长按「视口宽 + 文字宽」和 `speed` 计算，用过渡不用关键帧。文字放得下时停在原位；一轮走完在两端都看不见的位置复位，再从右侧进入。`forwards` 只让第一轮跳过右侧入场，从左侧起点开始。改文案、尺寸、图标、关闭叉会重新测量并从第一轮重来；改 `speed` / `activeMode` 只重置节奏。复位和起跑之间留 `VX_NOTICE_BAR_SETTLE` 一帧，避免过渡被并进同一次样式更新。
+- 气泡弹框量完位置后淡入，面板从 0.96 放大到 1，五端同一套关键帧，时长 `normal`；关闭即移除，不做退场。页面滚动、点外部和 Web 上的 Esc 都会收起。
 - 滑动菜单拖动时不挂过渡，内容跟手移动；松手才补 `--vx-duration-normal` 的 `transform` 过渡。横向超过 8px 且大于纵向位移后才接管，并拦住这一笔外层滚动；纵向先超过 8px 则整段手势交还给页面，不改当前展开距离。拖动超过动作总宽的一半，或 24px / 250ms 内的快速轻扫时展开；向右滑回或不到一半时收起。
 - 滑动菜单默认同组只展开一行。同组另一行横向接管、调用 `open()`，或把 `v-model:open` 写成 true 时，已展开的行立即收起；不播放入场动画，不铺全屏透明遮罩。点页面其他位置不会收起，收起只由点内容、点动作、滑回来或改模型触发。
 - 展开后的内容上盖一层透明保护层，点内容只收起、不触发行 `click`；滑动结束后保留 300ms 点击保护，挡住浏览器补发的 click。保护层不显示、不改变布局，也不阻止纵向滚动。
@@ -1125,9 +1127,9 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 环形进度用脚本按帧推进（优先 rAF，小程序退回 16ms 定时器），默认 600ms、`--vx-ease-standard`；两段半环和圆头共用一个进度值，运动中不会脱节。`duration=0` 直接落位；连续改值时上一段立即取消，弧线从当前位置继续，只在落定后抛 `end`。首次渲染不播放入场动画，频繁更新的上传进度把时长控制在 300 以内。
 - 提示页没有入场和切换动画：图标、标题、说明和动作直接落位；按钮的加载转圈沿用 `vx-button`，页面本身不播放入场、缩放和按压回弹。
 - 分隔列表没有入场和切换动画：改数据、改尺寸和切主题都直接落位；按下默认铺 `surface-pressed`，自定义底色时整格淡到 0.8，禁用淡到 0.5，不做缩放、位移和颜色过渡。
-- 验证码输入框只让光标 1s 线性闪烁，Web 上 `prefers-reduced-motion` 关掉闪烁；5.26 的 App 没有关键帧，光标停在静态竖线。焦点切换、满位和错误都不做缩放、位移、抖动和颜色过渡。
-- 数字键盘的 sheet 在 Web 上遮罩淡入、面板从下方滑入，时长 `--vx-duration-normal`，跟随减少动效；滑入只在 Web 启用，App 直接出现，关闭即移除。按下只换底色，不做缩放、位移和回弹；`random` 重排也直接落位。
-- 数字键盘输入框的错误抖动 320ms，Web 上生效；5.26 的 App 没有关键帧，只换颜色；抖动不改变值、不自动清空。密码位换色和数字增减直接落位，不做逐位弹出和计数动画。
+- 验证码输入框只让光标 1s 线性闪烁，Web 上 `prefers-reduced-motion` 关掉闪烁；光标闪烁用关键帧，App 端需要 HBuilderX 5.31 及以上。焦点切换、满位和错误都不做缩放、位移、抖动和颜色过渡。
+- 数字键盘的 sheet 遮罩淡入、面板从下方滑入，五端同一套关键帧，时长 `--vx-duration-normal`，Web 上跟随减少动效；关闭即移除。按下只换底色，不做缩放、位移和回弹；`random` 重排也直接落位。
+- 数字键盘输入框的错误抖动 320ms，Web 上生效；关键帧在 App 端需要 HBuilderX 5.31 及以上，更低版本只换颜色；抖动不改变值、不自动清空。密码位换色和数字增减直接落位，不做逐位弹出和计数动画。
 - 表单校验失败不播放入场、抖动和颜色过渡：错误行直接出现，控件描边和文案同时换色；`scrollToError` 只滚 200ms，不抢焦点、不弹键盘。`clearValidate()` 直接收掉错误行，不保留占位。
 - 状态栏不做入场和展开动画：`fade` 的底色透明度跟手滚动，不加过渡；`transparent` 时没有渐显，改主题或改高度都直接落位。
 - 图片底座只在加载完成后做一次 220ms 的 `opacity` 淡入，`fade=false` 直接落位；`src` 变化重置回占位，不缩放、不位移、不做骨架扫光。不支持过渡的平台直接落位。
@@ -1223,7 +1225,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 页脚的 `copyright` 是版权或备案文案，`links` 是短链接数组；每个链接有 `text` 和可选 `value`，点击只抛 `click` 和该链接对象，路由与权限由业务处理。
 - 页脚相邻链接自动加竖分隔线，链接不换行；一行建议不超过四个，超出时整体换行。首尾不加分隔线，也不在版权文字里塞链接。
 - 页脚的 `color` 改版权文字，`linkColor` 改链接默认色，单个链接的 `color` 优先；`borderColor` 同时改分隔线和固定底栏顶部描边，`bgColor` 只改底色。四者都是字面值，不跟随主题，对比度由业务保证。
-- 固定页脚用 `surface` 和顶部分割线，不叠阴影。5.26 蒸汽模式没有 calc，安全区不加进内边距，整块用 `--uni-safe-area-inset-*` 外移；页面底部留出页脚高度，再加底部安全区。
+- 固定页脚用 `surface` 和顶部分割线，不叠阴影。安全区不加进内边距（不依赖 calc），整块用 `--uni-safe-area-inset-*` 外移；页面底部留出页脚高度，再加底部安全区。
 - 页脚的默认插槽放在标准行上方，用来放品牌、社交入口或补充说明；标准版权与链接仍由 props 渲染，不在插槽里重复。
 - 提示是浮层，不占布局，挂在页面根节点：`position` 三档 `top` / `center` / `bottom`。`top` 铺满整条、直角，贴在导航栏下方：App 上让开状态栏和一行 44 的导航栏，原生导航栏和页面自绘的导航栏都算，Web 和小程序读安全区；`center`、`bottom` 收成圆角浮层，`maxWidth` 默认 320px，左右至少留 24。
 - 提示的 `type` 与按钮、标签同一套语义色，实心底配 `on-*` 前景。`default` 用正文色的反相底（`text` 底、`text-inverse` 字），亮暗主题自动互换，和徽章的实心 `default` 一致。
@@ -1564,7 +1566,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 通告栏 `closable` 显示关闭叉，热区宽度等于行高；`v-model:show` 管显隐，`close` 只表示组件内收起，父级改回 `show` 不回抛。`open()` / `close()` / `refresh()` 供 `ref` 调用。
 - 通告栏滚动只读 `text`：文字宽度和视口宽度都要能测，默认插槽内容保持静态。文字放得下时停在原位；放不下时按 `speed` 匀速走完，一轮结束后在两端都看不见的位置复位，再从右侧进入。
 - 通告栏 `speed` 默认 100 px/s，0 和负数回到 100，其余收在 20–600；`activeMode` 的 `backwards` 从右侧入场，`forwards` 只让第一轮跳过入场、从左侧起点开始。改 `speed` / `activeMode` 从第一轮重来；改文案、尺寸、图标、关闭叉会重新测量。
-- 通告栏测量失败重试三次，仍失败按静态展示；容器宽度变化、字体异步落定后调 `refresh()`。滚动用 `transform` 的线性 `transition`，5.26 的 App 端不依赖关键帧。
+- 通告栏测量失败重试三次，仍失败按静态展示；容器宽度变化、字体异步落定后调 `refresh()`。滚动用 `transform` 的线性 `transition`，不依赖关键帧。
 - 通告栏 `clickable` 默认打开；静态展示传 `false`，既不按下变淡，也不拦点击，点击继续落到外层卡片或列表行。默认插槽内容仍在整条热区里，带自己的操作时把操作放进 `suffix` 或关掉 `clickable`。
 - 通告栏 `bgColor` / `color` / `iconColor` 是字面值，对比度由业务保证；跟主题时传 `var(--vx-color-*)`。组件只承载一条公告、滚动和关闭，不做详情、路由和请求。
 - 通告栏默认留在文档流，不加阴影、不做 fixed；需要吸顶时放进 `vx-sticky`，固定由页面自己承载。空文案且没有默认插槽时不渲染。
@@ -1675,7 +1677,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 行内不加底色，动画在左、文案在右；面板用固定深底白字，动画在上、文案在下。浮层铺满页面、面板居中、默认带遮罩并挡住点击，层级 1050；`mask=false` 只去掉压暗，不放开点击。
 - `type` 只改行内动画，面板和浮层固定白色；`warning` 行内取 `warning-ink`。`color` 覆盖动画色，`panelColor` 只换面板底色，`maskColor` 只换遮罩，都是字面值，组件不做明暗推导。
 - `text` 默认「加载中」，`description` 是可选的第二行；两者都传空串时只剩动画。`size` 三档只改动画画布和面板文案，行内主文案 `lg` 跟到 15 / 22。
-- 加载动画的文案要能独立说明在等什么；浮层挡点击但不锁键盘焦点，加载期间禁用触发入口并保证状态能收回。5.26 的 App 动画静止，不能只靠动画传达状态；Web 上系统关掉动效时同样停在静态姿态。
+- 加载动画的文案要能独立说明在等什么；浮层挡点击但不锁键盘焦点，加载期间禁用触发入口并保证状态能收回。动画不是唯一信号：系统关掉动效或平台不支持关键帧时停在静态姿态，不能只靠动画传达状态。
 - 加载动画不承载点击、进度和百分比；需要进度用 `vx-progress`，需要安静的行内转圈用 `vx-loading`。同一屏只留一个加载状态，不把两个组件叠在一起。
 - 骨架屏 `vx-skeleton` 是 Pro 的占位组件：`variant` 提供 text / article / list / card / profile / form / grid 七种预设，`sections` 把 media / line / block 和预设拼成整页。没有默认插槽时始终画骨架；有插槽时由 `loading` 切换。
 - 骨架屏预设结构固定：text 是标题加正文；article 加封面和短行；list 是头像加两行；card 是描边卡片加卡图；profile 居中；form 是标签加输入框高度；grid 等宽加说明行。`count` / `lines` / `columns` 控制重复量，`0` 用预设值。
@@ -1776,7 +1778,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - inline 模式是行内聊天气泡：不渲染触发区，默认插槽或 `content` 是内容，`prefix` / `suffix` 放头像，`align` 把整行推到左或右，`placement` 决定箭头贴哪条边；`show` 和方法只对 popover 生效，要隐藏整条用 `v-if`。
 - 对话气泡内容 15 / 22 / 400，最大宽度 260（`--vx-bubble-chat-max-width`），内边距 12 / 16；菜单最小宽度 120、最大 280（`--vx-bubble-min-width` / `--vx-bubble-max-width`）。
 - 尾巴高 7px，底边 14px，向外 7px；旋转方块边长 9.9px，1px 描边和面板同色同粗。`surface` 面板在尾巴底部补 13×1 同色接缝（左右各压 0.5px），面板描边不会从尾巴底下横穿出来。玻璃态复用同一套窗口和落位，方块换成玻璃材质：iOS 是小号 `glass-effect-view` 真材质三角（材质节点只带几何，不带自绘样式），其余平台磨砂半透方块（小程序实底）。三角的描边单独画在旋转方块里面一个不旋转的 `__arrow-glass-rim` 节点上（旋转节点自身在 iOS 上不绘制 border）：非 iOS 外圈 1px 用 `--vx-glass-border`、里面再压 1px `--vx-glass-edge`；iOS 材质的深色外缘被裁切窗口裁掉，只用 `--vx-glass-edge` 补一圈和面板同向的深色线。玻璃态仍不补接缝。App 没有 calc，正负值和尺寸各用一个令牌（`--vx-bubble-arrow` / `--vx-bubble-arrow-base` / `--vx-bubble-arrow-seam` / `--vx-bubble-arrow-tip` / `--vx-bubble-arrow-out`），改一处要一起改。
-- Web 上量完位置后淡入并 `scale(0.96 → 1)`，5.26 的 App 直接出现；页面滚动、点外部、Esc 收起；关闭即移除，不做退场。
+- Web 上量完位置后淡入并 `scale(0.96 → 1)`，App 端直接出现；页面滚动、点外部、Esc 收起；关闭即移除，不做退场。
 - 同一屏只开一个气泡菜单；不要在一个触发区上叠两个气泡，也不要和操作菜单、弹框同时出现。菜单 2–6 项，取消/关闭出口由外部点击、触发区或业务方法提供。
 - 气泡只承载菜单项、短消息和补充内容；不放表单、长段落和页面主操作。对话里的头像由 `prefix` / `suffix` 传入，组件不保存选中值。
 - 菜单项是 `view` 组合，Web 端不进入 Tab 顺序；触发区必须自己是按钮或可聚焦入口，菜单项文案要能独立说明行为，危险操作在文字里写清后果。
@@ -1928,11 +1930,11 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 ### 风格轴与 store
 
 - 风格 key 只有 `default`（默认实底）和 `liquid-glass`（液态玻璃面）两档，定义在 `libs/global-style.ts`。
-- store 三个导出：`vxStyle`（当前 key，ref）、`isGlassStyle`（是否玻璃态，computed）、`vxSetStyle(key)`（切换）。组件读 `isGlassStyle` 拼 glass modifier class 或做模板分支。
+- store 三个导出：`vxStyle`（当前 key，ref）、`isGlassStyle`（是否玻璃态，computed）、`vxSetStyle(key)`（切换）。组件不直接读 `isGlassStyle`，统一走 `vxGlassActive()` 再拼 glass modifier class 或做模板分支。
 - 状态不落盘：`vxSetStyle` 只改内存，重启即回 `default`。持久化是应用侧的事，demo 的做法可照抄（`pages/demo/shared/style.ts`）：选择写 `uni.setStorageSync`，`App.uvue` 的 `onLaunch` 调一次 `vxSetStyle` 恢复。应用侧开玻璃就是 `vxSetStyle('liquid-glass')` 一行。
 - 优先级契约：组件 prop 显式值 > 全局风格 > 默认实底。
 - 玻璃开关 prop（`liquidGlass`）是两态语义：传 `true` 强制玻璃，不传或 `false` 跟随全局。不做「显式 false 强制关」的三态设计——Vue 对无 default 的 Boolean prop 缺席即 `false`（Web / 小程序），App 端缺席是 `null`，缺席检测跨端不一致（0.82 实测踩坑）。
-- 组件内的开关公式统一是 `glassActive = (props.liquidGlass === true) || isGlassStyle.value`。
+- 组件内的开关公式统一调 `vxGlassActive(props.liquidGlass)`（`libs/global-style`）：传 `true` 强制玻璃，不传或 `false` 跟随全局，不做三态。组件自己的适用条件写在同一行，例如按钮的禁用 / 纯文字、气泡的 `variant === 'surface'`。
 
 ### 令牌契约
 
@@ -1990,12 +1992,50 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 | `vx-bubble-popup` | 0.88.0 | panel（气泡面板） | 玻璃态尾巴换玻璃三角，三角自带一圈描边（非 iOS 外圈 `--vx-glass-border` + 内侧 `--vx-glass-edge`，iOS 只用 `--vx-glass-edge`），仍不补接缝；仅 surface 生效，inline 无分层阴影 |
 | `vx-button` | 0.90.0 | face（按钮面） | 仅中性 solid、soft、plain：底色描边让位、语义信号留在文字色上（对齐 iOS 26 玻璃按钮，突出按钮保持填充实色）；语义实心底、link、禁用不玻璃化；玻璃态 `gradient` 不上，`shadow` 换玻璃分层阴影；iOS 玻璃垫层圆角随 size × shape 自声明（`__glass--lg/-sm/-pill/-square`） |
 
+### 弹层接入约定
+
+所有弹层共用 `libs/overlay.ts` 的 `vxOverlayTransition()`，不要再在组件里自己写计时器：
+
+- 三个标志位由组件 `ref` 出来传进去，库不持有状态：`rendered`（根节点在不在，首开后常驻）、`hidden`（整层是否 `display: none`）、`inState`（面板在不在终点）。
+- 时序只有一份：打开等一帧再落位，关闭等 `duration` 加一帧再隐藏；退场途中重开从当前位置回终点，不重播入场；`duration=0` 与「还没落位就关」都直接切换。
+- 滚动锁也在里面，`lock()` 只决定这个实例要不要上锁，不挡解锁——拿开关状态当解锁条件会把页面锁死。
+- 组件自己的活只剩两件：打开前要重读的尺寸，和 `afterLeave` 里的清理。锁、计时器、重入都不要再写。
+- 时序有自检：`vaporix-ui-docs` 的 `scripts/test-overlay.mjs`（`pnpm test:overlay`），改这段逻辑前先看它。
+
+现值：`vx-popup` / `vx-modal` / `vx-drawer` / `vx-actionsheet` / `vx-picker` / `vx-calendar` / `vx-select` / `vx-landscape` 都接了这个时序，`vx-datetime` 的底座就是 `vx-popup`。
+
+**唯一的例外是 `vx-dropdown`，而且是故意的。** 它的面板插槽是业务内容，关闭时要**卸载**（而不是常驻只切 `display: none`），否则业务组件的 `onMounted` / `onUnmounted` 语义会跟着变。所以它自己排一小段时序：`entered` 控制落位、`VX_DROPDOWN_LEAVE_DELAY` 之后卸节点；遮罩仍然借 `vx-popup`，跟着底座走。不要把它「统一」进 `vxOverlayTransition`，那会让业务插槽永远挂着。
+
+### 命名例外（新组件不要照抄）
+
+同一个概念存在多种写法，都是历史原因。**新组件一律用「标准写法」那一列**；已有组件改名留到大版本，不加别名——别名会让同一个语义永远有两个名字，文档和 AI 都得同时认。
+
+| 概念 | 标准写法 | 现存例外 | 备选 |
+| --- | --- | --- | --- |
+| 点遮罩关闭 | `maskClosable` | `closeOnMask`（dropdown、guide）、`outsideClosable`（bubble-popup）、`closeOnTap`（gallery） | 不要为了统一加别名；在各自文档里写清 |
+| 圆角 / 轮廓 | `shape` | `round`（button 的旧布尔、popup 的枚举）、`radius`（image、keyboard-input）、`actionShape`（modal、no-data 的动作区） | 容器类如果确实不是「形状」，用 `appearance` |
+| 键盘类型 | `keyboard` | `type`（input 的 `type` 其实是键盘类型） | 新组件不要再用 `type` 表达键盘 |
+| 语义色 | `type` | code-input 的 `type` 是语义色、键盘另叫 `keyboard` | — |
+| 视觉层级 | `variant` | 另有 4 种含义：容器形态（input）、呈现方式（tabs）、卡片底（grid）、标记样式（radio/checkbox） | `variant` 是组件私有轴，不是全局枚举，跨组件不可迁移 |
+
+判据：**跨组件能不能迁移**。`size` 能、`type`（语义色）能、`variant` 不能——迁移前先查这张表。
+
+### 空态接入约定
+
+带列表的组件都有空态，10 个组件各有各的容器：表格里是一行文字、picker 是盖在滚轮上的提示、upload 是虚线格、索引列表带图标。容器不要求统一，但文案取值只有一条规则：
+
+- 用 `vxEmptyText(props.emptyText, 兜底文案)`。传了就用传的，**空串也算传**——业务传 `''` 表示只要占位块、不要文案。
+- 不要写 `props.emptyText || 兜底`：`||` 会把空串当没传，「暂无数据」又冒出来。
+- 兜底文案走语言包（`vxT` / `vxTPro`），不在组件里写死中文。
+
+结构沿用「可选图标 + 一行文案」，`text` 上层包一个 `__empty` 容器自己控制高度和留白。新组件的空态按这三条来，别再造第十一种写法。
+
 ### 新组件接入指南
 
 复刻 tabbar 模式，按序八步：
 
 1. `props.ts` 加两态 `liquidGlass?: boolean`，注释写清两态语义与不做三态的原因。
-2. 组件内落 `glassActive = (props.liquidGlass === true) || isGlassStyle.value`，从 `libs/global-style` 引 `isGlassStyle`。
+2. 组件内落 `glassActive = computed(() => vxGlassActive(props.liquidGlass))`，从 `libs/global-style` 引 `vxGlassActive`；组件自己的适用条件接在后面，例如 `vxGlassActive(props.liquidGlass) && props.variant === 'surface'`。
 3. iOS 分支：模板按玻璃开关挂 `glass-effect-view`（`glass-style="regular"`），玻璃面独立成层，圆角与裁切交给面板层；材质节点叠 `--vx-glass-material-bg` 主题底色（clear 透档叠 `--vx-glass-bg-clear`），暗色主题才压得下去。
 4. 玻璃 modifier class（如 `--glass`）挂到面层节点，控件按它切玻璃态。
 5. 平台 CSS 块：APP-IOS 剥自绘描边交给系统材质；APP（Android / 鸿蒙蒸汽）直接 `backdrop-filter: blur(var(--vx-glass-blur))` 配 `--vx-glass-bg-blur`；WEB 块外层落 `--vx-glass-bg` 兜底，`@supports (backdrop-filter: …)` 内才换 `--vx-glass-bg-blur` 与 `blur() saturate()`；MP 实底直接用 `--vx-glass-bg`。
@@ -2029,7 +2069,7 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 Do：
 
 - 用 `view` 和 `text` 组织界面，文案放在 `text`、`button`、`input`、`textarea` 上。
-- 用 `script setup` 写组合式 API，不写 `lang`。HBuilderX 5.26 按 uts2js 编译这些 TypeScript 写法；5.31 起未写 `lang` 时默认就是 TypeScript。
+- 用 `script setup` 写组合式 API，不写 `lang`。HBuilderX 5.31 起未写 `lang` 时默认按 TypeScript 编译。
 - 颜色、字号、间距、圆角、高度从 `--vx-*` 取值。
 - 按钮默认用 `variant` 和 `shape` 表达层级与轮廓；`plain`、`round` 只用于兼容旧代码。
 - 控件文案用 `--vx-font-control-*`，正文用 `--vx-font-*`；两边不互相借用档位。
@@ -2387,7 +2427,7 @@ Don't：
 - 不用图标和颜色单独说明状态，主文案必须能独立读出「没有什么」和下一步。
 - 不在同一屏放多个同义空状态，也不在空状态里再放「没有更多」；两者不是一回事。
 - 不自定义插图尺寸和第四档 `size`；`image` 和 `icon` 插槽自己带尺寸，方框仍跟三档走。
-- 不让加载文案只靠转圈表达状态；5.26 的 App 端可能不旋转，文案要写清在等什么。
+- 不让加载文案只靠转圈表达状态；加载圈不是唯一信号，文案要写清在等什么。
 - 不把加载的 `type` 铺成整块底色，也不给加载文案上语义色。
 - 不把 `shadow` 当作常规按钮样式，也不在 plain / link / 禁用态上叠加阴影。
 - 不把标签当按钮用，不加点击态；需要点击或选中用按钮或 chip。

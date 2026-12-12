@@ -90,7 +90,7 @@
 	import { VxTabbarProps, VxTabbarItem } from './props'
 	import { VxIconVariant, VxSemantic, VxSize } from '../../libs/types/common'
 	import { VxIconName } from '../../libs/icons/codepoints'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { vxGlassActive } from '../../libs/global-style'
 	import { VX_PRESSED_STAY_TIME, VX_TABBAR_GLASS_SLIDE, VX_TABBAR_ISLAND_EXPAND, VX_TABBAR_POP_SETTLE, VX_TABBAR_POP_DURATION } from '../../libs/motion'
 
 	const props = withDefaults(defineProps<VxTabbarProps>(), {
@@ -204,9 +204,7 @@
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 不能做「显式 false 强制关」的三态：Vue 对无 default 的 Boolean prop 会把缺席
 	// 转成 false（web / mp），App 端缺席才是 null，缺席检测跨端不一致，只能放弃。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	// 灵动岛开关。和玻璃不同，它没有全局风格可跟，只认这个 prop。
 	const islandActive = computed((): boolean => {

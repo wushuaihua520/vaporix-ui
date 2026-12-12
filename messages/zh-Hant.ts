@@ -3773,7 +3773,7 @@ export const zhHantMessages: Record<string, string> = {
 	'p.notice-bar.07': 'plain 不鋪底色、不收左右內邊距，放進已經帶內邊距的卡片或區塊。',
 	'p.notice-bar.08': '三檔高度走 --vx-notice-bar-height-*，不併入控制組件三檔；關閉熱區寬度等於行高。',
 	'p.notice-bar.09': '自定義底色和文字色一起傳；組件不做明暗推導，亮暗兩套主題的對比度由業務保證。',
-	'p.notice-bar.10': '文字放得下時停在原位；滾動只接受 text，預設插槽內容不參與位移。5.26 的 App 用 transition，不依賴關鍵幀。',
+	'p.notice-bar.10': '文字放得下時停在原位；滾動只接受 text，預設插槽內容不參與位移。滾動用 transition，不依賴關鍵幀，五端一致。',
 	'p.notice-bar.11': 'forwards 的第一輪跳過右側入場，直接從左側起點開始；之後的迴圈仍從右側重新進入。這裡集中展示速度差異，實際頁面一屏只留一條滾動通告。',
 	'p.notice-bar.12': '關閉只收起併發 close；父級改回 show 不會回拋事件。需要用 ref 收起時調 close()。',
 	'p.notice-bar.13': '檢視',

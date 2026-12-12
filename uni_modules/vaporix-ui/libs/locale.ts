@@ -152,3 +152,17 @@ export function vxT(key: string, params?: Array<string>): string {
 vxSetMessages('zh-Hans', VX_MESSAGES_ZH_HANS)
 vxSetMessages('zh-Hant', VX_MESSAGES_ZH_HANT)
 vxSetMessages('en', VX_MESSAGES_EN)
+
+/**
+ * 空态文案的取值规则：传了就用传的，不传走语言包。
+ *
+ * 关键字是「空串也算传」——业务传 `''` 表示不要文案（只留图标或占位块），
+ * 不能用 `||` 兜底，否则空串会被当成没传、又冒出「暂无数据」。
+ *
+ * 9 个带空态的组件过去各写一遍，共有三种拼法（`??`、`!= null ? :`、
+ * `typeof === 'string' ? :`），行为一样但看不出来是同一个规则，所以收成这一处。
+ */
+export function vxEmptyText(value?: string | null, fallback?: string): string {
+	if (value != null) return value
+	return fallback != null ? fallback : ''
+}

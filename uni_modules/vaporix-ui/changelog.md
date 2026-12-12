@@ -1,3 +1,20 @@
+## 0.95.0 (2026-12-12)
+- **破坏性变更**：最低 HBuilderX 从 5.26 抬到 **5.31**。5.26–5.30 不再支持，请升级后使用。
+- 弹层时序统一：picker、calendar、datetime 改走 `vxOverlayTransition` 的 `transform` 过渡，
+  App 端有进退场；此前 App 上直接出现。datetime 的滚轮在收起动画走完后才卸。
+- 7 个浮层（tips / toast / bubble-popup / loading / gallery / loader / keyboard）的关键帧不再
+  只写在 Web 里，App 端也有入场动画。`pointer-events`、`touch-action`、减少动效的 `@media`
+  仍留在 Web 专属块里。
+- `vx-popup` 新增 `closed` 事件：退场动画走完、整层真的 `display: none` 之后抛一次，
+  需要在收起后释放原生子树时用它，不要等 `close`。
+- 空态文案统一走 `vxEmptyText()`：传空串表示只要占位块、不要文案，不会再被当成「没传」。
+  `vx-input` 搜索框的「取消」跟随语言开关，不再写死中文。
+- `vx-button` 的 `plain` / `round` 标记 `@deprecated`，改用 `variant="plain"` / `shape="pill"`；
+  `variant` 不是默认的 `solid` 时以它为准。
+- 玻璃档判定统一到 `vxGlassActive()`，11 个组件不再各写一套。
+- 文档：新增「组件 × 取值」对照表（79 个组件、255 个枚举属性）随 AI 包发布；`DESIGN.md` 补
+  弹层、空态、命名例外三节约定；修正 12 条属性文档缺失和 2 处表格错行。
+
 ## 0.94.0 (2026-12-09)
 - 新增 `libs/request.ts`：`uni.request` 的传输层封装。不是组件，不占组件清单，也不弹任何 UI，
   按需 `import` 即可。对外提供 `request` / `get` / `post` / `put` / `patch` / `del` / `upload` /

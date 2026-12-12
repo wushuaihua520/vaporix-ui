@@ -30,6 +30,7 @@
 | bgColor | string | `''` | 自定义底色，字面值 |
 | bgOpacity | number | `0.9` | 底色不透明度，0–1；只作用在底色上 |
 | color | string | `''` | 自定义文字和字体图标色，字面值 |
+| liquidGlass | boolean | — | 盒子换液态玻璃面：磨砂透底加发丝描边，页面内容从盒下透出。传 `true` 强制玻璃，不传跟随全局控件风格；玻璃面不接 `bgColor`，文字用正文色 |
 
 ## 事件
 

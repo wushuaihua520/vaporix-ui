@@ -27,7 +27,7 @@
 <p align="center">
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-%E8%92%B8%E6%B1%BD%E6%A8%A1%E5%BC%8F-2b6be0?style=flat-square" alt="uni-app x 蒸汽模式"></a>
 	<a href="https://www.vaporix-ui.com/ai"><img src="https://img.shields.io/badge/AI-%E6%8A%80%E8%83%BD%E5%8C%85-7c3aed?style=flat-square" alt="AI 技能包"></a>
-	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.26%2B-6b7280?style=flat-square" alt="HBuilderX 5.26 及以上"></a>
+	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 及以上"></a>
 	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-60-2b6be0?style=flat-square" alt="60+ 个组件"></a>
 	<a href="https://www.vaporix-ui.com/components/icon"><img src="https://img.shields.io/badge/%E5%9B%BE%E6%A0%87-1112-0b7c46?style=flat-square" alt="1112 个图标"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT 许可"></a>
@@ -86,7 +86,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 技能包 | 94 个组件目录、设计令牌、uvue 约束，加登录、列表、表单 3 个免费配方 |
+| 技能包 | 94 个组件目录、设计令牌、uvue 约束、组件 × 取值对照，加登录、列表、表单 3 个免费配方 |
 | 装法 | 复制[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)粘进 AI 工具，或从 [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) 安装 |
 | 工具 | Cursor、Claude Code、CodeBuddy、Trae、Qoder、WorkBuddy |
 | Pro | Pro 组件选型规则，加表格、上传、会员页 3 个配方，随 Pro 授权提供 |
@@ -102,7 +102,7 @@ MCP 只读版已就绪：搜索组件、读 API、看令牌、校验页面四个
 
 | 项 | 要求 |
 | --- | --- |
-| HBuilderX | 5.26 及以上 |
+| HBuilderX | 5.31 及以上 |
 | 项目 | uni-app x，蒸汽模式 |
 | 样式隔离 | `manifest.json` 里开启 2.0 |
 | App 动效 | `@keyframes` 要 5.31 起，更早版本加载圈不旋转 |
@@ -216,7 +216,7 @@ vaporix-ui/
 
 ## 本地运行
 
-1. 用 HBuilderX 5.26+ 打开本目录。
+1. 用 HBuilderX 5.31+ 打开本目录。
 2. 在 `manifest.json` 里确认已勾选蒸汽模式。换机器后点「重新获取」生成自己的 appid。
 3. 运行到浏览器或真机。浏览器走 VDOM，不代表 App 蒸汽模式。
 
@@ -226,7 +226,7 @@ vaporix-ui/
 
 ## 开发约定
 
-1. `<script setup>`，不写 `lang`。5.26 按 uts2js 编译，5.31 起默认 TypeScript。
+1. `<script setup>`，不写 `lang`。5.31 起默认按 TypeScript 编译。
 2. 组件不写 UTS，原生插件才放 `utssdk/`。
 3. `size` 只有 `sm | md | lg`，默认 `md`。
 4. 样式只用单个 class，组合态写成一个，例如 `vx-button--plain-primary`。

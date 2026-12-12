@@ -57,6 +57,7 @@ const actions = [
 | titleColor | string | `''` | 自定义标题色，字面值 |
 | contentColor | string | `''` | 自定义正文色，字面值；只改 `content`，不改插槽 |
 | maskColor | string | `''` | 自定义遮罩色，字面值 |
+| liquidGlass | boolean | — | 液态玻璃面板：磨砂底加发丝描边和浮起阴影，正文直接铺在玻璃面上。传 `true` 强制玻璃，不传跟随全局控件风格；iOS 走系统材质，Android / 鸿蒙 / Web 磨砂，小程序实底近似。遮罩始终实色 |
 | zIndex | number | `1020` | 浮层层级，低于加载浮层 1050 和轻提示 1100 |
 
 `actions` 的每一项：

@@ -47,8 +47,8 @@
 	import { VxIconName } from '../../libs/icons/codepoints'
 	import { VxSemantic } from '../../libs/types/common'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_DURATION, VX_OVERLAY_DURATION_NONE, VX_OVERLAY_FRAME, VX_OVERLAY_MODAL_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { VX_OVERLAY_DURATION, VX_OVERLAY_MODAL_LAYER, vxOverlayTransition } from '../../libs/overlay'
+	import { vxGlassActive } from '../../libs/global-style'
 	import { vxT } from '../../libs/locale'
 	import { VxModalAction, VxModalActionVariant, VxModalProps } from './props'
 
@@ -97,9 +97,6 @@
 	// 落位态：false 时面板和遮罩全透明；挂上一帧后置 true 触发淡入过渡。
 	// 与 vx-popup 同款两帧式进出场（2026-11-14 起 App 端也有动画，此前关键帧只在 Web）。
 	const inState = ref(show.value === true)
-
-	let settleTimer = 0
-	let leaveTimer = 0
 
 	// 进出场时长：与 vx-popup 同源。5.36 alpha 的 uts2js 类型缓存不会因 props.ts 新增
 	// 字段而失效（duration prop 编译不进去），先直接读共享常量，不暴露 duration prop。
@@ -165,9 +162,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	const panelClass = computed((): string => {
 		let name = `vx-modal__panel vx-modal__panel--${props.size}`
@@ -376,74 +371,24 @@
 	// 最近一次打开的时刻，遮罩保护窗用它判断这一下是不是「打开那一下的抬手」。
 	let openedAt = 0
 
-	// 打开期间只记一次。叠了两个弹层时由底座计数，最后一个收起才解锁。
-	let pageLocked = false
-
-	const setPageLock = (locked: boolean) => {
-		if (pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
-
 	// 打开：首次挂上根节点，之后只去掉隐藏 class；插槽里的原生子树只创建一次。
 	// 根节点常驻，面板不随重开重建，可视高在这里补读：键盘收起或旋转后再打开，上限才跟着新的高度走。
-	const clearSettle = () => {
-		if (settleTimer === 0) return
-		clearTimeout(settleTimer)
-		settleTimer = 0
-	}
-
-	const clearLeave = () => {
-		if (leaveTimer === 0) return
-		clearTimeout(leaveTimer)
-		leaveTimer = 0
-	}
+	// 进出场时序在 libs/overlay.ts 里统一了，这里只管打开前补读窗口高度。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => animateDuration.value
+	})
 
 	const enter = () => {
 		readWindowHeight()
 		openedAt = Date.now()
-		clearSettle()
-		clearLeave()
-		const justMounted = !rendered.value
-		const wasHidden = hidden.value
-		rendered.value = true
-		hidden.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			inState.value = true
-		} else if (justMounted || wasHidden) {
-			settleTimer = setTimeout(() => {
-				settleTimer = 0
-				inState.value = true
-			}, VX_OVERLAY_FRAME)
-		} else {
-			inState.value = true
-		}
-		setPageLock(true)
+		transition.enter()
 	}
 
-	// 关闭：先退到起手位，duration 加一帧后只加隐藏 class；根节点和原生子树都保留。
-	// duration=0、还没落位就关，都直接隐藏；滚动锁跟着解开。
 	const leave = () => {
-		clearSettle()
-		clearLeave()
-		if (!rendered.value) return
-		if (!inState.value) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		inState.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		leaveTimer = setTimeout(() => {
-			leaveTimer = 0
-			hidden.value = true
-			setPageLock(false)
-		}, animateDuration.value + VX_OVERLAY_FRAME)
+		transition.leave()
 	}
 
 	watch(show, (visible: boolean) => {
@@ -451,10 +396,11 @@
 		else leave()
 	})
 
-	// 挂载时已经打开的，watch 不会走，保护窗和滚动锁从这一帧算起。
+	// 挂载时已经打开的，watch 不会走：保护窗从这一帧算起，滚动锁交给 enter 补上
+	// （三个标志位本来就是 true，enter 不会重播入场，只做上锁）。
 	if (show.value) {
 		openedAt = Date.now()
-		setPageLock(true)
+		transition.enter()
 	}
 
 	// 键盘把可视区压矮时窗口高度会变，上限跟着让出上下 24。
@@ -479,9 +425,7 @@
 			uni.offWindowResize(onWindowResize)
 		}
 		// #endif
-		clearSettle()
-		clearLeave()
-		setPageLock(false)
+		transition.dispose()
 	})
 
 	const open = () => {

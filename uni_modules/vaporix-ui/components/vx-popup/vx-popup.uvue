@@ -53,16 +53,13 @@
 	import { vxT } from '../../libs/locale'
 	import {
 		VX_OVERLAY_DURATION,
-		VX_OVERLAY_DURATION_NONE,
-		VX_OVERLAY_FRAME,
 		VX_OVERLAY_LAYER,
-		vxLockPageScroll,
 		vxOverlayRadius,
 		vxOverlaySafeEdge,
-		vxUnlockPageScroll
+		vxOverlayTransition,
 	} from '../../libs/overlay'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { vxGlassActive } from '../../libs/global-style'
 
 	// 关闭按钮是纯图标，读屏只能靠 aria-label，跟着当前语言走。
 	const closeLabel = computed((): string => vxT('vx.common.close'))
@@ -91,6 +88,7 @@
 	const emit = defineEmits<{
 		open: []
 		close: []
+		closed: []
 		clickMask: []
 	}>()
 
@@ -100,11 +98,6 @@
 	const hidden = ref(show.value !== true)
 	const inState = ref(show.value === true)
 
-	// setTimeout 在 App 上返回 number，0 表示没有在计时。
-	let settleTimer = 0
-	let leaveTimer = 0
-	// Web 上这个实例是否已经锁过页面，收起和卸载时只还原自己加的那一次。
-	let pageLocked = false
 	// 最近一次打开的时刻，遮罩保护窗用它判断这一下是不是「打开那一下的抬手」。
 	let openedAt = 0
 
@@ -168,9 +161,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	const sheetClass = computed((): string => {
 		let name = `vx-popup__sheet vx-popup__sheet--${placement.value}`
@@ -251,80 +242,32 @@
 		return radiusStyle(vxOverlayRadius(props.round))
 	})
 
-	const clearSettle = () => {
-		if (settleTimer === 0) return
-		clearTimeout(settleTimer)
-		settleTimer = 0
-	}
-
-	const clearLeave = () => {
-		if (leaveTimer === 0) return
-		clearTimeout(leaveTimer)
-		leaveTimer = 0
-	}
-
-	// 页面滚动锁只做 Web：页面根节点是 body，加一个全局 class 就停住滚轮和滚动条。
-	// 小程序拿不到页面根节点，App 没有等价手段；两端靠遮罩拦住手势，平台差异写进 readme。
-	// 同页叠了两个弹层时由底座计数，最后一个收起才解锁。
-	const setPageLock = (locked: boolean) => {
-		if (!props.lockScroll || pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
+	// 进出场时序在 libs/overlay.ts 里统一了。
+	// 这个实例只在 lockScroll 打开时参与锁页面；lock() 只挡上锁，不挡解锁。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => animateDuration.value,
+		lock: (): boolean => props.lockScroll
+	})
 
 	// 一开始就是显示状态时不会走进场，滚动锁和遮罩保护窗在这里补一次。
 	if (show.value === true) {
-		setPageLock(true)
 		openedAt = Date.now()
+		transition.enter()
 	}
 
 	// 打开：挂载或去掉隐藏 class，再等一帧落位，过渡才有起点；还在退场时直接落位，从当前位置回来。
 	const enter = () => {
 		openedAt = Date.now()
 		refreshReduceMotion()
-		clearSettle()
-		clearLeave()
-		const justMounted = !rendered.value
-		const wasHidden = hidden.value
-		rendered.value = true
-		hidden.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			inState.value = true
-		} else if (justMounted || wasHidden) {
-			settleTimer = setTimeout(() => {
-				settleTimer = 0
-				inState.value = true
-			}, VX_OVERLAY_FRAME)
-		} else {
-			inState.value = true
-		}
-		setPageLock(true)
+		transition.enter()
 		emit('open')
 	}
 
-	// 关闭：先退到终点，duration 加一帧后只加隐藏 class；根节点和原生子树都保留。
-	// duration=0、还没落位就关，都直接隐藏，不卸载。
 	const leave = () => {
-		clearSettle()
-		clearLeave()
-		if (!rendered.value) return
-		if (!inState.value) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		inState.value = false
-		if (animateDuration.value === VX_OVERLAY_DURATION_NONE) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		leaveTimer = setTimeout(() => {
-			leaveTimer = 0
-			hidden.value = true
-			setPageLock(false)
-		}, animateDuration.value + VX_OVERLAY_FRAME)
+		transition.leave()
 	}
 
 	// 父级改 v-model 也走同一条进出场，方法只是把模型改掉。
@@ -333,10 +276,15 @@
 		else leave()
 	})
 
+	// 退场动画走完、整层真的 display: none 之后抛一次。
+	// close 是「用户要关」，此时面板可能还在滑出；需要在这之后才卸原生子树的组件（比如日期时间要卸滚轮）
+	// 就等这个事件，否则收起过程中滚轮先消失，看着像闪了一下。
+	watch(hidden, (value: boolean) => {
+		if (value) emit('closed')
+	})
+
 	onUnmounted(() => {
-		clearSettle()
-		clearLeave()
-		setPageLock(false)
+		transition.dispose()
 	})
 
 	// 点遮罩总是抛 click-mask；maskClosable 打开时先收起再抛 close，父级在事件里改 show 也不会被覆盖。

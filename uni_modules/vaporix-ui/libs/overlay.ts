@@ -1,6 +1,7 @@
 /**
- * 弹层公共底座：层级、进出场时长、安全区和滚动锁。
- * 只放常量和纯函数——各端生命周期不同，读写状态留给组件自己。
+ * 弹层公共底座：层级、进出场时长、安全区、滚动锁，以及进出场的时序。
+ * 不持有组件状态：三个标志位由组件自己 ref 出来传进 `vxOverlayTransition`，
+ * 这里只管排定时器和锁，所以这个模块不引 vue。各端生命周期仍在组件里。
  * 数值与 variables.css、DESIGN.md 手工对齐：组件读不到 CSS 变量，脚本里要排像素。
  */
 
@@ -96,4 +97,127 @@ export function vxUnlockPageScroll() {
 	if (typeof document === 'undefined') return
 	document.body.classList.remove(VX_SCROLL_LOCK_CLASS)
 	// #endif
+}
+
+/**
+ * 弹层进出场的时序。9 个弹层过去各自抄一份，注释逐字相同，改一处要改九处
+ * （而且其中 5 个抄丢了 inState，关闭就退化成直接 display: none）。
+ *
+ * 这里只排时序，不持有状态：三个标志位由组件自己 `ref` 出来传进来，
+ * 所以库这边不引 vue，组件里的响应式形状也和改前完全一样。
+ *
+ * 三个标志位的分工（改动前就在用，别合并）：
+ *   rendered —— 根节点在不在。首次打开后一直为 true，原生子树不销毁。
+ *   hidden   —— 整层是不是 display: none。只换它，不摘节点，否则 App 上反复建原生层会整层不画。
+ *   inState  —— 面板在不在终点。进出场只过渡它。
+ *
+ * 时序：
+ *   打开 —— 先挂节点去掉隐藏，等一帧再落位，过渡才有起点；从退场里重开直接回到落位。
+ *   关闭 —— 先退回起点，等 duration + 一帧再只加隐藏；退场里重开会取消计时，从当前位置回来。
+ */
+export type VxOverlayStateRef = { value: boolean }
+
+export type VxOverlayTransitionOptions = {
+	rendered: VxOverlayStateRef
+	hidden: VxOverlayStateRef
+	inState: VxOverlayStateRef
+	/** 本次过渡时长（ms）。0 表示直接切换，不挂过渡。 */
+	duration: () => number
+	/** 是否还该落位：等一帧的途中被关掉时用它挡一下，组件可省略。 */
+	stillOpen?: () => boolean
+	/** 是否锁页面滚动，省略表示锁。 */
+	lock?: () => boolean
+	/** 隐藏落定之后再做组件自己的清理（量高的组件用）。 */
+	afterLeave?: () => void
+}
+
+/** setTimeout 在 App 上返回 number，0 表示没有在计时。 */
+export function vxOverlayTransition(options: VxOverlayTransitionOptions) {
+	let settleTimer = 0
+	let leaveTimer = 0
+	let locked = false
+
+	const clearSettle = () => {
+		if (settleTimer === 0) return
+		clearTimeout(settleTimer)
+		settleTimer = 0
+	}
+
+	const clearLeave = () => {
+		if (leaveTimer === 0) return
+		clearTimeout(leaveTimer)
+		leaveTimer = 0
+	}
+
+	const setLock = (next: boolean) => {
+		// lock() 只决定「这个实例要不要上锁」，不能拿来挡解锁：
+		// 关的那一下 visible 已经是 false，挡掉解锁会把页面永久锁死。
+		if (next && options.lock != null && !options.lock()) return
+		if (locked === next) return
+		locked = next
+		if (next) vxLockPageScroll()
+		else vxUnlockPageScroll()
+	}
+
+	const enter = () => {
+		const duration = options.duration()
+		clearSettle()
+		clearLeave()
+		const justMounted = !options.rendered.value
+		const wasHidden = options.hidden.value
+		options.rendered.value = true
+		options.hidden.value = false
+		if (duration === VX_OVERLAY_DURATION_NONE) {
+			options.inState.value = true
+		} else if (justMounted || wasHidden) {
+			settleTimer = setTimeout(() => {
+				settleTimer = 0
+				// 这一帧里被关掉就不落位了，免得关了还在播入场。
+				if (options.stillOpen != null && !options.stillOpen()) return
+				options.inState.value = true
+			}, VX_OVERLAY_FRAME)
+		} else {
+			// 已经开着还往终点拉：不重新播入场，直接回位。
+			options.inState.value = true
+		}
+		setLock(true)
+	}
+
+	const leave = () => {
+		const duration = options.duration()
+		clearSettle()
+		clearLeave()
+		if (!options.rendered.value) {
+			setLock(false)
+			return
+		}
+		// 还没落位就关：没有起点可演，直接隐藏。
+		if (!options.inState.value) {
+			options.hidden.value = true
+			setLock(false)
+			return
+		}
+		options.inState.value = false
+		if (duration === VX_OVERLAY_DURATION_NONE) {
+			options.hidden.value = true
+			setLock(false)
+			if (options.afterLeave != null) options.afterLeave()
+			return
+		}
+		leaveTimer = setTimeout(() => {
+			leaveTimer = 0
+			options.hidden.value = true
+			setLock(false)
+			if (options.afterLeave != null) options.afterLeave()
+		}, duration + VX_OVERLAY_FRAME)
+	}
+
+	/** 卸载时调一次：停表、解锁，别把页面永久锁住。 */
+	const dispose = () => {
+		clearSettle()
+		clearLeave()
+		setLock(false)
+	}
+
+	return { enter: enter, leave: leave, dispose: dispose }
 }

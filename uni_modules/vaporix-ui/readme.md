@@ -26,7 +26,7 @@
 <p align="center">
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-%E8%92%B8%E6%B1%BD%E6%A8%A1%E5%BC%8F-2b6be0?style=flat-square" alt="uni-app x 蒸汽模式"></a>
 	<a href="https://www.vaporix-ui.com/ai"><img src="https://img.shields.io/badge/AI-%E6%8A%80%E8%83%BD%E5%8C%85-7c3aed?style=flat-square" alt="AI 技能包"></a>
-	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.26%2B-6b7280?style=flat-square" alt="HBuilderX 5.26 及以上"></a>
+	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 及以上"></a>
 	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-60-2b6be0?style=flat-square" alt="60+ 个组件"></a>
 	<a href="https://www.vaporix-ui.com/components/icon"><img src="https://img.shields.io/badge/%E5%9B%BE%E6%A0%87-1112-0b7c46?style=flat-square" alt="1112 个图标"></a>
 	<a href="./license.md"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT 许可"></a>
@@ -94,13 +94,13 @@
 
 AI 先读 `uni_modules` 版本和 `pages.json`，再给页面拆解和组件映射表；确认后才写 `.uvue`。没装 `vaporix-ui-pro` 时，不会生成 Pro 标签。
 
-免费包含 94 个组件目录和 3 个配方；Pro 包加表格、上传、会员页 3 个配方。技能本身免费，Pro 组件仍需授权。MCP 只读版已就绪，npm 发布后可用；状态见 [MCP 服务](https://www.vaporix-ui.com/docs/mcp)。
+免费包含 94 个组件目录、一份「组件 × 取值」对照和 3 个配方；Pro 包加表格、上传、会员页 3 个配方。技能本身免费，Pro 组件仍需授权。MCP 只读版已就绪，npm 发布后可用；状态见 [MCP 服务](https://www.vaporix-ui.com/docs/mcp)。
 
 ## 快速开始
 
 | 项 | 要求 |
 | --- | --- |
-| HBuilderX | 5.26 及以上 |
+| HBuilderX | 5.31 及以上 |
 | 项目 | uni-app x，蒸汽模式 |
 | 样式隔离 | `manifest.json` 里开启 2.0 |
 | App 动效 | `@keyframes` 要 5.31 起，更早版本加载圈不旋转 |
@@ -261,7 +261,7 @@ const request = vxRequest({ retry: { count: 2 } }) // 只重试断网和超时�
 
 ## 约定
 
-- `<script setup>`，不写 `lang`。5.26 按 uts2js 编译，5.31 起默认 TypeScript。
+- `<script setup>`，不写 `lang`。5.31 起默认按 TypeScript 编译。
 - `size` 只有 `sm | md | lg`，默认 `md`。
 - 样式只用单个 class，组合态写成一个，例如 `vx-button--plain-primary`。
 - 组件自带文案不写死中文：`computed((): string => props.x ?? vxT('vx.<区域>.<字段>'))`，不传 prop 就用当前语言；新增词条三套语言包一起加，并跑一遍 `vaporix-ui-pro/scripts/i18n-coverage.mjs`。

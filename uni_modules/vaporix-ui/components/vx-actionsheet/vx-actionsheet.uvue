@@ -49,8 +49,8 @@
 <script setup>
 	import { VxActionSheetItem, VxActionSheetItemType, VxActionSheetProps } from './props'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_DURATION, VX_OVERLAY_FRAME, VX_OVERLAY_LAYER, vxLockPageScroll, vxUnlockPageScroll } from '../../libs/overlay'
-	import { isGlassStyle } from '../../libs/global-style'
+	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
+	import { vxGlassActive } from '../../libs/global-style'
 	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxActionSheetProps>(), {
@@ -94,21 +94,6 @@
 	const rendered = ref(visible.value)
 	const hidden = ref(!visible.value)
 	const inState = ref(visible.value)
-	let settleTimer = 0
-	let leaveTimer = 0
-
-	const clearSettle = () => {
-		if (settleTimer === 0) return
-		clearTimeout(settleTimer)
-		settleTimer = 0
-	}
-
-	const clearLeave = () => {
-		if (leaveTimer === 0) return
-		clearTimeout(leaveTimer)
-		leaveTimer = 0
-	}
-
 	const hasHeader = computed((): boolean => {
 		return props.title.length > 0 || props.description.length > 0
 	})
@@ -157,9 +142,7 @@
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
-	const glassActive = computed((): boolean => {
-		return props.liquidGlass === true || isGlassStyle.value
-	})
+	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
 	// 玻璃态整张面板换玻璃面（含底部安全区段），取消块换半透白、间隔带透明，
 	// 取消才仍像一块独立的按钮而不糊死玻璃。
@@ -368,9 +351,6 @@
 	// 最近一次打开的时刻，遮罩保护窗用它判断这一下是不是「打开那一下的抬手」。
 	let openedAt = 0
 
-	// 没有动作时遮罩不铺，锁跟着 visible 走；打开期间只记一次。
-	let pageLocked = false
-
 	// 同一实例只警告一次。规范是 2–6 条，超 8 条时多出来的动作会被裁掉。
 	let itemsWarned = false
 
@@ -387,66 +367,39 @@
 
 	warnItemCount()
 
-	const setPageLock = (locked: boolean) => {
-		if (pageLocked === locked) return
-		pageLocked = locked
-		if (locked) vxLockPageScroll()
-		else vxUnlockPageScroll()
-	}
-
 	watch(show, (visible: boolean) => {
 		if (visible) openedAt = Date.now()
 	})
 
-	// 打开：收起态先落在起点，隔一帧再挂终点类，过渡才有起点；首开和从 display: none
-	// 回来都要这一帧。已经开着再点一次只把状态拉回终点，不从半路重播。
-	const enter = () => {
-		clearSettle()
-		clearLeave()
-		const justMounted = !rendered.value
-		const wasHidden = hidden.value
-		rendered.value = true
-		hidden.value = false
-		if (justMounted || wasHidden) {
-			settleTimer = setTimeout(() => {
-				settleTimer = 0
-				if (!visible.value) return
-				inState.value = true
-			}, VX_OVERLAY_FRAME)
-		} else {
-			inState.value = true
+	// 收起态先落在起点，隔一帧再挂终点类，过渡才有起点。
+	// 时序在 libs/overlay.ts 里统一了；这里只补打开时重读窗口和量层高。
+	const transition = vxOverlayTransition({
+		rendered: rendered,
+		hidden: hidden,
+		inState: inState,
+		duration: (): number => VX_OVERLAY_DURATION,
+		// 没有动作时遮罩不铺，锁跟着 visible 走。
+		lock: (): boolean => visible.value,
+		stillOpen: (): boolean => visible.value,
+		afterLeave: () => {
+			// 收起后再清限高：退场途中面板高度不变，免得走到一半被拉高。
+			measureId++
+			clearMeasureTimer()
+			measureCount = 0
+			layerHeight.value = 0
 		}
-		setPageLock(true)
+	})
+
+	const enter = () => {
+		transition.enter()
 		readWindowHeight()
 		nextTick(() => {
 			if (visible.value) measureLayer()
 		})
 	}
 
-	// 收起：面板先退回起点，过渡走完再 display: none；退场期间重新打开会取消计时，从当前位置回来。
 	const leave = () => {
-		clearSettle()
-		clearLeave()
-		if (!rendered.value) {
-			setPageLock(false)
-			return
-		}
-		if (!inState.value) {
-			hidden.value = true
-			setPageLock(false)
-			return
-		}
-		inState.value = false
-		leaveTimer = setTimeout(() => {
-			leaveTimer = 0
-			hidden.value = true
-			setPageLock(false)
-			// 收起后再清限高：退场途中面板高度不变，免得走到一半被拉高。
-			measureId++
-			clearMeasureTimer()
-			measureCount = 0
-			layerHeight.value = 0
-		}, VX_OVERLAY_DURATION + VX_OVERLAY_FRAME)
+		transition.leave()
 	}
 
 	watch(visible, (open: boolean) => {
@@ -457,7 +410,7 @@
 
 	// 挂载时已经打开的，watch 不会走，保护窗和滚动锁从这一帧算起。
 	if (show.value) openedAt = Date.now()
-	if (visible.value) setPageLock(true)
+	if (visible.value) transition.enter()
 
 	onMounted(() => {
 		// watch 不会走这一遍，层高从这里补量。
@@ -474,8 +427,7 @@
 
 	onUnmounted(() => {
 		clearMeasureTimer()
-		clearSettle()
-		clearLeave()
+		transition.dispose()
 		// #ifdef WEB
 		if (typeof window !== 'undefined') window.removeEventListener('resize', onWindowResize)
 		// #endif
@@ -484,7 +436,6 @@
 			uni.offWindowResize(onWindowResize)
 		}
 		// #endif
-		setPageLock(false)
 	})
 
 	const open = () => {

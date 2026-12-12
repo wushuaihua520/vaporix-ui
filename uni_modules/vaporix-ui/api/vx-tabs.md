@@ -24,6 +24,7 @@
 | variant | `line` \| `soft` \| `inverse` | `line` | 下划线、浅底胶囊、反色条；竖排不支持 `inverse` |
 | direction | `horizontal` \| `vertical` | `horizontal` | 横向等宽页签，或纵向整行的侧边导航 |
 | verticalWidth | number | `96` | 竖排宽度，单位 px；小于等于 0 时跟随容器撑满 |
+| scrollable | boolean | `false` | 横向可滚动：解除等宽约束，页签按文案宽度排布，超出容器横向滑动，选中项自动滚入可视区；仅 `horizontal` 生效 |
 | size | `sm` \| `md` \| `lg` | `md` | 高度、字号和角标档位 |
 | type | `primary` \| `success` \| `info` \| `warning` \| `danger` \| `default` | `primary` | 选中文字、下划线和浅底胶囊的语义色 |
 | divider | boolean | `true` | 底部 1px 分割线；`inverse` 始终不画 |

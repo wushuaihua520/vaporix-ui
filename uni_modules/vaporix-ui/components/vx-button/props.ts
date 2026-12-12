@@ -12,7 +12,17 @@ export type VxButtonProps = {
 	shape?: VxButtonShape
 	size?: VxSize
 	text?: string
+	/**
+	 * 旧写法，等价于 `variant="plain"`。
+	 * @deprecated 用 `variant="plain"` 代替。`variant` 不是默认的 `solid` 时以 `variant` 为准，
+	 * 只有在 `variant` 仍是默认值时才看 `plain`。
+	 */
 	plain?: boolean
+	/**
+	 * 旧写法，等价于 `shape="pill"`。
+	 * @deprecated 用 `shape="pill"` 代替。`shape` 不是默认的 `rounded` 时以 `shape` 为准，
+	 * 只有在 `shape` 仍是默认值时才看 `round`。
+	 */
 	round?: boolean
 	shadow?: boolean
 	gradient?: string

@@ -21,8 +21,8 @@
 | shape | `rounded` \| `pill` \| `square` | `rounded` | 默认圆角、胶囊、平角 |
 | size | `sm` \| `md` \| `lg` | `md` | 尺寸，对应 `--vx-control-height-*` |
 | text | string | `''` | 按钮文案，也可用默认插槽 |
-| plain | boolean | `false` | 兼容旧写法，等价于 `variant="plain"` |
-| round | boolean | `false` | 兼容旧写法，等价于 `shape="pill"` |
+| plain | boolean | `false` | 兼容旧写法，等价于 `variant="plain"`；`variant` 不是默认的 `solid` 时以它为准 |
+| round | boolean | `false` | 兼容旧写法，等价于 `shape="pill"`；`shape` 不是默认的 `rounded` 时以它为准 |
 | shadow | boolean | `false` | 显式强调阴影，只作用于实心与浅底按钮 |
 | gradient | string | `''` | 渐变背景，如 `linear-gradient(to right, #6366f1, #ec4899)`；只作用于启用的实心按钮 |
 | block | boolean | `false` | 占满整行；优先于 `width` |
