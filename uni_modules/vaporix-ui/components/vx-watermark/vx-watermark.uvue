@@ -6,12 +6,23 @@
 			<slot></slot>
 		</view>
 
+		<!-- 平铺层是装饰：Web 上标 aria-hidden，读屏跳过；App 和鸿蒙不认 aria，编译时整段换成不带属性的版本。 -->
+		<!-- #ifdef WEB -->
+		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle" aria-hidden="true">
+			<view v-for="tile in tiles" :key="tile.key" class="vx-watermark__tile" :style="tile.style">
+				<image v-if="hasImage" class="vx-watermark__image" :style="imageStyle" :src="image" mode="aspectFit" />
+				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
+			</view>
+		</view>
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
 		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle">
 			<view v-for="tile in tiles" :key="tile.key" class="vx-watermark__tile" :style="tile.style">
 				<image v-if="hasImage" class="vx-watermark__image" :style="imageStyle" :src="image" mode="aspectFit" />
 				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
 			</view>
 		</view>
+		<!-- #endif -->
 	</view>
 </template>
 
@@ -59,7 +70,7 @@
 	const rotateValue = computed((): number => Math.round(clamp(props.rotate, VX_WATERMARK_ROTATE_MIN, VX_WATERMARK_ROTATE_MAX)))
 	const zIndexValue = computed((): number => Math.round(props.zIndex))
 
-	// 容器尺寸决定了要铺多少格。百分比没法算格数，只能量一次。
+	// 容器尺寸决定了要铺多少格。百分比没法算格数，只能量出来。
 	const boxWidth = ref(0)
 	const boxHeight = ref(0)
 	// 量之前先挂上去的旧结果会被作废，避免用上一次的尺寸铺满新容器。
@@ -139,8 +150,33 @@
 		return `width: ${side}px; height: ${side}px;`
 	})
 
+	// 窗口尺寸变化（转屏、分屏、桌面缩放）会改变格数，重新量一次。
+	// App 基座没有 uni.onWindowResize，先判断是不是函数再挂；Web 听 window 的 resize。
+	const onWindowResize = () => {
+		measureBox()
+	}
+
 	onMounted(() => {
 		measureBox()
+		// #ifdef WEB
+		if (typeof window !== 'undefined') window.addEventListener('resize', onWindowResize)
+		// #endif
+		// #ifndef WEB
+		if (typeof uni !== 'undefined' && typeof uni.onWindowResize === 'function') {
+			uni.onWindowResize(onWindowResize)
+		}
+		// #endif
+	})
+
+	onUnmounted(() => {
+		// #ifdef WEB
+		if (typeof window !== 'undefined') window.removeEventListener('resize', onWindowResize)
+		// #endif
+		// #ifndef WEB
+		if (typeof uni !== 'undefined' && typeof uni.offWindowResize === 'function') {
+			uni.offWindowResize(onWindowResize)
+		}
+		// #endif
 	})
 </script>
 
