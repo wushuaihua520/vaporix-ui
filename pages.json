@@ -271,6 +271,13 @@
 			}
 		},
 		{
+			"path": "pages/demo/watermark/watermark",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "水印"
+			}
+		},
+		{
 			"path": "pages/demo/collapse/collapse",
 			"style": {
 				"navigationStyle": "custom",

@@ -524,18 +524,18 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 
 ### 免费层的最低配置
 
-六族分发，合计 60。少一件，就有一类页面拼不出来。
+六族分发，合计 61。少一件，就有一类页面拼不出来。
 
 | 族 | 数 | 件 |
 | --- | --- | --- |
 | 基础 | 6 | button、icon、input、textarea、text、link |
 | 表单 | 10 | number-box、radio、checkbox、switch、rate、datetime、picker、calendar、form、form-item |
-| 展示 | 14 | avatar、tag、badge、card、section、image、image-group、qrcode、collapse、collapse-item、time-axis、countdown、steps、progress |
+| 展示 | 15 | avatar、tag、badge、card、section、image、image-group、qrcode、watermark、collapse、collapse-item、time-axis、countdown、steps、progress |
 | 导航 | 7 | navigation-bar、status-bar、sticky、tabs、swipe-action、tabbar、footer |
 | 反馈 | 13 | tips、toast、loading、loadmore、nomore、no-data、modal、drawer、actionsheet、popup、bubble-popup、rolling-news、notice-bar |
 | 布局 | 10 | row、col、grid、grid-item、list-view、list-cell、white-space、wing-blank、divider、safe-area |
 
-分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 62 个，按组件清单是 60 个。
+分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 63 个，按组件清单是 61 个。
 
 ### 付费层的准入
 

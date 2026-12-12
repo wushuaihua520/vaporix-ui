@@ -47,6 +47,7 @@ export const DEMO_COMPONENTS: DemoComponent[] = [
 	{ key: 'col', name: '多端适配', en: 'vx-col', icon: 'columns', category: '布局', desc: '列管占宽：24 栅格跨度、左侧偏移、视觉位移和断点。蒸汽模式没有 @media，断点按窗口宽度在脚本里算。' },
 	{ key: 'image-group', name: '图片组合', en: 'vx-image-group', icon: 'image', category: '布局', desc: '方框 40 / 64 / 88 三档，offset 控制贴边、留缝和堆叠；多行只走 wrap。' },
 	{ key: 'qrcode', name: '二维码', en: 'vx-qrcode', icon: 'qr-code', category: '导航与展示', desc: '字节模式编码，自动选版本；模块按整数像素铺开，中心图标和纠错级别一起用。' },
+	{ key: 'watermark', name: '水印', en: 'vx-watermark', icon: 'grid-2x2', category: '导航与展示', desc: '文字或图片按固定间距平铺，每格绕自身中心旋转，整层共用一档不透明度；不挡插槽点击。' },
 	{ key: 'collapse', name: '折叠面板', en: 'vx-collapse · vx-collapse-item', icon: 'chevron-down', category: '布局', desc: '标题行沿用列表行高度，展开用 220ms 过渡；默认展开的面板不会滑进来。' },
 	{ key: 'tabs', name: '标签页', en: 'vx-tabs', icon: 'layout-dashboard', category: '布局', desc: '一屏 2–5 个页签，不横向滚动；选中态靠字重、文字色和短线 / 胶囊分层。' },
 	{ key: 'sticky', name: '吸顶容器', en: 'vx-sticky', icon: 'map-pin', category: '布局', desc: '吸顶前透明，贴顶后铺 surface 底加 1px 分割线；suffix 决定吸顶范围。' },

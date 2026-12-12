@@ -114,6 +114,7 @@
 | [vx-notice-bar](./vx-notice-bar.md) | 通告栏 |
 | [vx-avatar](./vx-avatar.md) | 头像，三态回落 |
 | [vx-qrcode](./vx-qrcode.md) | 二维码，view 绘制 |
+| [vx-watermark](./vx-watermark.md) | 水印，文字或图片平铺 |
 
 ## 所有组件共用的约定
 

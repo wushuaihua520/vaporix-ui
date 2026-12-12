@@ -1,0 +1,186 @@
+<template>
+	<!-- 水印是覆盖层：业务内容照常放插槽，平铺格画在它上面，不参与布局。
+	     容器高度由插槽内容决定，没有插槽内容时水印也没有高度可铺。 -->
+	<view class="vx-watermark">
+		<view class="vx-watermark__body">
+			<slot></slot>
+		</view>
+
+		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle">
+			<view v-for="tile in tiles" :key="tile.key" class="vx-watermark__tile" :style="tile.style">
+				<image v-if="hasImage" class="vx-watermark__image" :style="imageStyle" :src="image" mode="aspectFit" />
+				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { VxWatermarkProps } from './props'
+
+	const VX_WATERMARK_GAP_MIN = 40
+	const VX_WATERMARK_GAP_MAX = 400
+	const VX_WATERMARK_FONT_MIN = 10
+	const VX_WATERMARK_FONT_MAX = 32
+	const VX_WATERMARK_OPACITY_MIN = 0.02
+	const VX_WATERMARK_OPACITY_MAX = 1
+	const VX_WATERMARK_ROTATE_MIN = -90
+	const VX_WATERMARK_ROTATE_MAX = 90
+
+	const props = withDefaults(defineProps<VxWatermarkProps>(), {
+		content: '',
+		image: '',
+		gap: 120,
+		fontSize: 13,
+		color: '',
+		opacity: 0.1,
+		rotate: -22,
+		zIndex: 9
+	})
+
+	// :content="null" 会原样进 props，先收成空串再判断。
+	const content = computed((): string => props.content ?? '')
+	const image = computed((): string => props.image ?? '')
+
+	const hasContent = computed((): boolean => content.value.length > 0)
+	const hasImage = computed((): boolean => image.value.length > 0)
+	const hasMark = computed((): boolean => hasContent.value || hasImage.value)
+
+	// NaN 也落到下限：用 !(value >= min) 而不是 value < min。
+	const clamp = (value: number, min: number, max: number): number => {
+		if (!(value >= min)) return min
+		return value > max ? max : value
+	}
+
+	const gapValue = computed((): number => Math.round(clamp(props.gap, VX_WATERMARK_GAP_MIN, VX_WATERMARK_GAP_MAX)))
+	const fontSizeValue = computed((): number => Math.round(clamp(props.fontSize, VX_WATERMARK_FONT_MIN, VX_WATERMARK_FONT_MAX)))
+	const opacityValue = computed((): number => clamp(props.opacity, VX_WATERMARK_OPACITY_MIN, VX_WATERMARK_OPACITY_MAX))
+	const rotateValue = computed((): number => Math.round(clamp(props.rotate, VX_WATERMARK_ROTATE_MIN, VX_WATERMARK_ROTATE_MAX)))
+	const zIndexValue = computed((): number => Math.round(props.zIndex))
+
+	// 容器尺寸决定了要铺多少格。百分比没法算格数，只能量一次。
+	const boxWidth = ref(0)
+	const boxHeight = ref(0)
+	// 量之前先挂上去的旧结果会被作废，避免用上一次的尺寸铺满新容器。
+	let measureGen = 0
+	// getCurrentInstance 必须在 setup 同步阶段取，量尺寸回调里再取就拿不到了。
+	const instance = getCurrentInstance()
+
+	const measureBox = () => {
+		const gen = ++measureGen
+		nextTick(() => {
+			const proxy = instance != null ? instance.proxy : null
+			if (proxy == null || typeof uni === 'undefined' || typeof uni.createSelectorQuery !== 'function') return
+			try {
+				uni.createSelectorQuery()
+					.in(proxy)
+					.select('.vx-watermark')
+					.boundingClientRect()
+					.exec((result) => {
+						if (gen !== measureGen) return
+						if (result == null || result.length < 1) return
+						const rect = result[0] as NodeInfo | null
+						boxWidth.value = rect != null && rect.width != null ? rect.width : 0
+						boxHeight.value = rect != null && rect.height != null ? rect.height : 0
+					})
+			} catch (error) {
+				// 量不到就退回 0 格：宁可没有水印，也不要按错的尺寸铺一张歪的。
+				boxWidth.value = 0
+				boxHeight.value = 0
+			}
+		})
+	}
+
+	type VxWatermarkTile = {
+		key: number
+		style: string
+	}
+
+	// 四周各多铺一格：旋转后格子会探出边界，边界那一格不能空。
+	const tiles = computed((): Array<VxWatermarkTile> => {
+		const list: Array<VxWatermarkTile> = []
+		const width = boxWidth.value
+		const height = boxHeight.value
+		if (width <= 0 || height <= 0) return list
+		const cell = gapValue.value
+		const cols = Math.ceil(width / cell) + 2
+		const rows = Math.ceil(height / cell) + 2
+		const spin = `rotate(${rotateValue.value}deg)`
+		for (let row = 0; row < rows; row++) {
+			for (let col = 0; col < cols; col++) {
+				list.push({
+					// 格数随量到的尺寸变，按下标复用节点，位置写在 style 里。
+					key: row * cols + col,
+					style: `left: ${(col - 1) * cell}px; top: ${(row - 1) * cell}px; width: ${cell}px; height: ${cell}px; transform: ${spin};`
+				})
+			}
+		}
+		return list
+	})
+
+	const layerStyle = computed((): string => {
+		return `opacity: ${opacityValue.value}; z-index: ${zIndexValue.value};`
+	})
+
+	// 字号和行高只能写在 text 上，跟着格宽走而不是跟容器走。
+	const textStyle = computed((): string => {
+		const size = fontSizeValue.value
+		const parts: Array<string> = [`font-size: ${size}px;`, `line-height: ${Math.round(size * 1.4)}px;`]
+		if (props.color.length > 0) parts.push(`color: ${props.color};`)
+		return parts.join(' ')
+	})
+
+	// 图片没有自己的尺寸属性，按字号放大一档，和文字同一格。
+	const imageStyle = computed((): string => {
+		const side = Math.round(fontSizeValue.value * 1.6)
+		return `width: ${side}px; height: ${side}px;`
+	})
+
+	onMounted(() => {
+		measureBox()
+	})
+</script>
+
+<style>
+	/* 根节点裁掉探出容器的格子，水印不会溢到相邻卡片上。
+	   代价是插槽里需要溢出的内容（阴影、下拉面板）也会被裁掉，这类内容放外层。 */
+	.vx-watermark {
+		position: relative;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.vx-watermark__body {
+		flex-direction: column;
+	}
+
+	/* 这层不接指针：平铺格盖满整个容器，接了指针下面的按钮就点不到。
+	   拍平后 pointer-events 失效，所以这层不要加 flatten。 */
+	.vx-watermark__layer {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	/* 格子本身不裁，文字比格宽时溢出去接着铺，看起来才是连续的一片。 */
+	.vx-watermark__tile {
+		position: absolute;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.vx-watermark__image {
+		margin-bottom: var(--vx-space-xs);
+	}
+
+	/* 默认色跟随页面亮暗；传了 color 由内联样式盖过这一条。 */
+	.vx-watermark__text {
+		color: var(--vx-color-text-secondary);
+		text-align: center;
+	}
+</style>

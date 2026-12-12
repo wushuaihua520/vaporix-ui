@@ -27,7 +27,7 @@
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-%E8%92%B8%E6%B1%BD%E6%A8%A1%E5%BC%8F-2b6be0?style=flat-square" alt="uni-app x 蒸汽模式"></a>
 	<a href="https://www.vaporix-ui.com/ai"><img src="https://img.shields.io/badge/AI-%E6%8A%80%E8%83%BD%E5%8C%85-7c3aed?style=flat-square" alt="AI 技能包"></a>
 	<a href="https://www.vaporix-ui.com/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 及以上"></a>
-	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-60-2b6be0?style=flat-square" alt="60+ 个组件"></a>
+	<a href="https://www.vaporix-ui.com/components"><img src="https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-61-2b6be0?style=flat-square" alt="60+ 个组件"></a>
 	<a href="https://www.vaporix-ui.com/components/icon"><img src="https://img.shields.io/badge/%E5%9B%BE%E6%A0%87-1112-0b7c46?style=flat-square" alt="1112 个图标"></a>
 	<a href="./license.md"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT 许可"></a>
 </p>
@@ -74,7 +74,7 @@
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
 | **液态玻璃** | 底栏、导航、弹层和中性按钮可切液态玻璃。iOS 26 及以上是系统液态玻璃，15 到 25 降为系统毛玻璃。Android、鸿蒙、Web 用磨砂，小程序是实底近似。 |
 | **长期支持** | 免费层 MIT，持续发版。Pro 自购买起 12 个月内 1.x 更新免费，已交付版本留在项目里。 |
-| **免费层不缺件** | 60 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
+| **免费层不缺件** | 61 个组件够空项目走到上线，Pro 只补高配版和重型件。 |
 | **复制即用** | 放进 `uni_modules`，easycom 自动扫描。引令牌、开蒸汽模式即可。 |
 | **多语言** | 组件自带文案（确定、取消、暂无数据、校验提示、日历星期）内置简中 / 繁中 / 英三套，`vxSetLocale('en')` 一行切换，和主题一样实时生效；其他语言用 `vxSetMessages()` 自己加。 |
 | **图标够用** | Phosphor 2.1.2，core 112 默认加载，extend 1000 按需引入。 |
@@ -277,7 +277,7 @@ const request = vxRequest({ retry: { count: 2 } }) // 只重试断网和超时�
 
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
-| 免费层 | 60 个组件、1112 个图标、设计令牌 | [MIT](./license.md)，个人和商业项目都能用 |
+| 免费层 | 61 个组件、1112 个图标、设计令牌 | [MIT](./license.md)，个人和商业项目都能用 |
 | 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `libs/icons/LICENSE`。

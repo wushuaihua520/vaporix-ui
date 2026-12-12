@@ -28,7 +28,7 @@
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-vapor%20mode-2b6be0?style=flat-square" alt="uni-app x vapor mode"></a>
 	<a href="https://www.vaporix-ui.com/en/ai"><img src="https://img.shields.io/badge/AI-ready-7c3aed?style=flat-square" alt="AI-ready skill pack"></a>
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 or newer"></a>
-	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-60-2b6be0?style=flat-square" alt="60+ components"></a>
+	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-61-2b6be0?style=flat-square" alt="60+ components"></a>
 	<a href="https://www.vaporix-ui.com/en/components/icon"><img src="https://img.shields.io/badge/icons-1112-0b7c46?style=flat-square" alt="1112 icons"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT license"></a>
 </p>
@@ -75,7 +75,7 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
 | **Liquid glass** | Tab bars, navigation, sheets and neutral buttons can switch to liquid glass. iOS 26 and newer get system liquid glass; iOS 15 to 25 fall back to system blur. Android, HarmonyOS and Web use blur. Mini programs use a solid fill. |
 | **Long-term support** | The free tier is MIT and keeps shipping. Pro includes 12 months of 1.x updates from the purchase date, and delivered versions stay in the project. |
-| **No missing pieces** | 60 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
+| **No missing pieces** | 61 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
 | **Copy and use** | `uni_modules` plus easycom: drop the folder in, import tokens, enable vapor mode. |
 | **Multi-language** | Built-in copy ships in Simplified Chinese, Traditional Chinese and English; `vxSetLocale('en')` switches live like the theme. Add any other language with `vxSetMessages()`. |
 | **Enough icons** | Phosphor 2.1.2, 112 core icons by default plus 1000 extended on demand. |
@@ -236,7 +236,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 
 | Tier | Contents | License |
 | --- | --- | --- |
-| Free `vaporix-ui` | 60 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
+| Free `vaporix-ui` | 61 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
 | Advanced `vaporix-ui-pro` | 34 components including table, virtual list, image preview | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
 
 Icons come from Phosphor 2.1.2 (MIT); the license ships at `uni_modules/vaporix-ui/libs/icons/LICENSE`.

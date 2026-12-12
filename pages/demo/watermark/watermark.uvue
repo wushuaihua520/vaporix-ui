@@ -1,0 +1,147 @@
+<template>
+	<view :class="pageClass">
+		<demo-topbar :title="t('p.watermark.10')" />
+		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
+			<demo-hero current-key="watermark" />
+
+			<view class="demo-shell">
+				<view class="demo-section">
+					<demo-section-head :title="t('p.watermark.11')" :desc="t('p.watermark.12')" />
+					<view class="demo-card">
+						<vx-watermark content="内部资料">
+							<view class="demo-watermark-stage">
+								<text class="demo-watermark-title">{{ t('p.watermark.docTitle') }}</text>
+								<text class="demo-watermark-body">{{ t('p.watermark.docBody') }}</text>
+							</view>
+						</vx-watermark>
+						<text class="demo-hint">{{ t('p.watermark.01') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.watermark.13')" :desc="t('p.watermark.14')" />
+					<view class="demo-card">
+						<vx-watermark content="已审核" :gap="160" :rotate="-35">
+							<view class="demo-watermark-stage demo-watermark-stage--short">
+								<text class="demo-watermark-body">{{ t('p.watermark.gapWide') }}</text>
+							</view>
+						</vx-watermark>
+						<vx-watermark content="平铺" :gap="64" :font-size="11">
+							<view class="demo-watermark-stage demo-watermark-stage--short demo-watermark-stage--gap">
+								<text class="demo-watermark-body">{{ t('p.watermark.gapNarrow') }}</text>
+							</view>
+						</vx-watermark>
+						<text class="demo-hint">{{ t('p.watermark.02') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.watermark.15')" :desc="t('p.watermark.16')" />
+					<view class="demo-card">
+						<vx-watermark content="草稿" color="#b91c1c" :opacity="0.14">
+							<view class="demo-watermark-stage demo-watermark-stage--short">
+								<text class="demo-watermark-body">{{ t('p.watermark.draft') }}</text>
+							</view>
+						</vx-watermark>
+						<text class="demo-hint">{{ t('p.watermark.03') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.watermark.17')" :desc="t('p.watermark.18')" />
+					<view class="demo-card">
+						<vx-watermark image="/static/logo.png" content="vaporix" :gap="120" :font-size="11">
+							<view class="demo-watermark-stage demo-watermark-stage--short">
+								<text class="demo-watermark-body">{{ t('p.watermark.image') }}</text>
+							</view>
+						</vx-watermark>
+						<text class="demo-hint">{{ t('p.watermark.04') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.watermark.19')" :desc="t('p.watermark.20')" />
+					<view class="demo-card">
+						<vx-watermark content="审批中" :z-index="20">
+							<view class="demo-watermark-stage demo-watermark-stage--short">
+								<text class="demo-watermark-title">{{ t('p.watermark.approvalTitle') }}</text>
+								<view class="demo-watermark-action">
+									<vx-button type="primary" size="sm" :text="t('p.watermark.approvalAction')"
+										@click="onSubmit" />
+								</view>
+							</view>
+						</vx-watermark>
+						<text class="demo-hint">{{ t('p.watermark.05') }}</text>
+					</view>
+				</view>
+
+				<demo-page-nav current-key="watermark" />
+
+				<demo-footer />
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup>
+	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	// 水印演示：五组共用同一份文案，只改间距、角度、颜色和层级。
+	const { t } = useI18n()
+
+	const isDark = demoIsDark
+
+	const pageClass = computed((): string => {
+		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
+	})
+
+	// 平铺层不接指针，这个按钮就是证据：点得到，说明插槽没有被水印盖住。
+	const onSubmit = () => {
+		uni.showToast({ title: t('p.watermark.tapToast'), icon: 'none' })
+	}
+
+	onShow(() => {
+		syncDemoTheme()
+	})
+</script>
+
+<style>
+	/* 演示台自己给高度：水印按容器尺寸铺格，没有高度的盒子铺不出格子。 */
+	.demo-watermark-stage {
+		flex-direction: column;
+		justify-content: center;
+		box-sizing: border-box;
+		min-height: 200px;
+		padding: var(--vx-space-lg);
+		border-radius: var(--vx-radius-md);
+		background-color: var(--vx-color-default-soft);
+	}
+
+	.demo-watermark-stage--short {
+		min-height: 160px;
+	}
+
+	.demo-watermark-stage--gap {
+		margin-top: var(--vx-space-md);
+	}
+
+	.demo-watermark-title {
+		color: var(--vx-color-text);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.demo-watermark-body {
+		margin-top: var(--vx-space-xs);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.demo-watermark-action {
+		margin-top: var(--vx-space-md);
+		align-self: flex-start;
+	}
+</style>
