@@ -41,6 +41,7 @@
 	// :content="null" 会原样进 props，先收成空串再判断。
 	const content = computed((): string => props.content ?? '')
 	const image = computed((): string => props.image ?? '')
+	const color = computed((): string => props.color ?? '')
 
 	const hasContent = computed((): boolean => content.value.length > 0)
 	const hasImage = computed((): boolean => image.value.length > 0)
@@ -74,7 +75,9 @@
 			try {
 				uni.createSelectorQuery()
 					.in(proxy)
-					.select('.vx-watermark')
+					// 量内容层而不是根节点：select 只认子节点，选根在部分运行时拿不到。
+					// 根是纵向 flex，只有一个在流里的子节点，两者宽高相同。
+					.select('.vx-watermark__body')
 					.boundingClientRect()
 					.exec((result) => {
 						if (gen !== measureGen) return
@@ -126,7 +129,7 @@
 	const textStyle = computed((): string => {
 		const size = fontSizeValue.value
 		const parts: Array<string> = [`font-size: ${size}px;`, `line-height: ${Math.round(size * 1.4)}px;`]
-		if (props.color.length > 0) parts.push(`color: ${props.color};`)
+		if (color.value.length > 0) parts.push(`color: ${color.value};`)
 		return parts.join(' ')
 	})
 
