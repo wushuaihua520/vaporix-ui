@@ -278,6 +278,13 @@
 			}
 		},
 		{
+			"path": "pages/demo/barcode/barcode",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "条码"
+			}
+		},
+		{
 			"path": "pages/demo/collapse/collapse",
 			"style": {
 				"navigationStyle": "custom",

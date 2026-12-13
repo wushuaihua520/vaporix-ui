@@ -446,6 +446,17 @@ qrcode:
     md: 160px
     lg: 200px
   logoPad: 4px
+barcode:
+  width:
+    sm: 160px
+    md: 220px
+    lg: 280px
+  height:
+    sm: 48px
+    md: 64px
+    lg: 80px
+  dark: "#1a1d26"
+  light: "#ffffff"
 tabbar:
   height:
     sm: 48px
@@ -526,18 +537,18 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 
 ### 免费层的最低配置
 
-六族分发，合计 62。少一件，就有一类页面拼不出来。
+六族分发，合计 63。少一件，就有一类页面拼不出来。
 
 | 族 | 数 | 件 |
 | --- | --- | --- |
 | 基础 | 6 | button、icon、input、textarea、text、link |
 | 表单 | 10 | number-box、radio、checkbox、switch、rate、datetime、picker、calendar、form、form-item |
-| 展示 | 15 | avatar、tag、badge、card、section、image、image-group、qrcode、watermark、collapse、collapse-item、time-axis、countdown、steps、progress |
+| 展示 | 16 | avatar、tag、badge、card、section、image、image-group、qrcode、barcode、watermark、collapse、collapse-item、time-axis、countdown、steps、progress |
 | 导航 | 8 | navigation-bar、status-bar、sticky、tabs、swipe-action、tabbar、footer、action-bar |
 | 反馈 | 13 | tips、toast、loading、loadmore、nomore、no-data、modal、drawer、actionsheet、popup、bubble-popup、rolling-news、notice-bar |
 | 布局 | 10 | row、col、grid、grid-item、list-view、list-cell、white-space、wing-blank、divider、safe-area |
 
-分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 64 个，按组件清单是 62 个。
+分组容器 `vx-radio-group`、`vx-checkbox-group` 随各自的单项一起算，不另计一件；按目录数是 65 个，按组件清单是 63 个。
 
 ### 付费层的准入
 
@@ -606,6 +617,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 通告栏默认用 `warning` 的琥珀浅底表达「需要留意」；普通公告用 `info`，中性说明用 `default`，结果用 `success` / `danger`。`soft` 用对应的 `*-soft` 底，文案和图标取 `*-pressed`，warning 取 `warning-ink`；`solid` 用语义实心底配 `on-*`，default 用正文色反相底配反色字；`plain` 透明。`bgColor` 只改底色，`color` 改文案并作为图标默认色，`iconColor` 只改图标和关闭叉；组件不做明暗推导。字面值不跟随主题时，亮暗两套对比度由业务保证。
 - 气泡弹框的 `surface` 面板用 `surface` 底和 `border` 描边；`solid` 面板用 `type` 的语义实心底和 `on-*` 前景，warning 配 `on-warning` 深色字。`surface` 下菜单项的 `primary` / `danger` 只改文字和图标，`solid` 不按项染色；禁用项在 `surface` 上用 `disabled-text`，`solid` 上用 `--vx-opacity-disabled`。分割线用 `divider`，`solid` 用前景色降透明度。
 - 二维码默认 `#1a1d26` 深码配 `#ffffff` 浅底（`--vx-qrcode-dark` / `--vx-qrcode-light`），不跟随亮色、暗色主题：反色二维码很多扫码器认不出来，宁可让白底方阵在暗色页面里独立成块。`color` 只改深色模块，`bgColor` 同时改底板和空白边距，两者都是字面值、组件不做明暗推导；对比度由业务保证，不使用渐变、半透明色和图片蒙层。
+- 条码同样是深条浅底：默认 `#1a1d26` 配 `#ffffff`（`--vx-barcode-dark` / `--vx-barcode-light`），**不跟随亮暗主题反色**——反色条码多数扫码器认不出。`color` 只改条、`bgColor` 同时改底板和静区，都是字面值；静区就是底板的左右留白，外面不要再加白边。宽度三档 160 / 220 / 280（`--vx-barcode-width-*`），条高默认 48 / 64 / 80（`--vx-barcode-height-*`）另外传，两者不联动；模块向下取整到整数像素，算不出一格时显示错误态，不画半糊的码。
 - 二维码的空状态和错误态用 `default-soft` 浅底，说明用 `text-secondary`；空状态图标取 `disabled-text`，错误态图标用 `warning`。内容过长不是业务错误，不铺 `danger`。
 - 图片预览固定黑底白字，亮色、暗色同值，不跟主题反色：看图时要压掉页面层次，黑底也让图片的明度判断更准。`viewer-muted` 用于计数和失败说明，`viewer-control` 是关闭按钮的浅色底，`viewer-line` 只画底部工具行的 1px 分割线，`viewer-danger` 只给删除动作。预览层不铺语义色、品牌色和渐变，状态由文案和图标表达。
 - 图片预览的计数、说明和删除动作都落在黑底上，前景对比度不低于 4.5:1；关闭按钮和删除热区不小于 44×44。`bgColor` 覆盖整层底色时，前景仍取 viewer 令牌，对比度由业务保证。

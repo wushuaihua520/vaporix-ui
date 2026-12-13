@@ -43,6 +43,9 @@ export const VX_MESSAGES_EN: Record<string, string> = {
 
 	'vx.qrcode.empty': 'No QR code content',
 	'vx.qrcode.overflow': 'Content exceeds capacity',
+	'vx.barcode.empty': 'No barcode content',
+	'vx.barcode.invalid': 'Content does not fit this barcode format',
+	'vx.barcode.tooLong': 'Not wide enough for the barcode',
 
 	'vx.link.copiedPhone': 'Phone number copied',
 	'vx.link.copiedMail': 'Email copied',

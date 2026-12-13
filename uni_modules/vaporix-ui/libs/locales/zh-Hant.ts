@@ -37,6 +37,9 @@ export const VX_MESSAGES_ZH_HANT: Record<string, string> = {
 
 	'vx.qrcode.empty': '暫無二維碼內容',
 	'vx.qrcode.overflow': '內容超出容量',
+	'vx.barcode.empty': '暫無條碼內容',
+	'vx.barcode.invalid': '內容不合條碼規則',
+	'vx.barcode.tooLong': '寬度不夠，條碼放不下',
 
 	'vx.link.copiedPhone': '號碼已複製',
 	'vx.link.copiedMail': '信箱已複製',

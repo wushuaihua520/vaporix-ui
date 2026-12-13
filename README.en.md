@@ -28,7 +28,7 @@
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-vapor%20mode-2b6be0?style=flat-square" alt="uni-app x vapor mode"></a>
 	<a href="https://www.vaporix-ui.com/en/ai"><img src="https://img.shields.io/badge/AI-ready-7c3aed?style=flat-square" alt="AI-ready skill pack"></a>
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 or newer"></a>
-	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-62-2b6be0?style=flat-square" alt="60+ components"></a>
+	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-63-2b6be0?style=flat-square" alt="60+ components"></a>
 	<a href="https://www.vaporix-ui.com/en/components/icon"><img src="https://img.shields.io/badge/icons-1112-0b7c46?style=flat-square" alt="1112 icons"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT license"></a>
 </p>
@@ -69,13 +69,13 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **AI-writable** | The official skill pack has the 96-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
+| **AI-writable** | The official skill pack has the 97-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
 | **Performance** | On Android and iOS, vapor mode compiles uvue into native views. AI-written and hand-written pages compile to the same native views; scrolling and press feedback stay native, and first paint does not wait on HTML. |
 | **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
 | **Liquid glass** | Tab bars, navigation, sheets and neutral buttons can switch to liquid glass. iOS 26 and newer get system liquid glass; iOS 15 to 25 fall back to system blur. Android, HarmonyOS and Web use blur. Mini programs use a solid fill. |
 | **Long-term support** | The free tier is MIT and keeps shipping. Pro includes 12 months of 1.x updates from the purchase date, and delivered versions stay in the project. |
-| **No missing pieces** | 62 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
+| **No missing pieces** | 63 components carry an empty project to launch; Pro only adds upgraded and heavy items. |
 | **Copy and use** | `uni_modules` plus easycom: drop the folder in, import tokens, enable vapor mode. |
 | **Multi-language** | Built-in copy ships in Simplified Chinese, Traditional Chinese and English; `vxSetLocale('en')` switches live like the theme. Add any other language with `vxSetMessages()`. |
 | **Enough icons** | Phosphor 2.1.2, 112 core icons by default plus 1000 extended on demand. |
@@ -86,7 +86,7 @@ Give Vaporix UI to your AI instead of pasting docs back and forth.
 
 | Item | Details |
 | --- | --- |
-| Pack | 96-component catalog, design tokens, uvue constraints, plus 3 free recipes: login, list, form |
+| Pack | 97-component catalog, design tokens, uvue constraints, plus 4 free recipes: login, list, detail, form |
 | Install | Paste the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) into your AI tool, or install from [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) |
 | Tools | Cursor, Claude Code, CodeBuddy, Trae, Qoder, WorkBuddy |
 | Pro | Pro selection rules and 3 Pro recipes for table, upload and member pages, included with a Pro license |
@@ -169,7 +169,7 @@ You can also hand the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL
 | Form | 12 | [Input](https://www.vaporix-ui.com/en/components/input) · [Textarea](https://www.vaporix-ui.com/en/components/textarea) · [Number box](https://www.vaporix-ui.com/en/components/number-box) · [Radio](https://www.vaporix-ui.com/en/components/radio) · [Checkbox](https://www.vaporix-ui.com/en/components/checkbox) · [Switch](https://www.vaporix-ui.com/en/components/switch) · [Rate](https://www.vaporix-ui.com/en/components/rate) · [Datetime](https://www.vaporix-ui.com/en/components/datetime) · [Picker](https://www.vaporix-ui.com/en/components/picker) · [Calendar](https://www.vaporix-ui.com/en/components/calendar) · [Form](https://www.vaporix-ui.com/en/components/form) · [Form item](https://www.vaporix-ui.com/en/components/form-item) |
 | Feedback | 11 | [Tips](https://www.vaporix-ui.com/en/components/tips) · [Toast](https://www.vaporix-ui.com/en/components/toast) · [Loading](https://www.vaporix-ui.com/en/components/loading) · [Load more](https://www.vaporix-ui.com/en/components/loadmore) · [No more](https://www.vaporix-ui.com/en/components/nomore) · [No data](https://www.vaporix-ui.com/en/components/no-data) · [Action sheet](https://www.vaporix-ui.com/en/components/actionsheet) · [Modal](https://www.vaporix-ui.com/en/components/modal) · [Drawer](https://www.vaporix-ui.com/en/components/drawer) · [Bubble popup](https://www.vaporix-ui.com/en/components/bubble-popup) · [Popup](https://www.vaporix-ui.com/en/components/popup) |
 | Layout | 18 | [List view](https://www.vaporix-ui.com/en/components/list-view) · [List cell](https://www.vaporix-ui.com/en/components/list-cell) · [Card](https://www.vaporix-ui.com/en/components/card) · [Section](https://www.vaporix-ui.com/en/components/section) · [White space](https://www.vaporix-ui.com/en/components/white-space) · [Wing blank](https://www.vaporix-ui.com/en/components/wing-blank) · [Grid](https://www.vaporix-ui.com/en/components/grid) · [Grid item](https://www.vaporix-ui.com/en/components/grid-item) · [Row](https://www.vaporix-ui.com/en/components/row) · [Col](https://www.vaporix-ui.com/en/components/col) · [Image group](https://www.vaporix-ui.com/en/components/image-group) · [Collapse](https://www.vaporix-ui.com/en/components/collapse) · [Collapse item](https://www.vaporix-ui.com/en/components/collapse-item) · [Tabs](https://www.vaporix-ui.com/en/components/tabs) · [Sticky](https://www.vaporix-ui.com/en/components/sticky) · [Image](https://www.vaporix-ui.com/en/components/image) · [Divider](https://www.vaporix-ui.com/en/components/divider) · [Safe area](https://www.vaporix-ui.com/en/components/safe-area) |
-| Navigation and display | 15 | [QR code](https://www.vaporix-ui.com/en/components/qrcode) · [Watermark](https://www.vaporix-ui.com/en/components/watermark) · [Navigation bar](https://www.vaporix-ui.com/en/components/navigation-bar) · [Status bar](https://www.vaporix-ui.com/en/components/status-bar) · [Tab bar](https://www.vaporix-ui.com/en/components/tabbar) · [Footer](https://www.vaporix-ui.com/en/components/footer) · [Action bar](https://www.vaporix-ui.com/en/components/action-bar) · [Swipe action](https://www.vaporix-ui.com/en/components/swipe-action) · [Time axis](https://www.vaporix-ui.com/en/components/time-axis) · [Steps](https://www.vaporix-ui.com/en/components/steps) · [Progress](https://www.vaporix-ui.com/en/components/progress) · [Countdown](https://www.vaporix-ui.com/en/components/countdown) · [Rolling news](https://www.vaporix-ui.com/en/components/rolling-news) · [Notice bar](https://www.vaporix-ui.com/en/components/notice-bar) · [Avatar](https://www.vaporix-ui.com/en/components/avatar) |
+| Navigation and display | 16 | [QR code](https://www.vaporix-ui.com/en/components/qrcode) · [Barcode](https://www.vaporix-ui.com/en/components/barcode) · [Watermark](https://www.vaporix-ui.com/en/components/watermark) · [Navigation bar](https://www.vaporix-ui.com/en/components/navigation-bar) · [Status bar](https://www.vaporix-ui.com/en/components/status-bar) · [Tab bar](https://www.vaporix-ui.com/en/components/tabbar) · [Footer](https://www.vaporix-ui.com/en/components/footer) · [Action bar](https://www.vaporix-ui.com/en/components/action-bar) · [Swipe action](https://www.vaporix-ui.com/en/components/swipe-action) · [Time axis](https://www.vaporix-ui.com/en/components/time-axis) · [Steps](https://www.vaporix-ui.com/en/components/steps) · [Progress](https://www.vaporix-ui.com/en/components/progress) · [Countdown](https://www.vaporix-ui.com/en/components/countdown) · [Rolling news](https://www.vaporix-ui.com/en/components/rolling-news) · [Notice bar](https://www.vaporix-ui.com/en/components/notice-bar) · [Avatar](https://www.vaporix-ui.com/en/components/avatar) |
 
 The table covers the free tier; Pro is the next section.
 
@@ -236,7 +236,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 
 | Tier | Contents | License |
 | --- | --- | --- |
-| Free `vaporix-ui` | 62 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
+| Free `vaporix-ui` | 63 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
 | Advanced `vaporix-ui-pro` | 34 components including table, virtual list, image preview | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
 
 Icons come from Phosphor 2.1.2 (MIT); the license ships at `uni_modules/vaporix-ui/libs/icons/LICENSE`.

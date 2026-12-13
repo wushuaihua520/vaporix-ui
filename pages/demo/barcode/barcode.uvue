@@ -1,0 +1,68 @@
+<template>
+	<view :class="pageClass">
+		<demo-topbar :title="t('p.barcode.10')" />
+		<scroll-view id="demo-scroll" class="demo-scroll" direction="vertical">
+			<demo-hero current-key="barcode" />
+
+			<view class="demo-shell">
+				<view class="demo-section">
+					<demo-section-head :title="t('p.barcode.11')" :desc="t('p.barcode.12')" />
+					<view class="demo-card">
+						<vx-barcode text="VX-2026-00123" />
+						<text class="demo-hint">{{ t('p.barcode.01') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.barcode.13')" :desc="t('p.barcode.14')" />
+					<view class="demo-card">
+						<vx-barcode format="ean13" text="590123412345" size="lg" />
+						<text class="demo-hint">{{ t('p.barcode.02') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.barcode.15')" :desc="t('p.barcode.16')" />
+					<view class="demo-card">
+						<vx-barcode size="sm" text="VX-0001" />
+						<vx-barcode size="md" :height="48" text="VX-0002" />
+						<vx-barcode width="320px" :height="96" text="VX-0003" />
+						<text class="demo-hint">{{ t('p.barcode.03') }}</text>
+					</view>
+				</view>
+
+				<view class="demo-section">
+					<demo-section-head :title="t('p.barcode.17')" :desc="t('p.barcode.18')" />
+					<view class="demo-card">
+						<vx-barcode text="VX-2026" color="#0b7c46" bg-color="#f4fbf7" />
+						<vx-barcode text="中文内容" />
+						<vx-barcode text="VX-2026-00123-LONGER-VALUE-0001" size="sm" />
+						<text class="demo-hint">{{ t('p.barcode.04') }}</text>
+					</view>
+				</view>
+
+				<demo-page-nav current-key="barcode" />
+
+				<demo-footer />
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup>
+	import { demoIsDark, syncDemoTheme } from '@/pages/demo/shared/theme'
+	import { useI18n } from 'vue-i18n'
+
+	// 条码演示：四组共用一份文案，只改制式、尺寸、颜色和内容。
+	const { t } = useI18n()
+
+	const isDark = demoIsDark
+
+	const pageClass = computed((): string => {
+		return isDark.value ? 'demo-page vx-theme-dark' : 'demo-page vx-theme-light'
+	})
+
+	onShow(() => {
+		syncDemoTheme()
+	})
+</script>

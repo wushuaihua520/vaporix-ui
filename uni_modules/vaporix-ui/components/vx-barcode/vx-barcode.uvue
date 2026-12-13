@@ -1,0 +1,225 @@
+<template>
+	<!-- 一维条码：连续的黑条用绝对定位的 view 画，不依赖 canvas。
+	     条恒为深色、底恒为浅色，不跟随亮暗主题反转——反色条码多数扫码器认不出。 -->
+	<view :class="rootClass" :style="rootStyle">
+		<view v-if="hasBars" class="vx-barcode__board" :style="boardStyle">
+			<view v-for="bar in bars" :key="bar.key" class="vx-barcode__bar" :style="bar.style"></view>
+		</view>
+
+		<view v-else class="vx-barcode__empty">
+			<vx-icon v-if="isEmpty" name="barcode" size="lg" color="var(--vx-color-disabled-text)" />
+			<vx-icon v-else name="alert-circle" size="lg" type="warning" />
+			<text class="vx-barcode__empty-text">{{ placeholderText }}</text>
+		</view>
+
+		<text v-if="hasBars && showText" class="vx-barcode__text" :style="textStyle">{{ readable }}</text>
+	</view>
+</template>
+
+<script setup>
+	import { VxBarcodeProps } from './props'
+	import {
+		VX_BARCODE_HEIGHT,
+		VX_BARCODE_HEIGHT_MAX,
+		VX_BARCODE_HEIGHT_MIN,
+		VX_BARCODE_MARGIN_DEFAULT,
+		VX_BARCODE_MARGIN_MAX,
+		VX_BARCODE_MARGIN_MIN,
+		VX_BARCODE_TEXT_HEIGHT,
+		VX_BARCODE_WIDTH,
+		VxBarcodeFormat,
+		VxBarcodeSize,
+		vxBarcodeEncode,
+		vxBarcodeRuns
+	} from '../../libs/barcode'
+	import { vxT, vxEmptyText } from '../../libs/locale'
+
+	const props = withDefaults(defineProps<VxBarcodeProps>(), {
+		text: '',
+		format: 'code128',
+		size: 'md',
+		width: '',
+		height: 0,
+		color: '',
+		bgColor: '',
+		showText: true,
+		margin: VX_BARCODE_MARGIN_DEFAULT
+	})
+
+	const format = computed((): VxBarcodeFormat => (props.format === 'ean13' ? 'ean13' : 'code128'))
+
+	// 三档之外的 size 按 md 处理；width 只认 px，其他单位回落到档位。
+	const sizeKey = computed((): VxBarcodeSize => {
+		if (props.size === 'sm') return 'sm'
+		if (props.size === 'lg') return 'lg'
+		return 'md'
+	})
+
+	const customWidth = computed((): number => {
+		const raw = `${props.width}`.trim()
+		// rpx 必须排在 px 前面判断：'200rpx' 的结尾也是 'px'，先判 px 会被 parseFloat 成 200。
+		// 这里不把 rpx 换算成像素，直接回落到档位宽度。
+		if (raw.length > 3 && raw.slice(raw.length - 3) === 'rpx') return 0
+		if (raw.length < 3 || raw.slice(raw.length - 2) !== 'px') return 0
+		const parsed = parseFloat(raw)
+		if (isNaN(parsed) || parsed <= 0) return 0
+		return Math.round(parsed)
+	})
+
+	const boxWidth = computed((): number => {
+		return customWidth.value > 0 ? customWidth.value : VX_BARCODE_WIDTH[sizeKey.value]
+	})
+
+	// 静区和条高都收在合理区间里：静区太窄扫不到，条太矮或太高都不好用。
+	const margin = computed((): number => {
+		const value = Math.round(props.margin)
+		if (!(value >= VX_BARCODE_MARGIN_MIN)) return VX_BARCODE_MARGIN_MIN
+		return value > VX_BARCODE_MARGIN_MAX ? VX_BARCODE_MARGIN_MAX : value
+	})
+
+	const barHeight = computed((): number => {
+		const value = props.height > 0 ? Math.round(props.height) : VX_BARCODE_HEIGHT[sizeKey.value]
+		if (!(value >= VX_BARCODE_HEIGHT_MIN)) return VX_BARCODE_HEIGHT_MIN
+		return value > VX_BARCODE_HEIGHT_MAX ? VX_BARCODE_HEIGHT_MAX : value
+	})
+
+	// 编码只跟内容、制式有关；改宽度、颜色和条高都不重算。
+	const result = computed(() => {
+		return vxBarcodeEncode(props.text ?? '', format.value)
+	})
+
+	// 模块必须落在整数像素上，否则相邻的条会糊在一起。宽度不够画一格时按「放不下」处理。
+	const moduleWidth = computed((): number => {
+		const modules = result.value.modules
+		if (modules == null) return 0
+		const total = modules.length + margin.value * 2
+		return Math.floor(boxWidth.value / total)
+	})
+
+	const tooLong = computed((): boolean => {
+		return result.value.modules != null && moduleWidth.value < 1
+	})
+
+	// 底板始终铺满声明的宽度：算完整数像素后剩下的余量并进左右静区，
+	// 条在底板里居中。这样「加宽」一定落在白底上，不会变成两侧露出页面底色的一小块码。
+	const gridLeft = computed((): number => {
+		const modules = result.value.modules
+		if (modules == null || moduleWidth.value < 1) return 0
+		const gridWidth = modules.length * moduleWidth.value
+		const left = Math.floor((boxWidth.value - gridWidth) / 2)
+		return left > 0 ? left : 0
+	})
+
+	const hasBars = computed((): boolean => result.value.modules != null && !tooLong.value)
+
+	const readable = computed((): string => result.value.text)
+
+	const isEmpty = computed((): boolean => result.value.error === 'empty')
+
+	// 文案优先级：没传走语言包，传空串表示只要图标不要文字（和 vx-qrcode 的 emptyText 同一套语义）。
+	const placeholderText = computed((): string => {
+		if (isEmpty.value) return vxEmptyText(props.emptyText, vxT('vx.barcode.empty'))
+		const fallback = tooLong.value ? vxT('vx.barcode.tooLong') : vxT('vx.barcode.invalid')
+		return vxEmptyText(props.errorText, fallback)
+	})
+
+	// 只有传了自定义颜色才写内联样式，没传时交给 class，业务还能整站覆盖令牌。
+	const barColor = computed((): string => (props.color ?? '').trim())
+	const boardColor = computed((): string => (props.bgColor ?? '').trim())
+
+	const rootClass = computed((): string => {
+		return hasBars.value ? 'vx-barcode' : 'vx-barcode vx-barcode--empty'
+	})
+
+	const rootStyle = computed((): string => `width: ${boxWidth.value}px;`)
+
+	const boardStyle = computed((): string => {
+		const background = boardColor.value.length > 0 ? ` background-color: ${boardColor.value};` : ''
+		return `width: ${boxWidth.value}px; height: ${barHeight.value}px;${background}`
+	})
+
+	const textStyle = computed((): string => {
+		return `height: ${VX_BARCODE_TEXT_HEIGHT}px; line-height: ${VX_BARCODE_TEXT_HEIGHT}px;`
+	})
+
+	type VxBarcodeBar = {
+		key: number
+		style: string
+	}
+
+	const bars = computed((): Array<VxBarcodeBar> => {
+		const modules = result.value.modules
+		const width = moduleWidth.value
+		if (modules == null || width < 1) return []
+		const list: Array<VxBarcodeBar> = []
+		const runs = vxBarcodeRuns(modules)
+		const offset = gridLeft.value
+		const color = barColor.value
+		const background = color.length > 0 ? ` background-color: ${color};` : ''
+		for (let index = 0; index < runs.length; index++) {
+			const run = runs[index]
+			list.push({
+				// 条的坐标随内容整批变，按下标复用节点，位置写在 style 里。
+				key: index,
+				style: `left: ${offset + run.col * width}px; top: 0; width: ${run.cols * width}px; height: ${barHeight.value}px;${background}`
+			})
+		}
+		return list
+	})
+</script>
+
+<style>
+	/* 展示件：宽度取三档令牌，不跟随父级拉伸；高度由条高和人眼文本撑开。 */
+	.vx-barcode {
+		flex-shrink: 0;
+		flex-direction: column;
+		align-items: center;
+		box-sizing: border-box;
+	}
+
+	/* 底板就是静区和底色：条压在它上面，左右各留 margin 个模块的空白。 */
+	.vx-barcode__board {
+		position: relative;
+		flex-shrink: 0;
+		overflow: hidden;
+		background-color: var(--vx-barcode-light);
+	}
+
+	.vx-barcode__bar {
+		position: absolute;
+		background-color: var(--vx-barcode-dark);
+	}
+
+	/* 人眼可读文本：EAN-13 是补齐校验位后的 13 位，CODE128 是原内容。 */
+	.vx-barcode__text {
+		width: 100%;
+		margin-top: 4px;
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		font-weight: var(--vx-weight-regular);
+		text-align: center;
+	}
+
+	/* 空状态和错误态：浅灰底占住同样的面积，避免页面跳动。 */
+	.vx-barcode--empty {
+		min-height: 64px;
+		padding: var(--vx-space-md);
+		background-color: var(--vx-color-default-soft);
+	}
+
+	.vx-barcode__empty {
+		flex: 1;
+		width: 100%;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.vx-barcode__empty-text {
+		margin-top: var(--vx-space-sm);
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+		text-align: center;
+	}
+</style>

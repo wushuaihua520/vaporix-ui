@@ -697,6 +697,17 @@
 	--vx-qrcode-dark: #1a1d26;
 	--vx-qrcode-light: #ffffff;
 
+	/* 条码：宽度和条高三档，和 libs/barcode.ts 的 VX_BARCODE_WIDTH / VX_BARCODE_HEIGHT 手工保持一致。
+	   条要按整数像素排，组件读不到 CSS 变量。深条浅底亮暗同值：条码不跟主题反色。 */
+	--vx-barcode-width-sm: 160px;
+	--vx-barcode-width-md: 220px;
+	--vx-barcode-width-lg: 280px;
+	--vx-barcode-height-sm: 48px;
+	--vx-barcode-height-md: 64px;
+	--vx-barcode-height-lg: 80px;
+	--vx-barcode-dark: #1a1d26;
+	--vx-barcode-light: #ffffff;
+
 	/* 环形进度：整圆直径和线宽三档，和组件里的尺寸表手工保持一致。
 	   半圆高度等于直径 / 2 + 线宽 / 2，不另开令牌；中心数值仍取正文档位 13 / 15 / 17。 */
 	--vx-circular-progress-size-sm: 64px;
@@ -1441,6 +1452,17 @@
 	--vx-qrcode-logo-pad: 4px;
 	--vx-qrcode-dark: #1a1d26;
 	--vx-qrcode-light: #ffffff;
+
+	/* 条码：宽度和条高三档，和 libs/barcode.ts 的 VX_BARCODE_WIDTH / VX_BARCODE_HEIGHT 手工保持一致。
+	   条要按整数像素排，组件读不到 CSS 变量。深条浅底亮暗同值：条码不跟主题反色。 */
+	--vx-barcode-width-sm: 160px;
+	--vx-barcode-width-md: 220px;
+	--vx-barcode-width-lg: 280px;
+	--vx-barcode-height-sm: 48px;
+	--vx-barcode-height-md: 64px;
+	--vx-barcode-height-lg: 80px;
+	--vx-barcode-dark: #1a1d26;
+	--vx-barcode-light: #ffffff;
 
 	/* 环形进度（与亮色一致） */
 	--vx-circular-progress-size-sm: 64px;

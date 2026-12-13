@@ -37,6 +37,9 @@ export const VX_MESSAGES_ZH_HANS: Record<string, string> = {
 
 	'vx.qrcode.empty': '暂无二维码内容',
 	'vx.qrcode.overflow': '内容超出容量',
+	'vx.barcode.empty': '暂无条码内容',
+	'vx.barcode.invalid': '内容不合条码规则',
+	'vx.barcode.tooLong': '宽度不够，条码放不下',
 
 	'vx.link.copiedPhone': '号码已复制',
 	'vx.link.copiedMail': '邮箱已复制',
