@@ -554,16 +554,16 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 
 只收四类：
 
-1. 同一件事的高配版本：select、slider、segmented-control、code-input、data-checkbox、index-list、divide-list、gallery、loader、skeleton、msg、circular-progress、landscape、pagination、waterfall、swiper、count-to。
+1. 同一件事的高配版本：select、color-picker、slider、segmented-control、code-input、data-checkbox、index-list、divide-list、gallery、loader、skeleton、msg、circular-progress、landscape、pagination、waterfall、swiper、count-to。
 2. 跨控件的组合件：`vx-page` 把导航栏、状态栏、安全区和滚动容器收成一件。表单容器与校验从 0.62.0 起在免费层，不再作为付费组合件规划。
 3. 重型单品：upload、table、virtual-list、tree 与 cascader、rich-text、drag-list、signature、image-cropper、slide-verify。
 4. 服务：暗色与主题、无障碍、升级协助、源码授权。多语言机制 0.93.0 起在免费层（见「语言与文案」），服务项只剩翻译与按语言的版式回归。
 
-第 2 类由 1.28.0 的 `vx-page` 补齐；第 3 类的 `upload`、`table`、`virtual-list` 和 `rich-text` 已补，tree 与 cascader 也已补，`drag-list` 由 1.38.0 补上，`vx-signature` 由 1.41.0 补上，`vx-image-cropper` 由 1.42.0 补上，`vx-slide-verify` 由 1.43.0 补上并在 1.44.0 重做视觉与状态层；富文本编辑器不归组件库，渲染交给 `vx-rich-text`。图表不进：uCharts 一类免费够用，除非按本库令牌重绘并带手势。
+第 2 类由 1.28.0 的 `vx-page` 补齐；第 3 类的 `upload`、`table`、`virtual-list` 和 `rich-text` 已补，tree 与 cascader 也已补，`drag-list` 由 1.38.0 补上，`vx-signature` 由 1.41.0 补上，`vx-image-cropper` 由 1.42.0 补上，`vx-slide-verify` 由 1.43.0 补上并在 1.44.0 重做视觉与状态层；`vx-color-picker` 由 1.48.0 补上，v1 只做预设色板 + HEX 输入。富文本编辑器不归组件库，渲染交给 `vx-rich-text`。图表不进：uCharts 一类免费够用，除非按本库令牌重绘并带手势。
 
 ### 迁移（0.56.0 起）
 
-分三批迁完，数量从 45 / 19 变成 53 / 11，0.62.0 免费层再增到 55，0.63.0 补 `vx-popup` 到 56，0.64.0 补 `vx-image`、`vx-divider`、`vx-safe-area` 到 59：0.56.0 转 `vx-row`、`vx-col`、`vx-status-bar`；0.57.0 转 `vx-text`、`vx-link`；0.58.0 转 `vx-radio`、`vx-radio-group`、`vx-checkbox`、`vx-checkbox-group`、`vx-switch`。免费层的清单见上表，付费层只剩高配版本、组合件、重型单品和服务。0.59.0 起 Pro 再补 `vx-upload` 和 `vx-skeleton`；1.23.0 补 `vx-landscape`，1.24.0 补 `vx-pagination`，1.25.0 补 `vx-waterfall`，1.26.0 补 `vx-keyboard` / `vx-keyboard-input`，1.27.0 补 `vx-tree-view`，1.28.0 补 `vx-page`，1.29.0 补 `vx-table`，1.30.0 补 `vx-virtual-list`，1.31.0 补 `vx-swiper` / `vx-count-to`，1.32.0 补 `vx-dropdown` / `vx-back-top`，1.33.0 补 `vx-scroll-list` / `vx-cascader` / `vx-guide`。0.62.0 起表单容器与校验在免费层，Pro 不再规划表单容器。0.65.0 补 `vx-avatar` 到 60。1.37.0 补 `vx-rich-text`，1.38.0 补 `vx-drag-list`，1.41.0 补 `vx-signature`，1.42.0 补 `vx-image-cropper`，1.43.0 补 `vx-slide-verify`，当前付费层 34 件。
+分三批迁完，数量从 45 / 19 变成 53 / 11，0.62.0 免费层再增到 55，0.63.0 补 `vx-popup` 到 56，0.64.0 补 `vx-image`、`vx-divider`、`vx-safe-area` 到 59：0.56.0 转 `vx-row`、`vx-col`、`vx-status-bar`；0.57.0 转 `vx-text`、`vx-link`；0.58.0 转 `vx-radio`、`vx-radio-group`、`vx-checkbox`、`vx-checkbox-group`、`vx-switch`。免费层的清单见上表，付费层只剩高配版本、组合件、重型单品和服务。0.59.0 起 Pro 再补 `vx-upload` 和 `vx-skeleton`；1.23.0 补 `vx-landscape`，1.24.0 补 `vx-pagination`，1.25.0 补 `vx-waterfall`，1.26.0 补 `vx-keyboard` / `vx-keyboard-input`，1.27.0 补 `vx-tree-view`，1.28.0 补 `vx-page`，1.29.0 补 `vx-table`，1.30.0 补 `vx-virtual-list`，1.31.0 补 `vx-swiper` / `vx-count-to`，1.32.0 补 `vx-dropdown` / `vx-back-top`，1.33.0 补 `vx-scroll-list` / `vx-cascader` / `vx-guide`。0.62.0 起表单容器与校验在免费层，Pro 不再规划表单容器。0.65.0 补 `vx-avatar` 到 60。1.37.0 补 `vx-rich-text`，1.38.0 补 `vx-drag-list`，1.41.0 补 `vx-signature`，1.42.0 补 `vx-image-cropper`，1.43.0 补 `vx-slide-verify`，1.48.0 补 `vx-color-picker`，当前付费层 35 件。
 
 每个转出的组件跟着改：两包 readme 的清单、两包 changelog、文档站 `nav.ts` 的 `pro` 标记、`content` 中英文 meta 的「会员组件」、首页与索引页的组件数、Pro 的演示与依赖说明。免费库还要补演示页、`catalog.ts`、`pages.json`。全部迁完删掉本节。
 
@@ -1215,6 +1215,10 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 数字框只承载数值，不内置标题、说明、单位和提交入口；标签放在外面的表单行、列表行或卡片里，同一组用同一档尺寸对齐。组件不提供插槽和方法。
 - 整组点击停在本组件；放进可点击列表行或卡片时，数值区和加减按钮都不触发外层点击。
 - 数值输入框在 Web 上是可聚焦的原生输入；加减按钮是 `view`，Web 端不进入 Tab 顺序。下限不小于 0 时用 `digit` 键盘；下限为负时用 `text`，否则负号打不出来。需要键盘完整操作时由外层表单提供可聚焦入口，并给数字框配可读的文字标签。
+- 取色器 v1 只做「预设色板 + HEX 输入」，不做连续色域的 SV 方块、alpha 和吸管。连续取色依赖渐变或 canvas，先把蒸汽模式下的渲染底座验清楚，下一版再开；这条不是渐变禁令的例外，是明确的版本边界。
+- 色块是字面值，不跟亮暗主题反转；内置十二色取品牌与语义色的亮色值，业务传 `presets` 替掉。选中标记按底色亮度取白或近黑，不借 `text-inverse`——那个令牌在暗色主题里会变成深色，压在深色块上看不见；标记色只承担可见性，不是语义色。
+- HEX 输入按 3 位 / 6 位归一化，对外统一成大写 `#RRGGBB`，空串表示未选择；非法值只提示、不写回模型。组件不读主题、不做明暗推导，也不保存历史色；需要「最近使用」时由业务维护 `presets`。
+- 取色器沿用控件三档：色块 28 / 32 / 36，预览块 32 / 40 / 48，输入框 32 / 40 / 48；边框和圆角取 `--vx-border-width*` / `--vx-control-radius-*`，不新增令牌。
 - 倒计时 `vx-countdown` 用 `time` 传剩余秒数，`showDays` / `showHours` / `showMinutes` / `showSeconds` 控制可见单位。没有可见单位时回落到秒；被隐藏的上层单位并入下一个可见单位，最大可见单位保留完整进位。
 - `separator` 用 `colon`（默认）或 `unit`；`unit` 用天、时、分、秒，`unit="en"` 换成 `d / h / m / s`。冒号模式不显示单位。
 - 数字盒外观用 `variant` 表达：`outline`（默认 `surface` 底、`border` 描边）、`soft`（`default-soft` 浅底、无描边）、`plain`（无盒，只留数字）；尺寸只取 `sm | md | lg`。`outline` 把 `borderColor` 设为 `transparent` 只去描边，连盒底一起去掉用 `plain`。

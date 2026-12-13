@@ -69,7 +69,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| **AI 可写** | 官方技能包提供 97 个组件目录、令牌和 uvue 约束。AI 先读版本，给组件映射；确认后写 `.uvue`。免费包已上架 SkillHub 与 WorkBuddy，Pro 配方随授权提供。 |
+| **AI 可写** | 官方技能包提供 98 个组件目录、令牌和 uvue 约束。AI 先读版本，给组件映射；确认后写 `.uvue`。免费包已上架 SkillHub 与 WorkBuddy，Pro 配方随授权提供。 |
 | **高性能** | Android、iOS 把 uvue 编译成原生视图。页面由 AI 写还是手写，产物都是原生视图；滚动和按下走原生，首屏不用先解析 HTML。 |
 | **高颜值** | 冷色、低饱和、1px 描边。字号、间距、圆角、高度全走 `--vx-*`，亮暗各一套。 |
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
@@ -86,7 +86,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 技能包 | 97 个组件目录、设计令牌、uvue 约束、组件 × 取值对照，加登录、列表、详情、表单 4 个免费配方 |
+| 技能包 | 98 个组件目录、设计令牌、uvue 约束、组件 × 取值对照，加登录、列表、详情、表单 4 个免费配方 |
 | 装法 | 复制[技能地址](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md)粘进 AI 工具，或从 [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) 安装 |
 | 工具 | Cursor、Claude Code、CodeBuddy、Trae、Qoder、WorkBuddy |
 | Pro | Pro 组件选型规则，加表格、上传、会员页 3 个配方，随 Pro 授权提供 |
@@ -175,7 +175,7 @@ easycom 自动扫描，不用写 `custom` 正则。属性表见[组件文档](ht
 
 ## Pro 组件
 
-34 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。
+35 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。
 
 | 类型 | 组件 |
 | --- | --- |
@@ -237,7 +237,7 @@ vaporix-ui/
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
 | 免费层 `vaporix-ui` | 63 个组件、1112 个图标、设计令牌 | [MIT](./LICENSE)，个人和商业项目都能用 |
-| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
+| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 35 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `uni_modules/vaporix-ui/libs/icons/LICENSE`。
 

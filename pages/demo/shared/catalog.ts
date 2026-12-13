@@ -50,7 +50,7 @@ export const DEMO_COMPONENTS: DemoComponent[] = [
 	{ key: 'watermark', name: '水印', en: 'vx-watermark', icon: 'grid-2x2', category: '导航与展示', desc: '文字或图片按固定间距平铺，每格绕自身中心旋转，整层共用一档不透明度；不挡插槽点击。' },
 	{ key: 'barcode', name: '条码', en: 'vx-barcode', icon: 'barcode', category: '导航与展示', desc: 'CODE128 与 EAN-13，条用 view 按整数像素画；条恒深底恒浅，不跟暗色主题反转。' },
 	{ key: 'collapse', name: '折叠面板', en: 'vx-collapse · vx-collapse-item', icon: 'chevron-down', category: '布局', desc: '标题行沿用列表行高度，展开用 220ms 过渡；默认展开的面板不会滑进来。' },
-	{ key: 'tabs', name: '标签页', en: 'vx-tabs', icon: 'layout-dashboard', category: '布局', desc: '一屏 2–5 个页签，不横向滚动；选中态靠字重、文字色和短线 / 胶囊分层。' },
+	{ key: 'tabs', name: '标签页', en: 'vx-tabs', icon: 'layout-dashboard', category: '布局', desc: '默认一屏 2–5 个页签、不横向滚动；打开 scrollable 后按文案宽度横滑。选中态靠字重、文字色和短线 / 胶囊分层。' },
 	{ key: 'sticky', name: '吸顶容器', en: 'vx-sticky', icon: 'map-pin', category: '布局', desc: '吸顶前透明，贴顶后铺 surface 底加 1px 分割线；suffix 决定吸顶范围。' },
 	{ key: 'navigation-bar', name: '导航栏', en: 'vx-navigation-bar', icon: 'compass', category: '导航与展示', desc: '标题居中单行省略，右侧动作和标题行下方各留插槽；固定实例自带占位。' },
 	{ key: 'status-bar', name: '状态栏', en: 'vx-status-bar', icon: 'app-window', category: '导航与展示', desc: '只为系统状态栏留高和铺底色，时间、信号和电池仍由平台绘制。默认取安全区变量，Web 上高度是 0，示例都用 height 画出来。' },

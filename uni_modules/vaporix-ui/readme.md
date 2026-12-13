@@ -68,7 +68,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| **AI 可写** | 官方技能包提供 97 个组件目录、令牌和 uvue 约束。AI 先读版本，给组件映射；确认后写 `.uvue`。免费包已上架 SkillHub 与 WorkBuddy，Pro 配方随授权提供。 |
+| **AI 可写** | 官方技能包提供 98 个组件目录、令牌和 uvue 约束。AI 先读版本，给组件映射；确认后写 `.uvue`。免费包已上架 SkillHub 与 WorkBuddy，Pro 配方随授权提供。 |
 | **高性能** | Android、iOS 把 uvue 编译成原生视图。页面由 AI 写还是手写，产物都是原生视图；滚动和按下走原生，首屏不用先解析 HTML。 |
 | **高颜值** | 冷色、低饱和、1px 描边。字号、间距、圆角、高度全走 `--vx-*`，亮暗各一套。 |
 | **原生渲染** | Android、iOS 是原生视图树。鸿蒙、Web、微信小程序用同一套组件。 |
@@ -94,7 +94,7 @@
 
 AI 先读 `uni_modules` 版本和 `pages.json`，再给页面拆解和组件映射表；确认后才写 `.uvue`。没装 `vaporix-ui-pro` 时，不会生成 Pro 标签。
 
-免费包含 97 个组件目录、一份「组件 × 取值」对照和 4 个配方；Pro 包加表格、上传、会员页 3 个配方。技能本身免费，Pro 组件仍需授权。MCP 只读版已就绪，npm 发布后可用；状态见 [MCP 服务](https://www.vaporix-ui.com/docs/mcp)。
+免费包含 98 个组件目录、一份「组件 × 取值」对照和 4 个配方；Pro 包加表格、上传、会员页 3 个配方。技能本身免费，Pro 组件仍需授权。MCP 只读版已就绪，npm 发布后可用；状态见 [MCP 服务](https://www.vaporix-ui.com/docs/mcp)。
 
 ## 快速开始
 
@@ -177,7 +177,7 @@ easycom 自动扫描，组件直接使用。同时安装 `vaporix-ui-pro` 时也
 
 ## Pro 组件
 
-34 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。免费层已有的组件继续留在免费层。
+35 个组件，与免费层共用一套 `--vx-*` 令牌和 `vx-` 前缀，并列放在 `uni_modules`，easycom 一起扫描。免费层已有的组件继续留在免费层。
 
 | 类型 | 组件 |
 | --- | --- |
@@ -278,6 +278,6 @@ const request = vxRequest({ retry: { count: 2 } }) // 只重试断网和超时�
 | 范围 | 内容 | 许可 |
 | --- | --- | --- |
 | 免费层 | 63 个组件、1112 个图标、设计令牌 | [MIT](./license.md)，个人和商业项目都能用 |
-| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 34 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
+| 高级层 `vaporix-ui-pro` | 表格、虚拟列表、图片预览等 35 个组件 | 单独销售，见 [Pro 组件](https://www.vaporix-ui.com/docs/pro) |
 
 图标来自 Phosphor 2.1.2（MIT），许可全文在 `libs/icons/LICENSE`。
