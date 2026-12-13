@@ -10,7 +10,8 @@
 		<!-- #ifdef WEB -->
 		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle" aria-hidden="true">
 			<view v-for="tile in tiles" :key="tile.key" class="vx-watermark__tile" :style="tile.style">
-				<image v-if="hasImage" class="vx-watermark__image" :style="imageStyle" :src="image" mode="aspectFit" />
+				<image v-if="hasImage && !imageFailed" class="vx-watermark__image" :style="imageStyle" :src="image"
+					mode="aspectFit" @error="onImageError" />
 				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
 			</view>
 		</view>
@@ -18,7 +19,8 @@
 		<!-- #ifndef WEB -->
 		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle">
 			<view v-for="tile in tiles" :key="tile.key" class="vx-watermark__tile" :style="tile.style">
-				<image v-if="hasImage" class="vx-watermark__image" :style="imageStyle" :src="image" mode="aspectFit" />
+				<image v-if="hasImage && !imageFailed" class="vx-watermark__image" :style="imageStyle" :src="image"
+					mode="aspectFit" @error="onImageError" />
 				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
 			</view>
 		</view>
@@ -56,6 +58,14 @@
 
 	const hasContent = computed((): boolean => content.value.length > 0)
 	const hasImage = computed((): boolean => image.value.length > 0)
+	// 图片加载失败只收起图片这一层，文字照常铺；只有图片时格子空着，格数不变。
+	const imageFailed = ref(false)
+	watch(() => props.image, () => {
+		imageFailed.value = false
+	})
+	const onImageError = () => {
+		imageFailed.value = true
+	}
 	const hasMark = computed((): boolean => hasContent.value || hasImage.value)
 
 	// NaN 也落到下限：用 !(value >= min) 而不是 value < min。
@@ -178,6 +188,11 @@
 		}
 		// #endif
 	})
+
+	// App 和小程序没有可用的全局 resize 事件，转屏后由页面在自己的 onResize 里调一次。
+	defineExpose({
+		measure: measureBox
+	})
 </script>
 
 <style>
@@ -194,7 +209,8 @@
 	}
 
 	/* 这层不接指针：平铺格盖满整个容器，接了指针下面的按钮就点不到。
-	   拍平后 pointer-events 失效，所以这层不要加 flatten。 */
+	   继承不保证，格子和格里的图、字各写一遍，不靠父层带过去。
+	   拍平后 pointer-events 失效，所以这几层都不要加 flatten。 */
 	.vx-watermark__layer {
 		position: absolute;
 		top: 0;
@@ -211,15 +227,18 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
+		pointer-events: none;
 	}
 
 	.vx-watermark__image {
 		margin-bottom: var(--vx-space-xs);
+		pointer-events: none;
 	}
 
 	/* 默认色跟随页面亮暗；传了 color 由内联样式盖过这一条。 */
 	.vx-watermark__text {
 		color: var(--vx-color-text-secondary);
 		text-align: center;
+		pointer-events: none;
 	}
 </style>

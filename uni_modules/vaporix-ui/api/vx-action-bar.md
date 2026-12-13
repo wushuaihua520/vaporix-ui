@@ -51,7 +51,7 @@ const onAction = (index: number, item: VxActionBarItem) => {
 | zIndex | number | `1` | 固定时的浮层层级，和标签栏、固定页脚同档 |
 | bgColor | string | `''` | 整条底色，字面值；不传用 surface。玻璃态不接底色 |
 | borderColor | string | `''` | 顶部分割线颜色，字面值；不传用 border。玻璃态不接描边色 |
-| liquidGlass | boolean | `false` | 液态玻璃面：传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格 |
+| liquidGlass | boolean | — | 液态玻璃面：传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格 |
 
 `items` 的每一项是 `VxActionBarItem`：
 
