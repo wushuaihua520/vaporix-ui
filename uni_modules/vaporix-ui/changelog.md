@@ -1,10 +1,11 @@
-## 0.98.0 (2026-12-13)
+## 0.98.0 (2026-12-14)
 - 新增 `vx-barcode`：CODE128（B/C 码组自动）与 EAN-13（12 位补校验位、13 位校验）。
   连续黑条用绝对定位的 `view` 画，不引 canvas；模块向下取整到整数像素，放不下时显示错误态。
 - 宽度三档 160 / 220 / 280，条高默认 48 / 64 / 80 并可单独传；左右静区按模块数算，默认 12（GS1 要求 EAN-13 左 11、右 7）。
 - 深条浅底不跟随暗色主题反色（反色条码多数扫码器认不出），`color` / `bgColor` 为字面值。
 - 新增 `libs/barcode.ts` 与文档站 `test-barcode` 自检（EAN-13 95 模块、CODE128 B/C、校验位与错误态）。
 - 免费层 62 → 63 件；组件一览、`DESIGN.md` 六族表与两个 README 的件数同步。
+
 ## 0.97.0 (2026-12-12)
 - 新增 `vx-action-bar`：页面底部主操作条。左侧 `prefix` 摘要（价格、已选数量），右侧 1–3 个动作等宽；
   动作复用 `vx-button`，`type` / `variant` / `disabled` / `loading` 全部沿用按钮语义。
@@ -13,11 +14,13 @@
 - 玻璃面按新组件接入指南接入：iOS 用 `glass-effect-view` 系统材质，Android / 鸿蒙 / Web 走
   `backdrop-filter`，小程序实底近似；玻璃态不接 `bgColor` / `borderColor`。
 - 免费层 61 → 62 件；组件一览、`DESIGN.md` 六族表与两个 README 的件数同步。
+
 ## 0.96.0 (2026-12-12)
 - 新增 `vx-watermark`：文字或图片按固定间距平铺在内容上，每格绕自身中心旋转，整层共用一档不透明度。
   容器尺寸量一次，格数按「宽高 ÷ 间距 + 2」算，四周各多一格；平铺层 `pointer-events: none`，
   不挡插槽点击。间距、角度、颜色和层级都可配，不引 canvas。
 - 免费层 60 → 61 件；组件一览、`DESIGN.md` 六族表与两个 README 的件数同步。
+
 ## 0.95.0 (2026-12-12)
 - **破坏性变更**：最低 HBuilderX 从 5.26 抬到 **5.31**。5.26–5.30 不再支持，请升级后使用。
 - 弹层时序统一：picker、calendar、datetime 改走 `vxOverlayTransition` 的 `transform` 过渡，
@@ -86,6 +89,7 @@
   `package.json` 三个小版本。
 - 设计取舍与平台实测记录见仓库根目录 `DESIGN-request.md`。
 - 版本 `vaporix-ui` 0.94.0。
+
 ## 0.93.0 (2026-12-03)
 - 新增多语言：组件自带的文案收进 `libs/locale.ts`，内置简体中文、繁體中文、English 三套，
   `vxSetLocale()` 一行切换。和全局风格同一套模块级 store，在屏组件实时跟随，不重建页面。
@@ -108,6 +112,7 @@
 - 文档站新增「多语言」页（中英双语），讲接口、加语言包、和 vue-i18n 并存、平台差异和版式复查。
 - 农历是中文历法，不进语言包。
 - 版本 `vaporix-ui` 0.93.0。
+
 ## 0.92.0（2026-12-01）
 - `vx-tabbar` 新增位置与内容两组属性。位置组只在 `fixed` 生效：`width` / `height` / `left` /
   `right` / `bottom`，数字是 px、也接受字面值（含 `var()`）。`height` 覆盖栏高令牌（普通栏、
@@ -149,6 +154,7 @@
 
 ## 0.90.2 (2026-11-30)
 添加液态玻璃风格，长期支持。
+
 ## 0.90.1（2026-11-29）
 - `vx-tabbar` iOS 玻璃面明暗修复：glass-effect-view 材质观感只跟系统外观走、不跟应用
   主题——暗色主题下整条玻璃仍是浅材质，未选中项的浅色文字图标没进材质里（对比度
@@ -198,24 +204,32 @@
 ## 0.87.0（2026-11-28）
 - 新增 DESIGN.md「全局风格与液态玻璃」章：风格轴与 store API（`libs/global-style`）、`--vx-glass-*` 令牌契约、各端玻璃等级表、glass-ready 组件清单（tabbar / navigation-bar / popup / actionsheet / modal / drawer / sticky / toast / tips）、新组件接入指南与设计边界。
 - docs 站同步全局风格指南与 glass-ready 组件的 `liquidGlass` prop 说明。
+
 ## 0.86.0（2026-11-28）
 - `vx-sticky` / `vx-toast` / `vx-tips` 支持液态玻璃面：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格（`libs/global-style`）。iOS 用 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，15~25 降级系统毛玻璃，跟随系统外观；toast / tips 小盒形态与 sticky 吸顶条滚动穿透经探针页实测），Android / 鸿蒙 / Web 用 backdrop-filter 磨砂（fixed 吸顶条采样滚动内容经探针验证，只认 `blur()`，`saturate(1.8)` 仅 Web 块），小程序实底近似。玻璃面不接 `bgColor`；toast / tips 玻璃态文字用正文色（`vx-tips` 语义底色同样让位）；sticky 玻璃只在吸顶态出现，分割线与 `shadow` 在玻璃态不画，浮起感由玻璃分层阴影接管。
+
 ## 0.85.0（2026-11-28）
 - `vx-modal` / `vx-drawer` 支持液态玻璃面：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格（`libs/global-style`）。iOS 用 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，15~25 降级系统毛玻璃，跟随系统外观），Android / 鸿蒙 / Web 用 backdrop-filter 磨砂，小程序实底近似。遮罩保持实色不玻璃化，`maskColor` 照常生效；抽屉玻璃面不接 `bgColor`，玻璃只到面层，正文区不另垫底。弹框正文直接铺在玻璃面上，可读性由磨砂底实度兜底，组件玻璃样式可自叠半透底，不改通用令牌。
+
 ## 0.84.0（2026-11-28）
 - `vx-popup` / `vx-actionsheet` 支持液态玻璃 sheet 面：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格（`libs/global-style`，0.81.0 引入）。玻璃面铺满整张面板（含底部安全区），带发丝描边和分层浮起阴影，操作菜单的取消块换半透白。iOS 用 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，15~25 降级系统毛玻璃，跟随系统外观），Android / 鸿蒙 / Web 用 backdrop-filter 磨砂，小程序实底近似。遮罩保持实色不玻璃化，`maskColor` 照常生效。
+
 ## 0.83.0（2026-11-28）
 - `vx-navigation-bar` 支持液态玻璃底：新增 `liquidGlass`，传 `true` 强制玻璃，不传或 `false` 跟随全局控件风格（`libs/global-style`）。玻璃底铺满状态栏和内容行整条；iOS 上换 `glass-effect-view` 系统材质（iOS 26+ 真液态玻璃，15~25 降级系统毛玻璃，跟随系统外观），Android / 鸿蒙 / Web 用 backdrop-filter 磨砂，小程序半透明实底。玻璃底不接 `bgColor`，`fade` / `transparent` 渐显逻辑不作用于玻璃底，分割线和 `--shadow-md` 阴影在玻璃态不画。
+
 ## 0.82.0（2026-11-28）
 - 玻璃令牌通用化：`--vx-tabbar-glass-bg / -bg-blur / -bg-clear / -border / -shadow` 迁移为 `--vx-glass-bg / -bg-blur / -bg-clear / -border / -shadow`（新增 `--vx-glass-blur` 磨砂半径），亮暗两份，后续玻璃化组件统一消费；tabbar 布局令牌（inset / thumb-gap）保留原前缀。旧令牌名直接删除，自定义覆盖了旧名的样式需同步改名。
 - `vx-tabbar` 的 `liquidGlass` 接全局风格（`libs/global-style.ts`，0.81.0 引入）：传 `true` 强制玻璃，不传或 `false` 跟随全局风格，全局为 liquid-glass 时默认玻璃化。显式 false 强制关的能力不做——Vue 对无 default 的 Boolean prop 缺席即 false（web / 小程序），App 端缺席是 null，缺席检测跨端不一致。
 - 演示页玻璃示例改为「跟随全局 / 显式开启 / clear 透档」三组，固定演示栏保持显式玻璃。
+
 ## 0.81.0（2026-11-28）
 - 新增全局控件风格配置：`libs/global-style.ts` 提供 `vxStyle` / `isGlassStyle` / `vxSetStyle()`，风格 key `default` / `liquid-glass`。本版本只落配置底座，组件从下一版本起逐个接入；液态玻璃组件在全局风格为 liquid-glass 时默认玻璃化，组件 prop 显式传值仍可覆盖。
 - 示例应用「我的」页新增控件风格选择卡（默认 / 液态玻璃），选择持久化，重启恢复。
+
 ## 0.80.0 (2026-11-28)
 - `vx-tabbar` 玻璃底新增 `glassStyle` 透档：`regular`（默认）是常规磨砂；`clear` 更透——iOS 直传系统 clear 材质（`glass-effect-view` 的 `glass-style`），Android / 鸿蒙 / Web 底色换 `--vx-tabbar-glass-bg-clear`（亮 0.18 / 暗 0.32），小程序无磨砂、不生效。透档可读性弱一档，给正文色块丰富的页面用。
 - 修 Web 兜底回归：0.79 把 `--glass` 基础底色换成透档后，不支持 `backdrop-filter` 的引擎会停在「透底且无模糊」；现在 `#ifdef WEB` 先落回 `--vx-tabbar-glass-bg`（0.86），`@supports` 内才换透档，clear 同一结构。
+
 ## 0.79.0（2026-11-27）
 
 - `vx-tabbar` 液态玻璃升级为系统材质优先：iOS 上玻璃底换 `glass-effect-view`（uni-app x 5.25+ 蒸汽模式内置组件），iOS 26+ 出真·液态玻璃（边缘折射、系统发丝描边和亮暗自适应），15~25 自动降级为系统毛玻璃；材质跟随系统外观，不读应用的 `vx-theme-*`。Android / 鸿蒙蒸汽与 Web 走 `backdrop-filter: blur`（App 端 5.25+ 支持，官方兼容表实锤；App 只认 `blur()`，`saturate(1.8)` 只写进 WEB 块），小程序维持给足不透明度的半透明底。
@@ -254,6 +268,7 @@
 - `vx-loader` 液面动画节奏调快：2800/3200ms → 1800/2200ms（亮暗两套令牌同步），横移幅度大，再快不显急躁。
 - 演示工程对齐 Pro 版式：`demo-topbar` / `demo-hero` / `demo-section-head` / `demo-page-nav` / `demo-footer` 5 个壳组件与 demo.css / pro-demo.css / catalog 54 条目录数据搬进免费库单源；54 个组件演示页整页替换（`navigationStyle: custom`）；首页重写为轮播 hero + 吸顶搜索/页签目录。
 - 演示首页视觉改版：卡片图标块 8 色彩虹轮换（按组件全局下标取色，搜索过滤不漂移）、5 类专属渐变分组头与计数胶囊（白字对比度 ≥4.5:1）、蓝→紫→粉三停渐变首屏与彩色玻璃胶囊、回顶渐变圆钮；版本号/组件数单源进 `catalog.ts`（`DEMO_VERSION` / `DEMO_COMPONENT_COUNT`）。
+
 ## 0.74.0（2026-11-20）
 
 - `vx-drawer` 新增 `coverNavbar`：默认 `true` 保持整页覆盖；传 `false` 时遮罩和面板整体让出状态栏 + 48px 导航栏行高（`--vx-navigation-bar-height`），自定义导航栏保持可见可点，面板不再重复留顶部安全区，进出场在让位后的层内裁切，四个方向都适用。只对 `navigationStyle: custom` 的页面有意义；导航栏带 `extra` 第二行时仍按标准行高让位。
@@ -266,6 +281,7 @@
 
 ## 0.72.1 (2026-11-19)
 修复小程序导航栏、吸顶和页签高度，开关空文案不再整件不渲染。
+
 ## 0.72.2（2026-11-18）
 
 - `vx-switch` 修微信小程序整件不渲染：`hasOnSide` / `hasOffSide` 在 `onText` / `offText` 未注入时读 `.length` 抛错，轨道和文案都不画；改空串再比长度。
@@ -279,6 +295,7 @@
 ## 0.72.0 (2026-11-18)
 - `vx-switch` 新增 `onText` / `offText`：把「开 / 关」写进轨道另一半，随状态换边换字；`on` / `off` 插槽放图标。滑块、轨道尺寸和位移不变，文字建议 1 个汉字或 2~3 个字母，超出裁掉；字号走 `--vx-switch-text-*`（9 / 10 / 11）。
 - 文档拆开：组件 API 移到 `api/`，一个组件一个文件；`readme.md` 只留优势、接入和组件清单。升级不受影响，只看文档的话路径变了。
+
 ## 0.71.2（2026-11-18）
 
 - `vx-input` / `vx-textarea` 修 App 端标题末字被裁：`labelWidth` 比「星号 + 标题」窄时，标题位放开裁切、星号和标题不收缩，墨迹溢进右边距，后续节点位置不变。
