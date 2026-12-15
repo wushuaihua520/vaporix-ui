@@ -69,7 +69,7 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **AI-writable** | The official skill pack has the 99-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
+| **AI-writable** | The official skill pack has the 100-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
 | **Performance** | On Android and iOS, vapor mode compiles uvue into native views. AI-written and hand-written pages compile to the same native views; scrolling and press feedback stay native, and first paint does not wait on HTML. |
 | **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
@@ -86,7 +86,7 @@ Give Vaporix UI to your AI instead of pasting docs back and forth.
 
 | Item | Details |
 | --- | --- |
-| Pack | 99-component catalog, design tokens, uvue constraints, plus 4 free recipes: login, list, detail, form |
+| Pack | 100-component catalog, design tokens, uvue constraints, plus 4 free recipes: login, list, detail, form |
 | Install | Paste the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) into your AI tool, or install from [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) |
 | Tools | Cursor, Claude Code, CodeBuddy, Trae, Qoder, WorkBuddy |
 | Pro | Pro selection rules and 3 Pro recipes for table, upload and member pages, included with a Pro license |
@@ -175,11 +175,11 @@ The table covers the free tier; Pro is the next section.
 
 ## Pro components
 
-36 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
+37 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
 
 | Type | Components |
 | --- | --- |
-| Heavy items | [Table](https://www.vaporix-ui.com/en/components/table) · [Virtual list](https://www.vaporix-ui.com/en/components/virtual-list) · [Upload](https://www.vaporix-ui.com/en/components/upload) · [Rich text](https://www.vaporix-ui.com/en/components/rich-text) · [Drag list](https://www.vaporix-ui.com/en/components/drag-list) |
+| Heavy items | [Table](https://www.vaporix-ui.com/en/components/table) · [Virtual list](https://www.vaporix-ui.com/en/components/virtual-list) · [Chart](https://www.vaporix-ui.com/en/components/chart) · [Upload](https://www.vaporix-ui.com/en/components/upload) · [Rich text](https://www.vaporix-ui.com/en/components/rich-text) · [Drag list](https://www.vaporix-ui.com/en/components/drag-list) |
 | Composite | [Page](https://www.vaporix-ui.com/en/components/page): navigation bar, pull to refresh and load more in one tag |
 | Selection and input | [Select](https://www.vaporix-ui.com/en/components/select) · [Cascader](https://www.vaporix-ui.com/en/components/cascader) · [Tree view](https://www.vaporix-ui.com/en/components/tree-view) · [Slider](https://www.vaporix-ui.com/en/components/slider) · [Segmented control](https://www.vaporix-ui.com/en/components/segmented-control) · [Data checkbox](https://www.vaporix-ui.com/en/components/data-checkbox) · [Code input](https://www.vaporix-ui.com/en/components/code-input) · [Keyboard](https://www.vaporix-ui.com/en/components/keyboard) · [Keyboard input](https://www.vaporix-ui.com/en/components/keyboard-input) |
 | Display and motion | [Gallery](https://www.vaporix-ui.com/en/components/gallery) · [Swiper](https://www.vaporix-ui.com/en/components/swiper) · [Waterfall](https://www.vaporix-ui.com/en/components/waterfall) · [Scroll list](https://www.vaporix-ui.com/en/components/scroll-list) · [Index list](https://www.vaporix-ui.com/en/components/index-list) · [Divide list](https://www.vaporix-ui.com/en/components/divide-list) · [Pagination](https://www.vaporix-ui.com/en/components/pagination) · [Dropdown](https://www.vaporix-ui.com/en/components/dropdown) · [Circular progress](https://www.vaporix-ui.com/en/components/circular-progress) · [Count to](https://www.vaporix-ui.com/en/components/count-to) · [Skeleton](https://www.vaporix-ui.com/en/components/skeleton) · [Loader](https://www.vaporix-ui.com/en/components/loader) · [Msg](https://www.vaporix-ui.com/en/components/msg) · [Landscape](https://www.vaporix-ui.com/en/components/landscape) · [Guide](https://www.vaporix-ui.com/en/components/guide) · [Back top](https://www.vaporix-ui.com/en/components/back-top) |
@@ -237,7 +237,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 | Tier | Contents | License |
 | --- | --- | --- |
 | Free `vaporix-ui` | 63 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
-| Advanced `vaporix-ui-pro` | 36 components including table, virtual list, image preview, video | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
+| Advanced `vaporix-ui-pro` | 37 components including table, virtual list, chart, video | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
 
 Icons come from Phosphor 2.1.2 (MIT); the license ships at `uni_modules/vaporix-ui/libs/icons/LICENSE`.
 

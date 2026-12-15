@@ -820,6 +820,16 @@
 	--vx-skeleton-fill: #eceff5;
 	--vx-skeleton-shine: rgba(255, 255, 255, 0.72);
 
+	/* 图表：分类色板独立于语义色，不借用 primary / success / warning 表达状态；网格和指示线另走中性色 */
+	--vx-chart-1: #2b6be0;
+	--vx-chart-2: #0e7490;
+	--vx-chart-3: #0b7c46;
+	--vx-chart-4: #7c5cc4;
+	--vx-chart-5: #c2416b;
+	--vx-chart-6: #b26a00;
+	--vx-chart-grid: #eef1f5;
+	--vx-chart-axis: #8b93a1;
+
 	/* 阴影 */
 	--vx-shadow-sm: 0 1px 2px rgba(16, 18, 22, 0.06);
 	--vx-shadow-md: 0 4px 12px rgba(16, 18, 22, 0.1);
@@ -1571,6 +1581,16 @@
 	/* 骨架屏（暗色占位底深一档，扫光降到 8%，不抢正文） */
 	--vx-skeleton-fill: #2a2e38;
 	--vx-skeleton-shine: rgba(255, 255, 255, 0.08);
+
+	/* 图表（暗色下提亮分类色，网格压到一档可见；不跟语义色绑定） */
+	--vx-chart-1: #7da2ff;
+	--vx-chart-2: #38bdf8;
+	--vx-chart-3: #34d399;
+	--vx-chart-4: #a78bfa;
+	--vx-chart-5: #fb7185;
+	--vx-chart-6: #fbbf24;
+	--vx-chart-grid: #2c303a;
+	--vx-chart-axis: #6b7280;
 
 	/* 阴影（暗色下加深，避免浮层糊在一起） */
 	--vx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
