@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-	60+ components · 1112 icons · light and dark tokens · MIT free tier
+	63 components · 1112 icons · light and dark tokens · MIT free tier
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 	<a href="https://www.vaporix-ui.com/en/components">Components</a> ·
 	<a href="https://www.vaporix-ui.com/en/docs/install">Install</a> ·
 	<a href="https://www.vaporix-ui.com/en/ai">AI pack</a> ·
-	<a href="https://ext.dcloud.net.cn/plugin?name=vaporix-ui">Plugin market</a> ·
+	<a href="https://ext.dcloud.net.cn/plugin?id=30837">Plugin market</a> ·
 	<a href="https://www.vaporix-ui.com/en/docs/pro">Pro components</a> ·
 	<a href="uni_modules/vaporix-ui/changelog.md">Changelog</a> ·
 	<a href="README.md">简体中文</a>
@@ -28,7 +28,7 @@
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/uni--app%20x-vapor%20mode-2b6be0?style=flat-square" alt="uni-app x vapor mode"></a>
 	<a href="https://www.vaporix-ui.com/en/ai"><img src="https://img.shields.io/badge/AI-ready-7c3aed?style=flat-square" alt="AI-ready skill pack"></a>
 	<a href="https://www.vaporix-ui.com/en/docs/install"><img src="https://img.shields.io/badge/HBuilderX-5.31%2B-6b7280?style=flat-square" alt="HBuilderX 5.31 or newer"></a>
-	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-63-2b6be0?style=flat-square" alt="60+ components"></a>
+	<a href="https://www.vaporix-ui.com/en/components"><img src="https://img.shields.io/badge/components-63-2b6be0?style=flat-square" alt="63 components"></a>
 	<a href="https://www.vaporix-ui.com/en/components/icon"><img src="https://img.shields.io/badge/icons-1112-0b7c46?style=flat-square" alt="1112 icons"></a>
 	<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a1d26?style=flat-square" alt="MIT license"></a>
 </p>
@@ -69,7 +69,7 @@ Cool, low saturation, thin borders. Depth comes from whitespace and 1px borders;
 
 | Capability | Details |
 | --- | --- |
-| **AI-writable** | The official skill pack has the 98-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
+| **AI-writable** | The official skill pack has the 99-component catalog, tokens and uvue constraints. It reads versions, proposes a mapping, then writes `.uvue` after you confirm. The free pack is on SkillHub and WorkBuddy; Pro recipes come with a license. |
 | **Performance** | On Android and iOS, vapor mode compiles uvue into native views. AI-written and hand-written pages compile to the same native views; scrolling and press feedback stay native, and first paint does not wait on HTML. |
 | **Polish** | Cool, low saturation, 1px borders. Type, spacing, radius and height all come from `--vx-*`, one set per theme. |
 | **Native rendering** | Android and iOS builds are a native view tree. HarmonyOS, Web and WeChat mini programs use the same components. |
@@ -86,7 +86,7 @@ Give Vaporix UI to your AI instead of pasting docs back and forth.
 
 | Item | Details |
 | --- | --- |
-| Pack | 98-component catalog, design tokens, uvue constraints, plus 4 free recipes: login, list, detail, form |
+| Pack | 99-component catalog, design tokens, uvue constraints, plus 4 free recipes: login, list, detail, form |
 | Install | Paste the [skill URL](https://www.vaporix-ui.com/ai/vaporix-ai/SKILL.md) into your AI tool, or install from [SkillHub](https://skillhub.cn/skills/indiv-jerry/vaporix-ui) / [WorkBuddy](https://www.workbuddy.cn/share/asset?shareCode=ejPR8xquJkt41ttaomzRss&sig=88-islwI3seb1_rj) |
 | Tools | Cursor, Claude Code, CodeBuddy, Trae, Qoder, WorkBuddy |
 | Pro | Pro selection rules and 3 Pro recipes for table, upload and member pages, included with a Pro license |
@@ -109,7 +109,7 @@ A read-only MCP server is ready: component search, component API, tokens and pag
 
 **1. Drop in the module**
 
-Copy `uni_modules/vaporix-ui` into your project's `uni_modules`, or import it from the [DCloud plugin marketplace](https://ext.dcloud.net.cn/plugin?name=vaporix-ui). `pages/` and `App.uvue` belong to the demo.
+Copy `uni_modules/vaporix-ui` into your project's `uni_modules`, or import it from the [DCloud plugin marketplace](https://ext.dcloud.net.cn/plugin?id=30837). `pages/` and `App.uvue` belong to the demo.
 
 **2. Import tokens**
 
@@ -175,7 +175,7 @@ The table covers the free tier; Pro is the next section.
 
 ## Pro components
 
-35 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
+36 components sharing the same `--vx-*` tokens and `vx-` prefix, sitting side by side in `uni_modules` so easycom scans both.
 
 | Type | Components |
 | --- | --- |
@@ -237,7 +237,7 @@ To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in
 | Tier | Contents | License |
 | --- | --- | --- |
 | Free `vaporix-ui` | 63 components, 1112 icons, design tokens | [MIT](./LICENSE); personal and commercial use |
-| Advanced `vaporix-ui-pro` | 35 components including table, virtual list, image preview | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
+| Advanced `vaporix-ui-pro` | 36 components including table, virtual list, image preview, video | Sold separately; see the [Pro page](https://www.vaporix-ui.com/en/docs/pro) |
 
 Icons come from Phosphor 2.1.2 (MIT); the license ships at `uni_modules/vaporix-ui/libs/icons/LICENSE`.
 
