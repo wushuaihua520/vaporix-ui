@@ -203,7 +203,7 @@ vaporix-ui/
 │   ├── mine/mine.uvue                 外观与版本
 │   └── demo/
 │       ├── shared/                    目录数据、主题状态、公共 CSS
-│       └── button/button.uvue         组件演示页，共 54 页
+│       └── button/button.uvue         组件演示页，共 57 页
 ├── static/                            tabBar 图标、演示素材、README 截图
 └── uni_modules/vaporix-ui/
     ├── components/                    一个目录一个组件
@@ -220,7 +220,7 @@ vaporix-ui/
 2. 在 `manifest.json` 里确认已勾选蒸汽模式。换机器后点「重新获取」生成自己的 appid。
 3. 运行到浏览器或真机。浏览器走 VDOM，不代表 App 蒸汽模式。
 
-演示工程分三个 tab：组件是 54 个演示页，接口是 `libs` 模块的可运行示例，我的是外观与版本。主题状态在 `pages/demo/shared/theme.ts`，页面根节点切 `vx-theme-light` / `vx-theme-dark` 即换令牌。
+演示工程分三个 tab：组件是 57 个演示页，接口是 `libs` 模块的可运行示例，我的是外观与版本。主题状态在 `pages/demo/shared/theme.ts`，页面根节点切 `vx-theme-light` / `vx-theme-dark` 即换令牌。
 
 新增演示页：写 `pages/demo/<name>/<name>.uvue`，在 `pages.json` 注册路由，在 `catalog.ts` 的 `DEMO_COMPONENTS` 登记。
 

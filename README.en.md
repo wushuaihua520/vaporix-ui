@@ -203,7 +203,7 @@ vaporix-ui/
 │   ├── mine/mine.uvue                 Theme and version
 │   └── demo/
 │       ├── shared/                    Catalog data, theme state, shared CSS
-│       └── button/button.uvue         One page per component, 54 total
+│       └── button/button.uvue         One page per component, 57 total
 ├── static/                            Tab bar icons, demo assets, README shots
 └── uni_modules/vaporix-ui/
     ├── components/                    One directory per component
@@ -220,7 +220,7 @@ vaporix-ui/
 2. Confirm vapor mode is on in `manifest.json`. After moving machines, click "regenerate" for your own appid.
 3. Run to a browser or a device. The browser build uses VDOM and does not represent App vapor rendering.
 
-The demo has three tabs: 54 component pages, runnable examples for the `libs` modules, and theme plus version. Theme state lives in `pages/demo/shared/theme.ts`; switching `vx-theme-light` / `vx-theme-dark` on the page root swaps tokens.
+The demo has three tabs: 57 component pages, runnable examples for the `libs` modules, and theme plus version. Theme state lives in `pages/demo/shared/theme.ts`; switching `vx-theme-light` / `vx-theme-dark` on the page root swaps tokens.
 
 To add a demo page, write `pages/demo/<name>/<name>.uvue`, register the route in `pages.json`, and add an entry to `DEMO_COMPONENTS` in `catalog.ts`.
 
