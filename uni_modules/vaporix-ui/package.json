@@ -1,6 +1,6 @@
 {
 	"id": "vaporix-ui",
-	"displayName": "元汽UI（Vaporix UI）- 液态玻璃风格、高性能原生渲染组件库",
+	"displayName": "元汽UI（Vaporix UI）- 液态玻璃风格、原生渲染的高性能AI组件库",
 	"version": "0.98.0",
 	"description": "元汽UI（Vaporix UI），uni-app x 的 AI 组件库：支持液态玻璃风格和蒸汽模式",
 	"keywords": [
