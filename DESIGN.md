@@ -567,11 +567,11 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 3. 重型单品：upload、table、virtual-list、tree 与 cascader、rich-text、drag-list、signature、image-cropper、slide-verify、video、chart。
 4. 服务：暗色与主题、无障碍、升级协助、源码授权。多语言机制 0.93.0 起在免费层（见「语言与文案」），服务项只剩翻译与按语言的版式回归。
 
-第 2 类由 1.28.0 的 `vx-page` 补齐；第 3 类的 `upload`、`table`、`virtual-list` 和 `rich-text` 已补，tree 与 cascader 也已补，`drag-list` 由 1.38.0 补上，`vx-signature` 由 1.41.0 补上，`vx-image-cropper` 由 1.42.0 补上，`vx-slide-verify` 由 1.43.0 补上并在 1.44.0 重做视觉与状态层；`vx-color-picker` 由 1.48.0 补上，v1 只做预设色板 + HEX 输入；`vx-video` 由 1.49.0 补上，内联自绘控件、原生全屏；`vx-chart` 由 1.50.0 补上，v1 只做折线和柱状、纯 `view` 绘制。富文本编辑器不归组件库，渲染交给 `vx-rich-text`。饼图和环形图等弧线图形仍不进，除非后续先把弧线渲染和手势探针跑通。
+第 2 类由 1.28.0 的 `vx-page` 补齐；第 3 类的 `upload`、`table`、`virtual-list` 和 `rich-text` 已补，tree 与 cascader 也已补，`drag-list` 由 1.38.0 补上，`vx-signature` 由 1.41.0 补上，`vx-image-cropper` 由 1.42.0 补上，`vx-slide-verify` 由 1.43.0 补上并在 1.44.0 重做视觉与状态层；`vx-color-picker` 由 1.48.0 补上，v1 只做预设色板 + HEX 输入；`vx-video` 由 1.49.0 补上，内联自绘控件、原生全屏；`vx-chart` 由 1.50.0 补上，v1 只做折线和柱状；1.51.0 的饼图 / 环形图先以独立 `vx-pie-chart` 交付，后续并入 `vx-chart` 并移除独立组件，统一入口的 pie / donut 分支用纯 `view` 半边裁切拼弧线，环形中心真透明，最多 12 个扇区。富文本编辑器不归组件库，渲染交给 `vx-rich-text`。
 
 ### 迁移（0.56.0 起）
 
-分三批迁完，数量从 45 / 19 变成 53 / 11，0.62.0 免费层再增到 55，0.63.0 补 `vx-popup` 到 56，0.64.0 补 `vx-image`、`vx-divider`、`vx-safe-area` 到 59：0.56.0 转 `vx-row`、`vx-col`、`vx-status-bar`；0.57.0 转 `vx-text`、`vx-link`；0.58.0 转 `vx-radio`、`vx-radio-group`、`vx-checkbox`、`vx-checkbox-group`、`vx-switch`。免费层的清单见上表，付费层只剩高配版本、组合件、重型单品和服务。0.59.0 起 Pro 再补 `vx-upload` 和 `vx-skeleton`；1.23.0 补 `vx-landscape`，1.24.0 补 `vx-pagination`，1.25.0 补 `vx-waterfall`，1.26.0 补 `vx-keyboard` / `vx-keyboard-input`，1.27.0 补 `vx-tree-view`，1.28.0 补 `vx-page`，1.29.0 补 `vx-table`，1.30.0 补 `vx-virtual-list`，1.31.0 补 `vx-swiper` / `vx-count-to`，1.32.0 补 `vx-dropdown` / `vx-back-top`，1.33.0 补 `vx-scroll-list` / `vx-cascader` / `vx-guide`。0.62.0 起表单容器与校验在免费层，Pro 不再规划表单容器。0.65.0 补 `vx-avatar` 到 60。1.37.0 补 `vx-rich-text`，1.38.0 补 `vx-drag-list`，1.41.0 补 `vx-signature`，1.42.0 补 `vx-image-cropper`，1.43.0 补 `vx-slide-verify`，1.48.0 补 `vx-color-picker`，1.49.0 补 `vx-video`，1.50.0 补 `vx-chart`，当前付费层 37 件。
+分三批迁完，数量从 45 / 19 变成 53 / 11，0.62.0 免费层再增到 55，0.63.0 补 `vx-popup` 到 56，0.64.0 补 `vx-image`、`vx-divider`、`vx-safe-area` 到 59：0.56.0 转 `vx-row`、`vx-col`、`vx-status-bar`；0.57.0 转 `vx-text`、`vx-link`；0.58.0 转 `vx-radio`、`vx-radio-group`、`vx-checkbox`、`vx-checkbox-group`、`vx-switch`。免费层的清单见上表，付费层只剩高配版本、组合件、重型单品和服务。0.59.0 起 Pro 再补 `vx-upload` 和 `vx-skeleton`；1.23.0 补 `vx-landscape`，1.24.0 补 `vx-pagination`，1.25.0 补 `vx-waterfall`，1.26.0 补 `vx-keyboard` / `vx-keyboard-input`，1.27.0 补 `vx-tree-view`，1.28.0 补 `vx-page`，1.29.0 补 `vx-table`，1.30.0 补 `vx-virtual-list`，1.31.0 补 `vx-swiper` / `vx-count-to`，1.32.0 补 `vx-dropdown` / `vx-back-top`，1.33.0 补 `vx-scroll-list` / `vx-cascader` / `vx-guide`。0.62.0 起表单容器与校验在免费层，Pro 不再规划表单容器。0.65.0 补 `vx-avatar` 到 60。1.37.0 补 `vx-rich-text`，1.38.0 补 `vx-drag-list`，1.41.0 补 `vx-signature`，1.42.0 补 `vx-image-cropper`，1.43.0 补 `vx-slide-verify`，1.48.0 补 `vx-color-picker`，1.49.0 补 `vx-video`，1.50.0 补 `vx-chart`，1.51.0 补饼图 / 环形图后并入 `vx-chart` 并移除独立组件，当前付费层 37 件。
 
 每个转出的组件跟着改：两包 readme 的清单、两包 changelog、文档站 `nav.ts` 的 `pro` 标记、`content` 中英文 meta 的「会员组件」、首页与索引页的组件数、Pro 的演示与依赖说明。免费库还要补演示页、`catalog.ts`、`pages.json`。全部迁完删掉本节。
 
@@ -1233,13 +1233,19 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 自绘进度按 250ms 的 `timeupdate` 更新，不做 60fps 补间；暂停中央键 56、按钮热区取 `--vx-hit-size`。
 - 微信小程序 `src` 只收网络路径、本地临时路径或云文件 ID；包内静态 MP4 会报 `MEDIA_ERR_SRC_NOT_SUPPORTED`。
 - 不做画中画、手势、HLS、弹幕、选集和 DRM；`pauseOthers` 默认开，组件卸载时从登记表移除。
-- 图表 v1 只做折线和柱状：坐标轴、网格、折线、柱和提示层全部用绝对定位的 `view`，不引 canvas 或 SVG；宽度用隐藏 sizer 量一次，折线靠旋转 2px 线段拼，柱宽按分类带宽和系列数算。最多 4 条系列、60 个分类；缺失点让折线断开，柱状图跳过该柱，不用 0 顶替。
+- 图表统一入口 `vx-chart` 支持折线、柱状、饼图和环形图；直角坐标部分可按系列混用类型，柱支持按纵轴分组合并堆叠，纵轴可分左右两套刻度：坐标轴、网格、折线、柱和提示层全部用绝对定位的 `view`，不引 canvas 或 SVG；宽度用隐藏 sizer 量一次，折线靠旋转 2px 线段拼，柱宽按分类带宽和柱组数算。最多 4 条系列、60 个分类；缺失点让折线断开，柱状图跳过该柱，不用 0 顶替。
 - App 端折线段的 `transform-origin` 必须和行内 `transform` 一起写进 style 字符串；只写在 class 里会被忽略，iOS 模拟器实测会按元素中心旋转、线段和点错开。
-- 图表纵轴自动并进 0，按 4–5 个刻度取整，全零时给 0–1；纵轴宽度按读数长度在 42–96px 间伸缩，横轴标签至少间隔 56px 抽稀，排得下时保留首尾分类，标签盒不越出绘图区也不互相压住。读数、图例、提示和横轴标签统一取 `--vx-font-sm` / `--vx-line-sm`，不另开字号。
-- 图表的默认分类色取 `--vx-chart-1` 到 `--vx-chart-6`，不借用语义色表达数据；网格 `--vx-chart-grid`，指示线 `--vx-chart-axis`。提示层是 `surface` 底、1px 描边和 `--vx-shadow-sm`，分类色和选中态都不铺渐变。业务给 `series[].color` 时按业务值覆盖该系列。
-- 图表不内嵌卡片、标题、筛选和按钮；空态只显示「暂无数据」并保留 `height` 占位，加载态由外层 `vx-skeleton` 承担。没有入场动画，也不做饼图 / 环形、堆叠、面积、平滑曲线、缩放、双纵轴和导出。
-- 图表手势：点按或横向拖动切换选中分类，提示层列出该分类下所有有值的系列；横向超过 8px 且大于纵向才接管，纵向先走的这一笔留给页面滚动。再点已选分类或 `clearSelection()` 抛 `clear`；数据变短导致的内部清空不抛事件。
-- 图表选中时只有提示层、折线竖线和柱状分类底带变化，不改数据颜色；没有键盘选中，Web 根节点用 `role="img"` 加 `aria-label`，需要读屏时业务监听 `select` / `clear` 另排列表。
+- 图表每侧纵轴各自自动并进 0，按 4–5 个刻度取整，全零时给 0–1；没有系列或没有有效读数的一侧不显示、不占宽度；纵轴宽度按读数长度在 42–96px 间伸缩，横轴标签至少间隔 56px 抽稀，排得下时保留首尾分类，标签盒不越出绘图区也不互相压住。双轴时网格只跟主轴（有左轴跟左轴，否则跟右轴）。读数、图例、提示和横轴标签统一取 `--vx-font-sm` / `--vx-line-sm`，不另开字号。
+- 图表的默认分类色取 `--vx-chart-1` 到 `--vx-chart-6`，不借用语义色表达数据；网格 `--vx-chart-grid`，指示线和 0 基线指示线用 `--vx-chart-axis`。提示层是 `surface` 底、1px 描边和 `--vx-shadow-sm`，分类色和选中态都不铺渐变。业务给 `series[].color` 时按业务值覆盖该系列。
+- 图表不内嵌卡片、标题、筛选和按钮；空态只显示「暂无数据」并保留 `height` 占位，加载态由外层 `vx-skeleton` 承担。没有入场动画，也不做面积、平滑曲线、缩放平移、图例开关和导出；饼图 / 环形图由 `vx-chart` 的 `pie` / `donut` 分支承担，不再保留独立的饼图组件。
+- 图表数据点：`showDots` 打开且分类带宽不小于 12px 时才画 6px 基础点，更密时自动收点；选中分类的强调点单独成层（8px），不依赖基础点数组，也不改基础点尺寸。柱状图忽略 `showDots`；堆叠段不画圆角接缝。
+- 图表手势：点按或横向拖动切换选中分类，提示层列出该分类下所有有值的系列；横向超过 8px 且大于纵向才接管，纵向先走的这一笔留给页面滚动。再点已选分类、`clearSelection()` 或 `select()` 改变选中分类时抛 `select` / `clear`；数据变短导致的内部清空不抛事件。`select` 载荷带 `total`（该分类下所有有效读数之和）。
+- 图表选中时只有提示层、选中标记、折线竖线、柱状分类底带变化，不改数据颜色；静态线、柱、点、网格的计算不依赖选中索引。没有键盘选中，Web 根节点用 `role="img"` 加 `aria-label`，需要读屏时业务监听 `select` / `clear` 另排列表。
+- 饼图 / 环形图的数据用独立 `items`（name / value / color），即使走统一入口也不复用 categories + series；弧线全部用 `view` 的正圆和半边裁切拼出，不引 canvas 或 SVG。App 上大圆的 `border-radius: 50%` 会落成圆角方块，填充和圆环必须用 `var(--vx-radius-pill)`；环形中心是真透明，不盖底色。
+- 饼图最多 12 个扇区：有效项超过 12 个时前 11 项各自成扇区，其余合并为「其他」，`select` 的 `sources` 保留原始下标，提示层写「已合并 N 项」；`value` 只认有限正数，非数字 / NaN / Infinity / 0 / 负数忽略。默认色循环 `--vx-chart-1..6`，显式 `color` 才覆盖；被合并项的颜色不参与「其他」。
+- 饼图点按扇区选中，提示层显示名称、原始值和占比，再点同一扇区或 `clearSelection()` 取消；点在圆外 / 环形孔内不选中，不接拖动，不阻断页面纵向滚动。环形用 `innerRadius` 比例挖空（0–0.9，默认 0.6），高度 140–480，`measure()` 重量绘图区。
+- 饼图不做 3D、多环、南丁格尔玫瑰、环形中心内容、圈外引导线、联动、双轴、堆叠、缩放、动画和导出；选中态由提示层和图例对应项加粗表示，v1 不给扇区描边或外弹。Web 根节点用 `role="img"` 加 `aria-label`。
+- 弧线探针结论（2026-12-15）：CSS `conic-gradient` / `mask` / `clip-path` 在 Web 和微信开发者工具可用，在 iOS App 不支持（`linear-gradient` 支持）；canvas 2D 三端可用，但直接把 `var(--vx-chart-*)` 赋给 `fillStyle` 在 Web / 微信保持旧色、在 App 落成黑色，主题要另做一层。纯 `view` 半边裁切三端都能拼出任意起止角，最终选它。
 - 倒计时 `vx-countdown` 用 `time` 传剩余秒数，`showDays` / `showHours` / `showMinutes` / `showSeconds` 控制可见单位。没有可见单位时回落到秒；被隐藏的上层单位并入下一个可见单位，最大可见单位保留完整进位。
 - `separator` 用 `colon`（默认）或 `unit`；`unit` 用天、时、分、秒，`unit="en"` 换成 `d / h / m / s`。冒号模式不显示单位。
 - 数字盒外观用 `variant` 表达：`outline`（默认 `surface` 底、`border` 描边）、`soft`（`default-soft` 浅底、无描边）、`plain`（无盒，只留数字）；尺寸只取 `sm | md | lg`。`outline` 把 `borderColor` 设为 `transparent` 只去描边，连盒底一起去掉用 `plain`。
