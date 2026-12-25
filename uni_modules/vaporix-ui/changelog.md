@@ -1,3 +1,7 @@
+## 未发布 · PC 适配第三十四批 · Firefox 全量收尾（2026-12-25）
+- `vx-bubble-popup`（PC Firefox 行为修复）：content 气泡开着时 Tab 离开，Firefox 会同步滚动页面内层 `uni-scroll-view`，window 捕获的 scroll 收起会抢在 focusout 静默收起之前 `dismiss()` 并多抛一次 `close`。document keydown 捕获只对 Tab 那一拍忽略焦点导航造成的 scroll，focusout 的 Tab 离开仍静默收起，真实滚动仍走原出口；Chrome / WebKit / Firefox 三引擎语义一致。
+- 第三十四批 Firefox 全量 79/79、1222 组断言（3 并发）；Chrome / WebKit 随后也各 79/79、1222 组断言。`vx-app-shell` 公开 API 未改；日志在 `vaporix-ui-pro/.qa/pc-full-34/`。
+
 ## 未发布 · PC 适配第三十二批 · 跨浏览器 harness 收尾（2026-12-24）
 - 21 个 CDP-only smoke 全部移植：`scripts/smoke-ax.mjs` 将 `ariaSnapshotJSON` 展平为旧 AX 节点形状（role alias img→image / text→StaticText、childIds、state flags）；`scripts/smoke-touch.mjs` 在 Chromium 仍用 CDP `Input.dispatchTouchEvent`，WebKit 用 `TouchEvent` + touches 数组；smoke-pc-* 里不再直接 `newCDPSession`（只有 touch helper 的 Chromium 分支）。
 - CDP 专有的 `description` / `live` / `atomic` / `modal` / `valuemin..valuenow` 改由同语义 DOM aria-* 或 aria-describedby 断言；white-space 改 28 个空 ariaSnapshotJSON + addInitScript 监听计数（取代 backendNodeId / DOMDebugger）；virtual-list 用整页 snapshot 找 list/listitem；swiper 小拖动 WebKit 用 1px、Chrome 6px（原生 swiper 阈值不同）。

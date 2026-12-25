@@ -831,7 +831,12 @@
 
 	// Web 上页面滚动时触发区会离开气泡，收起比让气泡留在原地更稳；窗口尺寸变化则重新量。
 	// #ifdef WEB
+	// Firefox 的 Tab 焦点移动可能同步滚动页面或内层的 uni-scroll-view。这次 scroll 不是
+	// 用户滚动，不能抢在 focusout 之前 dismiss 并多抛一次 close（Tab 离开应静默收起）。
+	let pcTabFocusScrolling = false
+
 	const onWindowScroll = () => {
+		if (pcTabFocusScrolling) return
 		if (!show.value) return
 		if (Date.now() - openedAt < SCROLL_GRACE) return
 		dismiss()
@@ -1297,6 +1302,13 @@
 		if (event.isComposing) return
 		if (pcLayerToken !== 0 && !vxIsTopOverlayLayer(pcLayerToken)) return
 		const key: string = event.key
+		if (key === 'Tab' && !event.repeat) {
+			// Tab 的默认动作会在同一拍触发滚动；这一拍按焦点导航处理，后续 focusout 静默收起。
+			pcTabFocusScrolling = true
+			setTimeout(() => {
+				pcTabFocusScrolling = false
+			}, 0)
+		}
 		if (key === 'Escape' || key === 'Esc') {
 			if (event.repeat) return
 			if (event.defaultPrevented) return
