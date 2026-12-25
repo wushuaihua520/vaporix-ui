@@ -34,6 +34,7 @@
 | voidColor | string | `''` | 未选中星形的自定义颜色，字面值 |
 | readonly | boolean | `false` | 只读展示，不响应点按和滑动 |
 | disabled | boolean | `false` | 禁用，颜色转灰 |
+| ariaLabel | string | `''` | 读屏名称；不传用本地化「评分」 |
 
 ## 事件
 
@@ -51,3 +52,4 @@
 - `readonly` 保留颜色，`disabled` 转灰，两者都不响应点按也不抛 `change`。
 - `type="warning"` 的选中星形取 `warning-pressed`，白底上才够 3:1；`activeColor` / `voidColor` 是字面值，不跟主题。
 - `showText` 显示一位小数，整数不补 `.0`；`text` 优先。
+- PC 交互（第七批）：整只评分器是可聚焦的 `role="slider"`，带 `aria-label`、`aria-valuemin` / `aria-valuemax` / `aria-valuenow` / `aria-valuetext` 和 `aria-disabled`。方向键右 / 上 +step（整星 1、allowHalf 0.5），左 / 下 −step，Home 到 0，End 到 `count`；`change` 仍写回同一个 `v-model`。`readonly` 不加 slider role / Tab 入口，`disabled` 仍有 role 和 `aria-disabled` 但移出 Tab。没有 PageUp / PageDown；默认名称是本地化的「评分」，可用 `ariaLabel` 带上业务名。

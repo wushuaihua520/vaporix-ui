@@ -1,7 +1,7 @@
 <template>
 	<!-- 轻提示是全屏浮层：盒子居中，拦住盒子外面的点击，不占布局。
 	     App 上相对页面（导航栏下方）定位，Web 上相对视口。 -->
-	<view v-if="show" class="vx-toast" :style="rootStyle" @click.stop="onTap">
+	<view v-if="show" :class="rootClass" :style="rootStyle" @click.stop="onTap">
 		<view :class="boxClass" :style="boxStyle">
 			<!-- 底色单独一层：bgOpacity 只调这一层，文字和图标始终不透明。
 			     玻璃态 iOS 换 glass-effect-view（系统材质自带折射、发丝描边和亮暗自适应），
@@ -20,6 +20,11 @@
 			</view>
 			<text class="vx-toast__text" :style="foregroundStyle">{{ text }}</text>
 		</view>
+		<!-- #ifdef WEB -->
+		<!-- 读屏只认这一层 live region：可见盒子已 aria-hidden，图标 / 图片是装饰。
+		     节点先以空内容插入，下一拍再写文案（live region 要先于内容存在才会被播报）。 -->
+		<view v-if="pcLiveOn" class="vx-toast__live"><text>{{ pcAnnounceText }}</text></view>
+		<!-- #endif -->
 	</view>
 </template>
 
@@ -29,6 +34,8 @@
 	import { ensureExtendGlyphShift } from '../../libs/extend-glyph-shift'
 	import { VX_OVERLAY_TOAST_LAYER } from '../../libs/overlay'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxToastProps>(), {
 		text: '',
@@ -74,7 +81,12 @@
 
 	// 已经开着时 watch 不触发，要在这里重新计时。从关到开交给 watch，避免连开两次表。
 	const open = () => {
-		if (show.value) startTimer()
+		if (show.value) {
+			startTimer()
+			// #ifdef WEB
+			pcScheduleAnnounce()
+			// #endif
+		}
 		else show.value = true
 	}
 
@@ -107,6 +119,96 @@
 		stopTimer()
 	})
 
+	// #ifdef WEB
+	// 第二十批 PC：toast 是非模态短暂提示。不补 dialog / aria-modal / 焦点陷阱，也不加
+	// tabindex 或焦点环；桌面下整层不接指针（只有盒子接），页面其它交互不被阻塞。
+	// 读屏只认一个隐藏 live region：可见盒子和图标 / 图片 aria-hidden，避免同一句读两遍。
+	// 默认 / primary / success / info 用 status + polite；warning / danger 用 alert + assertive。
+	const pcOwner = getCurrentInstance()
+	const pcAlert = computed((): boolean => props.type === 'warning' || props.type === 'danger')
+	const pcLiveOn = computed((): boolean => vxDesktopInteraction.value && show.value)
+	const pcAnnounceText = ref('')
+	let pcAnnounceSeq = 0
+
+	// 先清空、等 DOM 落定后再写入：已显示时再 open() / 改 text / 改 type 也会重新播报一次。
+	// 可见文案本身不参与读屏，只有这一层 live region 会播报。
+	const pcScheduleAnnounce = () => {
+		pcAnnounceSeq += 1
+		const seq = pcAnnounceSeq
+		pcAnnounceText.value = ''
+		if (!vxDesktopInteraction.value || !show.value) return
+		const message = typeof props.text === 'string' ? props.text : ''
+		if (message.length === 0) return
+		nextTick(() => {
+			if (seq !== pcAnnounceSeq) return
+			if (!vxDesktopInteraction.value || !show.value) return
+			pcAnnounceText.value = message
+		})
+	}
+
+	const pcSyncToast = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		// 显式读 props 和 show：文案 / type / 显隐变化后都要重新对账。
+		const text = props.text
+		const type = props.type
+		const visible = show.value
+		void text
+		void type
+		void visible
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const box: any = root.querySelector('.vx-toast__box')
+		const icon: any = root.querySelector('.vx-toast__icon')
+		const image: any = root.querySelector('.vx-toast__image')
+		const live: any = root.querySelector('.vx-toast__live')
+
+		if (!desktop) {
+			if (box != null) vxPcRestoreAttribute(box, 'aria-hidden')
+			if (icon != null) vxPcRestoreAttribute(icon, 'aria-hidden')
+			if (image != null) vxPcRestoreAttribute(image, 'aria-hidden')
+			if (live != null) {
+				vxPcRestoreAttribute(live, 'role')
+				vxPcRestoreAttribute(live, 'aria-live')
+				vxPcRestoreAttribute(live, 'aria-atomic')
+			}
+			return
+		}
+
+		if (box != null) {
+			vxPcClaimAttribute(box, 'aria-hidden')
+			box.setAttribute('aria-hidden', 'true')
+		}
+		if (icon != null) {
+			vxPcClaimAttribute(icon, 'aria-hidden')
+			icon.setAttribute('aria-hidden', 'true')
+		}
+		if (image != null) {
+			vxPcClaimAttribute(image, 'aria-hidden')
+			image.setAttribute('aria-hidden', 'true')
+		}
+		if (live != null) {
+			vxPcClaimAttribute(live, 'role')
+			live.setAttribute('role', pcAlert.value ? 'alert' : 'status')
+			vxPcClaimAttribute(live, 'aria-live')
+			live.setAttribute('aria-live', pcAlert.value ? 'assertive' : 'polite')
+			vxPcClaimAttribute(live, 'aria-atomic')
+			live.setAttribute('aria-atomic', 'true')
+		}
+	}
+	watchEffect(pcSyncToast, { flush: 'post' })
+	onUpdated(pcSyncToast)
+	onMounted(pcSyncToast)
+
+	watch(
+		[() => show.value, () => props.text, () => props.type, () => vxDesktopInteraction.value],
+		() => { pcScheduleAnnounce() },
+		{ flush: 'post' }
+	)
+	onMounted(() => { if (show.value) pcScheduleAnnounce() })
+	onUnmounted(() => { pcAnnounceSeq += 1 })
+	// #endif
+
 	// 语义只决定默认图标，盒子始终是反相底；结果由图标形状和文案表达。
 	const defaultIcon = (type: string): VxIconName => {
 		if (type === 'success') return 'check-circle'
@@ -121,8 +223,11 @@
 	// 三态缺席检测跨端不一致（Vue 对无 default 的 Boolean prop 缺席即 false），统一两态公式。
 	const glassActive = computed((): boolean => vxGlassActive(props.liquidGlass))
 
+	// 字符串 prop 传 null / 非字符串时按空串处理：旧代码直接读 .length，null 会打崩。
+	const asText = (value: any): string => typeof value === 'string' ? value : ''
+
 	const iconName = computed((): VxIconName => {
-		if (props.icon != null && props.icon.length > 0) return props.icon
+		if (asText(props.icon).length > 0) return props.icon
 		return defaultIcon(props.type)
 	})
 
@@ -134,7 +239,7 @@
 	// 图标和文案共用前景色，color 只改这一处；图片不参与着色。
 	// 玻璃底是浅色调，反相白字读不清，玻璃态默认换正文色。
 	const foregroundStyle = computed((): string => {
-		if (props.color.length > 0) return `color: ${props.color};`
+		if (asText(props.color).length > 0) return `color: ${props.color};`
 		if (glassActive.value) return 'color: var(--vx-color-text);'
 		return ''
 	})
@@ -160,17 +265,23 @@
 
 	// 外层已经看过 showIcon，这里只分图片和字形。
 	const hasImage = computed((): boolean => {
-		return props.image.length > 0
+		return asText(props.image).length > 0
 	})
 
 	const rootStyle = computed((): string => {
 		return `z-index: ${props.zIndex};`
 	})
 
+	// PC 交互下多一个类：整层 pointer-events:none、只有盒子 auto（非模态，不挡页面）。
+	// 关掉模式立即收回，legacy 的 DOM class 不变。
+	const rootClass = computed((): string => {
+		return vxDesktopInteraction.value ? 'vx-toast vx-toast--pc' : 'vx-toast'
+	})
+
 	// maxWidth 需要带单位；盒子用 border-box，内边距不会把宽度撑出去。
 	const boxStyle = computed((): string => {
 		let style = ''
-		if (props.maxWidth.length > 0) style += `max-width: ${props.maxWidth};`
+		if (asText(props.maxWidth).length > 0) style += `max-width: ${props.maxWidth};`
 		return style
 	})
 
@@ -199,7 +310,7 @@
 	const bgStyle = computed((): string => {
 		if (glassActive.value) return ''
 		let style = ''
-		if (props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
+		if (asText(props.bgColor).length > 0) style += `background-color: ${props.bgColor};`
 		style += `opacity: ${bgOpacity.value};`
 		return style
 	})
@@ -436,4 +547,29 @@
 			opacity: 1;
 		}
 	}
+
+	/* #ifdef WEB */
+	/* PC 非模态：整层不接指针，只有提示盒可点（点击盒仍走原 onTap → close）。
+	   只改交互命中，不动定位 / z-index / 动画 / 盒子的容器样式。 */
+	.vx-toast--pc {
+		pointer-events: none;
+	}
+
+	.vx-toast--pc .vx-toast__box {
+		pointer-events: auto;
+	}
+
+	/* 读屏专用的隐藏 live region：视觉上不占位、不接点击。 */
+	.vx-toast__live {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		opacity: 0;
+		pointer-events: none;
+		white-space: nowrap;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+	}
+	/* #endif */
 </style>

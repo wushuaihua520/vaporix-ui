@@ -25,6 +25,7 @@
 | show | boolean | `false` | 显示面板，支持 `v-model:show` |
 | mode | `VxDatetimeMode` | `datetime` | 选择模式，决定出现哪几列 |
 | title | string | `''` | 头部标题，可选 |
+| ariaLabel | string | `''` | PC 对话框的读屏名称；不传时依次用 `title`、本地化「日期时间选择」 |
 | cancelText | string | `'取消'` | 取消按钮文案 |
 | confirmText | string | `'确定'` | 确定按钮文案 |
 | startYear | number | `1980` | 年份下限，收口到 1000–2999 |
@@ -68,6 +69,15 @@
 | --- | --- |
 | open() | 打开面板 |
 | close() | 立刻收起，不抛 `cancel`，不改 `v-model` |
+
+## 键盘与读屏（PC 桌面交互）
+
+- 面板 `role="dialog"` / `aria-modal="true"`，名称取 `ariaLabel` → `title` → 本地化「日期时间选择」；`aria-describedby` 指向视觉隐藏的 `.vx-datetime__status`（`role="status"` / `aria-live="polite"` / `aria-atomic="true"`），文本是本地化前缀加当前草稿按 `format` 拼出的字符串，随步进和 locale 更新。
+- 每一列是 `role="listbox"`、`tabindex=0`，名称按字段本地化为「年 / 月 / 日 / 时 / 分 / 秒」；选项 `role="option"` 带 id，当前项 `aria-selected="true"`，列上的 `aria-activedescendant` 指当前项。顶部单位行与分隔线在 PC 下 `aria-hidden`。
+- Tab 顺序：取消 → 各列（从左到右）→ 确定 → 取消 循环，Shift+Tab 反向；打开时焦点进第一列（随 mode 是年 / 时 / 分），关闭 / 取消 / 确认后归还打开者。动态列重建（例如切 mode）让焦点掉到 body 时按原列下标接回，超出收在最后一列，没有列就退到取消。
+- 列上 ↑↓ 步进一个候选，Home / End 到候选首尾（年份是 `startYear` / `endYear`，分钟 / 秒是步长网格首尾，日是当月 1 日 / 最后一天）；←→ 在相邻列之间移焦，不循环、不改值；Enter 走原确认出口（写回 `v-model`、抛 `confirm`、关闭）；Esc 由 vx-popup 的共享层栈在栈顶时走 `cancel()`。`repeat`、`isComposing` 与 Alt / Ctrl / Meta 组合键不处理。
+- 候选列表直接按 `startYear` / `endYear`、`minuteStep` / `secondStep`、当月天数（含闰年）生成：越界年份、步长外刻度、当月没有的日期不会出现在 DOM 里，因此没有 disabled option；年份区间至少一项、步长至少两个刻度、每月至少 28 天，列恒非空。没有逐列名称配置、combobox / type-ahead、12 小时制。
+- 滚轮拖动 / 惯性、遮罩、`confirm` / `cancel`、`v-model` 与 `open()` / `close()` 都保持原行为；桌面下背景祖先兄弟节点铺 `inert` + `aria-hidden`（遮罩保留可点，引用计数还原），Tab 只在本面板内循环。legacy / 触摸宽度不写 role / aria / tabindex，不挂 `vx-pc-focusable`；显式 `ariaLabel` 仍按旧 attrs 透传给根节点。
 
 ## 说明
 

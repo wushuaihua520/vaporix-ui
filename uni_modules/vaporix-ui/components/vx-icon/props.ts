@@ -12,4 +12,6 @@ export type VxIconProps = {
 	color?: string
 	/** 单独可点时撑出 44×44 热区，字形居中；装饰图标不开。 */
 	hit?: boolean
+	/** 可读名称；图标有独立含义、或带 @click 的独立入口时传。空 / 空白 / null 时不发无名按钮。 */
+	ariaLabel?: string
 }

@@ -67,6 +67,7 @@
 | disabled | boolean | `false` | 组件内容转灰，不抛 `click` |
 | bgColor | string | `''` | 格子底色，字面值；设置后按下改用整体透明度 |
 | color | string | `''` | 主文案和字体图标的颜色，字面值；传了就不看 type |
+| ariaLabel | string | `''` | PC 桌面交互的可读名称；不传时由 title + description（默认插槽取可见文案）组成，空内容回退本地化「宫格项」 |
 
 ## 事件
 
@@ -91,4 +92,18 @@
 - 有 `bgColor` 时按下改用整体透明度；`color` 同时改主文案和图标，说明仍是次要灰。
 - 不需要外框时容器写 `variant="plain"`，连内部线也去掉就每个格子写 `:divider="false"`。
 - 静态格关掉 `clickable` 后没有按下态也不抛 `click`；可点击格子里不要再放按钮和链接，格内单独操作自己 `@click.stop`。
-- `extra` 贴右上角，不占内容高度；格子是 `view`，Web 端不进 Tab 顺序。
+- `extra` 贴右上角，不占内容高度；legacy / 移动端格子是 `view`，不进 Tab 顺序；PC 桌面由整格透明 button 代理进入 Tab。
+
+## PC 桌面交互
+
+桌面模式（`auto` 命中宽屏精细指针或显式 `desktop`）下，`clickable` 默认打开的格子有一个覆盖整格、`pointer-events:none` 的透明 `role="button"` 代理：它和内容同级、不包住默认 / icon / extra 插槽，所以插槽里的按钮、输入仍是自己的语义和 Tab 停靠点，不会 button 套 button。鼠标点击仍走 root 的 `@click.stop`，Enter / Space 与点击走同一个 `click` 出口（原样不带参数）并忽略 `repeat` / `isComposing`。
+
+- 可读名称：`ariaLabel`（`''` 默认；`null` / 非字符串按空）→ `title` + `description`（缺段不补分隔符，`null` 按空）→ 当前 locale「宫格项 / 宮格項 / Grid item」。传默认插槽替换内容时，名称取可见插槽文案（trim、压缩空白、排除入口代理和 extra 角标）；默认插槽为空或只有装饰图标 / 图片时回退本地化默认名。`ariaLabel` 清空后回退不会粘旧 locale。
+- 可点格子的 `title` / `description` 与内置图标、图片、icon 插槽在桌面下 `aria-hidden`，入口名称承载一次，不重复念图标字形或图片；`extra` 插槽保留自己的语义，不并入入口名称。`clickable=false` 不渲染代理、不作为 button 或 Tab 停靠点，文案回到读屏树。
+- `disabled`：入口保留 `role="button"` 和 `vx-pc-focusable`，写 `aria-disabled="true"`、`tabindex="-1"`；鼠标与 Enter / Space 都不抛 `click`。只挡格子入口，插槽内容由业务自己处理。
+- 动态 `disabled` / `clickable=false` 或获焦格子被删除时，按文档顺序把焦点交给下一个可聚焦元素（没有则上一个）；焦点已经在插槽控件上时不抢。动态 `title` / `description` / `ariaLabel`、`index` / `columns` 变化、keyed 倒序与图片 load / error 都会重新对账名称、边界线与 `aria-hidden`。`v-for` 用 key 时焦点跟实例走；没有列表级 roving，每个可点格子各自是一个 Tab 停靠点。
+- 600 窄屏 / legacy 收回代理的 role / tabindex / aria-disabled / aria-label / 文本与媒体 `aria-hidden` 和 `vx-pc-focusable`；显式 `ariaLabel` 仍按旧 attrs 写回根节点。`ariaLabel` 是新增可选 prop，默认空串。`vx-grid` 的 group 名称只属于父级，不会写进格子的 button 名称，也不给父级再挂 button / tabindex。
+
+## 与 vx-grid 的关系
+
+`vx-grid` 的 group 语义只负责容器组名（见 [vx-grid](./vx-grid.md)），不会给 `vx-grid-item` 补 button / aria / tabindex；可点格子的透明 `role="button"` 代理、名称、Enter / Space 与动态焦点接续都由 `vx-grid-item` 自己提供。父级 group 名称不并入格子 button 名称。

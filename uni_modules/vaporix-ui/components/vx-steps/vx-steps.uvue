@@ -27,7 +27,7 @@
 			</view>
 
 			<!-- 可点击时铺一层透明热区；不可点击时不挂这一层，点击继续落到外层。 -->
-			<view v-if="clickable" class="vx-steps__hit" @click.stop="onClick(row.index)"></view>
+			<view v-if="clickable" :class="hitClass" @click.stop="onClick(row.index)"></view>
 		</view>
 	</view>
 </template>
@@ -37,6 +37,9 @@
 	import { VxIconName } from '../../libs/icons/codepoints'
 	import { VxIconVariant } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxStepsProps>(), {
 		items: (): Array<VxStepItem> => [],
@@ -52,6 +55,7 @@
 	const emit = defineEmits<{
 		click: [index: number]
 	}>()
+	const owner = getCurrentInstance()
 
 	type StepsRow = {
 		index: number
@@ -90,6 +94,12 @@
 	const rootClass = computed((): string => {
 		const direction = props.direction === 'vertical' ? 'vertical' : 'horizontal'
 		return `vx-steps vx-steps--${direction}`
+	})
+
+	const hitClass = computed((): string => {
+		let name = 'vx-steps__hit'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
+		return name
 	})
 
 	// 空字符串关不掉按下态，要写 none。
@@ -254,6 +264,108 @@
 	const onClick = (index: number) => {
 		emit('click', index)
 	}
+
+	// 第十批 PC：可点击步骤的热区是 button；当前步骤 aria-current=step。
+	// 不可点击时只标出当前步骤，不把展示内容改成控件。键盘仍复用 onClick 出口。
+	// #ifdef WEB
+	let stepsQueued = false
+
+	const stepAccessibleLabel = (index: number): string => {
+		const entry = index < props.items.length ? props.items[index] : null
+		const title = entry != null && entry.title != null ? entry.title.trim() : ''
+		const description = entry != null && entry.description != null ? entry.description.trim() : ''
+		const base = `${vxT('vx.steps.step')} ${index + 1}`
+		if (title.length > 0) return `${base} ${title}`
+		if (description.length > 0) return `${base} ${description}`
+		return base
+	}
+
+	const syncStepsPc = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(owner)
+		if (root == null) return
+		const items = root.querySelectorAll('.vx-steps__item')
+		const hits = root.querySelectorAll('.vx-steps__hit')
+		if (!vxDesktopInteraction.value) {
+			for (let index = 0; index < items.length; index++) vxPcRestoreAttribute(items[index], 'aria-current')
+			for (let index = 0; index < hits.length; index++) {
+				vxPcRestoreAttribute(hits[index], 'role')
+				vxPcRestoreAttribute(hits[index], 'tabindex')
+				vxPcRestoreAttribute(hits[index], 'aria-label')
+				vxPcRestoreAttribute(hits[index], 'aria-current')
+			}
+			return
+		}
+		for (let index = 0; index < items.length; index++) {
+			vxPcClaimAttribute(items[index], 'aria-current')
+			if (!props.clickable && index === currentIndex.value) items[index].setAttribute('aria-current', 'step')
+			else items[index].removeAttribute('aria-current')
+		}
+		for (let index = 0; index < hits.length; index++) {
+			const hit: any = hits[index]
+			if (!props.clickable) {
+				vxPcRestoreAttribute(hit, 'role')
+				vxPcRestoreAttribute(hit, 'tabindex')
+				vxPcRestoreAttribute(hit, 'aria-label')
+				vxPcRestoreAttribute(hit, 'aria-current')
+				continue
+			}
+			vxPcClaimAttribute(hit, 'role')
+			vxPcClaimAttribute(hit, 'tabindex')
+			vxPcClaimAttribute(hit, 'aria-label')
+			vxPcClaimAttribute(hit, 'aria-current')
+			hit.setAttribute('role', 'button')
+			hit.setAttribute('tabindex', '0')
+			hit.setAttribute('aria-label', stepAccessibleLabel(index))
+			if (index === currentIndex.value) hit.setAttribute('aria-current', 'step')
+			else hit.removeAttribute('aria-current')
+		}
+	}
+
+	const requestStepsPc = () => {
+		if (stepsQueued) return
+		stepsQueued = true
+		nextTick(() => {
+			stepsQueued = false
+			syncStepsPc()
+		})
+	}
+
+	const onStepsKeydown = (event: any) => {
+		if (!vxDesktopInteraction.value || !props.clickable || event.isComposing || event.defaultPrevented) return
+		if (event.repeat) return
+		if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return
+		const target: any = event.target
+		if (target == null || target.getAttribute == null || target.getAttribute('role') !== 'button') return
+		const root: any = vxPcRootOf(owner)
+		if (root == null || !root.contains(target)) return
+		const hits = root.querySelectorAll('.vx-steps__hit')
+		let index = -1
+		for (let i = 0; i < hits.length; i++) {
+			if (hits[i] === target) index = i
+		}
+		if (index < 0) return
+		event.preventDefault()
+		event.stopPropagation()
+		onClick(index)
+	}
+
+	watchEffect(() => {
+		rows.value
+		vxDesktopInteraction.value
+		// 读一次本地化键，locale 运行时切换时也重新对账 aria-label。
+		vxT('vx.steps.step')
+		requestStepsPc()
+	})
+	onUpdated(requestStepsPc)
+	onMounted(() => {
+		document.addEventListener('keydown', onStepsKeydown)
+		requestStepsPc()
+	})
+	onUnmounted(() => {
+		document.removeEventListener('keydown', onStepsKeydown)
+	})
+	// #endif
 </script>
 
 <style>

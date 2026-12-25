@@ -65,3 +65,4 @@
 - 展开用高度和透明度过渡，第一帧不加过渡，默认展开的面板不会滑进来。
 - 方法不受 `disabled` 限制，禁用只挡标题行的点击；手风琴收起上一项时不为旧项再抛 `change`。
 - 从 ThorUI `tui-collapse` 迁移：`current` + `index` 换成容器的 `v-model` 和面板的 `name`，`@click` 换成 `change(name, open)`；`bgColor` 系列不再需要。
+- PC 交互（第四批）：展开状态由容器驱动到面板标题行；`aria-expanded`、`aria-controls`、`aria-disabled` 和键盘入口都在 `vx-collapse-item` 上。容器继续保持原 `accordion` / `disabled` / `v-model` 行为，不额外套 role 或键盘机制。

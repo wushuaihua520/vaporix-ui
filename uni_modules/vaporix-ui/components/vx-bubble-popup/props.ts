@@ -70,4 +70,6 @@ export type VxBubblePopupProps = {
 	zIndex?: number
 	/** 面板换液态玻璃面：磨砂透底加发丝描边，彩底内容从面板下透出。传 true 强制玻璃；不传或 false 跟随全局控件风格（libs/global-style 的 isGlassStyle）。仅 variant surface 生效，solid 语义实心底不玻璃化。玻璃态尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），三角带一圈描边（非 iOS 外圈 --vx-glass-border + 内侧 --vx-glass-edge，iOS 只用 --vx-glass-edge），不补接缝。 */
 	liquidGlass?: boolean
+	/** PC 桌面下菜单 / 气泡面板的可读名称；不传时菜单用本地化「操作菜单」、content / extra 面板用本地化「气泡内容」。清空回退本地化，不粘上一轮值；legacy 与移动端把显式值写回根节点 aria-label。 */
+	ariaLabel?: string
 }

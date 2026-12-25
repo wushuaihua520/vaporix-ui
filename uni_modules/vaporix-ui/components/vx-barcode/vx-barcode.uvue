@@ -43,7 +43,8 @@
 		color: '',
 		bgColor: '',
 		showText: true,
-		margin: VX_BARCODE_MARGIN_DEFAULT
+		margin: VX_BARCODE_MARGIN_DEFAULT,
+		ariaLabel: ''
 	})
 
 	const format = computed((): VxBarcodeFormat => (props.format === 'ean13' ? 'ean13' : 'code128'))
@@ -166,6 +167,193 @@
 		}
 		return list
 	})
+
+	// #ifdef WEB
+	// 第二十八批 PC：条码是图形信息，桌面下根节点 role=img + 可读名称。名称包含实际编码后的
+	// 可读内容（EAN-13 带补齐的校验位）；ariaLabel 可覆盖，空 / 空白 / null 回当前 locale 的
+	// 默认名，不粘旧值。条、底板、空态和可见 showText 在桌面下整层 aria-hidden，读屏只读根
+	// 名称一次，不会把循环的条 / 模块再念一遍；showText 的可见文本只隐藏语义、不隐藏显示。
+	// 无效内容 / 校验位不对 / 空 text / 放不下时用「条码无效：…」或「条码：暂无条码内容」，
+	// 不把错误占位念成成功条码。不加 tabindex / 焦点环 / 键盘 / 点击。
+	// 600 / legacy 收回新增语义并恢复 root 原有 aria 快照（显式 ariaLabel 仍按旧 attrs 写回）。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	// 业务把 emptyText / errorText 传成空串时可见文案为空（只留图标），但读屏名称仍要有可读原因，
+	// 这时回退到当前 locale 的默认提示，不留下「条码无效：」这种空尾巴。
+	const pcFallbackMessage = computed((): string => {
+		const message = placeholderText.value.trim()
+		if (message.length > 0) return message
+		if (isEmpty.value) return vxT('vx.barcode.empty')
+		return tooLong.value ? vxT('vx.barcode.tooLong') : vxT('vx.barcode.invalid')
+	})
+
+	const pcDefaultName = computed((): string => {
+		if (hasBars.value) return vxT('vx.barcode.label', [readable.value])
+		if (isEmpty.value) return vxT('vx.barcode.label', [pcFallbackMessage.value])
+		return vxT('vx.barcode.invalidName', [pcFallbackMessage.value])
+	})
+
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	// 桌面快照会在 legacy 的 vxPcRestoreAttribute 里被删掉；显式 ariaLabel 写回后，
+	// 跨 600 往返还要能恢复调用方原来的根 aria-label，所以单独带一份。
+	let pcCarriedCallerLabel: any = null
+	let pcHasCarriedCallerLabel = false
+	let pcHasSynced = false
+	let pcAppliedLabel: string | null = null
+
+	const pcSyncBarcode = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicitLabel = pcText(props.ariaLabel)
+		// 显式读依赖：模式 / locale 与所有影响编码 / 尺寸 / 名称的 props 变化后都要重新对账。
+		void vxLocale.value
+		void props.text
+		void props.format
+		void props.showText
+		void props.size
+		void props.width
+		void props.height
+		void props.margin
+		void props.color
+		void props.bgColor
+		void props.emptyText
+		void props.errorText
+		void props.ariaLabel
+		const defaultName = pcDefaultName.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		// 视觉内容统一在桌面下 aria-hidden：底板（含循环的条 / 模块）、空态占位与可见 showText。
+		// 每次同步都按当前 DOM 重新收集，hasBars / showText 切换后旧节点不残留、新节点能盖上。
+		const visualNodes: Array<any> = []
+		const board = root.querySelector('.vx-barcode__board')
+		if (board != null) visualNodes.push(board)
+		const barNodes = root.querySelectorAll('.vx-barcode__bar')
+		for (let index = 0; index < barNodes.length; index++) visualNodes.push(barNodes[index])
+		const empty = root.querySelector('.vx-barcode__empty')
+		if (empty != null) visualNodes.push(empty)
+		const textNode = root.querySelector('.vx-barcode__text')
+		if (textNode != null) visualNodes.push(textNode)
+
+		if (!desktop) {
+			// 进 legacy 的第一拍留一份调用方原来写在根节点上的 aria-label（restore 会删除
+			// __vxPcSavedAttrs）。桌面期间刚被父级直接改过、还来不及对账的值以当前 DOM 为准。
+			if (!pcHasCarriedCallerLabel) {
+				const savedForLegacy: any = root.__vxPcSavedAttrs
+				const currentForLegacy: any = root.getAttribute('aria-label')
+				if (!pcHasSynced || currentForLegacy !== pcAppliedLabel) {
+					pcCarriedCallerLabel = currentForLegacy
+				} else if (savedForLegacy != null
+					&& Object.prototype.hasOwnProperty.call(savedForLegacy, 'aria-label')) {
+					pcCarriedCallerLabel = savedForLegacy['aria-label']
+				} else {
+					pcCarriedCallerLabel = null
+				}
+				pcHasCarriedCallerLabel = true
+			} else if (!(pcLegacyAriaWrote
+				&& root.getAttribute('aria-label') === pcLegacyAriaLabel)) {
+				// 已经在 legacy：根上的 aria-label 不是上一轮自己写的显式值时，就是调用方
+				// 刚改的新原值（含首次加载就落在 legacy 的情况），立刻更新 carry。
+				pcCarriedCallerLabel = root.getAttribute('aria-label')
+			}
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑 aria-labelledby；legacy 要回到当前传入的引用。
+			const latestLabelledby = pcText(pcAttrs['aria-labelledby'])
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点。
+			const restored = root.getAttribute('aria-label')
+			const hadLegacyWrite = pcLegacyAriaWrote
+			if (hadLegacyWrite && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) {
+				root.setAttribute('aria-label', explicitLabel)
+			} else if (pcHasCarriedCallerLabel) {
+				// 没有显式名时，restore 可能把刚写入的调用方新原值恢复成旧快照；
+				// 用刚捕获的 carry 写回来，legacy 里清空显式 ariaLabel 时也走这里。
+				if (pcCarriedCallerLabel != null) root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+				else root.removeAttribute('aria-label')
+			}
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			pcHasSynced = false
+			pcAppliedLabel = null
+			for (let index = 0; index < visualNodes.length; index++) {
+				vxPcRestoreAttribute(visualNodes[index], 'aria-hidden')
+			}
+			return
+		}
+
+		if (pcLegacyAriaWrote) {
+			// 无论 legacy 写回的值是否被调用方在 legacy 里改过，回到桌面都要结束 legacy 写回状态；
+			// 只在值确实还是自己写的时候才收回并回填快照，否则当前 DOM 值就是调用方新原值。
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+				root.removeAttribute('aria-label')
+				if (pcHasCarriedCallerLabel && pcCarriedCallerLabel != null) {
+					root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+				}
+			}
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+		pcHasCarriedCallerLabel = false
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'img')
+		vxPcClaimAttribute(root, 'aria-label')
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		const saved: any = root.__vxPcSavedAttrs
+		// 桌面期间调用方改了根节点 aria-label（例如父级按权限重写）时，下一轮把当前值当新快照，
+		// 不能永远用第一次 claim 的旧值。上一轮自己写进去的名称要排除。
+		const currentLabel: any = root.getAttribute('aria-label')
+		if (!pcHasSynced || currentLabel !== pcAppliedLabel) saved['aria-label'] = currentLabel
+		const rawOriginal: any = saved != null ? saved['aria-label'] : null
+		const callerLabel = rawOriginal != null ? `${rawOriginal}`.trim() : ''
+		const callerLabelledby = pcText(pcAttrs['aria-labelledby'])
+		// 名称优先级：ariaLabel → 根节点原 aria-label → 调用方 aria-labelledby → 默认名。
+		// aria-label 在 ARIA 算名里低于 aria-labelledby，所以显式名称生效时要暂时摘下调用方的引用；
+		// 清空 / null 后按当前 attrs 写回。默认名由内容 / 错误态与当前 locale 计算而来。
+		const name = explicitLabel.length > 0 ? explicitLabel : callerLabel
+		if (name.length > 0) {
+			root.setAttribute('aria-label', name)
+			root.removeAttribute('aria-labelledby')
+			pcAppliedLabel = name
+		} else if (callerLabelledby.length > 0) {
+			root.removeAttribute('aria-label')
+			root.setAttribute('aria-labelledby', callerLabelledby)
+			pcAppliedLabel = null
+		} else {
+			root.setAttribute('aria-label', defaultName)
+			root.removeAttribute('aria-labelledby')
+			pcAppliedLabel = defaultName
+		}
+		pcHasSynced = true
+
+		for (let index = 0; index < visualNodes.length; index++) {
+			vxPcClaimAttribute(visualNodes[index], 'aria-hidden')
+			visualNodes[index].setAttribute('aria-hidden', 'true')
+		}
+	}
+
+	watchEffect(pcSyncBarcode, { flush: 'post' })
+	onMounted(pcSyncBarcode)
+	onUpdated(pcSyncBarcode)
+	// #endif
 </script>
 
 <style>

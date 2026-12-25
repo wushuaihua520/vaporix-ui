@@ -35,4 +35,6 @@ export type VxRadioContext = {
 	unregister: (id: string) => void
 	/** 按实例 id 判断是不是最后一项，最后一项不画分割线。 */
 	isLast: (id: string) => boolean
+	/** 某项的禁用状态或用值变化后，通知分组重算 roving tabindex。 */
+	requestRoving: () => void
 }

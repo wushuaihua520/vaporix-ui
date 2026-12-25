@@ -45,7 +45,9 @@
 	const lineGutter = computed((): number => toGutter(props.lineGutter))
 
 	// App 把多值 margin 收成同一个方向，左右分开写。间距为 0 时不写声明。
+	// 没有可见列时也不写负外边距：空行不能把后面内容往上拽。
 	const rootStyle = computed((): string => {
+		if (visibleColumnCount.value === 0) return ''
 		const inset = gutter.value / 2
 		let style = ''
 		if (inset > 0) style += `margin-right: -${inset}px; margin-left: -${inset}px;`
@@ -73,6 +75,16 @@
 
 	// 同一行只量一次窗口宽度。列没写断点时不读它，旋转和键盘弹起不会让这些列重排。
 	const windowWidth = ref(readWindowWidth())
+
+	// 有可见列时行才铺负外边距。全部列被 span=0 / 断点藏掉（或 v-for 没产出一列）时，
+	// 负的 lineGutter 会把空行的高度方向也往外拉，把前后内容叠在一起。只盯可见列数。
+	const visibleMarks = new Set<number>()
+	const visibleColumnCount = ref(0)
+	const reportVisible = (mark: number, visible: boolean) => {
+		if (visible) visibleMarks.add(mark)
+		else visibleMarks.delete(mark)
+		if (visibleColumnCount.value !== visibleMarks.size) visibleColumnCount.value = visibleMarks.size
+	}
 
 	// App 自定义组件根节点接不住父级 align-items: stretch，所以量完再写高度。
 	// Web 的 stretch 本身生效；再写像素会把百分比高度锁死，这里不量。
@@ -170,6 +182,9 @@
 	const releaseMark = (mark: number) => {
 		columnCount -= 1
 		if (columnCount < 0) columnCount = 0
+		if (visibleMarks.delete(mark) && visibleColumnCount.value !== visibleMarks.size) {
+			visibleColumnCount.value = visibleMarks.size
+		}
 		const current = stretchHeights.value
 		if (mark >= 0 && mark < current.length && current[mark] !== 0) {
 			const next = current.slice()
@@ -364,6 +379,7 @@
 		claimMark: (): number => claimMark(),
 		releaseMark: (mark: number) => releaseMark(mark),
 		requestStretch: () => requestStretch(),
+		reportVisible: (mark: number, visible: boolean) => reportVisible(mark, visible),
 		notifyContent: () => notifyContent(),
 		id: (): string => instanceId
 	}

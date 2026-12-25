@@ -61,3 +61,4 @@ const steps = [
 - `clickable` 默认关闭，打开后整步可点并抛索引；横向每步等宽，适合 2–5 个短步骤，文案长改纵向。
 - 没有插槽、禁用态和加载态；只承载进度、标题、说明和时间，不放表单和主操作。
 - 从 ThorUI `tui-steps` 迁移：`row` / `column` 改成 `horizontal` / `vertical`，`type` 的 1 / 2 改成 `variant`，`activeSteps` 改成 `active`，`activeColor` 改用 `type`。
+- PC 交互（第十批）：`clickable` 打开时每个步骤的点击热区在桌面模式下是 `role="button"`，可读名称为「步骤 N + title（或 description）」；所有可点击步骤都能 Tab，Enter / Space 仍只触发原来的 `click(index)`。当前步骤带 `aria-current="step"`；不可点击的步骤不加 button / Tab，只保留当前步骤提示。不改 `active` 的控制权。

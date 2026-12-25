@@ -2,7 +2,7 @@
 	<!-- 页签只切换视图，页面内容、路由和埋点由业务处理。 -->
 	<!-- 一屏 2–5 个，等宽排列；不横向滚动，长文案先缩短。
 	     scrollable 解除等宽约束：页签按文案宽度排，超出容器横向滑，选中项滚入可视区。 -->
-	<view v-if="items.length > 0" :class="rootClass" :style="rootStyle">
+	<view v-if="items.length > 0" :id="instanceId" :class="rootClass" :style="rootStyle">
 		<!-- 可滚动形态：scroll-view 接管横向滑动；两个分支的页签格子内容保持一致，只差外层容器。
 		     滑动区里再套一层 track（参照 vx-scroll-list）：Web 端 scroll-view 的内容层是 block，
 		     不套一行式容器页签会竖着堆。 -->
@@ -49,7 +49,7 @@
 					<view :class="indicatorLineClass"></view>
 				</view>
 			</view>
-			<view v-for="row in rows" :key="row.index" :class="itemClassOf(row)" :hover-class="row.hoverClass"
+			<view v-for="row in rows" :key="row.index" :id="row.itemId" :class="itemClassOf(row)" :hover-class="row.hoverClass"
 				:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onClick(row.index)">
 				<view :class="chipClassOf(row)">
 					<!-- 竖排每行只有文字高，角标再绝对定位就会压到上一行或盖住文案：
@@ -83,6 +83,9 @@
 <script setup>
 	import { VxTabsProps, VxTabItem } from './props'
 	import { VX_PRESSED_STAY_TIME, VX_TABS_MEASURE_DELAY } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxTabsProps>(), {
 		items: (): Array<VxTabItem> => [],
@@ -96,7 +99,9 @@
 		bgColor: '',
 		color: '',
 		badgeMax: 99,
-		badgeType: 'danger'
+		badgeType: 'danger',
+		ariaLabel: '',
+		panelId: ''
 	})
 
 	const modelValue = defineModel({
@@ -546,7 +551,8 @@
 	}
 
 	const itemClassOf = (row: TabsRow): string => {
-		return isActiveRow(row) ? row.itemOnClass : row.itemOffClass
+		const base = isActiveRow(row) ? row.itemOnClass : row.itemOffClass
+		return vxDesktopInteraction.value ? base + ' vx-pc-focusable' : base
 	}
 
 	const chipClassOf = (row: TabsRow): string => {
@@ -611,6 +617,185 @@
 		modelValue.value = index
 		emit('change', index)
 	}
+
+	// PC：整组是一个 tablist，只有一个 Tab 停靠点。选中项（或第一条可用项）tabindex=0，
+	// 其余为 -1；方向键按声明的方向移动并立即选中，Home / End 到首尾，禁用项不参与。
+	// 属性只按 Web 桌面模式挂载，关掉模式或 legacy 时收回；模板里没有 role/aria 绑定。
+	// #ifdef WEB
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	const pcTabNodes = (root: any): Array<any> => {
+		const nodes = root.querySelectorAll('.vx-tabs__item')
+		const list: Array<any> = []
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	const pcSyncTabSemantics = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(instance) != null ? vxPcRootOf(instance) : document.getElementById(instanceId)
+		if (root == null || typeof root.querySelectorAll !== 'function') return
+		const nodes = pcTabNodes(root)
+		if (!vxDesktopInteraction.value) {
+			for (let index = 0; index < nodes.length; index++) {
+				vxPcRestoreAttribute(nodes[index], 'role')
+				vxPcRestoreAttribute(nodes[index], 'aria-selected')
+				vxPcRestoreAttribute(nodes[index], 'aria-disabled')
+				vxPcRestoreAttribute(nodes[index], 'tabindex')
+				vxPcRestoreAttribute(nodes[index], 'aria-controls')
+			}
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-orientation')
+			vxPcRestoreAttribute(root, 'aria-label')
+			const explicit = pcText(props.ariaLabel)
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			return
+		}
+		vxPcClaimAttribute(root, 'role')
+		vxPcClaimAttribute(root, 'aria-orientation')
+		root.setAttribute('role', 'tablist')
+		root.setAttribute('aria-orientation', isVertical.value ? 'vertical' : 'horizontal')
+		const explicit = pcText(props.ariaLabel)
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const savedText = savedLabel != null ? `${savedLabel}`.trim() : ''
+		const callerLabel = pcLegacyAriaWrote && savedText === pcLegacyAriaLabel ? '' : savedText
+		if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+		else if (callerLabel.length > 0) root.setAttribute('aria-label', callerLabel)
+		else if (root.hasAttribute('aria-labelledby')) root.removeAttribute('aria-label')
+		else root.setAttribute('aria-label', vxT('vx.tabs.label'))
+		const panelId = pcText(props.panelId)
+		let stop = -1
+		for (let index = 0; index < nodes.length; index++) {
+			const item = props.items[index]
+			if (item != null && item.disabled !== true && index === activeIndex.value) {
+				stop = index
+				break
+			}
+		}
+		if (stop < 0) {
+			for (let index = 0; index < nodes.length; index++) {
+				const item = props.items[index]
+				if (item != null && item.disabled !== true) {
+					stop = index
+					break
+				}
+			}
+		}
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			const item = props.items[index]
+			vxPcClaimAttribute(node, 'role')
+			vxPcClaimAttribute(node, 'aria-selected')
+			vxPcClaimAttribute(node, 'aria-disabled')
+			vxPcClaimAttribute(node, 'tabindex')
+			node.setAttribute('role', 'tab')
+			node.setAttribute('aria-selected', index === activeIndex.value ? 'true' : 'false')
+			if (item != null && item.disabled === true) node.setAttribute('aria-disabled', 'true')
+			else node.removeAttribute('aria-disabled')
+			node.setAttribute('tabindex', index === stop ? '0' : '-1')
+			if (panelId.length > 0) {
+				vxPcClaimAttribute(node, 'aria-controls')
+				node.setAttribute('aria-controls', panelId)
+			} else {
+				vxPcRestoreAttribute(node, 'aria-controls')
+			}
+		}
+		// 外部状态把当前获焦页签禁用了：停靠点已经移到可用项，DOM 焦点也要跟过去，
+		// 否则焦点会停在 aria-disabled=true / tabindex=-1 的旧节点，方向键从此无响应。
+		const focused: any = document.activeElement
+		if (focused != null && stop >= 0) {
+			let focusedIndex = -1
+			for (let index = 0; index < nodes.length; index++) {
+				if (nodes[index] === focused) focusedIndex = index
+			}
+			const focusedItem = focusedIndex >= 0 ? props.items[focusedIndex] : null
+			if (focusedItem != null && focusedItem.disabled === true) {
+				const stopNode: any = nodes[stop]
+				if (stopNode != null && typeof stopNode.focus === 'function') stopNode.focus()
+			}
+		}
+	}
+
+	const pcOnTabsKeydown = (event: any) => {
+		if (!vxDesktopInteraction.value || event.isComposing || event.defaultPrevented) return
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(instance) != null ? vxPcRootOf(instance) : document.getElementById(instanceId)
+		const target: any = event.target
+		if (root == null || target == null || typeof target.getAttribute !== 'function') return
+		if (target.getAttribute('role') !== 'tab' || !root.contains(target)) return
+		const nodes = pcTabNodes(root)
+		let current = -1
+		for (let index = 0; index < nodes.length; index++) {
+			if (nodes[index] === target) current = index
+		}
+		if (current < 0) return
+		const enabled: Array<number> = []
+		for (let index = 0; index < nodes.length; index++) {
+			const item = props.items[index]
+			if (item != null && item.disabled !== true) enabled.push(index)
+		}
+		if (enabled.length === 0) return
+		let position = -1
+		for (let index = 0; index < enabled.length; index++) {
+			if (enabled[index] === current) position = index
+		}
+		if (position < 0) return
+
+		const key = event.key
+		const vertical = isVertical.value
+		let next = current
+		if (key === 'Home') next = enabled[0]
+		else if (key === 'End') next = enabled[enabled.length - 1]
+		else if (key === 'Enter' || key === ' ' || key === 'Spacebar') next = current
+		else if (!vertical && (key === 'ArrowRight' || key === 'ArrowLeft')) {
+			const step = key === 'ArrowRight' ? 1 : -1
+			next = enabled[(position + step + enabled.length) % enabled.length]
+		} else if (vertical && (key === 'ArrowDown' || key === 'ArrowUp')) {
+			const step = key === 'ArrowDown' ? 1 : -1
+			next = enabled[(position + step + enabled.length) % enabled.length]
+		} else return
+
+		event.preventDefault()
+		event.stopPropagation()
+		if (next === activeIndex.value) return
+		const nextNode: any = nodes[next]
+		if (nextNode != null && typeof nextNode.focus === 'function') nextNode.focus()
+		onClick(next)
+	}
+
+	// tabindex="-1" 仍可被鼠标点中（原生 tabindex 语义）。禁用页签不能把焦点留在
+	// aria-disabled 的节点上；focusin 后立刻按上面的停靠点把焦点移走。
+	const pcOnTabsFocusIn = (event: any) => {
+		if (!vxDesktopInteraction.value) return
+		const target: any = event.target
+		if (target == null || typeof target.getAttribute !== 'function') return
+		if (target.getAttribute('role') !== 'tab' || target.getAttribute('aria-disabled') !== 'true') return
+		const root: any = vxPcRootOf(instance) != null ? vxPcRootOf(instance) : document.getElementById(instanceId)
+		if (root == null || !root.contains(target)) return
+		pcSyncTabSemantics()
+	}
+
+	watchEffect(pcSyncTabSemantics, { flush: 'post' })
+	onUpdated(pcSyncTabSemantics)
+	onMounted(() => {
+		document.addEventListener('keydown', pcOnTabsKeydown)
+		document.addEventListener('focusin', pcOnTabsFocusIn)
+	})
+	onUnmounted(() => {
+		document.removeEventListener('keydown', pcOnTabsKeydown)
+		document.removeEventListener('focusin', pcOnTabsFocusIn)
+	})
+	// #endif
 </script>
 
 <style>
@@ -1133,5 +1318,6 @@
 	.vx-tabs__item--disabled {
 		cursor: not-allowed;
 	}
+
 	/* #endif */
 </style>

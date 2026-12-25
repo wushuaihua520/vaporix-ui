@@ -32,4 +32,6 @@ export type VxCardProps = {
 	titleColor?: string
 	/** 头部右侧文字自定义颜色，字面值。 */
 	metaColor?: string
+	/** 桌面可点时的可读名称；不传按标题 / 正文 / 底部文案或本地化「卡片」取名。 */
+	ariaLabel?: string
 }

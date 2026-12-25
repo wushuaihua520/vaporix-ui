@@ -18,4 +18,11 @@ export type VxNumberBoxProps = {
 	bgColor?: string
 	color?: string
 	iconColor?: string
+	/**
+	 * 减号按钮的无障碍名称（aria-label），不传时用本地化的「减少」。
+	 * 同页有多个数字框时带字段名，避免读屏时多个按钮同名。
+	 */
+	decreaseLabel?: string
+	/** 加号按钮的无障碍名称，不传时用本地化的「增加」。 */
+	increaseLabel?: string
 }

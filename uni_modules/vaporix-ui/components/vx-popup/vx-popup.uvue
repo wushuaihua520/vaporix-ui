@@ -23,7 +23,7 @@
 			<!-- 关闭叉在内容上方单占一行：顶部贴边时不会钻进状态栏，也不会压住业务内容。 -->
 			<view v-if="closable" class="vx-popup__bar">
 				<!-- #ifdef WEB -->
-				<view class="vx-popup__close" role="button" :aria-label="closeLabel"
+				<view :class="closeClass" role="button" :aria-label="closeLabel"
 					hover-class="vx-popup__close--pressed" :hover-stay-time="VX_PRESSED_STAY_TIME"
 					@click.stop="onCloseTap">
 					<vx-icon name="close" size="md" color="var(--vx-color-text-secondary)" />
@@ -54,15 +54,33 @@
 	import {
 		VX_OVERLAY_DURATION,
 		VX_OVERLAY_LAYER,
+		vxIsTopOverlayLayer,
+		vxRegisterOverlayLayer,
+		vxUnregisterOverlayLayer,
 		vxOverlayRadius,
 		vxOverlaySafeEdge,
 		vxOverlayTransition,
 	} from '../../libs/overlay'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcIsolateBackground,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable
+	} from '../../libs/focus'
 
 	// 关闭按钮是纯图标，读屏只能靠 aria-label，跟着当前语言走。
 	const closeLabel = computed((): string => vxT('vx.common.close'))
+	// PC 下关闭叉是可键盘触发的按钮；焦点环类只在桌面交互模式挂。
+	const closeClass = computed((): string => {
+		let name = 'vx-popup__close'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
+		return name
+	})
 
 	const props = withDefaults(defineProps<VxPopupProps>(), {
 		placement: 'bottom',
@@ -76,7 +94,9 @@
 		safeArea: true,
 		zIndex: VX_OVERLAY_LAYER,
 		duration: VX_OVERLAY_DURATION,
-		lockScroll: true
+		lockScroll: true,
+		dialog: false,
+		ariaLabel: ''
 	})
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
@@ -323,6 +343,326 @@
 	const toggle = () => {
 		show.value = !show.value
 	}
+
+	// #ifdef WEB
+	// 第十八批 PC：vx-popup 是通用浮层容器，默认不是 dialog：
+	// 不写 role / aria-modal、不自动搬焦点、不圈定 Tab，只补关闭叉的键盘入口和栈顶 Esc。
+	// 调用方显式传 dialog 才按对话框处理：面板补 dialog 语义与名称、焦点进入/归还、
+	// Tab 圈定、背景 inert + aria-hidden；层栈 token 让 Esc / Tab 只归栈顶。
+	const pcOwner = getCurrentInstance()
+	const pcTextOf = (value: any): string => typeof value === 'string' ? value : ''
+
+	const pcSheetOf = (root: any): any => {
+		if (root == null || typeof root.querySelector !== 'function') return null
+		return root.querySelector('.vx-popup__sheet')
+	}
+
+	// 只认自己的直接子节点；插槽里可能还有嵌套的 vx-popup，querySelector 会先命中它们。
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child: any = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcCloseTarget = (): any => {
+		const root = vxPcRootOf(pcOwner)
+		const sheet = pcSheetOf(root)
+		const bar = pcDirectChild(sheet, 'vx-popup__bar')
+		if (bar == null) return null
+		return pcDirectChild(bar, 'vx-popup__close')
+	}
+
+	// 关闭叉不是组件根，必须传 target；默认取 root 会把整层浮层当按钮。
+	vxUsePcActivatable({
+		elementId: 'vx-popup-close',
+		target: pcCloseTarget,
+		disabled: (): boolean => !props.closable,
+		role: 'button',
+		onActivate: (): void => { onCloseTap() }
+	})
+
+	let pcLayerToken = 0
+	let pcListening = false
+	let pcLayerOn = false
+	let pcDialogState = false
+	let pcDialogNeedsFocus = false
+	let pcOpener: any = null
+	let pcIsolationUndo: any = null
+	let pcRestoreSeq = 0
+	let pcFocusSeq = 0
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcBindLayer = () => {
+		const desktop = vxDesktopInteraction.value
+		const should = desktop && show.value === true
+		if (should && pcLayerToken === 0) {
+			pcLayerToken = vxRegisterOverlayLayer()
+			return
+		}
+		if (!should && pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	}
+	watchEffect(pcBindLayer)
+
+	const pcFocusSheet = (sheet: any) => {
+		if (sheet == null) return
+		if (!sheet.hasAttribute('tabindex')) {
+			vxPcClaimAttribute(sheet, 'tabindex')
+			sheet.setAttribute('tabindex', '-1')
+		}
+		if (typeof sheet.focus === 'function') sheet.focus()
+	}
+
+	// 焦点先给正文里的第一个可聚焦元素，再退到关闭叉，最后才是面板本身。
+	// 调用方已经在打开后的同一拍把焦点放进面板时不抢。
+	const pcFocusDialogEntry = () => {
+		const sheet = pcSheetOf(vxPcRootOf(pcOwner))
+		if (sheet == null) return
+		const active: any = document.activeElement
+		if (active != null && typeof sheet.contains === 'function' && sheet.contains(active)) return
+		const items = vxPcFocusableNodes(sheet)
+		if (items.length === 0) {
+			pcFocusSheet(sheet)
+			return
+		}
+		let target: any = items[0]
+		const bar: any = pcDirectChild(sheet, 'vx-popup__bar')
+		if (bar != null) {
+			for (let index = 0; index < items.length; index++) {
+				if (!bar.contains(items[index])) {
+					target = items[index]
+					break
+				}
+			}
+		}
+		if (typeof target.focus === 'function') {
+			target.focus()
+			// 子控件 helper 还没补上 tabindex 时 focus() 可能落空；退回面板本身，Tab 仍被圈在面板里。
+			if (document.activeElement !== target && !sheet.contains(document.activeElement)) pcFocusSheet(sheet)
+		}
+	}
+
+	const pcOnDocumentKeyDown = (event: any) => {
+		if (typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value) return
+		if (event.isComposing) return
+		if (show.value !== true) return
+		if (pcLayerToken === 0) return
+		if (!vxIsTopOverlayLayer(pcLayerToken)) return
+		const key: string = event.key
+
+		if (key === 'Escape' || key === 'Esc') {
+			if (event.repeat) return
+			if (event.defaultPrevented) return
+			event.preventDefault()
+			event.stopPropagation()
+			cancel()
+			return
+		}
+
+		if (key !== 'Tab' || !pcDialogState) return
+		const sheet = pcSheetOf(vxPcRootOf(pcOwner))
+		if (sheet == null) return
+		const items = vxPcFocusableNodes(sheet)
+		const active: any = document.activeElement
+		const inside = active != null && typeof sheet.contains === 'function' && sheet.contains(active)
+		if (items.length === 0) {
+			event.preventDefault()
+			pcFocusSheet(sheet)
+			return
+		}
+		const first = items[0]
+		const last = items[items.length - 1]
+		if (event.shiftKey) {
+			if (!inside || active === first || active === sheet) {
+				event.preventDefault()
+				last.focus()
+			}
+			return
+		}
+		if (!inside || active === last || active === sheet) {
+			event.preventDefault()
+			first.focus()
+		}
+	}
+
+	const pcBindListener = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		if (desktop && !pcListening) {
+			document.addEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = true
+			return
+		}
+		if (!desktop && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = false
+		}
+	}
+	watchEffect(pcBindListener)
+
+	const pcApplyDialogAttrs = (sheet: any, label: string) => {
+		if (sheet == null) return
+		vxPcClaimAttribute(sheet, 'role')
+		sheet.setAttribute('role', 'dialog')
+		vxPcClaimAttribute(sheet, 'aria-modal')
+		sheet.setAttribute('aria-modal', 'true')
+		if (label.length > 0) {
+			vxPcClaimAttribute(sheet, 'aria-label')
+			sheet.setAttribute('aria-label', label)
+		} else {
+			// 名称只取 caller 的 ariaLabel；清空时回原值，不拿上一轮写进 DOM 的值兜底。
+			vxPcRestoreAttribute(sheet, 'aria-label')
+		}
+	}
+
+	const pcClearDialogAttrs = (sheet: any) => {
+		if (sheet == null) return
+		vxPcRestoreAttribute(sheet, 'role')
+		vxPcRestoreAttribute(sheet, 'aria-modal')
+		vxPcRestoreAttribute(sheet, 'aria-label')
+		vxPcRestoreAttribute(sheet, 'tabindex')
+	}
+
+	// ariaLabel 被声明成 prop 前，调用方写 aria-label 会透传到根节点。
+	// legacy 与非 dialog 桌面仍把显式 ariaLabel 写回根节点；dialog 时名称挪到面板上。
+	const pcSyncRootAriaLabel = (root: any, desktop: boolean, dialog: boolean, label: string) => {
+		if (root == null) return
+		const wantsRoot = !(desktop && dialog) && label.length > 0
+		if (wantsRoot) {
+			root.setAttribute('aria-label', label)
+			pcLegacyAriaWrote = true
+			pcLegacyAriaLabel = label
+			return
+		}
+		if (pcLegacyAriaWrote) {
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+	}
+
+	const pcSyncDialog = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const layerOn = desktop && show.value === true
+		const dialog = layerOn && props.dialog === true
+		const label = pcTextOf(props.ariaLabel).trim()
+		// 显式读 locale：关闭叉名称依赖它，且这里的名称状态不能粘上一轮 DOM 值。
+		const localeText = closeLabel.value
+		void localeText
+		const root = vxPcRootOf(pcOwner)
+		const sheet = pcSheetOf(root)
+
+		if (layerOn && !pcLayerOn) {
+			pcLayerOn = true
+			pcRestoreSeq += 1
+			const active: any = document.activeElement
+			// 只在触发项在弹层外时记「打开者」；模式切回宽屏时焦点还在面板里，不能把它当打开者。
+			const activeInsideRoot = active != null && root != null && typeof root.contains === 'function' && root.contains(active)
+			if (!activeInsideRoot) {
+				// legacy 期间焦点可能丢到 body：此时保留上一轮记住的打开者，
+				// 不能拿 null 覆盖它，否则重新加宽后 Esc 归还不到触发项。
+				if (active != null && active !== document.body && active !== document.documentElement) {
+					pcOpener = active
+				}
+			}
+		}
+
+		if (dialog) {
+			if (!pcDialogState) {
+				pcDialogState = true
+				pcDialogNeedsFocus = true
+				pcFocusSeq += 1
+			}
+			pcApplyDialogAttrs(sheet, label)
+			if (sheet != null && pcIsolationUndo == null) {
+				// 遮罩仍要接 maskClosable 的点击，不能被背景隔离改成 inert；它本来就有 aria-hidden。
+				const mask: any = root != null && typeof root.querySelector === 'function'
+					? root.querySelector('.vx-popup__mask')
+					: null
+				pcIsolationUndo = vxPcIsolateBackground(sheet, mask != null ? [mask] : [])
+			}
+			if (sheet != null && pcDialogNeedsFocus) {
+				pcDialogNeedsFocus = false
+				const seq = pcFocusSeq
+				nextTick(() => {
+					if (seq !== pcFocusSeq || !pcDialogState) return
+					pcFocusDialogEntry()
+				})
+			}
+		} else if (pcDialogState) {
+			pcDialogState = false
+			pcDialogNeedsFocus = false
+			pcFocusSeq += 1
+			pcClearDialogAttrs(sheet)
+			if (pcIsolationUndo != null) {
+				pcIsolationUndo()
+				pcIsolationUndo = null
+			}
+		}
+
+		pcSyncRootAriaLabel(root, desktop, dialog, label)
+
+		if (!layerOn && pcLayerOn) {
+			pcLayerOn = false
+			const active: any = document.activeElement
+			const lost = active == null || active === document.body
+			const inside = root != null && active != null && typeof root.contains === 'function' && root.contains(active)
+			const opener = pcOpener
+			// 宽屏 <-> legacy 来回切时弹层还开着，先留着打开者，下一次 Esc 仍能归还。
+			if (show.value !== true) pcOpener = null
+			if (opener != null && (lost || inside) && typeof opener.focus === 'function') {
+				pcRestoreSeq += 1
+				const seq = pcRestoreSeq
+				nextTick(() => {
+					if (seq !== pcRestoreSeq) return
+					if (typeof document === 'undefined' || !document.contains(opener)) return
+					// 这一拍里业务可能已经自己把焦点挪去别处：只有焦点还在本层里或已经丢失才归还，不硬抢。
+					const activeNow: any = document.activeElement
+					const stillLost = activeNow == null || activeNow === document.body || activeNow === document.documentElement
+					const stillInside = root != null && activeNow != null
+						&& typeof root.contains === 'function' && root.contains(activeNow)
+					if (!stillLost && !stillInside) return
+					opener.focus()
+				})
+			} else if (opener != null) {
+				pcRestoreSeq += 1
+			}
+		}
+		if (!show.value && !layerOn) pcOpener = null
+	}
+	watchEffect(pcSyncDialog, { flush: 'post' })
+	onUpdated(pcSyncDialog)
+	onMounted(pcSyncDialog)
+
+	onUnmounted(() => {
+		pcRestoreSeq += 1
+		pcFocusSeq += 1
+		if (typeof document !== 'undefined' && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = false
+		}
+		if (pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+		if (pcDialogState) {
+			pcClearDialogAttrs(pcSheetOf(vxPcRootOf(pcOwner)))
+			pcDialogState = false
+		}
+		if (pcIsolationUndo != null) {
+			pcIsolationUndo()
+			pcIsolationUndo = null
+		}
+	})
+	// #endif
 
 	defineExpose({
 		open,

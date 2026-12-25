@@ -53,6 +53,7 @@ const onRegionConfirm = (result: VxPickerResult) => {
 | show | boolean | `false` | 显示面板，支持 `v-model:show` |
 | options | `VxPickerOption[]` | `[]` | 树形选项，`children` 决定下一列 |
 | title | string | `''` | 头部标题，可选；不可选时换成 `invalidText` |
+| ariaLabel | string | `''` | 面板读屏名称（`aria-label`）；不传用 `title`，再回落到本地化「选择」 |
 | cancelText | string | `'取消'` | 取消按钮文案 |
 | confirmText | string | `'确定'` | 确定按钮文案 |
 | separator | string | `' / '` | `result.text` 的分隔符 |
@@ -101,3 +102,13 @@ const onRegionConfirm = (result: VxPickerResult) => {
 - 头部高 52，滚轮可视高度 220、每行 44；面板最大宽度 480，层级 1000。
 - 挂在页面根节点，同一屏只开一个；两处用两个实例，各传一份 `options`。
 - 从 ThorUI `tui-picker` 迁移：`pickerData` → `options`，`layer` 由树深度决定；`@change` 参数改成 `{ values, texts, indices, text }`，`@hide` → `@cancel`，`picker` 事件 → `@confirm`；`valueField` / `textField` / `childrenField` 不再支持。
+
+## PC 交互（第十七批）
+
+桌面模式下（`vxInteractionMode` 为 `desktop`，或 `auto` 命中宽屏精细指针）才启用，legacy / 移动端的 DOM 不加 role / aria / tabindex。滚轮、惯性、遮罩、`confirm` / `cancel` 事件、`v-model` 与默认值仍走原路径。
+
+- 面板 `role="dialog"`、`aria-modal="true"`，`aria-label` 取 `ariaLabel` → `title` → 本地化「选择」；空数据 / 当前路径不可选时 `aria-describedby` 指向空态或 `invalidText`。焦点圈定在面板内，Tab 循环「取消 → 各列 → 确定」（确定不可用时跳过），Shift+Tab 反向；打开时焦点进第 1 列，关闭归还打开前的入口。
+- 每一列是 `role="listbox"`，`aria-label` 取本地化「第 N 列」（`vx.picker.column`）；当前行 `role="option"` + `aria-selected="true"`，列上的 `aria-activedescendant` 指向它。列内可以停在禁用行（与滚轮一致，不跳过）：该行有 `aria-disabled`、头部显示 `invalidText`、确定从 Tab 顺序移除且 `aria-disabled`，Enter 不提交；离开禁用行后恢复。
+- 键盘：↑ / ↓ 步进一行，Home / End 到首尾；Enter 在列上等于确定（路径可用时），Esc 取消并抛 `cancel`；多列时 Tab 换列，← / → 也可在列间移焦（不循环）；重复键和 IME 组合态（`isComposing`）忽略。键盘与滚轮共用同一套列变化逻辑，因此 `change` 仍只在路径可选且变化时抛一次。
+- 动态列 / 动态 options：上一级改选会重建下级列并回到第一个可用项，焦点留在当前列；外部换 options 导致列数变化时，整只 picker-view 会重建，焦点接回原列（越界夹到最后一列）；`options` 变空进入空态并把焦点退到取消，恢复后再回到 listbox。外部 `v-model` 值不在 options 内时仍按 `vxPickerAlign` 在打开时收口到第一条可用路径。
+- `ariaLabel` 清空后回退 `title` / 当前 locale，列名称和无名面板的默认名随 `vxSetLocale` 即时更新，不粘住上一轮 DOM 文案；关闭后重新打开按 `v-model` 重新定位。多实例各自维护自己的 dialog、列 id 与焦点归还。

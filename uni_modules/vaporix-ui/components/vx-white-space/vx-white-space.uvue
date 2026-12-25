@@ -1,5 +1,6 @@
 <template>
-	<!-- 只占高度：没有插槽、事件和按下态；需要左右留白用 vx-wing-blank。 -->
+	<!-- 只占高度：没有插槽、文本、事件和按下态；需要左右留白用 vx-wing-blank。 -->
+	<!-- 纯布局、无需 ARIA：不挂 role / aria-* / tabindex，空占位不会成为可读内容或焦点停靠点。 -->
 	<view :class="rootClass" :style="rootStyle"></view>
 </template>
 
@@ -20,11 +21,32 @@
 	})
 
 	// 自定义高度用行内样式盖过档位；值和单位由业务保证。
-	// 单位缺失时这条声明会被丢掉，档位仍然生效。
+	// Web 上先用 CSS.supports 过滤非法声明：uni-h5 的行内样式按属性增量更新，
+	// 直接写非法值不会清掉上一次的合法值（比如 24px → -8px 还停在 24px），
+	// 所以这里不把非法值交给模板，让 style 被清空后真正回落到 size 档位 / 透明底。
+	// rpx 由 uni-h5 在写入前换算，CSS.supports 不认，按非负 rpx 数值放行。
+	// height / bgColor 传 null 或非字符串时按未传处理，不让 .length 把组件打崩。
+	const isValidStyleValue = (name: string, value: string): boolean => {
+		// #ifdef WEB
+		if (typeof CSS !== 'undefined' && CSS != null && typeof CSS.supports === 'function') {
+			if (name === 'height') {
+				const rpx = /^\s*([+-]?(?:\d+\.?\d*|\.\d+))rpx\s*$/.exec(value)
+				if (rpx != null) return CSS.supports('height', rpx[1] + 'px')
+			}
+			return CSS.supports(name, value)
+		}
+		// #endif
+		return true
+	}
+
 	const rootStyle = computed((): string => {
+		const height = typeof props.height === 'string' ? props.height : ''
+		const bgColor = typeof props.bgColor === 'string' ? props.bgColor : ''
 		let style = ''
-		if (props.height.length > 0) style += `height: ${props.height};`
-		if (props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
+		if (height.length > 0 && isValidStyleValue('height', height)) style += `height: ${height};`
+		if (bgColor.length > 0 && isValidStyleValue('background-color', bgColor)) {
+			style += `background-color: ${bgColor};`
+		}
 		return style
 	})
 </script>

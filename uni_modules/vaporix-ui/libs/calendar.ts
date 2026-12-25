@@ -68,6 +68,12 @@ export function vxCalendarWeekText(year: number, month: number, day: number): st
 	return names.length === 7 ? names[index] : VX_CALENDAR_WEEK_NAMES[index]
 }
 
+/** 星期列的完整读法，顺序从周日到周六；给日期网格的 columnheader 名称用。 */
+export function vxCalendarWeekNames(): Array<string> {
+	const names = vxT('vx.calendar.weekNames').split(',')
+	return names.length === 7 ? names : VX_CALENDAR_WEEK_NAMES
+}
+
 /** 月份的标题，例如「2026年10月」/「Oct 2026」。月份名和句式都由语言包给。 */
 export function vxCalendarMonthText(year: number, month: number): string {
 	const months = vxT('vx.calendar.months').split(',')

@@ -17,7 +17,13 @@
 <script setup>
 	import { onHide, onShow } from '@dcloudio/uni-app'
 	import { VxCountdownProps } from './props'
-	import { vxT } from '../../libs/locale'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxCountdownProps>(), {
 		time: 0,
@@ -187,12 +193,12 @@
 
 	// 行内样式盖过类型 class，只写业务传入的那一项。
 	const digitStyle = computed((): string => {
-		if (props.color.length === 0) return ''
+		if (props.color == null || props.color.length === 0) return ''
 		return `color: ${props.color};`
 	})
 
 	const auxiliaryStyle = computed((): string => {
-		if (props.unitColor.length === 0) return ''
+		if (props.unitColor == null || props.unitColor.length === 0) return ''
 		return `color: ${props.unitColor};`
 	})
 
@@ -200,8 +206,8 @@
 	const boxStyle = computed((): string => {
 		if (props.variant === 'plain') return ''
 		let style = ''
-		if (props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
-		if (props.variant === 'outline' && props.borderColor.length > 0) {
+		if (props.bgColor != null && props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
+		if (props.variant === 'outline' && props.borderColor != null && props.borderColor.length > 0) {
 			style += `border-color: ${props.borderColor};`
 		}
 		return style
@@ -254,6 +260,36 @@
 			values[unitIndex] = unitIndex === 0 ? `${unitValue}` : padValue(unitValue)
 		}
 		return values
+	})
+
+	// 第十九批 PC：timer 的可读读数。用当前界面语言的完整单位词（英文分单复数），
+	// 不跟 separator / unit 的可见缩写。数字取当前帧的 segmentValues / 毫秒位，逐帧一致。
+	const pcFullUnitKeys: Array<string> = ['day', 'hour', 'minute', 'second']
+
+	const pcUnitWord = (unitIndex: number, countText: string): string => {
+		// 英文复数规则：只有整数 1 才是单数，画面带十分位的 "1.0" 按 other。
+		const decimal = countText.indexOf('.') >= 0
+		const form = !decimal && Number(countText) === 1 ? 'One' : 'Other'
+		return vxT(`vx.countdown.full.${pcFullUnitKeys[unitIndex]}${form}`)
+	}
+
+	const pcTimerText = computed((): string => {
+		const values = segmentValues.value
+		const list = frames.value
+		const parts: Array<string> = []
+		for (let index = 0; index < list.length; index++) {
+			const unitIndex = list[index].unitIndex
+			let countText = values[unitIndex]
+			// 画面上的不足两位会补零；读屏读数用不带前导零的自然数字，带单位避免读成 “00 00 00”。
+			if (countText.length > 1) countText = countText.replace(/^0+/, '') || '0'
+			if (unitIndex === 3 && millisecondsVisible.value) {
+				countText = `${countText}.${millisecondDigit.value}`
+			}
+			parts.push(`${countText} ${pcUnitWord(unitIndex, countText)}`)
+		}
+		const head = vxT('vx.countdown.label')
+		if (parts.length === 0) return head
+		return `${head} ${parts.join(' ')}`
 	})
 
 	const stopTimer = () => {
@@ -382,6 +418,57 @@
 		stopTimer()
 		running = false
 	})
+
+	// #ifdef WEB
+	// 第十九批 PC：倒计时是只读动态内容，根节点是 timer。WAI-ARIA 给 timer 的隐式
+	// aria-live 就是 off，这里再显式写 off：aria-label 每帧更新完整读数，但不进 live region。
+	// 不加 tabindex / 焦点环，数字盒不单独挂 aria；legacy 还原调用方原值。
+	const pcOwner = getCurrentInstance()
+
+	const pcSyncTimer = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const locale = vxLocale.value
+		// 显式读这些依赖：模式、locale 和 props 变化时，这个 post 对账都要重新跑。
+		const time = props.time
+		const showDays = props.showDays
+		const showHours = props.showHours
+		const showMinutes = props.showMinutes
+		const showSeconds = props.showSeconds
+		const showMilliseconds = props.showMilliseconds
+		const separator = props.separator
+		const unit = props.unit
+		void locale
+		void time
+		void showDays
+		void showHours
+		void showMinutes
+		void showSeconds
+		void showMilliseconds
+		void separator
+		void unit
+		// 显式读读数 computed：tick 只改 remainingMs 派生值，不读这里就订阅不到逐帧变化。
+		void pcTimerText.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-live')
+			vxPcRestoreAttribute(root, 'aria-label')
+			return
+		}
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'timer')
+		vxPcClaimAttribute(root, 'aria-live')
+		root.setAttribute('aria-live', 'off')
+		vxPcClaimAttribute(root, 'aria-label')
+		root.setAttribute('aria-label', pcTimerText.value)
+	}
+
+	watchEffect(pcSyncTimer, { flush: 'post' })
+	onUpdated(pcSyncTimer)
+	onMounted(pcSyncTimer)
+	// #endif
 
 	defineExpose({
 		start,

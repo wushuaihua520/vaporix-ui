@@ -1,7 +1,7 @@
 <template>
 	<!-- 滚动消息只做轮播：文案来自 items，点击抛给业务，不做详情、路由和请求。 -->
 	<!-- 两条消息用两层叠放：当前条滑出、下一条滑入，不加副本，也不往回滚。 -->
-	<view v-if="items.length > 0" :class="rootClass" :style="rootStyle" :hover-class="hoverClass"
+	<view v-if="itemList.length > 0" :class="rootClass" :style="rootStyle" :hover-class="hoverClass"
 		:hover-stay-time="VX_PRESSED_STAY_TIME" @touchstart="onPressStart" @touchend="onPressEnd"
 		@touchcancel="onPressEnd">
 		<!-- prefix 放图标、标签或头像；传了就替换内置图标，内容自己带尺寸和颜色。独立目标，不触发整条 click。 -->
@@ -18,6 +18,12 @@
 				<text :class="textClass" :style="textStyle">{{ layer.text }}</text>
 			</view>
 		</view>
+
+		<!-- #ifdef WEB -->
+		<!-- PC 可点击入口是覆盖整条的透明代理：和内容同级，不包住插槽，pointer-events:none 让鼠标仍走原来的 hit 出口。
+		     它是当前可见这一条的唯一键盘入口；legacy 下由 vxUsePcActivatable 收回语义。 -->
+		<view v-if="clickable" :class="pcActionClass" @click.stop="onPcActionTap"></view>
+		<!-- #endif -->
 
 		<!-- suffix 放「查看全部」、标签或刷新；传了就替换箭头。独立目标，不触发整条 click。 -->
 		<view v-if="$slots['suffix'] != null" :class="suffixClass" :hover-stop-propagation="true" @click.stop>
@@ -41,6 +47,14 @@
 		VX_ROLLING_NEWS_INTERVAL,
 		VX_ROLLING_NEWS_SETTLE
 	} from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable
+	} from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxRollingNewsProps>(), {
 		items: (): Array<VxRollingNewsItem> => [],
@@ -54,12 +68,20 @@
 		interval: VX_ROLLING_NEWS_INTERVAL,
 		autoplay: true,
 		arrow: false,
-		clickable: true
+		clickable: true,
+		disabled: false,
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		click: [index: number, item: VxRollingNewsItem]
 	}>()
+
+	// 调用方传 null 时也按空列表处理，不让 .length 崩掉；正常数组原样透传。
+	const itemList = computed((): Array<VxRollingNewsItem> => {
+		const source: any = props.items
+		return Array.isArray(source) ? source : []
+	})
 
 	type RollingNewsLayer = {
 		key: number
@@ -108,7 +130,7 @@
 
 	// 数组换新时可能停在越界下标上，先收回到有效范围再算两层的内容。
 	const safeCurrent = computed((): number => {
-		const count = props.items.length
+		const count = itemList.value.length
 		if (count === 0) return 0
 		const value = Math.floor(current.value)
 		if (!(value >= 0)) return 0
@@ -125,16 +147,17 @@
 		if (shapeName.value === 'pill') name += ' vx-rolling-news--pill'
 		else if (shapeName.value === 'square') name += ' vx-rolling-news--square'
 		if (props.clickable) name += ' vx-rolling-news--clickable'
+		if (props.disabled) name += ' vx-rolling-news--disabled'
 		return name
 	})
 
 	const rootStyle = computed((): string => {
-		if (props.bgColor.length === 0) return ''
+		if (props.bgColor == null || props.bgColor.length === 0) return ''
 		return `background-color: ${props.bgColor};`
 	})
 
 	const textStyle = computed((): string => {
-		if (props.color.length === 0) return ''
+		if (props.color == null || props.color.length === 0) return ''
 		return `color: ${props.color};`
 	})
 
@@ -190,7 +213,7 @@
 
 	// 内置图标是这条消息唯一的强调色；状态底色上由业务换成对应语义色。
 	const iconColorValue = computed((): string => {
-		if (props.iconColor.length > 0) return props.iconColor
+		if (props.iconColor != null && props.iconColor.length > 0) return props.iconColor
 		return 'var(--vx-color-primary)'
 	})
 
@@ -203,7 +226,7 @@
 
 	// 两个方向的位移都按层自身尺寸算：sm / md / lg 都不需要测量高度或宽度。
 	const layers = computed((): Array<RollingNewsLayer> => {
-		const source = props.items
+		const source = itemList.value
 		const count = source.length
 		if (count === 0) return []
 
@@ -241,13 +264,13 @@
 
 	// 空字符串关不掉按下态，要写 none。
 	const hoverClass = computed((): string => {
-		return props.clickable ? 'vx-rolling-news--pressed' : 'none'
+		return props.clickable && !props.disabled ? 'vx-rolling-news--pressed' : 'none'
 	})
 
 	const canAuto = (): boolean => {
 		if (!props.autoplay) return false
 		if (pressed) return false
-		return props.items.length > 1
+		return itemList.value.length > 1
 	}
 
 	const clearTick = () => {
@@ -271,7 +294,7 @@
 	// 两层对调：滑进来的那层接住当前条，滑出去的那层在视口外准备下一条。
 	const settleMove = () => {
 		moveTimer = 0
-		const count = props.items.length
+		const count = itemList.value.length
 		if (count <= 1) {
 			moving.value = false
 			current.value = 0
@@ -321,15 +344,15 @@
 
 	// 只有可点时才铺热区，这里再挡一次，避免业务绑了 click 却不想抛事件。
 	const onClick = () => {
-		if (!props.clickable) return
-		const item = props.items[safeCurrent.value]
+		if (!props.clickable || props.disabled) return
+		const item = itemList.value[safeCurrent.value]
 		if (item == null) return
 		emit('click', safeCurrent.value, item)
 	}
 
 	// 只比条数和文案，不比数组引用。同一份文案换一个数组不重来；改了 text 或条数才回到第一条。
 	const contentKey = computed((): string => {
-		const source = props.items
+		const source = itemList.value
 		const parts: Array<string> = []
 		for (let index = 0; index < source.length; index++) {
 			const entry = source[index]
@@ -365,6 +388,187 @@
 		clearMove()
 		pressed = false
 	})
+
+	// #ifdef WEB
+	// 第十九批 PC：当前可见条的可点击入口是覆盖整条的透明 button 代理（和内容同级、pointer-events:none）；
+	// 不把 root 变成 button、不包插槽。鼠标仍走原来的 hit 层 onClick，键盘 Enter / Space 走同一个出口。
+	// 自动轮播只是视觉，不加 aria-live / role=status，读屏不会每隔几秒播报一次。
+	const pcOwner = getCurrentInstance()
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+	// ariaLabel 变成 prop 之前，调用方写的 aria-label 会按未声明属性透传到根节点。
+	// legacy 下把显式 ariaLabel 写回去，避免这个新 prop 吞掉既有页面的可读名称；
+	// 这条旧值只是透传输出，不是调用方原值，桌面模式不能拿它当名称兜底。
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	// 名称：ariaLabel → 当前条 text → 当前条 id → 本地化「第 N 条消息，共 M 条」。
+	// 自动切换后随 safeCurrent 走，Enter / Space 触发的那一条就是名称里的这一条。
+	const pcActionName = computed((): string => {
+		const custom = pcText(props.ariaLabel)
+		if (custom.length > 0) return custom
+		const count = itemList.value.length
+		if (count === 0) return ''
+		const index = safeCurrent.value
+		const entry = itemList.value[index]
+		if (entry != null) {
+			const text = pcText(entry.text)
+			if (text.length > 0) return text
+			const id = pcText(entry.id)
+			if (id.length > 0) return id
+		}
+		return vxT('vx.rollingNews.item', [String(index + 1), String(count)])
+	})
+
+	const pcActionClass = computed((): string => {
+		return vxDesktopInteraction.value
+			? 'vx-rolling-news__action vx-pc-focusable'
+			: 'vx-rolling-news__action'
+	})
+
+	// 只认自己的直接子节点：prefix / suffix 插槽里可以嵌套另一个 vx-rolling-news。
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child: any = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcActionTarget = (): any => pcDirectChild(vxPcRootOf(pcOwner), 'vx-rolling-news__action')
+
+	const onPcActionTap = () => {
+		onClick()
+	}
+
+	vxUsePcActivatable({
+		elementId: 'vx-rolling-news-action',
+		target: pcActionTarget,
+		available: (): boolean => props.clickable,
+		disabled: (): boolean => props.disabled,
+		role: 'button',
+		ariaLabel: (): string => pcActionName.value,
+		onActivate: onPcActionTap
+	})
+
+	// 内置图标 / 箭头是装饰；可点时文字视口也退出读屏树——入口的 aria-label 已经是当前可见条的名称，
+	// 两层轮播文字都在 DOM 里，不藏起来会被读屏一次读两条。静态展示（clickable=false）不变。
+	const pcSyncAttrs = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const clickable = props.clickable
+		const disabled = props.disabled
+		const count = itemList.value.length
+		const index = safeCurrent.value
+		const name = pcActionName.value
+		const localeText = vxT('vx.rollingNews.item')
+		void disabled
+		void count
+		void index
+		void name
+		void localeText
+
+		const root = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const explicitLabel = pcText(props.ariaLabel)
+		if (!desktop) {
+			const restoredLabel = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restoredLabel === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+		} else if (pcLegacyAriaWrote) {
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+		const decorations = root.querySelectorAll('.vx-rolling-news__prefix--behind, .vx-rolling-news__suffix--behind')
+		for (let index2 = 0; index2 < decorations.length; index2++) {
+			const node: any = decorations[index2]
+			if (desktop) {
+				vxPcClaimAttribute(node, 'aria-hidden')
+				node.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(node, 'aria-hidden')
+			}
+		}
+		const viewport = pcDirectChild(root, 'vx-rolling-news__viewport')
+		if (viewport != null) {
+			if (desktop && clickable) {
+				vxPcClaimAttribute(viewport, 'aria-hidden')
+				viewport.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(viewport, 'aria-hidden')
+			}
+		}
+	}
+
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onUpdated(pcSyncAttrs)
+	onMounted(pcSyncAttrs)
+
+	// 空 items 会把 root 整块卸载、clickable=false 会把代理卸载。焦点正在入口上时别掉到 body：
+	// 卸载前记下文档顺序里的下一个（没有就用上一个）可聚焦元素，下一拍确认焦点真丢了才交过去。
+	// 用户已经 Tab 走或业务把焦点移走，都不抢。
+	let pcRescueTarget: any = null
+	let pcRescueSeq = 0
+
+	// allowInside 给「只卸掉代理、root 还在」的 clickable 切换用：suffix / prefix 里业务自己的
+	// 可聚焦控件仍按文档顺序接续；items 清空时 root 整块卸载，才跳过整个 root 的后代。
+	const pcNextFocusable = (root: any, allowInside: boolean): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		const active: any = document.activeElement
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null) continue
+			if (!allowInside && root.contains(node)) continue
+			if (node === active) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = active != null && typeof active.compareDocumentPosition === 'function'
+				? active.compareDocumentPosition(node)
+				: root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcPrepareRescue = (allowInside: boolean) => {
+		pcRescueSeq += 1
+		pcRescueTarget = null
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const root = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		const target = pcNextFocusable(root, allowInside)
+		if (target == null) return
+		pcRescueTarget = target
+		const seq = pcRescueSeq
+		nextTick(() => {
+			if (seq !== pcRescueSeq) return
+			pcRescueTarget = null
+			if (itemList.value.length > 0 && props.clickable) return
+			const activeNow: any = document.activeElement
+			if (activeNow != null && activeNow !== document.body && activeNow !== document.documentElement) return
+			if (target.isConnected === false) return
+			if (typeof target.focus === 'function') target.focus()
+		})
+	}
+
+	watch(() => itemList.value.length === 0, (empty: boolean, wasEmpty: boolean) => {
+		if (empty && !wasEmpty) pcPrepareRescue(false)
+	}, { flush: 'sync' })
+
+	watch(() => props.clickable, (clickable: boolean, wasClickable: boolean) => {
+		if (!clickable && wasClickable) pcPrepareRescue(true)
+	}, { flush: 'sync' })
+	// #endif
 </script>
 
 <style>
@@ -432,6 +636,10 @@
 	/* 整条按下只变淡，不换底色；自定义底色也不用再配一套 pressed 色。 */
 	.vx-rolling-news--pressed {
 		opacity: var(--vx-opacity-pressed);
+	}
+
+	.vx-rolling-news--disabled {
+		opacity: var(--vx-opacity-disabled);
 	}
 
 	/* prefix 是固定不动的左侧标识；图标、标签或头像由业务自己带尺寸。 */
@@ -542,6 +750,19 @@
 		background-color: rgba(0, 0, 0, 0);
 	}
 
+	/* PC 可点击代理：铺满整条但不挡指针（鼠标点击仍走原来的 hit 出口）。
+	   它和内容同级，不包住插槽；焦点环靠 .vx-pc-focusable 画在这个盒子上。
+	   层级要高于 prefix / suffix 的 3，内收 3px 的焦点环才不会被它们盖住。 */
+	.vx-rolling-news__action {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 4;
+		pointer-events: none;
+	}
+
 	/* 三处共用内容区高度。放在基础高度后面，sm / lg 才能盖掉 md。 */
 	.vx-rolling-news__viewport--sm,
 	.vx-rolling-news__layer--sm,
@@ -559,6 +780,10 @@
 	/* #ifdef WEB */
 	.vx-rolling-news--clickable {
 		cursor: pointer;
+	}
+
+	.vx-rolling-news--disabled {
+		cursor: default;
 	}
 	/* #endif */
 </style>

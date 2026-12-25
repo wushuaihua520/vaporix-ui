@@ -42,4 +42,13 @@ export type VxImageProps = {
 	lazyLoad?: boolean
 	/** 加载完成后 200ms 淡入，默认打开；关闭后直接出现。 */
 	fade?: boolean
+	/** 图片说明。PC 下作为可读名称首选，同时写到内部 img 的 alt；不使用 URL 或文件名兜底。 */
+	alt?: string
+	/** PC 可读名称次选（alt 为空时使用）；不替代 alt，空 / null 回退当前 locale 的「图片」。 */
+	ariaLabel?: string
+	/**
+	 * `@click` 监听的显式 prop 形态。声明成 prop 而不是只放进 emits，Vue 才会在
+	 * 同一实例上增删监听时触发子组件更新；事件本身的出口仍是 click，不要直接传这个 prop。
+	 */
+	onClick?: () => void
 }

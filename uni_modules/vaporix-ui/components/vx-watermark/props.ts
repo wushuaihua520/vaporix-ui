@@ -15,4 +15,6 @@ export type VxWatermarkProps = {
 	rotate?: number
 	/** 平铺层层级，默认 9；要压过页面上的浮层时调大。 */
 	zIndex?: number
+	/** PC 读屏文案，如水印代表的版权说明；只读一次，不逐格重复。不传时水印保持纯装饰，不生成隐藏正文。 */
+	ariaLabel?: string
 }

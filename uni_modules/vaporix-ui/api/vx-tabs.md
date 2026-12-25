@@ -32,6 +32,8 @@
 | color | string | `''` | 未选中文字色，字面值或主题令牌 |
 | badgeMax | number | `99` | 计数角标封顶值 |
 | badgeType | `primary` \| `success` \| `info` \| `warning` \| `danger` \| `default` | `danger` | 角标语义色 |
+| ariaLabel | string | `''` | tablist 的读屏组名；空串回退根节点原 aria-label / aria-labelledby / 当前 locale 的「选项卡组」 |
+| panelId | string | `''` | 业务内容面板的 id；非空时每个 tab 的 `aria-controls` 指向它；清空收回。组件不内置面板 |
 
 `VxTabItem`：
 
@@ -60,3 +62,5 @@
 - 只抛索引，不内置内容、路由和请求；放进卡片时关掉 `divider`，需要吸顶时放进 `vx-sticky`。
 - 一屏 2–5 个，不横向滚动；点击当前项不抛 `change`，越界索引不选中。
 - 从 ThorUI `tui-tabs` 迁移：`tabs` → `items`，`field` 固定读 `text`，`isDot` → `dot`，`currentTab` 换成 `v-model`，`change` 只给索引；`unlined` → `:divider="false"`，`selectedColor` 改用 `type`，`isFixed` / `top` 改用 `vx-sticky`。
+- PC 交互（第三批）：组根 `role="tablist"` + 按 direction 的 `aria-orientation`；每个页签 `role="tab"` / `aria-selected` / `aria-disabled`。整组一个 roving Tab 停靠点：当前选中且可用的页签（否则第一条可用项）；横向用左右键、竖向用上下键循环并立即选中，Home / End 到首尾，禁用项跳过；Enter / Space 也能把在焦点上的页签写回。当前项被禁用、无选中（-1）、动态禁用或追加、items 数组增删 / 重排都会重算停靠点。只负责 tablist，不内置面板。
+- PC 交互（第三十一批）：tablist 名称取 `ariaLabel` → 根节点原 aria-label → 调用方 aria-labelledby → 当前 locale「选项卡组」；清空 / null 不粘旧值。可选 `panelId` 非空时，每个 tab 设 `aria-controls=panelId`（多个 tab 可共用一个动态内容面板）；清空后收回。面板自身 Role / 名称 / 反向 aria-labelledby 仍由业务给。600 宽 / legacy 收回本批新增属性和显式 ariaLabel 的旧 attrs 写回。

@@ -22,6 +22,8 @@
 <vx-barcode text="VX-2026" :show-text="false" />
 
 <vx-barcode text="中文内容" error-text="这个内容编不出条码" />
+
+<vx-barcode text="VX-2026-00123" aria-label="快递单号" />
 ```
 
 ## 属性
@@ -39,6 +41,7 @@
 | margin | number | `12` | 最小左右静区，按模块数算，收敛到 4–32 |
 | emptyText | string | `暂无条码内容` | `text` 为空时的提示文案 |
 | errorText | string | `内容不合条码规则` | 内容不合制式或宽度放不下时的提示文案，两种原因共用 |
+| ariaLabel | string | `''` | PC 读屏的图片名称；不传时按内容 / 空态 / 错误态生成本地化名称。空 / 空白 / null 回退，不粘旧 locale |
 
 无事件、插槽和方法：条码只负责编码和展示，点击、刷新、保存和扫码结果由业务承载。
 
@@ -54,3 +57,12 @@
 - 人眼可读文本显示编码内容：EAN-13 是补齐校验位后的 13 位，CODE128 是原字符串；`showText="false"` 时只留条。
 - 条码是展示件，不提供点击、禁用和加载态；长按保存、点击放大由业务实现。
 - **不去空白**：传什么编什么，前后空格也是内容——悄悄裁掉会让扫出来的字符串和业务数据对不上。只有空串算空内容；EAN-13 例外，它按制式忽略空格和连字符。
+
+## PC 交互与读屏
+
+只在 `vxDesktopInteraction` 为真的 Web 桌面启用；legacy / 600 宽回退收回新增语义并恢复根节点原有 aria 快照。条码是图形信息，不是控件：不加 tabindex / 焦点环 / 键盘 / 点击 / aria-live。
+
+- 桌面下根节点 `role="img"` + 可读名称。默认名按实际编码后的内容生成：有效码读当前 locale 的「条码：VX-2026-00123 / 條碼：… / Barcode: …」，EAN-13 读补齐校验位后的 13 位，不是原始 12 位输入。`showText` 的可见文字照常显示（`showText=false` 才不渲染），但桌面下条 / 模块 / 底板 / 空态占位和可见文本整层 `aria-hidden`，读屏只读根名称一次，不会把字形 / 隐藏文本 / 循环的条再念一遍；`showText=false` 时名称仍然包含可读内容。
+- 名称优先级：`ariaLabel`（trim 后非空）→ 根节点原 `aria-label` → 调用方 `aria-labelledby` → 默认名。`ariaLabel` 默认空串，空 / 空白 / null 立即回到当前 locale 的默认名，不粘旧值；显式名称生效时先摘下优先级更高的调用方 `aria-labelledby`，清空后按当前绑定写回。
+- 空态 / 错误态不伪造成功：`text` 为空或 null 读「条码：暂无条码内容」（`emptyText` 覆盖时用业务文案）；内容不合制式、EAN-13 校验位不对、EAN-13 非数字读「条码无效：<errorText 或 locale 原因>」；宽度放不下整数像素读「条码无效：宽度不够，条码放不下」。`emptyText` / `errorText` 传空串只留图标时，可读名称仍回退到当前 locale 的原因，不出现「条码无效：」的空尾巴。
+- 动态：`text` / `format` / `showText` / `width` / `height` / `size` / `margin` / `color` / `bgColor` / `emptyText` / `errorText` / `ariaLabel` / locale 变化都重新对账；编码、整数模块宽度、静区、条高、配色、可见文本位置和尺寸算法都不改。600 / legacy 收回 `role` / `aria-*` 与子节点 `aria-hidden`，按旧 attrs 约定把显式 `ariaLabel` 写回根节点，并恢复根节点之前由调用方写入的 aria 快照。

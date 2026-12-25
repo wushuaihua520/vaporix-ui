@@ -46,6 +46,7 @@
 | maskColor | string | `''` | 自定义遮罩色，字面值 |
 | zIndex | number | `1000` | 浮层层级 |
 | liquidGlass | boolean | — | 液态玻璃面板：surface 面板换磨砂玻璃面（发丝描边加分层浮起阴影，彩底从面板下透出）。传 `true` 强制玻璃；不传或 `false` 跟随全局控件风格。仅 `variant="surface"` 生效；尾巴换成玻璃三角（iOS 同款系统材质，其余平台磨砂半透，小程序实底），三角带一圈与面板同款的发丝描边加内侧 1px 深色边线，不再是纯色三角 |
+| ariaLabel | string | `''` | PC 下菜单 / 内容面板的可读名称：菜单不传用本地化「操作菜单」，content / extra 面板用「气泡内容」；清空或 null 回退本地化，不粘旧值。legacy 与 inline 仍把显式值按旧 attrs 写回根节点 `aria-label`。 |
 
 `items` 每项：
 
@@ -84,6 +85,16 @@
 | cancel() | 收起并抛 `close`，给页面 `onBackPress` 用；未打开或 inline 下直接返回 |
 | toggle() | 按当前状态切换；inline 下无效 |
 | refresh() | 重新测量触发区和面板；异步内容落定后调用 |
+
+## PC 交互（Web，`vxInteractionMode` 为桌面时）
+
+- `items` 是动作菜单：菜单容器 `role="menu"` + `aria-label`（`ariaLabel` → 本地化「操作菜单」）+ `aria-orientation="vertical"`，每项 `role="menuitem"`。列表里只要有 `selected`，整列就是 `menuitemcheckbox` + `aria-checked`（`selected` 是每项独立的勾选态，不互斥、不做单选取代，也不用 `aria-pressed`）；`disabled` 项 `aria-disabled="true"` + `tabindex="-1"`，方向键 / Home / End 跳过，点它不选也不收。图标和勾 `aria-hidden`。
+- 菜单只有单一 roving Tab 停靠点：↑ / ↓ 环绕跳过禁用，Home / End 到首尾可用项；Enter / Space 与点击走同一个 `select` 出口（`closeOnSelect` 仍生效）。Esc 走共享层栈，只关栈顶，忽略 `repeat` 与 `isComposing`，收起时抛 `close`。
+- 打开时（焦点原本在触发区或已丢失）等测量完成、气泡可见后把焦点送进第一个可用项；外部 `v-model:show` 且焦点还在别处时不抢焦点，菜单仍留有 roving 停靠点可 Tab 进来。关闭后只有焦点还在本实例里或丢失时才回锚点；Tab 离开 / 点 catcher 收起时不会把焦点抢回锚点。动态 `disabled` / 删除获焦项会把焦点交给附近可用项；空 `items` 令面板卸载时焦点回到锚点。
+- 打开期间在共享层栈领 token。`outsideClosable=false` 且不铺 mask 时没有 catcher，背景点击不会关；这种模式也不会因为焦点离开自动收起。多个气泡叠加时 Esc 只关栈顶。
+- `content` / `extra` 不是菜单也不是 dialog：PC 只给 panel 一个 `role="group"` 和可读名称（`ariaLabel` → 本地化「气泡内容」），没有 tabindex、不自动聚焦、不 trap Tab。插槽里的 `vx-button`、`vx-input` 保留自己的语义和键盘，不会被包成 `menuitem`。
+- `ariaLabel` 清空或传 null 时回退本地化默认值，不粘上一轮 DOM 值；legacy 与 inline 仍按旧 attrs 写回根节点 `aria-label`。inline 是文档流里的聊天气泡，不启用本节的 PC 菜单语义。
+- 只加语义与焦点，不改定位和尺寸：width / height / padding、`placement` / `align` 的测量与翻边、收口、zIndex / 遮罩层级、点外部与滚动收起都沿用原实现。600 宽 / auto 不命中时回 legacy，新增的 role / aria / tabindex / 焦点环类会收回。
 
 ## 说明
 

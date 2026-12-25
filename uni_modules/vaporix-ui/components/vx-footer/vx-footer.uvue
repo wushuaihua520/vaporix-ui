@@ -1,29 +1,30 @@
 <template>
 	<!-- 页脚是页面收尾，不是控件。默认留在文档流里，fixed 时才脱离并让出安全区。 -->
-	<view v-if="copyright.length > 0 || links.length > 0 || $slots['default'] != null" :class="rootClass"
+	<view v-if="copyrightText.length > 0 || linkList.length > 0 || $slots['default'] != null" :class="rootClass"
 		:style="rootStyle">
 		<!-- 业务自己的品牌行、社交入口放在标准行之前。 -->
 		<view v-if="$slots['default'] != null" :class="extraClass">
 			<slot></slot>
 		</view>
 
-		<view v-if="links.length > 0" class="vx-footer__links">
+		<view v-if="linkList.length > 0" class="vx-footer__links">
 			<view v-for="(item, index) in linkItems" :key="index" class="vx-footer__link-cell">
 				<view v-if="item.divided" class="vx-footer__separator" :style="separatorStyle"></view>
-				<view class="vx-footer__link" hover-class="vx-footer__link--pressed"
+				<view :class="linkClass(item)" hover-class="vx-footer__link--pressed"
 					:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onLinkClick(item.link)">
 					<text class="vx-footer__link-text" :style="item.textStyle">{{ item.text }}</text>
 				</view>
 			</view>
 		</view>
 
-		<text v-if="copyright.length > 0" :class="copyrightClass" :style="copyrightStyle">{{ copyright }}</text>
+		<text v-if="copyrightText.length > 0" :class="copyrightClass" :style="copyrightStyle">{{ copyrightText }}</text>
 	</view>
 </template>
 
 <script setup>
 	import { VxFooterProps, VxFooterLink } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxFooterProps>(), {
 		copyright: '',
@@ -39,6 +40,20 @@
 		click: [link: VxFooterLink]
 	}>()
 
+	const pcStr = (value: any): string => typeof value === 'string' ? value : ''
+
+	// null / 非数组按空列表处理，模板与几个 computed 不再直接读 props.links.length。
+	const linkList = computed((): Array<VxFooterLink> => {
+		return Array.isArray(props.links) ? props.links : []
+	})
+
+	// 版权只负责展示。数字等旧用法仍按 String 显示，null / undefined 当空串。
+	const copyrightText = computed((): string => {
+		const value: any = props.copyright
+		if (typeof value === 'string') return value
+		return value == null ? '' : `${value}`
+	})
+
 	// fixed 单独一层修饰 class；尺寸和内边距的基础态留在主 class 上。
 	const rootClass = computed((): string => {
 		return props.fixed ? 'vx-footer vx-footer--fixed' : 'vx-footer'
@@ -47,14 +62,14 @@
 	// 只有标准行存在时才给插槽留底部间距；纯插槽页脚不留空档。
 	const extraClass = computed((): string => {
 		let name = 'vx-footer__extra'
-		if (props.links.length > 0 || props.copyright.length > 0) name += ' vx-footer__extra--spaced'
+		if (linkList.value.length > 0 || copyrightText.value.length > 0) name += ' vx-footer__extra--spaced'
 		return name
 	})
 
 	// 链接行后面才需要 4px 的贴靠间距，单独一行版权时不加。
 	const copyrightClass = computed((): string => {
 		let name = 'vx-footer__copyright'
-		if (props.links.length > 0) name += ' vx-footer__copyright--offset'
+		if (linkList.value.length > 0) name += ' vx-footer__copyright--offset'
 		return name
 	})
 
@@ -63,49 +78,308 @@
 		textStyle: string
 		divided: boolean
 		link: VxFooterLink
+		valid: boolean
 	}
+
+	const pcLinkText = (value: any): string => typeof value === 'string' ? value.trim() : ''
 
 	// 颜色在这里算完。模板里逐项拼 style，父级一刷新就会把原生样式再设一遍。
 	const linkItems = computed((): Array<VxFooterLinkItem> => {
-		const fallback = props.linkColor
-		const source = props.links
+		const fallback = pcStr(props.linkColor)
+		const source = linkList.value
 		const list: Array<VxFooterLinkItem> = []
 		for (let index = 0; index < source.length; index++) {
-			const link = source[index]
+			const link: any = source[index]
+			const text: any = link != null ? link.text : ''
+			const itemColor = link != null ? pcStr(link.color) : ''
 			let color = fallback
-			if (link.color != null && link.color.length > 0) color = link.color
+			if (itemColor.length > 0) color = itemColor
 			list.push({
-				text: link.text,
+				text: text,
 				textStyle: color.length > 0 ? `color: ${color};` : '',
 				divided: index > 0,
-				link: link
+				link: link,
+				// 文字为空 / 纯空白 / null 的项不成为空按钮；文字只在生成 style / 判定时 trim。
+				valid: pcLinkText(text).length > 0
 			})
 		}
 		return list
 	})
 
 	const copyrightStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		const color = pcStr(props.color)
+		if (color.length === 0) return ''
+		return `color: ${color};`
 	})
 
 	// 分隔线与固定底栏的顶部描边共用一处颜色；不传时继续用主题的 border。
 	const separatorStyle = computed((): string => {
-		if (props.borderColor.length === 0) return ''
-		return `background-color: ${props.borderColor};`
+		const borderColor = pcStr(props.borderColor)
+		if (borderColor.length === 0) return ''
+		return `background-color: ${borderColor};`
 	})
 
 	const rootStyle = computed((): string => {
 		let style = ''
-		if (props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
-		if (props.borderColor.length > 0) style += `border-top-color: ${props.borderColor};`
+		const bgColor = pcStr(props.bgColor)
+		const borderColor = pcStr(props.borderColor)
+		if (bgColor.length > 0) style += `background-color: ${bgColor};`
+		if (borderColor.length > 0) style += `border-top-color: ${borderColor};`
 		return style
 	})
 
+	// 焦点环类只加在有文字的链接上：桌面下可键盘触发，legacy / 600 收回。
+	const linkClass = (item: VxFooterLinkItem): string => {
+		let name = 'vx-footer__link'
+		if (item.valid && vxDesktopInteraction.value) name += ' vx-pc-focusable'
+		return name
+	}
+
 	// 组件只抛链接数据，路由和权限交给业务决定。
 	const onLinkClick = (link: VxFooterLink) => {
+		// 空项（含 links 里的 null）没有可触发的语义，也不把 null 塞给业务。
+		if (link == null) return
 		emit('click', link)
 	}
+
+	// #ifdef WEB
+	// 第二十九批 PC：页脚不是控件，只有文字链接是可点入口。
+	// - 每个有可读 text 的链接是独立的 role=button + tabindex=0 + vx-pc-focusable 停靠点，
+	//   名称就是它自己的 text（不加 aria-label，重复文案各自独立）；空 / 纯空白 / null 的项
+	//   不挂 role / tabindex，不产生空按钮。没有 href，不做 link 语义。
+	// - Enter / Space 调同一个 onLinkClick(link) 出口，忽略 repeat / isComposing，只认入口本身；
+	//   原 click 出口、参数（link 对象）与 DOM 顺序不变，不内置跳转。
+	// - 分隔线是装饰，桌面下 aria-hidden；copyright 仍是普通文本，不加 role / tabindex。
+	// - 不做 contentinfo landmark：一页可以有多只 / 嵌套 vx-footer，自动 landmark 会造出
+	//   多个误导性的页面级导航区。也不新增 ariaLabel / 默认页脚名：需要 landmark 的调用方
+	//   自己在根节点写 role / aria-*（attrs 透传），组件不改 root 的 aria / role 原值。
+	// - 链接数量 / text / value 变化后重新对账；被删除或变空的获焦链接按文档顺序接续
+	//   （同槽位仍可用的入口 → 前一个可用入口 → footer 后的下一站 → 前一站），用户已移走不抢。
+	// - legacy / 600 宽收回全部新增属性与焦点环类；切回桌面再按当前 props 对账。
+	import { vxLocale } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	vxUsePcLegacyFocusHandOff(pcOwner)
+
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	// 只从本实例根节点的直接 .vx-footer__links 行里找：默认插槽里的嵌套 vx-footer 不算。
+	const pcLinkNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null) return list
+		const linksRoot: any = pcDirectChild(root, 'vx-footer__links')
+		if (linksRoot == null || typeof linksRoot.querySelectorAll !== 'function') return list
+		const nodes = linksRoot.querySelectorAll('.vx-footer__link')
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	const pcSeparatorNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null) return list
+		const linksRoot: any = pcDirectChild(root, 'vx-footer__links')
+		if (linksRoot == null || typeof linksRoot.querySelectorAll !== 'function') return list
+		const nodes = linksRoot.querySelectorAll('.vx-footer__separator')
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const items = linkItems.value
+		// 显式读模式 / locale / 全部 props：动态 fixed / links / 文案 / 颜色或 locale 变化后，
+		// post 对账与 linkClass 的焦点环类都重新跑一遍。
+		void vxLocale.value
+		void props.fixed
+		void props.links
+		void props.copyright
+		void props.color
+		void props.linkColor
+		void props.borderColor
+		void props.bgColor
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		const nodes = pcLinkNodes(root)
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			const item = index < items.length ? items[index] : null
+			if (desktop && item != null && item.valid) {
+				vxPcClaimAttribute(node, 'role')
+				if (node.getAttribute('role') !== 'button') node.setAttribute('role', 'button')
+				vxPcClaimAttribute(node, 'tabindex')
+				if (node.getAttribute('tabindex') !== '0') node.setAttribute('tabindex', '0')
+			} else {
+				// 空文案 / 已删除后仍是同一节点、或回到 600 / legacy：把键位语义还回调用方原值。
+				vxPcRestoreAttribute(node, 'role')
+				vxPcRestoreAttribute(node, 'tabindex')
+			}
+		}
+
+		const separators = pcSeparatorNodes(root)
+		for (let index = 0; index < separators.length; index++) {
+			if (desktop) {
+				vxPcClaimAttribute(separators[index], 'aria-hidden')
+				separators[index].setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(separators[index], 'aria-hidden')
+			}
+		}
+	}
+
+	const pcFindLinkIndex = (root: any, target: any): number => {
+		const nodes = pcLinkNodes(root)
+		for (let index = 0; index < nodes.length; index++) {
+			if (nodes[index] === target) return index
+		}
+		return -1
+	}
+
+	// 键盘只认我们自己设成 role=button 的那一层链接节点。Enter / Space 走原来的
+	// onLinkClick(link) 出口；不合成 click 事件，所以不会和 @click.stop 双发。
+	const onPcKeydown = (event: any): void => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		if (event == null || event.defaultPrevented || event.repeat || event.isComposing) return
+		const key = event.key
+		if (key !== 'Enter' && key !== ' ' && key !== 'Spacebar') return
+		const target: any = event.target
+		if (target == null || target.nodeType !== 1) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null || typeof root.contains !== 'function' || !root.contains(target)) return
+		if (target.classList == null || !target.classList.contains('vx-footer__link')) return
+		if (target.getAttribute('role') !== 'button' || target.getAttribute('tabindex') !== '0') return
+		const index = pcFindLinkIndex(root, target)
+		if (index < 0) return
+		const item = linkItems.value[index]
+		if (item == null || !item.valid) return
+		event.preventDefault()
+		event.stopPropagation()
+		onLinkClick(item.link)
+	}
+
+	// 获焦链接被删除 / text 变空 / link 数量缩短时，焦点会掉到 body 或留在已失效的节点上。
+	// 更新前记下它所在的槽位，更新后只在焦点确实丢了 / 仍在本实例链接上时接续。
+	let pcFocusIndex = -1
+	// 整只 footer 被 v-if 收走（links 与 copyright 都清空）时 root 已不存在，
+	// 记一份文档 Tab 序里的绝对下标，按它接 footer 之后 / 之前的那一站。
+	let pcFocusDocumentIndex = -1
+	let pcFocusScheduled = false
+
+	const pcRememberFocus = (): void => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		pcFocusIndex = -1
+		pcFocusDocumentIndex = -1
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (typeof root.contains !== 'function' || !root.contains(active)) return
+		pcFocusIndex = pcFindLinkIndex(root, active)
+		if (pcFocusIndex >= 0) {
+			const all = vxPcFocusableNodes(document.body)
+			pcFocusDocumentIndex = all.indexOf(active)
+		}
+	}
+
+	const pcOutsideFocus = (root: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const nodes = vxPcFocusableNodes(document.body)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null) continue
+			if (node === root) continue
+			if (typeof root.contains === 'function' && root.contains(node)) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcResumeFocus = (): void => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		if (pcFocusIndex < 0) return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		const activeInRoot = root != null && active != null && typeof root.contains === 'function'
+			&& root.contains(active)
+		const activeIsOwnLink = activeInRoot && active.classList != null
+			&& active.classList.contains('vx-footer__link')
+		if (activeIsOwnLink && active.getAttribute('role') === 'button'
+			&& active.getAttribute('tabindex') === '0') {
+			// 仍在有效入口上：不抢，也不干扰同槽位换文案后的继续阅读。
+			pcFocusIndex = -1
+			pcFocusDocumentIndex = -1
+			return
+		}
+		const lost = active == null || active === document.body || active === document.documentElement
+		if (!lost && !activeIsOwnLink) return
+		const index = pcFocusIndex
+		const documentIndex = pcFocusDocumentIndex
+		pcFocusIndex = -1
+		pcFocusDocumentIndex = -1
+		if (root == null || root.isConnected === false) {
+			if (documentIndex < 0) return
+			const all = vxPcFocusableNodes(document.body)
+			if (all.length === 0) return
+			const target = all[documentIndex < all.length ? documentIndex : all.length - 1]
+			if (target != null && target.isConnected !== false && typeof target.focus === 'function') target.focus()
+			return
+		}
+		const valid: Array<any> = []
+		const nodes = pcLinkNodes(root)
+		for (let cursor = 0; cursor < nodes.length; cursor++) {
+			const node = nodes[cursor]
+			if (node.getAttribute('role') !== 'button' || node.getAttribute('tabindex') !== '0') continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			valid.push(node)
+		}
+		if (valid.length > 0) {
+			const target = valid[index < valid.length ? index : valid.length - 1]
+			if (target != null && typeof target.focus === 'function') target.focus()
+			return
+		}
+		const outside = pcOutsideFocus(root)
+		if (outside != null && typeof outside.focus === 'function') outside.focus()
+	}
+
+	const pcScheduleFocusResume = (): void => {
+		if (pcFocusScheduled) return
+		pcFocusScheduled = true
+		nextTick(() => {
+			pcFocusScheduled = false
+			pcResumeFocus()
+		})
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(() => {
+		pcSync()
+		document.addEventListener('keydown', onPcKeydown)
+	})
+	onUpdated(pcSync)
+	onBeforeUpdate(pcRememberFocus)
+	onUpdated(pcScheduleFocusResume)
+	onUnmounted(() => {
+		document.removeEventListener('keydown', onPcKeydown)
+	})
+	// #endif
 </script>
 
 <style>

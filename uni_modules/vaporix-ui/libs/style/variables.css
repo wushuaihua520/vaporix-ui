@@ -742,6 +742,8 @@
 	/* 描边 */
 	--vx-border-width: 1px;
 	--vx-border-width-strong: 2px;
+	/* Web 键盘焦点环的偏移。uni-view 默认 overflow:hidden 会裁掉外侧环，所以内收 3px，不另开一套颜色。 */
+	--vx-focus-ring-offset: -3px;
 
 	/* 动效 */
 	--vx-duration-fast: 120ms;
@@ -1505,6 +1507,7 @@
 	/* 描边（与亮色一致） */
 	--vx-border-width: 1px;
 	--vx-border-width-strong: 2px;
+	--vx-focus-ring-offset: -3px;
 
 	/* 动效（与亮色一致） */
 	--vx-duration-fast: 120ms;
@@ -1646,6 +1649,22 @@
 	src:
 		url('../../static/fonts/vx-icons-fill.woff2') format('woff2'),
 		url('/uni_modules/vaporix-ui/static/fonts/vx-icons-fill.woff2') format('woff2');
+}
+/* #endif */
+
+/* #ifdef WEB */
+/* 只在 PC 交互开启时由组件挂上的键盘焦点环。鼠标按下不画，避免把 focus 当 hover。
+   uni-view 默认 overflow:hidden 会裁掉外侧环，因此内收；currentColor 让语义色实底按钮也有对比。 */
+.vx-pc-focusable {
+	outline: none;
+}
+
+.vx-pc-focusable:focus-visible {
+	/* 动态挂载在主题根之外时变量可能未解析；退回同一 token 值，避免落到 UA 默认外环。 */
+	outline-width: var(--vx-border-width-strong, 2px);
+	outline-style: solid;
+	outline-color: currentColor;
+	outline-offset: var(--vx-focus-ring-offset, -3px);
 }
 /* #endif */
 

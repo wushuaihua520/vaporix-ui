@@ -1,6 +1,6 @@
 <template>
 	<!-- 整行点击由组件抛出，不再往外冒。 -->
-	<view :class="rootClass" @click.stop="onClick">
+	<view :id="rootId" :class="rootClass" @click.stop="onClick">
 		<view v-if="showLabel" :class="labelClass" :style="labelStyle">
 			<text v-if="required" :class="requiredClass">*</text>
 			<text :class="labelTextClass">{{ label }}</text>
@@ -55,6 +55,8 @@
 	import { VxInputProps, VxInputConfirmType } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { vxT } from '../../libs/locale'
+	import { vxPcRootOf, vxUsePcActivatable, vxUsePcFieldAria } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxInputProps>(), {
 		type: 'text',
@@ -93,6 +95,10 @@
 		blur: []
 		click: []
 	}>()
+	const rootId = 'vx-input-' + Math.floor(Math.random() * 1000000000)
+	// #ifdef WEB
+	const pcOwner = getCurrentInstance()
+	// #endif
 
 	const focused = ref(false)
 	// App 点按不会被 preventDefault 留住焦点。按下期间为真，取消按钮在失焦后仍挂着，click 才接得到。
@@ -164,6 +170,7 @@
 		}
 		// 箭头图标自带 em 框留白，右侧内边距收紧一档，让视觉边距接近 12px。
 		if (props.arrow) name += ' vx-input--arrow'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -286,6 +293,24 @@
 		const value = event.detail != null ? event.detail.value : modelValue.value
 		emit('confirm', value)
 		if (isSearch.value) emit('search', value)
+		// WebKit / uni-app H5 的 Enter confirm 会把焦点掉到 body；桌面模式确认后若用户
+		// 没有把焦点移到别处，接回原输入，键盘流可以继续 Tab。业务主动移焦 / 开弹层
+		// 时 active 已不是 body，不抢。
+		// #ifdef WEB
+		if (vxDesktopInteraction.value) {
+			const keep = (): void => {
+				if (!vxDesktopInteraction.value || typeof document === 'undefined') return
+				const active: any = document.activeElement
+				if (active != null && active !== document.body && active !== document.documentElement) return
+				const root: any = vxPcRootOf(pcOwner)
+				if (root == null || root.isConnected === false) return
+				const field: any = root.querySelector('input')
+				if (field != null && typeof field.focus === 'function' && field.disabled !== true) field.focus()
+			}
+			setTimeout(keep, 0)
+			setTimeout(keep, 50)
+		}
+		// #endif
 	}
 
 	const onFocus = () => {
@@ -377,6 +402,22 @@
 
 	onMounted(() => {
 		warnSearchSlot()
+	})
+
+	vxUsePcFieldAria({
+		elementId: rootId,
+		label: (): string => props.label,
+		required: (): boolean => props.required,
+		invalid: (): boolean => props.invalid
+	})
+
+	// 只读 + 箭头常被业务拿来当选择器入口（vx-select / vx-picker 的演示页都是这个用法）。
+	// PC 下把它恢复成可聚焦的按钮：鼠标点开后能成为选择器的锚点，Tab / Enter 也能打开。
+	vxUsePcActivatable({
+		elementId: rootId,
+		available: (): boolean => props.readonly && props.arrow,
+		disabled: (): boolean => props.disabled,
+		onActivate: onClick
 	})
 </script>
 

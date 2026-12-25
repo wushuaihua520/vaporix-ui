@@ -1,6 +1,6 @@
 <template>
 	<!-- 手势挂在根上：滑动时手指可能已经离开按下时的那颗星，位移统一在根上换算。 -->
-	<view class="vx-rate" @touchmove="onTouchMove" @touchend="onTouchEnd" @touchcancel="onTouchCancel"
+	<view :class="rootClass" @touchmove="onTouchMove" @touchend="onTouchEnd" @touchcancel="onTouchCancel"
 		@mousemove="onMouseMove" @mouseup="onMouseUp">
 		<view class="vx-rate__stars">
 			<view v-for="star in stars" :key="star.key" :class="star.item">
@@ -32,6 +32,9 @@
 	import { VxRateProps } from './props'
 	import { VX_ICON_GLYPHS } from '../../libs/icons/codepoints'
 	import { VX_RATE_SIZE, VX_RATE_GAP, VX_RATE_DRAG_THRESHOLD, VX_RATE_CLICK_GUARD } from '../../libs/rate'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxRateProps>(), {
 		count: 5,
@@ -44,7 +47,8 @@
 		activeColor: '',
 		voidColor: '',
 		readonly: false,
-		disabled: false
+		disabled: false,
+		ariaLabel: ''
 	})
 
 	const modelValue = defineModel({
@@ -55,6 +59,7 @@
 	const emit = defineEmits<{
 		change: [value: number]
 	}>()
+	const owner = getCurrentInstance()
 
 	type RateStar = {
 		key: string
@@ -85,6 +90,13 @@
 
 	const interactive = computed((): boolean => {
 		return !props.readonly && !props.disabled
+	})
+
+	const rootClass = computed((): string => {
+		let name = 'vx-rate'
+		// 动态禁用时焦点可能还停在原节点；焦点环不能突然消失，tabindex 会由语义同步移到 -1。
+		if (vxDesktopInteraction.value && !props.readonly) name += ' vx-pc-focusable'
+		return name
 	})
 
 	const step = computed((): number => {
@@ -379,6 +391,89 @@
 		finish()
 		// #endif
 	}
+
+	// PC：整只评分器是一个 slider。分值本身仍是原来的 model / change。
+	// #ifdef WEB
+	const pcRateAttrs: Array<string> = [
+		'role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax',
+		'aria-valuenow', 'aria-valuetext', 'aria-disabled'
+	]
+
+	const pcSetRateAttr = (root: any, name: string, value: string) => {
+		vxPcClaimAttribute(root, name)
+		root.setAttribute(name, value)
+	}
+
+	const pcSyncRateSemantics = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(owner)
+		if (root == null) return
+		if (!vxDesktopInteraction.value || props.readonly) {
+			for (let index = 0; index < pcRateAttrs.length; index++) vxPcRestoreAttribute(root, pcRateAttrs[index])
+			return
+		}
+		const explicitLabel = props.ariaLabel != null ? props.ariaLabel.trim() : ''
+		// 先 claim 再读快照里的调用方原值：不能拿脚本上一轮自己写的标签兜底，
+		// 否则 locale 切换和清空 ariaLabel 都会粘住旧文案。
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const originalLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const callerLabel = originalLabel != null ? `${originalLabel}` : ''
+		const label = explicitLabel.length > 0
+			? explicitLabel
+			: (callerLabel.length > 0 ? callerLabel : vxT('vx.rate.label'))
+		pcSetRateAttr(root, 'role', 'slider')
+		pcSetRateAttr(root, 'tabindex', props.disabled ? '-1' : '0')
+		pcSetRateAttr(root, 'aria-label', label)
+		pcSetRateAttr(root, 'aria-valuemin', '0')
+		pcSetRateAttr(root, 'aria-valuemax', `${total.value}`)
+		pcSetRateAttr(root, 'aria-valuenow', `${currentValue.value}`)
+		pcSetRateAttr(root, 'aria-valuetext', displayText.value)
+		if (props.disabled) pcSetRateAttr(root, 'aria-disabled', 'true')
+		else {
+			// 先把调用方原值记下来，legacy 才能还原；不能直接 remove 后丢掉快照。
+			vxPcClaimAttribute(root, 'aria-disabled')
+			root.removeAttribute('aria-disabled')
+		}
+	}
+
+	const pcOnRateKeydown = (event: any) => {
+		if (!vxDesktopInteraction.value || event.isComposing || event.defaultPrevented) return
+		if (event.altKey || event.ctrlKey || event.metaKey) return
+		const root: any = vxPcRootOf(owner)
+		if (root == null || event.target !== root) return
+		if (props.readonly || props.disabled) return
+		const key = event.key
+		if (key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowLeft' && key !== 'ArrowDown'
+			&& key !== 'Home' && key !== 'End') return
+		event.preventDefault()
+		event.stopPropagation()
+
+		const unit = step.value
+		const current = currentValue.value
+		let next = current
+		if (key === 'Home') next = 0
+		else if (key === 'End') next = total.value
+		else if (key === 'ArrowRight' || key === 'ArrowUp') next = current + unit
+		else next = current - unit
+		if (next < 0) next = 0
+		if (next > total.value) next = total.value
+		next = Math.round(next / unit) * unit
+		next = Math.round(next * 10) / 10
+		if (next === current) return
+		modelValue.value = next
+		emit('change', next)
+	}
+
+	watchEffect(pcSyncRateSemantics, { flush: 'post' })
+	onUpdated(pcSyncRateSemantics)
+	onMounted(() => {
+		document.addEventListener('keydown', pcOnRateKeydown)
+	})
+	onUnmounted(() => {
+		document.removeEventListener('keydown', pcOnRateKeydown)
+	})
+	// #endif
 </script>
 
 <style>

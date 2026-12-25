@@ -63,3 +63,6 @@
 - 搜索变体是浅底胶囊、默认不画描边，聚焦补 1px `primary`、`invalid` 补 1px `danger`，行高不跳。
 - 搜索变体不渲染 `label` / `required` / `unit`，标题放到外面；键盘确认键默认「搜索」，取消会清空 `v-model` 再抛 `cancel`。
 - 搜索图标沿用 `sm` / `md` 两档（14 / 18），`lg` 与 `md` 同档；前置图标由组件画，不要再传 `prefix`。
+- PC 交互（首批）：原生字段会得到与可见标题一致的 `aria-label`（标题为空时不造名称）、`aria-required` 和 `aria-invalid`；表单项里的字段改由标题的 `aria-labelledby` 关联。只读且 `arrow` 的入口可聚焦，Enter / Space 和点击同出口，可直接作为 `vx-select` 的锚点与键盘入口。
+
+- 第三十一批补验：桌面 `confirm` 在 WebKit / uni-app H5 会把焦点掉到 body；确认后 0 / 50ms 仅在 `document.activeElement` 仍为 body 时重新 focus 原生 input，业务主动移焦或打开弹层时不抢。

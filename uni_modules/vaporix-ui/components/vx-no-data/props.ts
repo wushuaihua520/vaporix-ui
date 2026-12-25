@@ -34,4 +34,6 @@ export type VxNoDataProps = {
 	actionLoading?: boolean
 	/** 动作按钮禁用。 */
 	actionDisabled?: boolean
+	/** PC 读屏用的空态名称；不传时按默认插槽文案 → text → description → 本地化「空状态」回退。清空 / null 不粘旧值。 */
+	ariaLabel?: string
 }

@@ -3,28 +3,39 @@
 	<!-- 可点时点击停在卡片上；静态卡片不拦点击，交给外层列表行。 -->
 	<view :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click="onClick($event)">
+		<!-- #ifdef WEB -->
+		<!-- PC 可点击入口是覆盖整卡的透明 button 代理：和内容同级、不包住任何插槽，所以没有 button 套 button。
+		     pointer-events:none 让鼠标仍走原来的 root @click，插槽里的按钮 / 链接 / 输入不会被抢走点击。 -->
+		<view v-if="clickable" :id="pcActionId" :class="pcActionClass" @click.stop="onPcActionTap"></view>
+		<!-- #endif -->
 		<!-- 标题、图片、右侧文字和头部插槽都为空时不渲染头部，正文直接顶到卡片上沿。 -->
 		<view
-			v-if="title.length > 0 || meta.length > 0 || avatar.length > 0 || $slots['prefix'] != null || $slots['extra'] != null"
+			v-if="titleText.length > 0 || metaText.length > 0 || avatarText.length > 0 || $slots['prefix'] != null || $slots['extra'] != null"
 			class="vx-card__head" :style="headStyle">
 			<view :class="headRowClass">
 				<!-- prefix 替换头像，交给业务放图标、品牌图或自定义头像。 -->
 				<view v-if="$slots['prefix'] != null" :class="mediaClass">
 					<slot name="prefix"></slot>
 				</view>
-				<view v-else-if="avatar.length > 0" :class="avatarClass">
-					<image class="vx-card__avatar-image" :src="avatar" mode="aspectFill" />
+				<view v-else-if="avatarText.length > 0" :class="avatarClass">
+					<!-- 内置头像是装饰：桌面下整只 aria-hidden；坏图回落到标题首字或默认 user 图标。 -->
+					<image v-if="!avatarFailed" class="vx-card__avatar-image" :src="avatarText" mode="aspectFill"
+						@load="onAvatarLoad" @error="onAvatarError" />
+					<text v-else-if="avatarFallbackText.length > 0"
+						:class="avatarFallbackClass">{{ avatarFallbackText }}</text>
+					<vx-icon v-else name="user" :size="avatarIconSize"
+						color="var(--vx-color-text-secondary)" />
 				</view>
 
 				<view class="vx-card__heading">
-					<text v-if="title.length > 0" :class="titleClass" :style="titleStyle">{{ title }}</text>
+					<text v-if="titleText.length > 0" :id="pcTitleId" :class="titleClass" :style="titleStyle">{{ titleText }}</text>
 				</view>
 
 				<!-- extra 替换 meta；标签、时间、状态都放这里，内容自己带颜色。 -->
 				<view v-if="$slots['extra'] != null" class="vx-card__extra">
 					<slot name="extra"></slot>
 				</view>
-				<text v-else-if="meta.length > 0" class="vx-card__meta" :style="metaStyle">{{ meta }}</text>
+				<text v-else-if="metaText.length > 0" class="vx-card__meta" :style="metaStyle">{{ metaText }}</text>
 			</view>
 
 			<!-- 分割线左右让出内边距，和标题、正文的起点对齐。 -->
@@ -32,16 +43,16 @@
 		</view>
 
 		<!-- 默认插槽替换 content；图片和列表要贴边时传 :body-padded="false"。 -->
-		<view v-if="$slots['default'] != null || content.length > 0" :class="bodyClass">
+		<view v-if="$slots['default'] != null || contentText.length > 0" :class="bodyClass">
 			<slot>
-				<text :class="contentClass">{{ content }}</text>
+				<text :id="pcContentId" :class="contentClass">{{ contentText }}</text>
 			</slot>
 		</view>
 
 		<!-- suffix 替换 footer；底部文案和展开操作共用一个位置。 -->
-		<view v-if="$slots['suffix'] != null || footer.length > 0" :class="footClass">
+		<view v-if="$slots['suffix'] != null || footerText.length > 0" :class="footClass">
 			<slot name="suffix">
-				<text class="vx-card__foot-text">{{ footer }}</text>
+				<text :id="pcFooterId" class="vx-card__foot-text">{{ footerText }}</text>
 			</slot>
 		</view>
 	</view>
@@ -65,12 +76,62 @@
 		full: false,
 		clickable: false,
 		titleColor: '',
-		metaColor: ''
+		metaColor: '',
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		click: []
 	}>()
+
+	// 字符串 prop 传 null / 非字符串时按空串：模板、头像回落与 PC 名称都读这一层。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+	const titleText = computed((): string => textOf(props.title))
+	const metaText = computed((): string => textOf(props.meta))
+	const avatarText = computed((): string => textOf(props.avatar))
+	const contentText = computed((): string => textOf(props.content))
+	const footerText = computed((): string => textOf(props.footer))
+	const headerBgText = computed((): string => textOf(props.headerBg))
+	const titleColorText = computed((): string => textOf(props.titleColor))
+	const metaColorText = computed((): string => textOf(props.metaColor))
+
+	// 头像加载失败后回落：标题首字（按 code point 取，emoji 不切半），标题也空时用默认 user 图标。
+	// src 变化时重新给图片一次机会，不改头像尺寸 / 圆角 / 间距。
+	const avatarFailed = ref(false)
+	watch(avatarText, () => {
+		avatarFailed.value = false
+	})
+	const firstCharacter = (value: string): string => {
+		const trimmed = value.trim()
+		if (trimmed.length === 0) return ''
+		const head = trimmed.charCodeAt(0)
+		if (head >= 0xD800 && head <= 0xDBFF && trimmed.length > 1) return trimmed.substring(0, 2)
+		return trimmed.substring(0, 1)
+	}
+	const avatarFallbackText = computed((): string => firstCharacter(titleText.value))
+	const avatarFallbackClass = computed((): string => {
+		if (props.size === 'sm') return 'vx-card__avatar-text vx-card__avatar-text--sm'
+		if (props.size === 'lg') return 'vx-card__avatar-text vx-card__avatar-text--lg'
+		return 'vx-card__avatar-text'
+	})
+	const avatarIconSize = computed((): 'sm' | 'md' | 'lg' => {
+		if (props.size === 'sm') return 'sm'
+		if (props.size === 'lg') return 'lg'
+		return 'md'
+	})
+	const onAvatarError = () => {
+		avatarFailed.value = true
+		// #ifdef WEB
+		nextTick(pcSync)
+		// #endif
+	}
+	const onAvatarLoad = () => {
+		// #ifdef WEB
+		nextTick(pcSync)
+		// #endif
+	}
 
 	// 尺寸改内边距、头像和标题档位，正文只给 sm 收紧一档；md 是基础样式，不挂修饰 class。
 	const sizedClass = (base: string, size: string): string => {
@@ -125,18 +186,18 @@
 	})
 
 	const headStyle = computed((): string => {
-		if (props.headerBg.length === 0) return ''
-		return `background-color: ${props.headerBg};`
+		if (headerBgText.value.length === 0) return ''
+		return `background-color: ${headerBgText.value};`
 	})
 
 	const titleStyle = computed((): string => {
-		if (props.titleColor.length === 0) return ''
-		return `color: ${props.titleColor};`
+		if (titleColorText.value.length === 0) return ''
+		return `color: ${titleColorText.value};`
 	})
 
 	const metaStyle = computed((): string => {
-		if (props.metaColor.length === 0) return ''
-		return `color: ${props.metaColor};`
+		if (metaColorText.value.length === 0) return ''
+		return `color: ${metaColorText.value};`
 	})
 
 	// uni-app 里空字符串关不掉按下态，要写 none。
@@ -150,6 +211,384 @@
 		event.stopPropagation()
 		emit('click')
 	}
+
+	// 每实例一组 id：模板里的 title / content / footer 文本和桌面可点代理共用，App 编译也保留。
+	const pcUid = 'vx-card-' + Math.floor(Math.random() * 1000000000)
+	const pcActionId = pcUid + '-action'
+	const pcTitleId = pcUid + '-title'
+	const pcContentId = pcUid + '-content'
+	const pcFooterId = pcUid + '-footer'
+
+	// #ifdef WEB
+	// 第二十九批 PC：桌面下只有 clickable 的卡片多一个覆盖整卡的透明 button 代理（和内容同级、
+	// pointer-events:none、不包任何插槽，所以不造 button 套 button）。鼠标点击仍走原来的 root @click；
+	// Enter / Space 走同一个 click 出口并忽略 repeat / isComposing；clickable=false 不渲染入口。
+	// 名称：ariaLabel → 根节点原 aria-label → 调用方 aria-labelledby → title → content → footer →
+	// 当前 locale「卡片」；被选作名称的那段原文由代理承载一次（aria-hidden），其余文案保持可读。
+	// 内置头像只是装饰：桌面下整只头像（含回落的文字 / 默认图标与内部 img）aria-hidden，img alt 写空；
+	// prefix / default / extra / suffix 插槽保留自己的语义与 Tab。没有 disabled / 额外 loading。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcSlots = useSlots()
+	const pcAttrs: any = useAttrs()
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	const pcActionClass = computed((): string => {
+		if (vxDesktopInteraction.value) return 'vx-card__action vx-pc-focusable'
+		return 'vx-card__action'
+	})
+
+	// 只找本实例模板结构里的直接子节点，默认 / prefix / suffix / extra 插槽里嵌套的卡片不会被误藏。
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcActionTarget = (): any => pcDirectChild(vxPcRootOf(pcOwner), 'vx-card__action')
+
+	const pcTitleNode = (root: any): any => {
+		const head = pcDirectChild(root, 'vx-card__head')
+		const row = pcDirectChild(head, 'vx-card__head-row')
+		const heading = pcDirectChild(row, 'vx-card__heading')
+		return pcDirectChild(heading, 'vx-card__title')
+	}
+
+	const pcContentNode = (root: any): any => {
+		return pcDirectChild(pcDirectChild(root, 'vx-card__body'), 'vx-card__content')
+	}
+
+	const pcFooterNode = (root: any): any => {
+		return pcDirectChild(pcDirectChild(root, 'vx-card__foot'), 'vx-card__foot-text')
+	}
+
+	const pcAvatarNode = (root: any): any => {
+		const row = pcDirectChild(pcDirectChild(root, 'vx-card__head'), 'vx-card__head-row')
+		return pcDirectChild(row, 'vx-card__avatar')
+	}
+
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	// restore 会删掉 __vxPcSavedAttrs 里的根 aria-label 快照；跨 600 往返要还回调用方原值。
+	let pcCarriedCallerLabel: any = null
+	let pcHasCarriedCallerLabel = false
+	// 首次加载就落在 600 / legacy 时没有桌面快照可拿，只能以当前根上的 aria-label 为原值。
+	let pcLegacySeen = false
+	let pcWasDesktop = false
+
+	const pcHasDefaultSlot = (): boolean => pcSlots['default'] != null
+	const pcHasSuffixSlot = (): boolean => pcSlots['suffix'] != null
+
+	// 名称只取一个来源（不把 title / meta / content / footer 全拼进去读两遍）：
+	// 显式名称 → 根节点原 aria-label → 调用方 aria-labelledby → title → content（无默认插槽）
+	// → footer（无 suffix 插槽）→ 当前 locale「卡片」。source 标记被选作名称的原文节点。
+	const pcResolveName = (callerLabel: string, callerLabelledby: string): any => {
+		const explicit = pcText(props.ariaLabel)
+		if (explicit.length > 0) return { label: explicit, labelledby: '', source: '' }
+		if (callerLabel.length > 0) return { label: callerLabel, labelledby: '', source: '' }
+		if (callerLabelledby.length > 0) return { label: '', labelledby: callerLabelledby, source: '' }
+		if (pcText(titleText.value).length > 0) {
+			return { label: '', labelledby: pcTitleId, source: 'title' }
+		}
+		if (!pcHasDefaultSlot() && pcText(contentText.value).length > 0) {
+			return { label: '', labelledby: pcContentId, source: 'content' }
+		}
+		if (!pcHasSuffixSlot() && pcText(footerText.value).length > 0) {
+			return { label: '', labelledby: pcFooterId, source: 'footer' }
+		}
+		return { label: vxT('vx.card.label'), labelledby: '', source: '' }
+	}
+
+	const pcSetHidden = (node: any, hidden: boolean): void => {
+		if (node == null) return
+		if (hidden) {
+			vxPcClaimAttribute(node, 'aria-hidden')
+			if (node.getAttribute('aria-hidden') !== 'true') node.setAttribute('aria-hidden', 'true')
+		} else {
+			vxPcRestoreAttribute(node, 'aria-hidden')
+		}
+	}
+
+	// 内置头像在桌面下是装饰：整只 aria-hidden，内部 img alt 写空（load 后 uni-h5 才插 img，回调里再对账）。
+	const pcSyncAvatar = (root: any, desktop: boolean): void => {
+		const avatarNode = pcAvatarNode(root)
+		if (avatarNode == null) return
+		if (desktop) {
+			vxPcClaimAttribute(avatarNode, 'aria-hidden')
+			if (avatarNode.getAttribute('aria-hidden') !== 'true') avatarNode.setAttribute('aria-hidden', 'true')
+		} else {
+			vxPcRestoreAttribute(avatarNode, 'aria-hidden')
+		}
+		const images = avatarNode.querySelectorAll('img')
+		for (let index = 0; index < images.length; index++) {
+			const image = images[index]
+			if (desktop) {
+				vxPcClaimAttribute(image, 'alt')
+				if (image.getAttribute('alt') !== '') image.setAttribute('alt', '')
+				vxPcClaimAttribute(image, 'aria-hidden')
+				if (image.getAttribute('aria-hidden') !== 'true') image.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(image, 'alt')
+				vxPcRestoreAttribute(image, 'aria-hidden')
+			}
+		}
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const clickable = props.clickable
+		// 显式读依赖：模式 / locale 与这些 props 变化后，post 对账必须重跑。
+		const explicit = pcText(props.ariaLabel)
+		const title = titleText.value
+		const content = contentText.value
+		const footer = footerText.value
+		const avatar = avatarText.value
+		void vxLocale.value
+		void explicit
+		void title
+		void content
+		void footer
+		void avatar
+		void avatarFailed.value
+		// 外观 / 布局 props 不参与名称，也显式读进来：post 对账与 proxy 上的 aria-hidden 会跟着重跑。
+		void props.meta
+		void props.avatarShape
+		void props.size
+		void props.headerBg
+		void props.headerDivider
+		void props.bodyPadded
+		void props.full
+		void props.titleColor
+		void props.metaColor
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			const savedForLegacy: any = root.__vxPcSavedAttrs
+			const currentForLegacy: any = root.getAttribute('aria-label')
+			if (pcWasDesktop || !pcLegacySeen) {
+				// 从桌面进来时根名称已经被代理接管，快照才是调用方原值；首次就挂在 legacy（含
+				// 600 宽）则没有桌面快照，直接读当前根 aria-label，不能把调用方名称丢掉。
+				if (savedForLegacy != null
+					&& Object.prototype.hasOwnProperty.call(savedForLegacy, 'aria-label')) {
+					pcCarriedCallerLabel = savedForLegacy['aria-label']
+				} else {
+					pcCarriedCallerLabel = currentForLegacy
+				}
+				pcHasCarriedCallerLabel = true
+			} else if (!(pcLegacyAriaWrote && currentForLegacy === pcLegacyAriaLabel)) {
+				// 已经在 legacy：根上的 aria-label 不是上一轮自己写的显式值时，就是调用方
+				// 刚改的新原值，立刻更新 carry。
+				pcCarriedCallerLabel = currentForLegacy
+				pcHasCarriedCallerLabel = true
+			}
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑 labelledby：legacy 回到当前 attrs 值，不用第一次快照。
+			const latestLabelledby = pcText(pcAttrs['aria-labelledby'])
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点；清空时把刚记下的调用方原值
+			// 写回来，不能让首次 legacy 加载中的根失去名称。
+			const restored = root.getAttribute('aria-label')
+			const hadLegacyWrite = pcLegacyAriaWrote
+			if (hadLegacyWrite && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+			else if (pcHasCarriedCallerLabel) {
+				if (pcCarriedCallerLabel != null) root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+				else root.removeAttribute('aria-label')
+			}
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			pcLegacySeen = true
+			pcWasDesktop = false
+			pcSetHidden(pcTitleNode(root), false)
+			pcSetHidden(pcContentNode(root), false)
+			pcSetHidden(pcFooterNode(root), false)
+			pcSyncAvatar(root, false)
+			const legacyAction = pcActionTarget()
+			if (legacyAction != null) {
+				legacyAction.removeAttribute('aria-label')
+				legacyAction.removeAttribute('aria-labelledby')
+			}
+			return
+		}
+
+		pcWasDesktop = true
+		if (pcLegacyAriaWrote) {
+			const returned = root.getAttribute('aria-label')
+			if (returned === pcLegacyAriaLabel) {
+				root.removeAttribute('aria-label')
+				if (pcHasCarriedCallerLabel && pcCarriedCallerLabel != null) {
+					root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+				}
+			}
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+		pcHasCarriedCallerLabel = false
+
+		pcSyncAvatar(root, true)
+		const action = pcActionTarget()
+
+		if (!clickable) {
+			// 静态卡不是控件，不挂任何入口语义；桌面可点时摘下的根 aria 属性按原快照还回去。
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			const latestLabelledby = pcText(pcAttrs['aria-labelledby'])
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			pcSetHidden(pcTitleNode(root), false)
+			pcSetHidden(pcContentNode(root), false)
+			pcSetHidden(pcFooterNode(root), false)
+			if (action != null) {
+				action.removeAttribute('aria-label')
+				action.removeAttribute('aria-labelledby')
+			}
+			return
+		}
+
+		vxPcClaimAttribute(root, 'aria-label')
+		// 调用方可能动态写根上的 aria-label：当前 DOM 值先记成快照再摘掉，清空显式名称后才回新值。
+		const currentLabel: any = root.getAttribute('aria-label')
+		if (currentLabel != null) {
+			const savedLabel: any = root.__vxPcSavedAttrs
+			if (savedLabel != null) savedLabel['aria-label'] = currentLabel
+			root.removeAttribute('aria-label')
+		}
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		root.removeAttribute('aria-labelledby')
+
+		const savedNow: any = root.__vxPcSavedAttrs
+		const callerLabel = savedNow != null && savedNow['aria-label'] != null
+			? pcText(`${savedNow['aria-label']}`) : ''
+		const callerLabelledby = pcText(pcAttrs['aria-labelledby'])
+		const name = pcResolveName(callerLabel, callerLabelledby)
+		if (action != null) {
+			if (name.label.length > 0) {
+				action.setAttribute('aria-label', name.label)
+				action.removeAttribute('aria-labelledby')
+			} else {
+				action.removeAttribute('aria-label')
+				action.setAttribute('aria-labelledby', name.labelledby)
+			}
+		}
+		pcSetHidden(pcTitleNode(root), name.source === 'title')
+		pcSetHidden(pcContentNode(root), name.source === 'content')
+		pcSetHidden(pcFooterNode(root), name.source === 'footer')
+	}
+
+	const onPcActionTap = () => {
+		if (!props.clickable) return
+		emit('click')
+	}
+
+	vxUsePcActivatable({
+		elementId: pcActionId,
+		target: pcActionTarget,
+		available: (): boolean => props.clickable,
+		disabled: (): boolean => false,
+		role: 'button',
+		onActivate: onPcActionTap
+	})
+
+	// clickable 动态关掉 / 卸载卡片时，获焦的代理被移除不能把焦点掉在 body：
+	// 更新前先记下文档顺序的候选，下一拍确认焦点真的丢了才接过去；用户已经移走 / 焦点在插槽控件上都不抢。
+	let pcRescueSeq = 0
+
+	const pcCanFocus = (node: any): boolean => {
+		if (node == null || node.isConnected === false) return false
+		if (typeof node.focus !== 'function') return false
+		if (node.getAttribute('aria-disabled') === 'true') return false
+		if (node.getAttribute('tabindex') === '-1') return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		return true
+	}
+
+	const pcRescueFocus = (root: any): void => {
+		if (typeof document === 'undefined' || root == null) return
+		const active: any = document.activeElement
+		const nodes = vxPcFocusableNodes(document.body)
+		const after: Array<any> = []
+		const before: Array<any> = []
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node === active) continue
+			if (typeof root.contains === 'function' && root.contains(node)) continue
+			if (typeof root.compareDocumentPosition === 'function') {
+				const relation = root.compareDocumentPosition(node)
+				if ((relation & 4) !== 0) after.push(node)
+				else before.push(node)
+			} else {
+				before.push(node)
+			}
+		}
+		const candidates = after.concat(before.reverse())
+		pcRescueSeq += 1
+		const seq = pcRescueSeq
+		nextTick(() => {
+			if (seq !== pcRescueSeq) return
+			const now: any = document.activeElement
+			const lost = now == null || now === document.body || now === document.documentElement
+				|| now.isConnected === false
+			if (!lost) return
+			for (let index = 0; index < candidates.length; index++) {
+				const candidate = candidates[index]
+				if (pcCanFocus(candidate)) {
+					candidate.focus()
+					return
+				}
+			}
+		})
+	}
+
+	watch(() => props.clickable, (clickable: boolean, wasClickable: boolean) => {
+		if (clickable || !wasClickable || typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (typeof root.contains === 'function' && !root.contains(active)) return
+		// 只有获焦的是被撤掉的整卡入口时才接续；插槽控件自己的焦点不动。
+		if (active !== pcActionTarget()) return
+		pcRescueFocus(root)
+	}, { flush: 'sync' })
+
+	onBeforeUnmount(() => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (typeof root.contains === 'function' && !root.contains(active)) return
+		pcRescueFocus(root)
+	})
+
+	vxUsePcLegacyFocusHandOff(pcOwner)
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// #endif
 </script>
 
 <style>
@@ -161,6 +600,7 @@
 	   Web 默认 content-box，宽度 100% 再加描边会撑出父级。
 	   min-width 压成 0，放进横向 flex 时卡片才能跟着父级收缩。 */
 	.vx-card {
+		position: relative;
 		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
@@ -183,6 +623,18 @@
 	/* 整卡按下用透明度；列表行才用整块底色，卡片面积大，换底太重。 */
 	.vx-card--pressed {
 		opacity: var(--vx-opacity-pressed);
+	}
+
+	/* PC 可点击代理：铺满整卡、不挡指针。它和内容同级，不包住插槽；
+	   焦点环靠 .vx-pc-focusable 画在这个盒子上，层级高于内容，内收 3px 才不会被文字盖住。 */
+	.vx-card__action {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
 	}
 
 	.vx-card__head {
@@ -306,6 +758,9 @@
 
 	/* 头像由外层裁圆角，跟 size 取 6 / 8 / 10；图片本身铺满。底色给加载中和失败留一块稳定区域。 */
 	.vx-card__avatar {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
 		flex-shrink: 0;
 		overflow: hidden;
 		width: var(--vx-card-avatar-md);
@@ -336,6 +791,24 @@
 	.vx-card__avatar-image {
 		width: 100%;
 		height: 100%;
+	}
+
+	/* 图片失败后回落的首字：字号跟 title 档位走，颜色用次要文字色，不引入新令牌。 */
+	.vx-card__avatar-text {
+		color: var(--vx-color-text-secondary);
+		font-size: var(--vx-font-md);
+		line-height: var(--vx-line-md);
+		font-weight: var(--vx-weight-semibold);
+	}
+
+	.vx-card__avatar-text--sm {
+		font-size: var(--vx-font-sm);
+		line-height: var(--vx-line-sm);
+	}
+
+	.vx-card__avatar-text--lg {
+		font-size: var(--vx-font-lg);
+		line-height: var(--vx-line-lg);
 	}
 
 	/* 1px 分割线画在头部内，左右和内容起点对齐。 */

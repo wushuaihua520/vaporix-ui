@@ -1,7 +1,7 @@
 <template>
 	<!-- 一项只负责标题、必填星号和错误行；控件仍由业务放进默认插槽，并拿 invalid 去染自己的描边。 -->
-	<view :class="rootClass">
-		<view v-if="showLabel" :class="labelClass" :style="labelStyle">
+	<view :id="rootId" :class="rootClass">
+		<view v-if="showLabel" :id="labelId" :class="labelClass" :style="labelStyle">
 			<text :class="labelTextClass">{{ label }}</text>
 			<!-- 星号落在标题末尾；项没有 label 时不画，交给控件自己的 required。 -->
 			<text v-if="showRequired" :class="requiredClass">*</text>
@@ -13,7 +13,7 @@
 			</view>
 
 			<!-- 说明和错误共用一行：有错误时显示错误，错误消失后说明回来；两者都没有时不占高度。 -->
-			<view v-if="hasMessage" class="vx-form-item__message">
+			<view v-if="hasMessage" :id="messageId" class="vx-form-item__message">
 				<text :class="messageTextClass">{{ displayMessage }}</text>
 			</view>
 
@@ -38,6 +38,8 @@
 	import { VX_FORM_CONTEXT, VxFormContext, VxFormItemInstance, VxFormInvalidRect } from '../vx-form/context'
 	import { runFormRules } from '../../libs/form'
 	import { VxSize } from '../../libs/types/common'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcRootOf } from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxFormItemProps>(), {
 		prop: '',
@@ -58,6 +60,9 @@
 
 	// 分割线和滚动定位都认实例：同一个 prop 可能出现在两个项里，不能只靠 prop 区分。
 	const uid = 'vx-form-item-' + Math.floor(Math.random() * 1000000000)
+	const rootId = 'vx-form-item-' + Math.floor(Math.random() * 1000000000)
+	const labelId = rootId + '-label'
+	const messageId = rootId + '-message'
 	const localError = ref('')
 	// 异步校验回来后序号对不上就丢弃，避免慢一拍的旧结果盖掉新状态。
 	const validateSeq = ref(0)
@@ -287,12 +292,63 @@
 	}
 	// #endif
 
+		// #ifdef WEB
+		// 表单项的可见标题和错误行关联到槽里的原生控件；控件自带 label 时不要给表单项再传 label。
+		// 只在 PC 交互开启时写 aria-labelledby / aria-describedby，其他状态不改变无障碍名。
+		// 说明关联按 token 合并：槽里的组件自己也可能把说明 id（位数、已填描述等）写进同一个属性，
+		// 整条覆盖会吞掉那份描述，关闭时也会误删别的 id。
+		const pcRemoveToken = (field: any, attr: string, id: string): void => {
+			const raw: any = field.getAttribute(attr)
+			if (raw == null) return
+			const tokens: Array<string> = `${raw}`.split(/\s+/).filter((token: string) => token.length > 0 && token !== id)
+			if (tokens.length > 0) field.setAttribute(attr, tokens.join(' '))
+			else field.removeAttribute(attr)
+		}
+
+		const pcAddToken = (field: any, attr: string, id: string): void => {
+			const raw: any = field.getAttribute(attr)
+			const tokens: Array<string> = raw == null
+				? []
+				: `${raw}`.split(/\s+/).filter((token: string) => token.length > 0 && token !== id)
+			tokens.push(id)
+			field.setAttribute(attr, tokens.join(' '))
+		}
+
+		const syncFieldAria = () => {
+			const desktop = vxDesktopInteraction.value
+			const hasLabelNow = props.label.length > 0
+		const hasMessageNow = hasMessage.value
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(component) != null ? vxPcRootOf(component) : document.getElementById(rootId)
+		if (root == null || typeof root.querySelector !== 'function') return
+			const field: any = root.querySelector('input,textarea')
+			if (field == null) return
+			if (!desktop) {
+				pcRemoveToken(field, 'aria-labelledby', labelId)
+				pcRemoveToken(field, 'aria-describedby', messageId)
+				return
+			}
+			if (hasLabelNow) pcAddToken(field, 'aria-labelledby', labelId)
+			else pcRemoveToken(field, 'aria-labelledby', labelId)
+			if (hasMessageNow) pcAddToken(field, 'aria-describedby', messageId)
+			else pcRemoveToken(field, 'aria-describedby', messageId)
+		}
+
+	watchEffect(syncFieldAria, { flush: 'post' })
+	// #endif
+
 	onMounted(() => {
 		if (form != null) form.register(instance)
 		// #ifdef WEB
 		warnDoubleLabel()
+		nextTick(syncFieldAria)
 		// #endif
 	})
+
+	// #ifdef WEB
+	// 槽里的字段可能按条件换了一棵 DOM，DOM 更新后再对账一次 aria 关联。
+	onUpdated(syncFieldAria)
+	// #endif
 
 	onUnmounted(() => {
 		if (form != null) form.unregister(instance)

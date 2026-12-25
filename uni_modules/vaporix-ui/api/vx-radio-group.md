@@ -39,6 +39,7 @@
 | divider | boolean | `true` | 列表项之间的 1px 分割线；横排忽略 |
 | card | boolean | `false` | 列表收进 `surface` 卡片；横排忽略 |
 | disabled | boolean | `false` | 整组禁用，所有项不响应点按 |
+| ariaLabel | string | `''` | 读屏组级可读名称；空串回退根节点原 aria-label / aria-labelledby / 当前 locale 的「单选框组」。不显示在界面上 |
 
 ## 事件
 
@@ -64,3 +65,5 @@
 - 列表最后一项自动不画分割线；`card` 只对列表生效；动态列表要给每项传 `index`。
 - 整组 `disabled` 停下全部；没有 `readonly`，展示已有结果用 `disabled` 并补说明。
 - 从 ThorUI `tui-radio-group` 迁移：分组和选项拆成两个组件，选项上的 `checked` 并入分组的 `v-model`，`isCheckMark` 换成 `variant="check"`，`scaleRatio` 换成 `size`。
+- PC 交互（第二批）：组根节点补 `role="radiogroup"`，整组只有一个 `tabindex="0"`（当前选中项；没有选中时第一条可用项）；方向键四向循环移动并选中，Home / End 到首尾，跳过禁用和空 value 的项。整组禁用时所有项移出 Tab；组名见第三十一批。
+- PC 交互（第三十一批）：组名补 `ariaLabel` → 根节点原 aria-label → 调用方 aria-labelledby → 当前 locale「单选框组」；空串 / null 不粘旧值。600 宽 / legacy 收回 role 与 aria-orientation，显式 ariaLabel 按旧 attrs 写回根 aria-label。

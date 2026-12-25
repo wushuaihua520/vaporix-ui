@@ -221,3 +221,30 @@ export function vxOverlayTransition(options: VxOverlayTransitionOptions) {
 
 	return { enter: enter, leave: leave, dispose: dispose }
 }
+
+/**
+ * Web 键盘浮层层栈。
+ *
+ * 每个受管的鼠标键盘浮层打开时领一个 token，关闭时归还。Esc 和 Tab 只让栈顶处理，
+ * 否则 Modal 里再开 Select 时两层一起响应 Esc，会一次关两层。
+ * 层栈只记顺序，不持有组件状态；焦点移动仍由使用它的组件完成。
+ */
+let vxOverlayTokenSeed = 0
+const vxOverlayTokens: Array<number> = []
+
+export function vxRegisterOverlayLayer(): number {
+	vxOverlayTokenSeed += 1
+	vxOverlayTokens.push(vxOverlayTokenSeed)
+	return vxOverlayTokenSeed
+}
+
+export function vxUnregisterOverlayLayer(token: number): void {
+	const index = vxOverlayTokens.indexOf(token)
+	if (index < 0) return
+	vxOverlayTokens.splice(index, 1)
+}
+
+export function vxIsTopOverlayLayer(token: number): boolean {
+	if (vxOverlayTokens.length === 0) return false
+	return vxOverlayTokens[vxOverlayTokens.length - 1] === token
+}

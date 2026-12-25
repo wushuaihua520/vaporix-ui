@@ -21,7 +21,15 @@
 	import { VxLoadingProps } from './props'
 	import { VX_SPIN_DURATION } from '../../libs/motion'
 	import { VX_OVERLAY_LOADER_LAYER } from '../../libs/overlay'
-	import { vxT } from '../../libs/locale'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcIsolateBackground,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxLoadingProps>(), {
 		wrap: true,
@@ -36,7 +44,12 @@
 	})
 
 	// 文案跟着当前语言走：传了用传的，空串仍然表示只画转圈。
-	const textLabel = computed((): string => props.text ?? vxT('vx.common.loading'))
+	// null / undefined 走本地化默认，非字符串按空串保护（与原来的“只画转圈”一致）。
+	const textLabel = computed((): string => {
+		if (typeof props.text === 'string') return props.text
+		if (props.text == null) return vxT('vx.common.loading')
+		return ''
+	})
 
 	const VX_LOADING_BAR_COUNT = 12
 
@@ -96,9 +109,12 @@
 		return `z-index: ${props.zIndex};`
 	})
 
+	// maskColor 可能是 ref 初始 null：和 text / loader 的颜色口径一致，null / 非字符串回默认遮罩。
+	const maskColorValue = computed((): string => typeof props.maskColor === 'string' ? props.maskColor : '')
+
 	const maskStyle = computed((): string => {
-		if (props.maskColor.length === 0) return ''
-		return `background-color: ${props.maskColor};`
+		if (maskColorValue.value.length === 0) return ''
+		return `background-color: ${maskColorValue.value};`
 	})
 
 	// ring 只露 90°，arc 露 180°。颜色用内联变量，少写六套语义 class。
@@ -127,6 +143,302 @@
 		}
 		return list
 	})
+
+	// #ifdef WEB
+	// 第二十六批 PC：行内 loading 是只读状态，根节点 role=status + aria-live=polite +
+	// aria-atomic，名称来自可见 text；空文案 / 纯空白才把本地化「加载中」写进 aria-label，
+	// 有文案时移除 aria-label，避免名称和正文读两遍。不 tabindex、不加焦点环。
+	// overlay 仍是通用 loading，不是 dialog：背景用 inert + aria-hidden 隔离，Tab 不看背景；
+	// 焦点不送进转圈，关闭后只在焦点仍丢在 body 时归还打开它的元素。
+	// 被 vx-loadmore / vx-virtual-list 嵌套时，状态由本组件的 vx-loading 唯一承担，
+	// 父级不再叠第二套 status。
+	const pcOwner = getCurrentInstance()
+	let pcOverlayActive = false
+	let pcOverlayRoot: any = null
+	let pcOverlayUndo: any = null
+	let pcOverlayOpener: any = null
+	let pcOverlayFallback: any = null
+	let pcOverlaySeq = 0
+	let pcOverlayListening = false
+	let pcOverlayAncestors: Array<any> = []
+	let pcOverlayRevealed: Array<any> = []
+
+	// 同屏可能同时有多个 overlay loading（例如一个页面级保存层叠在一个延时加载层上）。
+	// 后开的那个不能把先开的 loading 根当成背景 inert 掉，否则它自己的 status 也被藏起来。
+	const pcOtherOverlays = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (typeof document === 'undefined') return list
+		// vx-loading / vx-loader 都是同一类 loading 浮层：互相保留根节点与祖先分支，共用 opener。
+		const nodes: any = document.querySelectorAll('.vx-loading--overlay, .vx-loader--overlay')
+		for (let index = 0; index < nodes.length; index++) {
+			const node = nodes[index]
+			if (node !== root) list.push(node)
+		}
+		return list
+	}
+
+	// 和 vx-loader 的多 overlay 口径一致：保留其它 loading 的根与它的祖先分支，
+	// 其余背景仍由 vxPcIsolateBackground 的引用计数 inert + aria-hidden。
+	const pcOverlayKeep = (root: any): Array<any> => {
+		const keep: Array<any> = []
+		if (typeof document === 'undefined') return keep
+		const others = pcOtherOverlays(root)
+		for (let index = 0; index < others.length; index++) {
+			keep.push(others[index])
+			let ancestor = others[index].parentElement
+			while (ancestor != null && ancestor !== document.body && ancestor !== document.documentElement) {
+				keep.push(ancestor)
+				ancestor = ancestor.parentElement
+			}
+		}
+		return keep
+	}
+
+	// 后开的 overlay 可能原本就在 DOM 里（例如 v-show 隐藏的 morph 形态）：先前的 overlay
+	// 已经给它的祖先 host 写进 inert / aria-hidden。keep 只能阻止本次再写，不能撤销旧值；
+	// 打开前把这条祖先链的隔离临时还原，让新 overlay 自己可读。关闭时若旧隔离还在就补回。
+	const pcOverlayRevealOwnPath = (root: any): void => {
+		pcOverlayRevealed = []
+		if (typeof document === 'undefined' || root == null) return
+		let node: any = root.parentElement
+		while (node != null && node !== document.body && node !== document.documentElement) {
+			const state: any = node.__vxPcIsolationState
+			if (state != null && state.count > 0) {
+				if (state.inert == null) node.removeAttribute('inert')
+				else node.setAttribute('inert', state.inert)
+				if (state.ariaHidden == null) node.removeAttribute('aria-hidden')
+				else node.setAttribute('aria-hidden', state.ariaHidden)
+				pcOverlayRevealed.push(node)
+			}
+			node = node.parentElement
+		}
+	}
+
+	const pcOverlayReapplyOwnPath = (): void => {
+		for (let index = 0; index < pcOverlayRevealed.length; index++) {
+			const node = pcOverlayRevealed[index]
+			if (node == null || node.isConnected === false) continue
+			const state: any = node.__vxPcIsolationState
+			if (state == null || state.count <= 0) continue
+			node.setAttribute('inert', '')
+			node.setAttribute('aria-hidden', 'true')
+		}
+		pcOverlayRevealed = []
+	}
+
+	// 背景里如果还有可聚焦的祖先（滚动容器等）会被 Tab 够到：遮罩期间临时压成 tabindex=-1，
+	// 关闭时按原值写回。真正的背景子树由 vxPcIsolateBackground 挂 inert + aria-hidden。
+	// 节点上用引用计数：两个 overlay 关闭顺序不同（先关先开的那个）也不能把另一个仍需要的
+	// tabindex=-1 提前还原，或把之前记下的 -1 留到关闭之后。
+	const pcSuspendAncestors = (root: any): void => {
+		pcOverlayAncestors = []
+		if (typeof document === 'undefined' || root == null) return
+		let node: any = root.parentElement
+		while (node != null && node !== document.body && node !== document.documentElement) {
+			let state: any = node.__vxLoadingPcAncestors
+			if (state == null) {
+				state = { count: 0, tabindex: node.getAttribute('tabindex') }
+				node.__vxLoadingPcAncestors = state
+			}
+			state.count += 1
+			node.setAttribute('tabindex', '-1')
+			pcOverlayAncestors.push(node)
+			node = node.parentElement
+		}
+	}
+
+	const pcRestoreAncestors = (): void => {
+		for (let index = 0; index < pcOverlayAncestors.length; index++) {
+			const node: any = pcOverlayAncestors[index]
+			const state: any = node != null ? node.__vxLoadingPcAncestors : null
+			if (state == null) continue
+			state.count -= 1
+			if (state.count > 0) continue
+			if (state.tabindex == null) node.removeAttribute('tabindex')
+			else node.setAttribute('tabindex', state.tabindex)
+			node.__vxLoadingPcAncestors = null
+		}
+		pcOverlayAncestors = []
+	}
+
+	// 程序化 focus 也不会留在被遮住的背景里；浏览器自己的 Tab 走完 inert 后面的空位。
+	const pcOverlayFocusIn = (event: any): void => {
+		if (!pcOverlayActive || typeof document === 'undefined') return
+		const root: any = pcOverlayRoot
+		if (root == null) return
+		const target: any = event != null ? event.target : null
+		if (target == null || root.contains(target)) return
+		if (typeof target.closest === 'function'
+			&& target.closest('.vx-loading--overlay, .vx-loader--overlay') != null) return
+		if (typeof target.blur === 'function') target.blur()
+	}
+
+	const pcCanFocus = (node: any): boolean => {
+		if (node == null || typeof document === 'undefined') return false
+		if (node === document.body || node === document.documentElement) return false
+		if (typeof node.focus !== 'function' || node.isConnected === false) return false
+		if (node.disabled === true) return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		return true
+	}
+
+	const pcTryFocus = (node: any): boolean => {
+		if (!pcCanFocus(node)) return false
+		try {
+			node.focus()
+		} catch (error) {
+			return false
+		}
+		return document.activeElement === node
+	}
+
+	// opener 被删除 / 隐藏时的兜底：文档顺序里 root 后面的下一站，没有就上一站。
+	const pcPickFallback = (root: any, opener: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const nodes = vxPcFocusableNodes(document.body)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node = nodes[index]
+			if (node === opener) {
+				previous = node
+				continue
+			}
+			if (typeof root.contains === 'function' && root.contains(node)) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcAcquireOverlay = (root: any): void => {
+		if (typeof document === 'undefined' || root == null) return
+		if (pcOverlayActive && pcOverlayRoot === root) return
+		if (pcOverlayActive) pcReleaseOverlay(false)
+		pcOverlayActive = true
+		pcOverlayRoot = root
+		pcOverlaySeq += 1
+		const active: any = document.activeElement
+		pcOverlayOpener = active != null
+			&& active !== document.body
+			&& active !== document.documentElement
+			&& !root.contains(active)
+			? active
+			: null
+		// 前面已有 overlay 时，activeElement 可能已经是 body（背景已 inert）：
+		// 从仍开着的 loading 根继承同一个 opener，等最后一个关闭时再归还。
+		const others = pcOtherOverlays(root)
+		if (pcOverlayOpener == null) {
+			for (let index = 0; index < others.length; index++) {
+				const shared: any = others[index].__vxLoadingOpener != null
+					? others[index].__vxLoadingOpener
+					: others[index].__vxLoaderOpener
+				if (shared != null) {
+					pcOverlayOpener = shared
+					break
+				}
+			}
+		}
+		if (pcOverlayOpener != null) root.__vxLoadingOpener = pcOverlayOpener
+		if (others.length > 0) pcOverlayRevealOwnPath(root)
+		pcOverlayFallback = pcPickFallback(root, pcOverlayOpener)
+		pcOverlayUndo = vxPcIsolateBackground(root, pcOverlayKeep(root))
+		pcSuspendAncestors(root)
+		// inert 会让浏览器自己把焦点排掉；个别情况 activeElement 还停在背景节点上，这里也主动 blur。
+		const current: any = document.activeElement
+		if (current != null
+			&& current !== document.body
+			&& current !== document.documentElement
+			&& !root.contains(current)
+			&& typeof current.blur === 'function') {
+			current.blur()
+		}
+		document.addEventListener('focusin', pcOverlayFocusIn, true)
+		pcOverlayListening = true
+	}
+
+	const pcReleaseOverlay = (restore: boolean): void => {
+		if (!pcOverlayActive) return
+		pcOverlayActive = false
+		pcOverlaySeq += 1
+		const seq = pcOverlaySeq
+		if (typeof document !== 'undefined' && pcOverlayListening) {
+			document.removeEventListener('focusin', pcOverlayFocusIn, true)
+		}
+		pcOverlayListening = false
+		if (pcOverlayUndo != null) pcOverlayUndo()
+		pcOverlayUndo = null
+		pcRestoreAncestors()
+		pcOverlayReapplyOwnPath()
+		if (pcOverlayRoot != null) pcOverlayRoot.__vxLoadingOpener = null
+		pcOverlayRoot = null
+		const opener = pcOverlayOpener
+		const fallback = pcOverlayFallback
+		pcOverlayOpener = null
+		pcOverlayFallback = null
+		if (!restore || (opener == null && fallback == null) || typeof document === 'undefined') return
+		nextTick(() => {
+			if (seq !== pcOverlaySeq || pcOverlayActive) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement) return
+			if (pcTryFocus(opener)) return
+			if (opener != null && pcTryFocus(fallback)) return
+			const nodes = vxPcFocusableNodes(document.body)
+			for (let index = 0; index < nodes.length; index++) {
+				if (pcTryFocus(nodes[index])) return
+			}
+		})
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const overlay = props.overlay === true
+		const label = textLabel.value
+		const fallback = vxT('vx.common.loading')
+		// 显式读依赖：mode / locale / text / overlay 变化后 post 对账才会重跑；
+		// 其余 props 只影响视觉，读一遍保证它们动态变化时不会把旧 ARIA 留下。
+		void vxLocale.value
+		void props.text
+		void props.wrap
+		void props.type
+		void props.size
+		void props.variant
+		void props.layout
+		void props.zIndex
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-live')
+			vxPcRestoreAttribute(root, 'aria-atomic')
+			vxPcRestoreAttribute(root, 'aria-label')
+			pcReleaseOverlay(true)
+			return
+		}
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'status')
+		vxPcClaimAttribute(root, 'aria-live')
+		root.setAttribute('aria-live', 'polite')
+		vxPcClaimAttribute(root, 'aria-atomic')
+		root.setAttribute('aria-atomic', 'true')
+		vxPcClaimAttribute(root, 'aria-label')
+		if (label.trim().length > 0) root.removeAttribute('aria-label')
+		else root.setAttribute('aria-label', fallback)
+
+		if (overlay) pcAcquireOverlay(root)
+		else pcReleaseOverlay(true)
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// v-if 关闭浮层走卸载路径，也要撤回 inert 并把焦点还给打开者（节点已断开则自然不聚焦）。
+	onBeforeUnmount(() => pcReleaseOverlay(true))
+	// #endif
 </script>
 
 <style>

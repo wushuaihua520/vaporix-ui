@@ -1,6 +1,6 @@
 <template>
 	<!-- 分组只维护选中的 value 和整组外观；标记、文案和点击由 vx-radio 提供。 -->
-	<view v-if="$slots['default'] != null" :class="rootClass">
+	<view v-if="$slots['default'] != null" :id="groupId" :class="rootClass">
 		<slot></slot>
 	</view>
 </template>
@@ -9,6 +9,9 @@
 	import { VxRadioGroupProps, VxRadioLayout, VxRadioPlacement, VxRadioVariant } from './props'
 	import { VX_RADIO_CONTEXT, VxRadioContext } from './context'
 	import { VxSemantic, VxSize } from '../../libs/types/common'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxRadioGroupProps>(), {
 		size: 'md',
@@ -18,7 +21,8 @@
 		layout: 'inline',
 		divider: true,
 		card: false,
-		disabled: false
+		disabled: false,
+		ariaLabel: ''
 	})
 
 	// v-model 是选中项的 value。空串表示没有选中；没有绑定时 defineModel 自己保存局部值，组件仍能点选。
@@ -30,6 +34,8 @@
 	const emit = defineEmits<{
 		change: [value: string]
 	}>()
+	const groupId = 'vx-radio-group-' + Math.floor(Math.random() * 1000000000)
+	const owner = getCurrentInstance()
 
 	// 登记顺序默认当挂载顺序。全部都带 index 时才改按最大 index 认最后一项。
 	type VxRadioEntry = {
@@ -97,6 +103,106 @@
 		return lastId.value.length > 0 && lastId.value === id
 	}
 
+	// PC：整组只留一个 Tab 停靠点。选中项（或第一条可用项）tabindex=0，其他 radio 为 -1；
+	// 方向键在可用项之间移动并同时选中。分组只操作已经带 role="radio" 的子项，
+	// 空 value 等无效项不参与。桌面模式关闭时收回这里加的所有属性。
+	let rovingQueued = false
+	let rovingObserver: any = null
+	let rovingObserverRoot: any = null
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	const syncRoving = () => {
+		// #ifdef WEB
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(owner) != null ? vxPcRootOf(owner) : document.getElementById(groupId)
+		if (root == null || typeof root.querySelectorAll !== 'function') return
+		const nodes = root.querySelectorAll('.vx-radio')
+		const radios: Array<any> = []
+		for (let index = 0; index < nodes.length; index++) radios.push(nodes[index])
+		observeRoving(root)
+		if (!vxDesktopInteraction.value) {
+			for (let index = 0; index < radios.length; index++) vxPcRestoreAttribute(radios[index], 'tabindex')
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-orientation')
+			vxPcRestoreAttribute(root, 'aria-label')
+			const explicit = pcText(props.ariaLabel)
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			return
+		}
+		vxPcClaimAttribute(root, 'role')
+		vxPcClaimAttribute(root, 'aria-orientation')
+		root.setAttribute('role', 'radiogroup')
+		root.setAttribute('aria-orientation', props.layout === 'list' ? 'vertical' : 'horizontal')
+		const explicit = pcText(props.ariaLabel)
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const savedText = savedLabel != null ? `${savedLabel}`.trim() : ''
+		const callerLabel = pcLegacyAriaWrote && savedText === pcLegacyAriaLabel ? '' : savedText
+		if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+		else if (callerLabel.length > 0) root.setAttribute('aria-label', callerLabel)
+		else if (root.hasAttribute('aria-labelledby')) root.removeAttribute('aria-label')
+		else root.setAttribute('aria-label', vxT('vx.radioGroup.label'))
+		let target = -1
+		let firstEnabled = -1
+		for (let index = 0; index < radios.length; index++) {
+			const item: any = radios[index]
+			if (item.getAttribute('role') !== 'radio') continue
+			if (item.getAttribute('aria-disabled') === 'true') continue
+			if (firstEnabled < 0) firstEnabled = index
+			if (target < 0 && item.getAttribute('aria-checked') === 'true') target = index
+		}
+		if (target < 0) target = firstEnabled
+		for (let index = 0; index < radios.length; index++) {
+			vxPcClaimAttribute(radios[index], 'tabindex')
+			radios[index].setAttribute('tabindex', index === target ? '0' : '-1')
+		}
+		// 当前获焦 radio 被外部禁用时，把 DOM 焦点交给新的停靠点，避免停在
+		// aria-disabled=true / tabindex=-1 的节点上导致方向键失效。
+		const focused: any = document.activeElement
+		if (focused != null && target >= 0) {
+			let focusedIndex = -1
+			for (let index = 0; index < radios.length; index++) {
+				if (radios[index] === focused) focusedIndex = index
+			}
+			if (focusedIndex >= 0 && radios[focusedIndex].getAttribute('aria-disabled') === 'true') {
+				const targetRadio: any = radios[target]
+				if (targetRadio != null && typeof targetRadio.focus === 'function') targetRadio.focus()
+			}
+		}
+		// #endif
+	}
+
+	const requestRoving = () => {
+		// #ifdef WEB
+		if (rovingQueued) return
+		rovingQueued = true
+		nextTick(() => {
+			rovingQueued = false
+			syncRoving()
+		})
+		// #endif
+	}
+
+	const observeRoving = (root: any) => {
+		// #ifdef WEB
+		if (typeof MutationObserver === 'undefined') return
+		if (rovingObserver == null) rovingObserver = new MutationObserver(() => requestRoving())
+		if (rovingObserverRoot === root) return
+		rovingObserver.disconnect()
+		rovingObserverRoot = root
+		rovingObserver.observe(root, { childList: true, subtree: true })
+		// #endif
+	}
+
 	const isChecked = (value: string): boolean => {
 		return value.length > 0 && modelValue.value === value
 	}
@@ -148,10 +254,88 @@
 		disabled: (): boolean => props.disabled,
 		register: register,
 		unregister: unregister,
-		isLast: isLast
+		isLast: isLast,
+		requestRoving: requestRoving
 	}
 
 	provide(VX_RADIO_CONTEXT, context)
+
+	// #ifdef WEB
+	const onGroupKeydown = (event: any) => {
+		if (!vxDesktopInteraction.value || event.isComposing) return
+		const root: any = vxPcRootOf(owner) != null ? vxPcRootOf(owner) : document.getElementById(groupId)
+		const target: any = event.target
+		if (root == null || target == null || target.getAttribute == null) return
+		if (target.getAttribute('role') !== 'radio' || !root.contains(target)) return
+		const key = event.key
+		if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'ArrowLeft' && key !== 'ArrowRight'
+			&& key !== 'Home' && key !== 'End') return
+
+		const nodes = root.querySelectorAll('.vx-radio[role="radio"]')
+		const enabled: Array<any> = []
+		for (let index = 0; index < nodes.length; index++) {
+			const item: any = nodes[index]
+			if (item.getAttribute('aria-disabled') !== 'true') enabled.push(item)
+		}
+		if (enabled.length === 0) return
+		let current = -1
+		for (let index = 0; index < enabled.length; index++) {
+			if (enabled[index] === target) current = index
+		}
+		if (current < 0) return
+		let next = current
+		if (key === 'Home') next = 0
+		else if (key === 'End') next = enabled.length - 1
+		else if (key === 'ArrowRight' || key === 'ArrowDown') next = (current + 1) % enabled.length
+		else next = (current - 1 + enabled.length) % enabled.length
+		event.preventDefault()
+		event.stopPropagation()
+		const nextItem: any = enabled[next]
+		nextItem.focus()
+		if (typeof nextItem.click === 'function') nextItem.click()
+	}
+
+	// tabindex="-1" 的禁用项仍可被鼠标点中；不要把焦点留在 aria-disabled
+	// 的 radio 上，下一拍按新停靠点迁移到可用项。
+	const onGroupFocusIn = (event: any) => {
+		if (!vxDesktopInteraction.value) return
+		const target: any = event.target
+		if (target == null || typeof target.getAttribute !== 'function') return
+		if (target.getAttribute('role') !== 'radio' || target.getAttribute('aria-disabled') !== 'true') return
+		const root: any = vxPcRootOf(owner) != null ? vxPcRootOf(owner) : document.getElementById(groupId)
+		if (root == null || !root.contains(target)) return
+		requestRoving()
+	}
+
+	watchEffect(() => {
+		vxDesktopInteraction.value
+		modelValue.value
+		props.disabled
+		props.layout
+		props.ariaLabel
+		vxT('vx.radioGroup.label')
+		entries.value.length
+		requestRoving()
+	})
+	// keyed v-for 只重排、长度和 model 都不变时，也按更新后的 DOM 顺序重算“第一条可用项”。
+	onUpdated(requestRoving)
+
+	onMounted(() => {
+		document.addEventListener('keydown', onGroupKeydown)
+		document.addEventListener('focusin', onGroupFocusIn)
+		requestRoving()
+	})
+
+	onUnmounted(() => {
+		document.removeEventListener('keydown', onGroupKeydown)
+		document.removeEventListener('focusin', onGroupFocusIn)
+		if (rovingObserver != null) {
+			rovingObserver.disconnect()
+			rovingObserver = null
+			rovingObserverRoot = null
+		}
+	})
+	// #endif
 
 	// 卡片只给列表用：整组一圈描边和圆角，行自己铺满；inline 仍由外层容器提供边界。
 	const rootClass = computed((): string => {

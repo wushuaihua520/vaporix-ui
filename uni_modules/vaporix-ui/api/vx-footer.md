@@ -56,3 +56,17 @@ const footerLinks = [
 - 组件不内置路由，`value` 随 `click` 抛出，跳转、登录校验和埋点都放在事件里。
 - 固定页脚用 `--uni-safe-area-inset-bottom` 抬到安全区外，`surface` 底加顶部 1px 描边、不加阴影；页面底部要自己留出页脚高度。
 - 四个颜色 props 都是字面值，不跟主题；`links[i].color` 只覆盖单个链接。
+
+## PC 交互与读屏
+
+桌面交互（`vxDesktopInteraction`）下只给可点的文字链接补键盘语义，不改原有布局、颜色、分隔线或 `click` 参数。
+
+- `links` 里有非空 `text` 的项各自是独立的 `role="button"` + `tabindex="0"` + `vx-pc-focusable` 的 Tab 停靠点；可访问名称就是它自己的 `text`，不会给每个链接再写一份相同的 `aria-label`。没有 href，所以不做 `role="link"`。
+- 空串 / 纯空白 / null 的 `text`（或 null 的 link 项）不挂 role / tabindex，不产生空按钮；重复文案保留为多个独立入口。`value` 只随 `click` 原样抛出。
+- Enter / Space 走同一个 `click` 出口（只抛该链接对象）一次，忽略 `repeat` / `isComposing`；不合成第二次 click。原 `@click.stop` 的鼠标出口不变。
+- 分隔线在桌面下 `aria-hidden`，copyright 仍是普通文本，不进 Tab。
+- 整条 footer 不做 `contentinfo` landmark（同一页可以有多只或嵌套的 vx-footer），也没有默认页脚名和新增 `ariaLabel`。调用方写在 root 上的 `role` / `aria-*` 原值保持不变。
+- 链接数量 / `text` / `value` / 颜色 / `fixed` / locale 变化后重新对账。获焦链接被删除或 `text` 变空时，焦点按「同槽位仍可用的入口 → 前一个有效入口 → footer 之后的下一站 → 前一站」接续；用户已经把焦点移走时不抢。`v-for` 仍按 index 作 key。
+- `fixed=true` 还是原来的固定定位与安全区：`bottom` 让出 `--uni-safe-area-inset-bottom`，焦点环（全局 2px / -3px currentColor）收在链接内部，Tab 顺序按 DOM 经过固定页脚，滚到末尾时不改底栏可达性。
+- 600 宽 / legacy 收回 role / tabindex / `vx-pc-focusable` / 分隔线 `aria-hidden` 等全部新增语义；回到桌面再按当前 props 对账。`copyright` / `links` / 颜色 props 的 null 按空处理。
+- 不新增 props / 事件 / 插槽 / locale 文案。

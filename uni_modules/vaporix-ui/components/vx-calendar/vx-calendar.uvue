@@ -11,7 +11,7 @@
 			<view :class="panelClass">
 				<view v-if="popup" class="vx-calendar__header" @touchmove.stop.prevent>
 					<text class="vx-calendar__title">{{ titleLabel }}</text>
-					<view class="vx-calendar__close" hover-class="vx-calendar__close--pressed"
+					<view :class="closeClass" hover-class="vx-calendar__close--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
 						<vx-icon name="close" color="var(--vx-color-text-secondary)" />
 					</view>
@@ -21,25 +21,25 @@
 				<!-- 翻月行：两侧各一组箭头，年份在更外侧；两组同宽，标题才停在整行正中。 -->
 				<view class="vx-calendar__nav">
 					<view class="vx-calendar__nav-side">
-						<view v-if="showYearArrow" :class="prevYearArrow.rootClass" :hover-class="prevYearArrow.hoverClass"
+						<view v-if="showYearArrow" :id="pcPrevYearId" :class="prevYearArrow.rootClass" :hover-class="prevYearArrow.hoverClass"
 							:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="shiftView(-12)">
 							<view class="vx-calendar__double">
 								<vx-icon name="chevron-left" size="sm" :color="prevYearArrow.color" />
 								<vx-icon name="chevron-left" size="sm" :color="prevYearArrow.color" />
 							</view>
 						</view>
-						<view :class="prevMonthArrow.rootClass" :hover-class="prevMonthArrow.hoverClass"
+						<view :id="pcPrevMonthId" :class="prevMonthArrow.rootClass" :hover-class="prevMonthArrow.hoverClass"
 							:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="shiftView(-1)">
 							<vx-icon name="chevron-left" :color="prevMonthArrow.color" />
 						</view>
 					</view>
-					<text class="vx-calendar__nav-title">{{ monthTitle }}</text>
+					<text :id="pcTitleId" class="vx-calendar__nav-title">{{ monthTitle }}</text>
 					<view class="vx-calendar__nav-side">
-						<view :class="nextMonthArrow.rootClass" :hover-class="nextMonthArrow.hoverClass"
+						<view :id="pcNextMonthId" :class="nextMonthArrow.rootClass" :hover-class="nextMonthArrow.hoverClass"
 							:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="shiftView(1)">
 							<vx-icon name="chevron-right" :color="nextMonthArrow.color" />
 						</view>
-						<view v-if="showYearArrow" :class="nextYearArrow.rootClass" :hover-class="nextYearArrow.hoverClass"
+						<view v-if="showYearArrow" :id="pcNextYearId" :class="nextYearArrow.rootClass" :hover-class="nextYearArrow.hoverClass"
 							:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="shiftView(12)">
 							<view class="vx-calendar__double">
 								<vx-icon name="chevron-right" size="sm" :color="nextYearArrow.color" />
@@ -49,20 +49,24 @@
 					</view>
 				</view>
 
-				<view class="vx-calendar__week">
-					<text v-for="label in weekLabels" :key="label" class="vx-calendar__week-text">{{ label }}</text>
-				</view>
+				<view class="vx-calendar__table">
+					<view class="vx-calendar__week">
+						<text v-for="label in weekLabels" :key="label" class="vx-calendar__week-text">{{ label }}</text>
+					</view>
 
-				<!-- 行数跟着月份走：五行够就不排第六行，当月之外的位置留空格，不排上下月的日期。 -->
-				<!-- 每天是一个等大方块，四边都和邻居留缝；小字槽高度固定，有没有小字都不影响数字的基线。 -->
-				<view class="vx-calendar__grid">
-					<view v-for="cell in cells" :key="cell.key" :class="cell.cellClass" :hover-class="cell.hoverClass"
-						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCellTap(cell)">
-						<view v-if="cell.day.length > 0" :class="cell.tileClass" :style="cell.tileStyle">
-							<text :class="cell.dayClass" :style="cell.dayStyle">{{ cell.day }}</text>
-							<view v-if="cell.showNote" class="vx-calendar__note">
-								<vx-icon v-if="cell.check" name="check" size="sm" :color="cell.checkColor" />
-								<text v-else :class="cell.subClass" :style="cell.subStyle">{{ cell.sub }}</text>
+					<!-- 行数跟着月份走：五行够就不排第六行，当月之外的位置留空格，不排上下月的日期。 -->
+					<!-- 每天是一个等大方块，四边都和邻居留缝；小字槽高度固定，有没有小字都不影响数字的基线。 -->
+					<view class="vx-calendar__grid">
+						<view v-for="(row, rowIndex) in cellRows" :key="rowIndex" class="vx-calendar__row">
+							<view v-for="cell in row" :key="cell.key" :class="cell.cellClass" :hover-class="cell.hoverClass"
+								:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCellTap(cell)">
+								<view v-if="cell.day.length > 0" :class="cell.tileClass" :style="cell.tileStyle">
+									<text :class="cell.dayClass" :style="cell.dayStyle">{{ cell.day }}</text>
+									<view v-if="cell.showNote" class="vx-calendar__note">
+										<vx-icon v-if="cell.check" name="check" size="sm" :color="cell.checkColor" />
+										<text v-else :class="cell.subClass" :style="cell.subStyle">{{ cell.sub }}</text>
+									</view>
+								</view>
 							</view>
 						</view>
 					</view>
@@ -96,13 +100,38 @@
 		vxCalendarShiftMonth,
 		vxCalendarToday,
 		vxCalendarWeekLabels,
-		vxCalendarWeekText
+		vxCalendarWeekNames,
+		vxCalendarWeekText,
+		vxCalendarWeekday
 	} from '../../libs/calendar'
+	import { vxDatetimeDaysInMonth } from '../../libs/datetime'
 	import { vxLunarFromSolar } from '../../libs/lunar'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
+	import {
+		VX_OVERLAY_DURATION,
+		VX_OVERLAY_LAYER,
+		vxIsTopOverlayLayer,
+		vxOverlayTransition,
+		vxRegisterOverlayLayer,
+		vxUnregisterOverlayLayer
+	} from '../../libs/overlay'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable
+	} from '../../libs/focus'
 	import { VxCalendarMark, VxCalendarProps } from './props'
 	import { vxT } from '../../libs/locale'
+
+	// 每实例唯一的标题 id（网格 aria-labelledby 用）和四个翻页按钮的 id。
+	const pcUid = 'vx-calendar-' + Math.floor(Math.random() * 1000000000)
+	const pcTitleId = pcUid + '-title'
+	const pcPrevYearId = pcUid + '-prev-year'
+	const pcPrevMonthId = pcUid + '-prev-month'
+	const pcNextMonthId = pcUid + '-next-month'
+	const pcNextYearId = pcUid + '-next-year'
 
 	const props = withDefaults(defineProps<VxCalendarProps>(), {
 		mode: 'single',
@@ -116,7 +145,8 @@
 		marks: (): Array<VxCalendarMark> => [],
 		maskClosable: true,
 		maskColor: '',
-		zIndex: VX_OVERLAY_LAYER
+		zIndex: VX_OVERLAY_LAYER,
+		ariaLabel: ''
 	})
 
 	// 五处文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
@@ -454,6 +484,7 @@
 	const cells = computed((): Array<CalendarCell> => {
 		const single = props.mode === 'single'
 		const toneName = tone.value
+		const focusable = vxDesktopInteraction.value ? ' vx-pc-focusable' : ''
 		const noted = hasNote.value
 		const value = draftValue.value
 		const startDate = draftStart.value
@@ -499,7 +530,7 @@
 				if (sub.length === 0 && lunarOn) sub = source.lunar
 				list.push({
 					key: source.key,
-					cellClass: 'vx-calendar__cell vx-calendar__cell--disabled',
+					cellClass: 'vx-calendar__cell vx-calendar__cell--disabled' + focusable,
 					hoverClass: 'none',
 					tileClass: tileBase,
 					tileStyle: '',
@@ -563,7 +594,7 @@
 
 			list.push({
 				key: source.key,
-				cellClass: 'vx-calendar__cell',
+				cellClass: 'vx-calendar__cell' + focusable,
 				hoverClass: 'vx-calendar__cell--pressed',
 				tileClass: tileClass,
 				tileStyle: tileStyle,
@@ -581,6 +612,14 @@
 			})
 		}
 		return list
+	})
+
+	// 一周一行：ARIA grid 需要 row 包住 gridcell，行数仍按当月占几周（5 或 6）。
+	const cellRows = computed((): Array<Array<CalendarCell>> => {
+		const list = cells.value
+		const rows: Array<Array<CalendarCell>> = []
+		for (let index = 0; index < list.length; index += 7) rows.push(list.slice(index, index + 7))
+		return rows
 	})
 
 	const canConfirm = computed((): boolean => {
@@ -604,8 +643,9 @@
 	})
 
 	const confirmClass = computed((): string => {
-		if (!canConfirm.value) return 'vx-calendar__confirm vx-calendar__confirm--disabled'
-		return `vx-calendar__confirm vx-calendar__solid-${tone.value}`
+		const focusable = vxDesktopInteraction.value ? ' vx-pc-focusable' : ''
+		if (!canConfirm.value) return 'vx-calendar__confirm vx-calendar__confirm--disabled' + focusable
+		return `vx-calendar__confirm vx-calendar__solid-${tone.value}` + focusable
 	})
 
 	const confirmTextClass = computed((): string => {
@@ -615,6 +655,13 @@
 
 	const confirmHover = computed((): string => {
 		return canConfirm.value ? 'vx-calendar__confirm--pressed' : 'none'
+	})
+
+	// 关闭叉也只有 PC 模式挂焦点环。
+	const closeClass = computed((): string => {
+		let name = 'vx-calendar__close'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
+		return name
 	})
 
 	// class 顺序：基础 → 弹层 → 隐藏；样式表顺序与此一致。
@@ -655,15 +702,16 @@
 
 	// vx-icon 不继承父级颜色，箭头单独传：翻不动时转成禁用灰。
 	const arrowOf = (enabled: boolean): CalendarArrow => {
+		const focusable = vxDesktopInteraction.value ? ' vx-pc-focusable' : ''
 		if (!enabled) {
 			return {
-				rootClass: 'vx-calendar__arrow vx-calendar__arrow--disabled',
+				rootClass: 'vx-calendar__arrow vx-calendar__arrow--disabled' + focusable,
 				hoverClass: 'none',
 				color: 'var(--vx-color-disabled-text)'
 			}
 		}
 		return {
-			rootClass: 'vx-calendar__arrow',
+			rootClass: 'vx-calendar__arrow' + focusable,
 			hoverClass: 'vx-calendar__arrow--pressed',
 			color: 'var(--vx-color-text-secondary)'
 		}
@@ -694,7 +742,11 @@
 	}
 
 	const onCellTap = (cell: CalendarCell) => {
-		if (cell.date.length === 0 || !cell.enabled) return
+		if (cell.date.length === 0) return
+		// #ifdef WEB
+		pcStopDate.value = cell.date
+		// #endif
+		if (!cell.enabled) return
 
 		if (props.mode === 'single') {
 			if (draftValue.value === cell.date) return
@@ -842,6 +894,570 @@
 	onUnmounted(() => {
 		transition.dispose()
 	})
+
+
+	// 第十九批 PC：按 ARIA date picker grid 暴露日期网格。
+	// 月份标题是 grid 的可读名称（aria-labelledby），星期标题是 columnheader，日期格是 gridcell；
+	// 日期格名称含完整日期 + 星期 + 今天 / 区间端点 / 标记，另有 aria-selected / aria-disabled / aria-current。
+	// 整个网格只有一个 roving Tab 停靠点；方向键 / Home / End / PageUp / PageDown 移动焦点（跨月时同步视图），
+	// Enter / Space 走原 onCellTap。弹层不补 role=dialog / aria-modal，只把已有遮罩 / 底部面板接上层栈
+	// （栈顶 Esc 取消）、打开时焦点进入网格、关闭时归还打开者；不做 Tab 圈定。只在 Web 桌面模式挂。
+	// #ifdef WEB
+	const PC_CALENDAR_CELL_ATTRS: Array<string> = [
+		'role', 'tabindex', 'aria-label', 'aria-selected', 'aria-disabled', 'aria-current', 'aria-hidden'
+	]
+	const pcOwner = getCurrentInstance()
+	const pcStopDate = ref('')
+	let pcLayerToken = 0
+	let pcListening = false
+	let pcLayerOn = false
+	let pcOpener: any = null
+	let pcRestoreSeq = 0
+	let pcFocusSeq = 0
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+
+	// 序号转回 YYYY-MM-DD：vxCalendarDayNumber 的起点是 1970-01-01，UTC 日数足够。
+	const pcDateFormat = (number: number): string => {
+		const date = new Date(number * 86400000)
+		return vxCalendarFormat(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate())
+	}
+
+	const pcEnabledSpan = (year: number, month: number): { from: number, to: number } | null => {
+		const span = limit.value
+		if (span.lower > span.upper) return null
+		const bounds = vxCalendarMonthBounds(year, month)
+		const from = bounds.first > span.lower ? bounds.first : span.lower
+		const to = bounds.last < span.upper ? bounds.last : span.upper
+		if (from > to) return null
+		return { from: from, to: to }
+	}
+
+	const pcDateLabelOf = (cell: CalendarCell): string => {
+		const parts = vxCalendarParse(cell.date)
+		if (parts == null) return ''
+		let label = vxCalendarResultText(cell.date, vxCalendarWeekText(parts.year, parts.month, parts.day))
+		if (cell.date === todayText.value) label += ' ' + vxT('vx.calendar.today')
+		if (props.mode === 'range') {
+			if (cell.date === draftStart.value && startLabel.value.length > 0) label += ' ' + startLabel.value
+			if (cell.date === draftEnd.value && endLabel.value.length > 0) label += ' ' + endLabel.value
+		}
+		const mark = markBook.value.byDate[cell.date]
+		if (mark != null) {
+			const markText = pcText(mark.text)
+			if (markText.length > 0) label += ' ' + vxT('vx.calendar.marked', [markText])
+			if (mark.done === true) label += ' ' + vxT('vx.calendar.done')
+		}
+		return label
+	}
+
+	const pcCellSelected = (cell: CalendarCell): boolean => {
+		if (!cell.enabled) return false
+		if (props.mode === 'single') return draftValue.value === cell.date
+		const from = draftStart.value
+		const to = draftEnd.value
+		if (from.length === 0) return false
+		if (to.length === 0) return cell.date === from
+		const lower = from < to ? from : to
+		const upper = from < to ? to : from
+		return cell.date >= lower && cell.date <= upper
+	}
+
+	const pcFocusStop = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const target: any = root.querySelector('.vx-calendar__cell[tabindex="0"]')
+		if (target != null && typeof target.focus === 'function') {
+			target.focus()
+			return
+		}
+		// 整月都被 min / max 排除时没有 roving 停靠点。弹层打开不能让焦点留在遮罩下面的触发项上：
+		// 退到关闭叉（其次确定），两者都在 Tab 顺序里。
+		const close: any = root.querySelector('.vx-calendar__close')
+		if (close != null && typeof close.focus === 'function') {
+			close.focus()
+			return
+		}
+		const confirmNode: any = root.querySelector('.vx-calendar__confirm')
+		if (confirmNode != null && typeof confirmNode.focus === 'function') confirmNode.focus()
+	}
+
+	const pcSync = () => {
+		const desktop = vxDesktopInteraction.value
+		if (typeof document === 'undefined') return
+		const explicitLabel = pcText(props.ariaLabel)
+		const titleText = pcText(titleLabel.value)
+		const localeTitle = vxT('vx.calendar.title')
+		const weekNames = vxCalendarWeekNames()
+		const today = todayText.value
+		// 显式读 locale：语言切换后日期名称、星期名和按钮名都要重新对账。
+		void vxT('vx.calendar.today')
+		void vxT('vx.calendar.done')
+		void vxT('vx.calendar.marked', [''])
+		void vxT('vx.calendar.prevMonth')
+		void vxT('vx.calendar.nextMonth')
+		void vxT('vx.calendar.prevYear')
+		void vxT('vx.calendar.nextYear')
+		void weekNames
+		void today
+		const layerWanted = desktop && props.popup && show.value === true
+		void layerWanted
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		// 弹层的焦点进出：打开时进入网格停靠点；关闭时若焦点还在日历里或已丢失，归还打开者。
+		// 弹层不补 dialog 语义，所以不做 Tab 圈定。
+		const layerOn = desktop && props.popup && show.value === true
+		if (layerOn && !pcLayerOn) {
+			pcLayerOn = true
+			pcFocusSeq += 1
+			pcRestoreSeq += 1
+			const active: any = document.activeElement
+			const inside = active != null && typeof root.contains === 'function' && root.contains(active)
+			if (!inside) pcOpener = active != null && active !== document.body ? active : null
+			pcStopDate.value = ''
+			const seq = pcFocusSeq
+			nextTick(() => {
+				if (seq !== pcFocusSeq || !pcLayerOn) return
+				pcSync()
+				pcFocusStop()
+			})
+		} else if (!layerOn && pcLayerOn) {
+			pcLayerOn = false
+			pcFocusSeq += 1
+			pcRestoreSeq += 1
+			const active: any = document.activeElement
+			const lost = active == null || active === document.body
+			const inside = active != null && typeof root.contains === 'function' && root.contains(active)
+			const opener = pcOpener
+			if (show.value !== true) pcOpener = null
+			if (opener != null && (lost || inside) && typeof opener.focus === 'function') {
+				const seq = pcRestoreSeq
+				nextTick(() => {
+					if (seq !== pcRestoreSeq) return
+					if (typeof document === 'undefined' || !document.contains(opener)) return
+					const now: any = document.activeElement
+					const nowInside = now != null && typeof root.contains === 'function' && root.contains(now)
+					// 只在焦点还在日历里 / 已丢失时归还；业务在这期间把焦点移去别处就不抢。
+					if (now != null && now !== opener && now !== document.body && !nowInside) return
+					opener.focus()
+				})
+			}
+		}
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+
+			const tableLegacy: any = root.querySelector('.vx-calendar__table')
+			if (tableLegacy != null) {
+				vxPcRestoreAttribute(tableLegacy, 'role')
+				vxPcRestoreAttribute(tableLegacy, 'aria-labelledby')
+			}
+			const weekLegacy: any = root.querySelector('.vx-calendar__week')
+			if (weekLegacy != null) vxPcRestoreAttribute(weekLegacy, 'role')
+			const headLegacy = root.querySelectorAll('.vx-calendar__week-text')
+			for (let index = 0; index < headLegacy.length; index++) {
+				vxPcRestoreAttribute(headLegacy[index], 'role')
+				vxPcRestoreAttribute(headLegacy[index], 'aria-label')
+			}
+			const rowsLegacy = root.querySelectorAll('.vx-calendar__row')
+			for (let index = 0; index < rowsLegacy.length; index++) vxPcRestoreAttribute(rowsLegacy[index], 'role')
+			const titleLegacy: any = root.querySelector('.vx-calendar__nav-title')
+			if (titleLegacy != null) {
+				vxPcRestoreAttribute(titleLegacy, 'role')
+				vxPcRestoreAttribute(titleLegacy, 'aria-level')
+				vxPcRestoreAttribute(titleLegacy, 'aria-live')
+			}
+			const cellsLegacy = root.querySelectorAll('.vx-calendar__cell')
+			for (let index = 0; index < cellsLegacy.length; index++) {
+				const node: any = cellsLegacy[index]
+				for (let attr = 0; attr < PC_CALENDAR_CELL_ATTRS.length; attr++) {
+					vxPcRestoreAttribute(node, PC_CALENDAR_CELL_ATTRS[attr])
+				}
+			}
+			const iconsLegacy = root.querySelectorAll('.vx-calendar__arrow .vx-icon, .vx-calendar__close .vx-icon, .vx-calendar__note .vx-icon')
+			for (let index = 0; index < iconsLegacy.length; index++) vxPcRestoreAttribute(iconsLegacy[index], 'aria-hidden')
+			return
+		}
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		root.setAttribute('aria-label', explicitLabel.length > 0 ? explicitLabel : (titleText.length > 0 ? titleText : localeTitle))
+
+		const table: any = root.querySelector('.vx-calendar__table')
+		if (table != null) {
+			vxPcClaimAttribute(table, 'role')
+			table.setAttribute('role', 'grid')
+			vxPcClaimAttribute(table, 'aria-labelledby')
+			table.setAttribute('aria-labelledby', pcTitleId)
+		}
+		const titleNode: any = root.querySelector('.vx-calendar__nav-title')
+		if (titleNode != null) {
+			vxPcClaimAttribute(titleNode, 'role')
+			titleNode.setAttribute('role', 'heading')
+			vxPcClaimAttribute(titleNode, 'aria-level')
+			titleNode.setAttribute('aria-level', '2')
+			// 月份/年份切换时读屏能听到标题变化（APG date picker 的月份标题 live region）。
+			vxPcClaimAttribute(titleNode, 'aria-live')
+			titleNode.setAttribute('aria-live', 'polite')
+		}
+		const weekNode: any = root.querySelector('.vx-calendar__week')
+		if (weekNode != null) {
+			vxPcClaimAttribute(weekNode, 'role')
+			weekNode.setAttribute('role', 'row')
+		}
+		const headNodes = root.querySelectorAll('.vx-calendar__week-text')
+		for (let index = 0; index < headNodes.length; index++) {
+			const node: any = headNodes[index]
+			vxPcClaimAttribute(node, 'role')
+			node.setAttribute('role', 'columnheader')
+			vxPcClaimAttribute(node, 'aria-label')
+			if (index < weekNames.length) node.setAttribute('aria-label', weekNames[index])
+		}
+		const rowNodes = root.querySelectorAll('.vx-calendar__row')
+		for (let index = 0; index < rowNodes.length; index++) {
+			vxPcClaimAttribute(rowNodes[index], 'role')
+			rowNodes[index].setAttribute('role', 'row')
+		}
+
+		const nodes = root.querySelectorAll('.vx-calendar__cell')
+		const source = cells.value
+		const active: any = document.activeElement
+		let activeIndex = -1
+		for (let index = 0; index < nodes.length; index++) {
+			if (nodes[index] === active) activeIndex = index
+		}
+		let stop = ''
+		if (pcStopDate.value.length > 0) {
+			for (let index = 0; index < source.length; index++) {
+				if (source[index].date === pcStopDate.value && source[index].enabled) {
+					stop = source[index].date
+					break
+				}
+			}
+		}
+		const enabledHere = (date: string): boolean => {
+			if (date.length === 0) return false
+			for (let index = 0; index < source.length; index++) {
+				if (source[index].date === date && source[index].enabled) return true
+			}
+			return false
+		}
+		if (stop.length === 0) {
+			if (props.mode === 'single') {
+				if (enabledHere(draftValue.value)) stop = draftValue.value
+			} else {
+				if (enabledHere(draftStart.value)) stop = draftStart.value
+				else if (enabledHere(draftEnd.value)) stop = draftEnd.value
+			}
+		}
+		if (stop.length === 0 && enabledHere(today)) stop = today
+		if (stop.length === 0) {
+			for (let index = 0; index < source.length; index++) {
+				if (source[index].enabled) {
+					stop = source[index].date
+					break
+				}
+			}
+		}
+		if (stop !== pcStopDate.value) pcStopDate.value = stop
+
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			const cell = index < source.length ? source[index] : null
+			if (cell == null || cell.date.length === 0) {
+				for (let attr = 0; attr < PC_CALENDAR_CELL_ATTRS.length; attr++) {
+					if (PC_CALENDAR_CELL_ATTRS[attr] !== 'aria-hidden') vxPcRestoreAttribute(node, PC_CALENDAR_CELL_ATTRS[attr])
+				}
+				vxPcClaimAttribute(node, 'aria-hidden')
+				node.setAttribute('aria-hidden', 'true')
+				continue
+			}
+			vxPcRestoreAttribute(node, 'aria-hidden')
+			vxPcClaimAttribute(node, 'role')
+			node.setAttribute('role', 'gridcell')
+			vxPcClaimAttribute(node, 'aria-label')
+			node.setAttribute('aria-label', pcDateLabelOf(cell))
+			vxPcClaimAttribute(node, 'aria-selected')
+			node.setAttribute('aria-selected', pcCellSelected(cell) ? 'true' : 'false')
+			if (cell.enabled) {
+				vxPcRestoreAttribute(node, 'aria-disabled')
+			} else {
+				vxPcClaimAttribute(node, 'aria-disabled')
+				node.setAttribute('aria-disabled', 'true')
+			}
+			if (cell.date === today) {
+				vxPcClaimAttribute(node, 'aria-current')
+				node.setAttribute('aria-current', 'date')
+			} else {
+				vxPcRestoreAttribute(node, 'aria-current')
+			}
+			vxPcClaimAttribute(node, 'tabindex')
+			node.setAttribute('tabindex', stop.length > 0 && cell.date === stop ? '0' : '-1')
+		}
+
+		// 获焦日期被动态禁用（min / max 改变）时，把 DOM 焦点交给新的停靠点。
+		if (activeIndex >= 0 && activeIndex < source.length && !source[activeIndex].enabled && stop.length > 0) {
+			for (let index = 0; index < source.length; index++) {
+				if (source[index].date === stop && nodes[index] != null) {
+					nodes[index].focus()
+					break
+				}
+			}
+		}
+		// 确定钮获焦后被外部清空 / 改 mode 禁用：焦点不能停在 aria-disabled 上，交回新的停靠点。
+		if (!canConfirm.value && document.activeElement === root.querySelector('.vx-calendar__confirm')) {
+			pcFocusStop()
+		}
+
+		const icons = root.querySelectorAll('.vx-calendar__arrow .vx-icon, .vx-calendar__close .vx-icon, .vx-calendar__note .vx-icon')
+		for (let index = 0; index < icons.length; index++) {
+			vxPcClaimAttribute(icons[index], 'aria-hidden')
+			icons[index].setAttribute('aria-hidden', 'true')
+		}
+	}
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+
+	// 动态 min / max（或行数会变的 props）让当前月重建、获焦行被卸载时，浏览器把焦点交回 body。
+	// 先在同步阶段确认焦点原本在本组件内，DOM 更新后只在焦点真的掉到 body 时接回新的 roving 停靠点；
+	// 用户已经 Tab / 点击去别处就不抢。
+	const pcHealFocusAfterChange = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		if (root == null || active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		nextTick(() => {
+			if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement) return
+			pcSync()
+			pcFocusStop()
+		})
+	}
+
+	watch(() => props.minDate, pcHealFocusAfterChange, { flush: 'sync' })
+	watch(() => props.maxDate, pcHealFocusAfterChange, { flush: 'sync' })
+	watch(() => props.showYearArrow, pcHealFocusAfterChange, { flush: 'sync' })
+	watch(() => props.mode, pcHealFocusAfterChange, { flush: 'sync' })
+
+	const pcBindLayer = () => {
+		const should = vxDesktopInteraction.value && props.popup && show.value === true
+		if (should && pcLayerToken === 0) {
+			pcLayerToken = vxRegisterOverlayLayer()
+			return
+		}
+		if (!should && pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	}
+	watchEffect(pcBindLayer)
+
+	const pcOnDocumentKeyDown = (event: any) => {
+		if (typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value) return
+		if (event.isComposing || event.defaultPrevented) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const key: string = event.key
+
+		if (key === 'Escape' || key === 'Esc') {
+			if (event.repeat) return
+			if (!props.popup || show.value !== true) return
+			if (pcLayerToken === 0 || !vxIsTopOverlayLayer(pcLayerToken)) return
+			event.preventDefault()
+			event.stopPropagation()
+			cancel()
+			return
+		}
+		// Alt / Ctrl / Cmd 组合键是系统 / 浏览器快捷键，不能当成网格导航。
+		if (event.altKey || event.ctrlKey || event.metaKey) return
+		if (event.repeat) return
+
+		const target: any = event.target
+		if (target == null || typeof root.contains !== 'function' || !root.contains(target)) return
+		if (target.classList == null || !target.classList.contains('vx-calendar__cell')) return
+		const nodes = root.querySelectorAll('.vx-calendar__cell')
+		let index = -1
+		for (let i = 0; i < nodes.length; i++) {
+			if (nodes[i] === target) index = i
+		}
+		const source = cells.value
+		if (index < 0 || index >= source.length) return
+		const cell = source[index]
+		if (cell.date.length === 0) return
+
+		if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+			event.preventDefault()
+			event.stopPropagation()
+			if (!cell.enabled) return
+			onCellTap(cell)
+			return
+		}
+
+		const parts = vxCalendarParse(cell.date)
+		if (parts == null) return
+		const current = vxCalendarDayNumber(parts.year, parts.month, parts.day)
+		const bounds = vxCalendarMonthBounds(parts.year, parts.month)
+		const span = limit.value
+		let targetText = ''
+		let handled = false
+
+		if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') {
+			let delta = 1
+			if (key === 'ArrowLeft') delta = -1
+			else if (key === 'ArrowUp') delta = -7
+			else if (key === 'ArrowDown') delta = 7
+			const value = current + delta
+			if (span.lower <= span.upper && value >= span.lower && value <= span.upper) {
+				targetText = pcDateFormat(value)
+				handled = true
+			}
+		} else if (key === 'Home' || key === 'End') {
+			const weekday = vxCalendarWeekday(parts.year, parts.month, parts.day)
+			let value = key === 'Home' ? current - weekday : current + (6 - weekday)
+			if (value < bounds.first) value = bounds.first
+			if (value > bounds.last) value = bounds.last
+			if (span.lower <= span.upper) {
+				if (value < span.lower) value = span.lower
+				if (value > span.upper) value = span.upper
+				if (value >= bounds.first && value <= bounds.last) {
+					targetText = pcDateFormat(value)
+					handled = true
+				}
+			}
+		} else if (key === 'PageUp' || key === 'PageDown') {
+			const step = key === 'PageUp' ? -1 : 1
+			const next = vxCalendarShiftMonth(parts.year, parts.month, event.shiftKey ? step * 12 : step)
+			const nextSpan = pcEnabledSpan(next.year, next.month)
+			if (nextSpan != null) {
+				const days = vxDatetimeDaysInMonth(next.year, next.month)
+				const day = parts.day > days ? days : parts.day
+				let value = vxCalendarDayNumber(next.year, next.month, day)
+				if (value < nextSpan.from) value = nextSpan.from
+				if (value > nextSpan.to) value = nextSpan.to
+				targetText = pcDateFormat(value)
+				handled = true
+			}
+		}
+
+		// 导航键无论是否真正移动（到 min / max 边界）都要吞掉默认滚动；
+		// 已处理时不再让祖先业务 keydown 跟着响应同一个方向键。
+		const navKey = key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown'
+			|| key === 'Home' || key === 'End' || key === 'PageUp' || key === 'PageDown'
+		if (navKey) event.preventDefault()
+		if (!handled) return
+		event.stopPropagation()
+		const targetParts = vxCalendarParse(targetText)
+		if (targetParts == null) return
+		const changed = targetParts.year !== viewYear.value || targetParts.month !== viewMonth.value
+		viewYear.value = targetParts.year
+		viewMonth.value = targetParts.month
+		pcStopDate.value = targetText
+		if (changed) emit('monthChange', targetParts.year, targetParts.month)
+		nextTick(() => {
+			pcSync()
+			pcFocusStop()
+		})
+	}
+
+	const pcBindListener = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		if (desktop && !pcListening) {
+			document.addEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = true
+			return
+		}
+		if (!desktop && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = false
+		}
+	}
+	watchEffect(pcBindListener)
+
+	vxUsePcActivatable({
+		elementId: pcPrevYearId,
+		target: (): any => typeof document === 'undefined' ? null : document.getElementById(pcPrevYearId),
+		disabled: (): boolean => !canPrevYear.value,
+		role: 'button',
+		ariaLabel: (): string => vxT('vx.calendar.prevYear'),
+		onActivate: (): void => { shiftView(-12) }
+	})
+	vxUsePcActivatable({
+		elementId: pcPrevMonthId,
+		target: (): any => typeof document === 'undefined' ? null : document.getElementById(pcPrevMonthId),
+		disabled: (): boolean => !canPrevMonth.value,
+		role: 'button',
+		ariaLabel: (): string => vxT('vx.calendar.prevMonth'),
+		onActivate: (): void => { shiftView(-1) }
+	})
+	vxUsePcActivatable({
+		elementId: pcNextMonthId,
+		target: (): any => typeof document === 'undefined' ? null : document.getElementById(pcNextMonthId),
+		disabled: (): boolean => !canNextMonth.value,
+		role: 'button',
+		ariaLabel: (): string => vxT('vx.calendar.nextMonth'),
+		onActivate: (): void => { shiftView(1) }
+	})
+	vxUsePcActivatable({
+		elementId: pcNextYearId,
+		target: (): any => typeof document === 'undefined' ? null : document.getElementById(pcNextYearId),
+		disabled: (): boolean => !canNextYear.value,
+		role: 'button',
+		ariaLabel: (): string => vxT('vx.calendar.nextYear'),
+		onActivate: (): void => { shiftView(12) }
+	})
+	vxUsePcActivatable({
+		elementId: pcUid + '-close',
+		target: (): any => {
+			const root: any = vxPcRootOf(pcOwner)
+			if (root == null || typeof root.querySelector !== 'function') return null
+			return root.querySelector('.vx-calendar__close')
+		},
+		disabled: (): boolean => false,
+		role: 'button',
+		ariaLabel: (): string => vxT('vx.common.close'),
+		onActivate: onCancelTap
+	})
+	vxUsePcActivatable({
+		elementId: pcUid + '-confirm',
+		target: (): any => {
+			const root: any = vxPcRootOf(pcOwner)
+			if (root == null || typeof root.querySelector !== 'function') return null
+			return root.querySelector('.vx-calendar__confirm')
+		},
+		disabled: (): boolean => !canConfirm.value,
+		role: 'button',
+		ariaLabel: (): string => confirmLabel.value.length > 0 ? confirmLabel.value : vxT('vx.common.confirm'),
+		onActivate: confirm
+	})
+
+	onUnmounted(() => {
+		pcFocusSeq += 1
+		pcRestoreSeq += 1
+		if (typeof document !== 'undefined' && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+		}
+		pcListening = false
+		if (pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	})
+	// #endif
 
 	defineExpose({
 		open,
@@ -1027,6 +1643,18 @@
 		white-space: nowrap;
 		text-align: center;
 		text-overflow: ellipsis;
+	}
+
+	/* 网格外层：星期行和日期行同属一个 ARIA grid；只做纵向排布，不改变原有间距。 */
+	.vx-calendar__table {
+		flex-direction: column;
+		width: 100%;
+	}
+
+	/* 一周一行：七列仍由 cell 的 14.28% 决定，和星期行共用同一套竖线。 */
+	.vx-calendar__row {
+		flex-direction: row;
+		width: 100%;
 	}
 
 	/* 星期行和网格共用左右 4：七列等宽，格子正好压在同一套竖线上；留得少，格子才宽，

@@ -8,7 +8,7 @@
 
 		<!-- 面板玻璃态 iOS 在底层垫一块 glass-effect-view 出系统材质（面板 overflow 是 visible 不裁切，
 		     圆角由玻璃垫层自己声明）；其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
-		<view :class="panelClass" :style="panelStyle" @click.stop>
+		<view :id="panelId" :class="panelClass" :style="panelStyle" @click.stop>
 			<!-- #ifdef APP-IOS -->
 			<glass-effect-view v-if="glassActive" class="vx-modal__panel-glass" glass-style="regular"></glass-effect-view>
 			<!-- #endif -->
@@ -50,6 +50,8 @@
 	import { VX_OVERLAY_DURATION, VX_OVERLAY_MODAL_LAYER, vxOverlayTransition } from '../../libs/overlay'
 	import { vxGlassActive } from '../../libs/global-style'
 	import { vxT } from '../../libs/locale'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxUsePcDialogFocus } from '../../libs/focus'
 	import { VxModalAction, VxModalActionVariant, VxModalProps } from './props'
 
 	const props = withDefaults(defineProps<VxModalProps>(), {
@@ -83,6 +85,8 @@
 		type: Boolean,
 		default: false
 	})
+	const panelId = 'vx-modal-panel-' + Math.floor(Math.random() * 1000000000)
+	const pcFocusActive = computed((): boolean => show.value && vxDesktopInteraction.value)
 
 	const emit = defineEmits<{
 		confirm: []
@@ -331,6 +335,21 @@
 		hide()
 		emit('cancel')
 	}
+
+	// 只在 PC 交互模式接管键盘：Esc 走取消出口，Tab 留在对话框内，关闭后焦点归还。
+	vxUsePcDialogFocus({
+		active: (): boolean => pcFocusActive.value,
+		panelId: (): string => panelId,
+		label: (): string => props.title.length > 0 ? props.title : props.content,
+		onEscape: onCancel,
+		isolateBackground: true,
+		backgroundKeep: (panel: any): Array<any> => {
+			const root: any = panel != null && typeof panel.closest === 'function' ? panel.closest('.vx-modal') : null
+			if (root == null) return []
+			const mask: any = root.querySelector('.vx-modal__mask')
+			return mask != null ? [mask] : []
+		}
+	})
 
 	// 关闭叉和取消走同一个出口，不受 maskClosable / closeOnAction 影响。
 	const onCloseTap = () => {

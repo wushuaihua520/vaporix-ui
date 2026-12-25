@@ -5,7 +5,7 @@
 	<view :class="rootClass" :style="rootStyle" :hover-class="hoverClass"
 		:hover-stay-time="VX_PRESSED_STAY_TIME" @click="onClick($event)">
 		<image v-if="showImage" class="vx-avatar__image" :src="imageSrc" :mode="imageMode"
-			@error="onImageError" />
+			@load="onImageLoad" @error="onImageError" />
 
 		<!-- 首字优先于图标；两者都为空时才用默认 user 图标。 -->
 		<text v-else-if="initial.length > 0" :class="textClass" :style="contentStyle">{{ initial }}</text>
@@ -13,6 +13,10 @@
 
 		<!-- 描边画在内侧的一层上，外框不写 border，堆叠时仍是 32 / 40 / 48。 -->
 		<view v-if="ring" :class="ringClass"></view>
+		<!-- #ifdef WEB -->
+		<!-- 满幅图片会盖住内收 outline；只在键盘焦点时显示同值焦点环。 -->
+		<view class="vx-avatar__focus"></view>
+		<!-- #endif -->
 	</view>
 </template>
 
@@ -22,6 +26,16 @@
 	import { VxSemantic, VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { ensureExtendGlyphShift } from '../../libs/extend-glyph-shift'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxAvatarProps>(), {
 		src: '',
@@ -34,7 +48,9 @@
 		clickable: false,
 		bgColor: '',
 		color: '',
-		mode: 'aspectFill'
+		mode: 'aspectFill',
+		alt: '',
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
@@ -43,6 +59,11 @@
 	}>()
 
 	const instance = getCurrentInstance()
+
+	// 字符串 prop 传 null / 非字符串时按空串；渲染、尺寸换算与 PC 名称都读这份。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
 
 	// 图片失败标记只对当前 src 有效；src 变化由 watch 复位。
 	const failed = ref(false)
@@ -74,7 +95,7 @@
 	})
 
 	// 显式 null 不走默认值；空串直接走首字，不经过图片节点。
-	const imageSrc = computed((): string => props.src ?? '')
+	const imageSrc = computed((): string => textOf(props.src))
 
 	const showImage = computed((): boolean => {
 		return imageSrc.value.length > 0 && !failed.value
@@ -82,7 +103,7 @@
 
 	// trim 后按 code point 取首字；第一个 code unit 是高位代理时连取两个，emoji 不会被切成半个。
 	const firstCharacter = (value: string): string => {
-		const trimmed = value.trim()
+		const trimmed = textOf(value).trim()
 		if (trimmed.length === 0) return ''
 		const head = trimmed.charCodeAt(0)
 		if (head >= 0xD800 && head <= 0xDBFF && trimmed.length > 1) {
@@ -95,7 +116,8 @@
 
 	// icon 为空时用 user；未登记的图标名同样回落到 user，避免留下一个空字形。
 	const iconName = computed((): VxIconName => {
-		if (props.icon != null && props.icon.length > 0) return props.icon
+		const icon = textOf(props.icon)
+		if (icon.length > 0) return icon as VxIconName
 		return 'user'
 	})
 
@@ -121,19 +143,76 @@
 
 	// 蒸汽模式没有稳定的 attrs，声明过的 @click 只留在 vnode.props 上。
 	// 业务只写 @click 也算可点；显式 clickable=false 时不放行，@click 照旧冒泡。
-	// 拿不到实例就退回 props.clickable，clickable=true 的按下态不受影响。
-	const listenerClickable = computed((): boolean => {
+	// vnode.props 不是响应式：同一实例上动态增删 @click 时，父级重渲染只会触发本实例的更新钩子，
+	// 所以把它同步到 ref（值变化才写），不能包在读取非响应式 vnode 的 computed 里缓存旧结果。
+	const readListenerClickable = (): boolean => {
 		const vnode = instance != null ? instance.vnode : null
 		const nodeProps = vnode != null ? vnode.props : null
 		if (nodeProps == null || nodeProps['onClick'] == null) return false
 		// clickable 的默认值也是 false，只有 vnode.props 里有这个键才说明是业务显式关掉的。
 		if (nodeProps['clickable'] != null && !props.clickable) return false
 		return true
-	})
+	}
+	const listenerClickable = ref(readListenerClickable())
+	const syncListenerClickable = (): void => {
+		const next = readListenerClickable()
+		if (listenerClickable.value !== next) listenerClickable.value = next
+	}
+	onBeforeUpdate(syncListenerClickable)
+	onUpdated(syncListenerClickable)
 
 	const canClick = computed((): boolean => {
 		return props.clickable || listenerClickable.value
 	})
+
+	// #ifdef WEB
+	// 第二十五批 PC：可点击的 vx-avatar 是 button（Enter / Space 走原 click 出口），
+	// 未可点的静态头像保持展示语义（role=img），不进入 Tab。
+	// 名称 alt → ariaLabel → text → icon → 本地化用户头像；空串 / 纯空白 / null 不粘旧值，也不拿 src 当名称。
+	// 图片失败、空 src、text / icon 动态变化、locale 切换后由 pcSync 重新对账。
+	const pcText = (value: any): string => {
+		return textOf(value).trim()
+	}
+
+	const pcShownIcon = computed((): string => {
+		const icon = textOf(props.icon)
+		if (icon.length === 0) return ''
+		const codepoint = VX_ICON_GLYPHS[icon as VxIconName]
+		return codepoint != null && codepoint.length > 0 ? icon : ''
+	})
+
+	const pcName = computed((): string => {
+		const alt = pcText(props.alt)
+		if (alt.length > 0) return alt
+		const label = pcText(props.ariaLabel)
+		if (label.length > 0) return label
+		const text = pcText(props.text)
+		if (text.length > 0) return text
+		const icon = pcShownIcon.value
+		if (icon.length > 0) return vxT('vx.avatar.iconName', [icon])
+		return vxT('vx.avatar.user')
+	})
+
+	// 内部 img 的 alt 只放显式说明（alt → ariaLabel，否则空串），不用 URL 或文件名。
+	const pcAltText = computed((): string => {
+		const alt = pcText(props.alt)
+		if (alt.length > 0) return alt
+		return pcText(props.ariaLabel)
+	})
+
+	const pcOwner = getCurrentInstance()
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	vxUsePcActivatable({
+		elementId: '',
+		available: (): boolean => canClick.value,
+		disabled: (): boolean => false,
+		role: 'button',
+		onActivate: () => {
+			if (!canClick.value) return
+			emit('click')
+		}
+	})
+	// #endif
 
 	// class 顺序：基础 → 尺寸 → 形状 → 类型 → 状态。和样式表一致，后写的盖过先写的。
 	const rootClass = computed((): string => {
@@ -143,19 +222,24 @@
 		// 图片态不铺底色；首字和图标态才套类型的浅底。
 		if (!showImage.value) name += ` vx-avatar--${typeName.value}`
 		if (canClick.value) name += ' vx-avatar--clickable'
+		// #ifdef WEB
+		if (vxDesktopInteraction.value && canClick.value) name += ' vx-pc-focusable'
+		// #endif
 		return name
 	})
 
 	// bgColor 覆盖类型浅底，图片态也生效。
 	const rootStyle = computed((): string => {
-		if (props.bgColor.length === 0) return ''
-		return `background-color: ${props.bgColor};`
+		const bgColor = textOf(props.bgColor)
+		if (bgColor.length === 0) return ''
+		return `background-color: ${bgColor};`
 	})
 
 	// color 只作用于首字和图标，不碰图片。
 	const contentStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		const color = textOf(props.color)
+		if (color.length === 0) return ''
+		return `color: ${color};`
 	})
 
 	const textClass = computed((): string => {
@@ -196,6 +280,16 @@
 		if (failed.value) return
 		failed.value = true
 		emit('error')
+		// #ifdef WEB
+		nextTick(pcSync)
+		// #endif
+	}
+
+	// uni-h5 的 image 在图片加载完成后才插内部 <img>；这一拍再补一次 alt 对账。
+	const onImageLoad = () => {
+		// #ifdef WEB
+		nextTick(pcSync)
+		// #endif
 	}
 
 	// 不可点时点击继续冒泡，交给外层卡片或列表行。
@@ -204,6 +298,128 @@
 		event.stopPropagation()
 		emit('click')
 	}
+
+	// #ifdef WEB
+	// 名称、静态 role=img、内部 img alt 与首字 / 图标 aria-hidden 的对账。
+	// legacy / 600 收回本批写的属性，并把显式 ariaLabel 按旧 attrs 约定写回 root。
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const clickable = canClick.value
+		const name = pcName.value
+		const altText = pcAltText.value
+		const explicitLabel = pcText(props.ariaLabel)
+		const imageShown = showImage.value
+		// 显式读 locale / 可见状态：切语言、图片失败回落、清空 alt / ariaLabel 后要重跑。
+		void vxLocale.value
+		void imageShown
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		const images: Array<any> = []
+		const imageNodes = root.querySelectorAll('img')
+		for (let index = 0; index < imageNodes.length; index++) images.push(imageNodes[index])
+		const artwork: Array<any> = []
+		const artworkNodes = root.querySelectorAll('.vx-avatar__text, .vx-avatar__glyph')
+		for (let index = 0; index < artworkNodes.length; index++) artwork.push(artworkNodes[index])
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'role')
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			for (let index = 0; index < images.length; index++) {
+				vxPcRestoreAttribute(images[index], 'alt')
+				vxPcRestoreAttribute(images[index], 'aria-hidden')
+			}
+			for (let index = 0; index < artwork.length; index++) vxPcRestoreAttribute(artwork[index], 'aria-hidden')
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		// 可点时 role=button 由 vxUsePcActivatable 写；不可点的静态头像保持展示语义。
+		if (!clickable) {
+			vxPcClaimAttribute(root, 'role')
+			root.setAttribute('role', 'img')
+		}
+		vxPcClaimAttribute(root, 'aria-label')
+		root.setAttribute('aria-label', name)
+
+		for (let index = 0; index < images.length; index++) {
+			const image: any = images[index]
+			vxPcClaimAttribute(image, 'alt')
+			if (image.getAttribute('alt') !== altText) image.setAttribute('alt', altText)
+			// 根节点已有 aria-label（button / 展示 img），Chrome 仍会把内部带 alt 的 img
+			// 放进可访问树，读屏会把同一个名称读两遍。PC 下把图片本身也隐藏，alt 留给非 PC。
+			vxPcClaimAttribute(image, 'aria-hidden')
+			if (image.getAttribute('aria-hidden') !== 'true') image.setAttribute('aria-hidden', 'true')
+		}
+		for (let index = 0; index < artwork.length; index++) {
+			const node: any = artwork[index]
+			vxPcClaimAttribute(node, 'aria-hidden')
+			node.setAttribute('aria-hidden', 'true')
+		}
+	}
+
+	// 获焦的入口因 clickable 关掉 / 节点卸载而撤掉 tabindex 时，按文档 Tab 顺序接下（没有则上一个）一站。
+	let pcRemovalFocusSeq = 0
+	const pcHandOffRemovedFocus = (): void => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		if (root == null || active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		const before = vxPcFocusableNodes(document.body)
+		let index = -1
+		for (let cursor = 0; cursor < before.length; cursor++) {
+			if (before[cursor] === active) {
+				index = cursor
+				break
+			}
+		}
+		if (index < 0) return
+		pcRemovalFocusSeq += 1
+		const seq = pcRemovalFocusSeq
+		const attempt = (): void => {
+			if (seq !== pcRemovalFocusSeq || !vxDesktopInteraction.value) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement) return
+			const after = vxPcFocusableNodes(document.body)
+			if (after.length === 0) return
+			const target: any = index < after.length ? after[index] : after[after.length - 1]
+			if (target != null && typeof target.focus === 'function') target.focus()
+		}
+		nextTick(() => {
+			attempt()
+			setTimeout(attempt, 0)
+			// WebKit 收回 tabindex 后 activeElement 可能晚于 0ms 才落到 body。
+			setTimeout(attempt, 50)
+		})
+	}
+
+	watch(canClick, (value: boolean, previous: boolean) => {
+		if (!vxDesktopInteraction.value || value || !previous) return
+		pcHandOffRemovedFocus()
+	}, { flush: 'sync' })
+
+	onBeforeUnmount(() => {
+		if (vxDesktopInteraction.value) pcHandOffRemovedFocus()
+	})
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+	// #endif
 </script>
 
 <style>
@@ -417,6 +633,27 @@
 
 	.vx-avatar__glyph {
 		user-select: none;
+	}
+
+	/* 满幅图片会盖住内收 outline：可聚焦的根上补一圈只在 keyboard 焦点时出现的同值焦点层。
+	   几何与全局焦点环一致：内收 3px、2px 实线、currentColor；鼠标按过不显示。 */
+	.vx-avatar__focus {
+		display: none;
+	}
+
+	.vx-avatar.vx-pc-focusable:focus-visible .vx-avatar__focus {
+		display: flex;
+		position: absolute;
+		top: 3px;
+		right: 3px;
+		bottom: 3px;
+		left: 3px;
+		border-width: var(--vx-border-width-strong, 2px);
+		border-style: solid;
+		border-color: currentColor;
+		border-radius: inherit;
+		box-sizing: border-box;
+		pointer-events: none;
 	}
 	/* #endif */
 </style>

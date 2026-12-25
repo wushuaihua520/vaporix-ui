@@ -26,4 +26,6 @@ export type VxRadioGroupProps = {
 	card?: boolean
 	/** 整组禁用：所有项都不响应点按，文字和标记转灰。 */
 	disabled?: boolean
+	/** 读屏的组级可读名称；空串回退到根节点原 aria-label、aria-labelledby 或本地化「单选框组」。不显示在界面上。 */
+	ariaLabel?: string
 }

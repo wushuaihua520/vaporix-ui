@@ -81,3 +81,4 @@
 - `labelPosition="top"` 时标签独占一行，`labelWidth` 不生效。
 - `help` 和错误共用一行，两者都没有时不占高度；错误行固定 13 / 20，单行省略。
 - 禁用的项跳过校验，`@validate` 仍抛一次 `true`；插槽内容自己带尺寸和颜色。
+- PC 交互（首批）：开启桌面模式时，可见标题会作为 `aria-labelledby` 关联到槽内第一个 `input` / `textarea`，有说明或错误时把消息关联为 `aria-describedby`；关闭模式或标题为空时收回，不改控件自己的 `aria-label`。

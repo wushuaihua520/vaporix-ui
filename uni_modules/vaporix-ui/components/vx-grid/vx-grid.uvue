@@ -11,7 +11,8 @@
 	import { VxGridProps } from './props'
 
 	const props = withDefaults(defineProps<VxGridProps>(), {
-		variant: 'card'
+		variant: 'card',
+		ariaLabel: ''
 	})
 
 	// 基础态保留 surface 底；card 再补描边、圆角和裁切，平面宫格不再挂 class。
@@ -20,6 +21,116 @@
 		if (props.variant === 'card') name += ' vx-grid--card'
 		return name
 	})
+
+	// #ifdef WEB
+	// 第二十七批 PC：vx-grid 只是排列 + 外框，没有内建标题，也不冒充 list / grid。
+	// 桌面下给根节点一个命名 group（不是 landmark）：可读名称按 ariaLabel → 根节点原
+	// aria-label → 调用方 aria-labelledby → 本地化「宫格」。不给容器 tabindex / button /
+	// 键盘 / 点击，不改写插槽里的 heading / link / button 或他们的可读文字；列数、尺寸、
+	// 分隔线和点击仍是 vx-grid-item 自己的事。
+	// aria-label 在 ARIA 名称计算里低于 aria-labelledby：显式名称生效时要暂时摘下 labelledby，
+	// 清空 / null 后再写回调用方原本的 labelledby。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcAppliedLabel: string | null = null
+	// 根节点原 aria-label 不能只放在 __vxPcSavedAttrs：legacy 的 restore 会删掉它，
+	// 显式 ariaLabel 的旧 attrs 写回也可能盖过它。用一个跨模式保留的缓存记住调用方原值。
+	let pcCallerLabel = ''
+	let pcCallerLabelCaptured = false
+	let pcAfterLegacy = false
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicitLabel = pcText(props.ariaLabel)
+		const defaultLabel = vxT('vx.grid.label')
+		// 显式读 locale / 模式 / prop：默认组名与 locale 变化、清空 ariaLabel 后 post 对账才会重跑。
+		void vxLocale.value
+		// 调用方可能动态改绑 aria-labelledby（例如外部标题被 v-if 收走）；每轮都读当前 attrs，
+		// 不用第一次写属性时的 __vxPcSavedAttrs 快照，避免把已经不存在的旧 id 写回去。
+		const callerLabelledby = pcText(pcAttrs['aria-labelledby'])
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// legacy 回到调用方当前绑定的 labelledby（不是旧快照），没有就摘掉引用。
+			if (callerLabelledby.length > 0) root.setAttribute('aria-labelledby', callerLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点，其余新增语义全部收回。
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			pcAppliedLabel = null
+			pcAfterLegacy = true
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		// 当前 DOM 的 aria-label 和上一轮自己写的值不同 → 认作调用方新写的原值。
+		// 从 legacy 回来且 DOM 已没有值时保留缓存，不把空值 / 显式写回值当新原值（否则 600 一往返
+		// 就把调用方原 aria-label 永久丢掉，清空 ariaLabel 后只剩 locale 默认名或被 labelledby 反超）。
+		const currentRaw: any = root.getAttribute('aria-label')
+		const currentLabel = pcText(currentRaw)
+		if (!pcCallerLabelCaptured) {
+			pcCallerLabel = currentLabel
+			pcCallerLabelCaptured = true
+		} else if (pcAfterLegacy) {
+			if (currentLabel.length > 0) pcCallerLabel = currentLabel
+		} else if (currentRaw !== pcAppliedLabel) {
+			pcCallerLabel = currentLabel
+		}
+		pcAfterLegacy = false
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		const name = explicitLabel.length > 0 ? explicitLabel : pcCallerLabel
+
+		let appliedLabel: string | null = null
+		if (name.length > 0) {
+			root.setAttribute('aria-label', name)
+			root.removeAttribute('aria-labelledby')
+			appliedLabel = name
+		} else if (callerLabelledby.length > 0) {
+			root.removeAttribute('aria-label')
+			root.setAttribute('aria-labelledby', callerLabelledby)
+		} else {
+			root.setAttribute('aria-label', defaultLabel)
+			root.removeAttribute('aria-labelledby')
+			appliedLabel = defaultLabel
+		}
+		pcAppliedLabel = appliedLabel
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// #endif
 </script>
 
 <style>

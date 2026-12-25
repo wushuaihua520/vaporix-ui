@@ -56,4 +56,6 @@ export type VxCalendarProps = {
 	maskColor?: string
 	/** 浮层层级，默认 1000，和操作菜单同档，低于弹框（1020）和提示（1010 / 1100）。 */
 	zIndex?: number
+	/** 日历组（PC 桌面交互）的可读名称。不传时依次用 title、本地化「日期选择」；日期网格本身用 aria-labelledby 指向月份标题。 */
+	ariaLabel?: string
 }

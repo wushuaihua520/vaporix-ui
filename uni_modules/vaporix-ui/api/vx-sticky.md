@@ -80,3 +80,14 @@ const onScroll = (event: UniScrollEvent) => {
 - 吸顶条只放标题、页签和状态；输入框和主操作放在 `suffix` 里，否则吸顶后的位置变化会打断输入。
 - 不要放进 `fixed` 浮层、带 `transform` 的容器或原生 `list-view` 的 sticky 结构；层级默认 10。
 - 从 ThorUI `tui-sticky` 迁移：`stickyTop` → `offsetTop`，`container` + `content` → `suffix`，`recalc` → `refresh()`，`sticky` 事件 → `change`。
+
+## PC 交互与读屏（第三十批：验证为主）
+
+`vx-sticky` 是布局容器，本批没有新增 ARIA、props、事件、插槽或 locale 文案。根、`ruler`、吸顶条、`body`、占位与分割线都不写 `role` / `tabindex` / `aria-label` / `aria-labelledby` / `aria-live` / `aria-hidden`；不把布局切换包装成 `status` / `alert`，吸顶 / 回弹也不播报。条内默认插槽的 `vx-button`、`vx-link`、`vx-input` 及文字保留自己的语义、名称与 Tab，DOM 顺序就是阅读 / Tab 顺序（`before` → 条内控件 → `suffix` 内控件 → `after`）。默认 `z-index: 10` 压在页面内容上、低于导航栏 20 与 1000 档弹层；吸顶时 header 按钮 / 链接命中点仍是自身，`vx-modal`（1020）打开后盖住吸顶条，Esc 关闭焦点回到条内 opener。聚焦后滚动到吸顶 / 退回文档流，`document.activeElement` 仍是同一个节点，2px / -3px / currentColor 焦点环不变。
+
+- `scrollTop` 仍由业务喂入：未吸顶 → 吸顶 → 未吸顶时 `change` 只在状态变化时抛（同一状态继续滚动不重发），挂载已吸顶会抛一次 `true`；窗口滚动与内嵌 `scroll-view` 各用各自的 `scrollTop`（window 滚动改变内嵌容器位置后按文档调 `refresh()` 重测）。
+- 吸顶条 `fixed` 后的 `top = 安全区 + offsetTop`，`left` / `width` 沿用 root，等高占位 = 实测条高；长内容（多行）与空 default 插槽（条高 0 不吸顶、不抛 `change`）都按原逻辑。动态 `offsetTop` 会 refresh 并对齐；`zIndex`、`shadow`、`bgColor`、`liquidGlass` 只改外观，不改变语义或 `change` 次数。玻璃态仍 `pointer-events: auto`，`bgColor` 让位、`shadow` / 分割线不画，点击 / 焦点环 / 条内按钮语义不变。多条同页各自独立计数，先后吸顶不重叠。
+- 600 宽 / legacy：`vx-sticky` 本身没有 PC 专属语义可收回，行为与 1440 相同（仍按 `scrollTop` 吸顶）；条内 `vx-button` 等的 PC 语义由各自组件照常回退。本批不改吸顶计算、占位、阴影、玻璃、动画与原有粘滞体验。
+- null / 非法值：`offsetTop` / `zIndex` 非有限数字时回 0 / 10，`scrollTop` 非有限数字按 0，`bgColor` 非字符串按空串（不再 `.length` 抛错）；合法值的行为不变。
+
+验收：`pages/demo/pc-sticky/pc-sticky`（Pro 演示工程）与 `scripts/smoke-pc-sticky.mjs` 19 组。

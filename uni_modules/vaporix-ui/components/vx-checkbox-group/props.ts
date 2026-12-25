@@ -36,4 +36,6 @@ export type VxCheckboxGroupProps = {
 	 * 到上限后再点未选中项会被拦下并抛 exceed，已选项仍可取消。
 	 */
 	max?: number
+	/** 读屏的组级可读名称；空串回退到根节点原 aria-label、aria-labelledby 或本地化「复选框组」。不显示在界面上。 */
+	ariaLabel?: string
 }

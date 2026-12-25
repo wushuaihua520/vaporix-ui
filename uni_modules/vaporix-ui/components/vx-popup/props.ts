@@ -19,7 +19,7 @@ export type VxPopupProps = {
 	round?: VxPopupRound
 	/** 内容上方单占一行显示关闭叉，点击收起并抛 close。 */
 	closable?: boolean
-	/** 点击遮罩收起并抛 close，默认打开；关掉后点遮罩只抛 click-mask，要靠关闭叉或内容里的按钮退出。 */
+	/** 点击遮罩收起并抛 close，默认打开；关掉后点遮罩只抛 click-mask，要靠关闭叉、内容里的按钮或 PC 栈顶 Esc 退出。 */
 	maskClosable?: boolean
 	/** 自定义遮罩色，字面值；不传时用 --vx-color-mask。 */
 	maskColor?: string
@@ -33,4 +33,8 @@ export type VxPopupProps = {
 	duration?: number
 	/** 打开时锁住页面滚动，默认打开；Web 端生效，小程序和 App 靠遮罩拦住手势，见 readme 的平台支持。 */
 	lockScroll?: boolean
+	/** 按对话框使用（只影响 PC 桌面交互）：面板补 role="dialog" / aria-modal，打开时焦点进入、Tab 圈定、背景 inert + aria-hidden，Esc 关闭后归还焦点。默认 false 仍是普通浮层：不加角色、不抢焦点、不强制 trap。 */
+	dialog?: boolean
+	/** 对话框的可读名称（PC dialog 模式写到面板 aria-label）。不传不造默认名；legacy / 移动端仍按原样透传到根节点。 */
+	ariaLabel?: string
 }

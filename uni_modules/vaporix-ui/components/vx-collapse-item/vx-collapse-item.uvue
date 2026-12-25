@@ -2,14 +2,14 @@
 	<!-- 面板只画标题行、内容和分割线；外框、圆角和手风琴由 vx-collapse 统一处理。 -->
 	<!-- 点击停在面板上，不冒泡到外层卡片；只有标题行切换展开，内容区不接管。 -->
 	<view class="vx-collapse-item" @click.stop>
-		<view :class="headClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+		<view :id="headId" :class="headClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 			@click="onToggle">
 			<!-- 前缀放图标或头像，颜色和尺寸由插槽内容自己带。 -->
 			<view v-if="$slots['prefix'] != null" :class="prefixClass">
 				<slot name="prefix"></slot>
 			</view>
 
-			<view class="vx-collapse-item__heading">
+			<view :id="headingId" class="vx-collapse-item__heading">
 				<text v-if="title.length > 0" :class="titleClass">{{ title }}</text>
 				<text v-if="description.length > 0" :class="descriptionClass">{{ description }}</text>
 			</view>
@@ -27,7 +27,7 @@
 
 		<!-- 自动高度先量内容，再用和固定高度同一套 height 过渡；量不到才退回 max-height。 -->
 		<!-- 插槽和 scroll-view 等第一次展开才创建，之后留着；body 常驻，收起仍只把高度裁到 0。 -->
-		<view :class="bodyClass" :style="bodyStyle">
+		<view :id="bodyId" :class="bodyClass" :style="bodyStyle">
 			<template v-if="contentMounted">
 				<scroll-view v-if="fixedHeight" class="vx-collapse-item__scroll" :style="scrollStyle"
 					direction="vertical">
@@ -51,6 +51,8 @@
 	import { VX_COLLAPSE_CONTEXT, VxCollapseContext } from '../vx-collapse/context'
 	import { VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxCollapseItemProps>(), {
 		name: '',
@@ -70,6 +72,9 @@
 
 	// 分割线认实例而不是 name：name 可以重复，两条面板仍要各算各的位置。
 	const uid = 'vx-collapse-item-' + Math.floor(Math.random() * 1000000000)
+	const headId = uid + '-head'
+	const headingId = uid + '-heading'
+	const bodyId = uid + '-body'
 	const localOpen = ref(false)
 	// 量高度在 nextTick 里，getCurrentInstance 必须在 setup 同步阶段取。
 	const instance = getCurrentInstance()
@@ -296,6 +301,7 @@
 		if (size.value === 'sm') name += ' vx-collapse-item__head--sm'
 		else if (size.value === 'lg') name += ' vx-collapse-item__head--lg'
 		if (isDisabled.value) name += ' vx-collapse-item__head--disabled'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -409,6 +415,62 @@
 		else localOpen.value = next
 		emit('change', next)
 	}
+
+	// PC：标题行是 disclosure button。role / aria-expanded / aria-controls /
+	// aria-disabled / 键盘处理沿用公共激活器；目标不是组件根，所以自己传查找函数。
+	vxUsePcActivatable({
+		elementId: headId,
+		target: (): any => {
+			// #ifdef WEB
+			if (typeof document !== 'undefined') return document.getElementById(headId)
+			// #endif
+			return null
+		},
+		disabled: (): boolean => isDisabled.value,
+		role: 'button',
+		expanded: (): boolean => isOpen.value,
+		controls: (): string => bodyId,
+		onActivate: onToggle
+	})
+
+	// 收起的内容区还在 DOM 里（保留高度过渡）。PC 下用 inert 把里面的按钮 / 链接
+	// 从 Tab 和辅助技术树里移出去；展开或关掉 PC 模式时原样恢复。content 首次展开
+	// 后才创建，所以 isOpen / DOM 更新后都要重新对账。
+	const pcSyncBodyHidden = () => {
+		// #ifdef WEB
+		if (typeof document === 'undefined') return
+		const body: any = document.getElementById(bodyId)
+		if (body == null) return
+		if (vxDesktopInteraction.value) {
+			vxPcClaimAttribute(body, 'role')
+			vxPcClaimAttribute(body, 'aria-labelledby')
+			body.setAttribute('role', 'region')
+			body.setAttribute('aria-labelledby', headingId)
+		} else {
+			vxPcRestoreAttribute(body, 'role')
+			vxPcRestoreAttribute(body, 'aria-labelledby')
+		}
+		if (vxDesktopInteraction.value && !isOpen.value) {
+			// 外部收起时如果焦点还在正文里，先把焦点交还标题行，再设 inert；
+			// 否则 aria-hidden 子树里含焦点会触发浏览器告警，并可能直接丢焦点。
+			const focused: any = document.activeElement
+			if (focused != null && typeof body.contains === 'function' && body.contains(focused)) {
+				const header: any = document.getElementById(headId)
+				if (header != null && typeof header.focus === 'function') header.focus()
+			}
+			if (!body.hasAttribute('inert')) body.setAttribute('inert', '')
+			body.setAttribute('aria-hidden', 'true')
+		} else {
+			body.removeAttribute('inert')
+			body.removeAttribute('aria-hidden')
+		}
+		// #endif
+	}
+	// #ifdef WEB
+	watchEffect(pcSyncBodyHidden, { flush: 'post' })
+	onUpdated(pcSyncBodyHidden)
+	onMounted(pcSyncBodyHidden)
+	// #endif
 </script>
 
 <style>

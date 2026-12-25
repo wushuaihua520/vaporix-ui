@@ -79,6 +79,7 @@
 | clickable | boolean | `false` | 整卡可点：按下变淡，点击抛 `click` |
 | titleColor | string | `''` | 标题自定义颜色，字面值 |
 | metaColor | string | `''` | 头部右侧文字自定义颜色，字面值 |
+| ariaLabel | string | `''` | 桌面可点时的可读名称；不传按 `title` → `content` → `footer` → 本地化「卡片」取名 |
 
 ## 事件
 
@@ -102,5 +103,15 @@
 - 默认 1px 描边、不提供阴影；`full` 只去掉左右描边和圆角。
 - `headerBg` / `titleColor` / `metaColor` 是字面值，不跟主题。
 - `bodyPadded=false` 时正文内边距为 0，适合封面图、图片网格和列表行，内容自己补留白。
-- `clickable` 默认关闭，打开后整卡按下变淡并抛 `click`；卡片里不要再放按钮、输入框和链接。
+- `clickable` 默认关闭，打开后整卡按下变淡并抛 `click`；PC 下整卡入口是透明同层代理（不包插槽），插槽里的按钮 / 链接 / 输入保留自己的语义与 Tab；这些控件自己 `stopPropagation` 时不会触发整卡 `click`。
 - 卡片不加外部间距，宽度跟随父级，不嵌套卡片；示例里的 `/static/demo/card/*` 接入时换成自己的资源。
+
+## PC 交互与读屏
+
+桌面（`vxInteractionMode` 为 `auto` 且命中宽屏精细指针，或显式 `desktop`）下：
+
+- 只有 `clickable=true` 才在卡片内渲染覆盖整卡的透明 `role="button"` 代理：和头部 / 正文 / 底部同级、`pointer-events:none`、不包任何插槽，所以不会 `button` 套 `button`，插槽里的 `vx-button` / `vx-link` / `vx-input` 保留自己的语义、Tab 与 click。代理是单一 Tab 停靠点（`tabindex=0` + `vx-pc-focusable` 焦点环 2px / -3px / currentColor）；Enter / Space 走原 `click` 出口一次（不带参数），忽略 `repeat` / `isComposing`；鼠标点击仍走 root 的 `@click.stop`。
+- 入口名称只取一段：`ariaLabel`（trim 后）→ 根节点原 `aria-label` → 调用方 `aria-labelledby` → `title` → `content`（没有默认插槽）→ `footer`（没有 `suffix` 插槽）→ 当前 locale「卡片 / 卡片 / Card」。被选中的自有原文以 `aria-labelledby` 引用并由代理承载一次（同时 `aria-hidden`，仍参与名称计算）；`meta` 与其余文案照常可读，不把四段全部拼进名称。显式名称 / 根原 `aria-label` 生效时先摘下优先级更高的 `aria-labelledby`，清空 / `null` 按当前引用写回；调用方动态改绑 `aria-labelledby` 即时生效。
+- 内置 `avatar` 是装饰：桌面下整只头像（含图片失败回落的 title 首字 / 默认 user 图标与内部 `img`）`aria-hidden`，内部 `img` 的 `alt` 写空，不出现在可读树；`avatar` 坏地址 / 空串后回 title 首字，title 也空时显示默认 `user` 图标，换 `avatar` 重新给图片一次机会。`prefix` 插槽原样保留，不隐藏。
+- 动态 `clickable` / `title` / `meta` / `content` / `footer` / `ariaLabel` / `avatar` / `avatarShape` / `size` / locale、keyed 重建 / 多实例 / `v-for` 倒序并改名后，名称与被引用的 id 重新对账。`clickable` 动态关掉、整卡卸载或 keyed 重建时，获焦代理按文档顺序把焦点交给下一站（没有则上一站）；焦点在插槽控件上时不抢。没有 `disabled` / `loading`。
+- 600 宽 / legacy 收回代理的 `role` / `tabindex` / `aria-label` / `aria-labelledby` / `aria-hidden` / 焦点环类，显式 `ariaLabel` 仍按旧 attrs 约定写回根节点；调用方根 `aria-label` 快照跨 600 往返保留（清空显式名称后还原），调用方根 `role` 不改。没有改卡片内边距 / 背景 / 圆角 / 阴影 / header 行布局 / 插槽行为与 `click` 参数。

@@ -12,4 +12,6 @@ export type VxListViewProps = {
 	size?: VxSize
 	/** 分组形态，默认 card。 */
 	variant?: VxListViewVariant
+	/** PC 分组可读名称；不传时依次用 title、description、本地化「列表分组」。清空 / null 不粘旧值。 */
+	ariaLabel?: string
 }

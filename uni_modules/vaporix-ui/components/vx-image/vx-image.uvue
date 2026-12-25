@@ -8,13 +8,27 @@
 
 		<view v-if="status === 'error'" class="vx-image__fallback">
 			<vx-icon :name="errorIcon" size="md" color="var(--vx-color-disabled-text)" />
-			<text v-if="errorText.length > 0" class="vx-image__fallback-text">{{ errorText }}</text>
+			<text v-if="errorTextText.length > 0" class="vx-image__fallback-text">{{ errorTextText }}</text>
 		</view>
+		<!-- #ifdef WEB -->
+		<!-- 满幅图片会盖住内收 outline；这一层只在键盘焦点时叠一圈同值焦点环。 -->
+		<view class="vx-image__focus"></view>
+		<!-- #endif -->
 	</view>
 </template>
 
 <script setup>
 	import { VxImageMode, VxImageProps, vxImageWindowWidth } from './props'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxImageProps>(), {
 		src: '',
@@ -28,19 +42,37 @@
 		errorText: '',
 		bgColor: '',
 		lazyLoad: false,
-		fade: true
+		fade: true,
+		alt: '',
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		load: []
 		error: []
-		click: []
 	}>()
 
+	// 字符串 prop 传 null / 非字符串时按空串；模板、尺寸换算与 PC 名称都读这份。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+
 	// 显式 null 不走默认值；空串直接算失败，不经过图片节点。
-	const imageSrc = computed((): string => props.src ?? '')
+	const imageSrc = computed((): string => textOf(props.src))
 
 	const status = ref<'loading' | 'success' | 'error'>(imageSrc.value.length > 0 ? 'loading' : 'error')
+
+	// #ifdef WEB
+	// 第二十二批 PC：vx-image 没有 clickable / disabled —— 原有 click 事件一直可抛。
+	// 只有调用方实际绑定 @click 的实例才当作可点击入口（与 vx-avatar 的「只写 @click 也算可点」同一约定）；
+	// 没绑定的展示图不生成 button / Tab。onClick 作为 prop 声明，Vue 才会在同一实例
+	// 增删监听时触发更新（只放 emits 会被 shouldUpdateComponent 当成 emit listener 跳过）。
+	// 这个 ref 放在这里是因为 rootClass 要用它；条件编译不会重排脚本语句。
+	const pcOwner = getCurrentInstance()
+	// 600 / legacy 收回 tabindex 时若焦点还在根内，按文档顺序交给根外下一站。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	const pcListenerClickable = computed((): boolean => props.onClick != null)
+	// #endif
 
 	// ratio 只在能换算成 px 时生效；只提示一次，避免每次重算都刷控制台。
 	let ratioWarned = false
@@ -53,7 +85,7 @@
 
 	// 宽度空串按 100% 处理；值带不带单位由业务保证，组件只透传。
 	const widthValue = computed((): string => {
-		const text = props.width.trim()
+		const text = textOf(props.width).trim()
 		return text.length > 0 ? text : '100%'
 	})
 
@@ -92,7 +124,7 @@
 
 	// 高度优先级：height → ratio 换算 → 父级（100%）。
 	const resolvedHeight = computed((): string => {
-		const custom = props.height.trim()
+		const custom = textOf(props.height).trim()
 		if (custom.length > 0) return custom
 		const value = ratioHeight()
 		if (value > 0) return `${value}px`
@@ -102,15 +134,18 @@
 	// ratio 配百分比或 auto 宽度时不生效，开发阶段提示一次；不影响渲染。
 	const warnRatio = () => {
 		if (ratioWarned) return
-		if (props.ratio <= 0 || props.height.trim().length > 0) return
+		if (props.ratio <= 0 || textOf(props.height).trim().length > 0) return
 		if (ratioHeight() > 0) return
 		ratioWarned = true
 		console.warn(`[vx-image] ratio 只在 width 为 px 或 rpx 时生效；当前 width="${widthValue.value}"，高度回落到父级。`)
 	}
 
+	const bgColorText = computed((): string => textOf(props.bgColor))
+	const errorTextText = computed((): string => textOf(props.errorText))
+
 	// 占位底色：传了 bgColor 就一直是它；否则加载中和失败铺 default-soft，成功且关了 placeholder 时透明。
 	const hasFill = computed((): boolean => {
-		if (props.bgColor.length > 0) return true
+		if (bgColorText.value.length > 0) return true
 		if (status.value === 'error') return true
 		return props.placeholder
 	})
@@ -121,13 +156,16 @@
 		if (props.radius === 'sm' || props.radius === 'md' || props.radius === 'lg' || props.radius === 'circle') {
 			name += ` vx-image--radius-${props.radius}`
 		}
-		if (hasFill.value && props.bgColor.length === 0) name += ' vx-image--fill'
+		if (hasFill.value && bgColorText.value.length === 0) name += ' vx-image--fill'
+		// #ifdef WEB
+		if (vxDesktopInteraction.value && pcListenerClickable.value) name += ' vx-pc-focusable'
+		// #endif
 		return name
 	})
 
 	const rootStyle = computed((): string => {
 		let style = `width: ${widthValue.value}; height: ${resolvedHeight.value};`
-		if (props.bgColor.length > 0) style += ` background-color: ${props.bgColor};`
+		if (bgColorText.value.length > 0) style += ` background-color: ${bgColorText.value};`
 		return style
 	})
 
@@ -158,6 +196,10 @@
 		if (status.value === 'error') return
 		status.value = 'success'
 		emit('load')
+		// #ifdef WEB
+		// uni-h5 的 image 在图片加载完成后才把内部 <img> 插进 DOM；这一拍再补一次 alt 对账。
+		pcSync()
+		// #endif
 	}
 
 	// 失败只记一次，之后不再渲染 image，也就不会反复触发 error。
@@ -165,12 +207,198 @@
 		if (status.value === 'error') return
 		status.value = 'error'
 		emit('error')
+		// #ifdef WEB
+		// 下一拍换成 fallback，再对账占位图标 / 文字与 aria-description。
+		nextTick(pcSync)
+		// #endif
 	}
 
 	// 失败态也抛点击：要不要换图、要不要重试由业务决定。
 	const onClick = () => {
-		emit('click')
+		(emit as any)('click')
 	}
+
+	// #ifdef WEB
+	// 第二十二批 PC：绑定 @click 的 vx-image 是命名 button，未绑定的保持展示图。
+	// 名称 alt → ariaLabel → 本地化「图片」，不拿 URL / 文件名冒充描述；内部 <img> 的 alt 只放显式说明
+	// （都没有就写空串，等同装饰图）；图片 load 后再对账。占位图标 aria-hidden；交互态的加载 / 失败
+	// 说明写 aria-description。legacy / 600 收回 role / tabindex / aria-label / aria-description / alt /
+	// aria-hidden 与焦点环类，恢复调用方原值。
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+
+	const pcName = computed((): string => {
+		const alt = pcText(props.alt)
+		if (alt.length > 0) return alt
+		const label = pcText(props.ariaLabel)
+		if (label.length > 0) return label
+		return vxT('vx.image.label')
+	})
+
+	const pcStateNote = computed((): string => {
+		if (status.value === 'loading') return vxT('vx.common.loading')
+		if (status.value === 'error') {
+			const text = pcText(props.errorText)
+			return text.length > 0 ? text : vxT('vx.common.imageFailed')
+		}
+		return ''
+	})
+
+	// 内部 img 的 alt 只认显式说明；两个都空就写空串，绝不让浏览器把地址当名字。
+	const pcAltText = computed((): string => {
+		const alt = pcText(props.alt)
+		if (alt.length > 0) return alt
+		return pcText(props.ariaLabel)
+	})
+
+	const pcNodes = (root: any, selector: string): Array<any> => {
+		const list: Array<any> = []
+		if (root == null || typeof root.querySelectorAll !== 'function') return list
+		const nodes = root.querySelectorAll(selector)
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const interactive = pcListenerClickable.value
+		const currentStatus = status.value
+		const explicitLabel = pcText(props.ariaLabel)
+		const altText = pcAltText.value
+		const name = pcName.value
+		const stateNote = pcStateNote.value
+		// 显式读这些依赖：模式、locale / alt / ariaLabel / errorText、status 变化后这个 post 对账都要重跑。
+		void currentStatus
+		void vxT('vx.image.label')
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		const images = pcNodes(root, 'img')
+		const icons = pcNodes(root, '.vx-icon')
+		const fallbackTexts = pcNodes(root, '.vx-image__fallback-text')
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-description')
+			// ariaLabel 成为 prop 之前，调用方写的 aria-label 会透传到根节点；legacy 照旧写回。
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			for (let index = 0; index < images.length; index++) vxPcRestoreAttribute(images[index], 'alt')
+			for (let index = 0; index < icons.length; index++) vxPcRestoreAttribute(icons[index], 'aria-hidden')
+			for (let index = 0; index < fallbackTexts.length; index++) {
+				vxPcRestoreAttribute(fallbackTexts[index], 'aria-hidden')
+			}
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		if (interactive) {
+			vxPcClaimAttribute(root, 'aria-label')
+			root.setAttribute('aria-label', name)
+			if (stateNote.length > 0) {
+				vxPcClaimAttribute(root, 'aria-description')
+				root.setAttribute('aria-description', stateNote)
+			} else {
+				vxPcRestoreAttribute(root, 'aria-description')
+			}
+		} else {
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-description')
+		}
+
+		for (let index = 0; index < images.length; index++) {
+			const image: any = images[index]
+			vxPcClaimAttribute(image, 'alt')
+			image.setAttribute('alt', altText)
+		}
+		for (let index = 0; index < icons.length; index++) {
+			const icon: any = icons[index]
+			vxPcClaimAttribute(icon, 'aria-hidden')
+			icon.setAttribute('aria-hidden', 'true')
+		}
+		for (let index = 0; index < fallbackTexts.length; index++) {
+			const text: any = fallbackTexts[index]
+			if (interactive) {
+				// 交互态的文案已由 aria-label + aria-description 承载，可见占位文字不重复进读屏树。
+				vxPcClaimAttribute(text, 'aria-hidden')
+				text.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(text, 'aria-hidden')
+			}
+		}
+	}
+
+	vxUsePcActivatable({
+		elementId: '',
+		available: (): boolean => pcListenerClickable.value,
+		disabled: (): boolean => false,
+		role: 'button',
+		onActivate: () => {
+			(emit as any)('click')
+		}
+	})
+
+	// 复核：动态去掉 @click（同一实例）或调用方 v-if / keyed 重建（整块卸载）时，
+	// 获焦的图片按钮会失去 tabindex / 节点。焦点原本就在根内才按文档 Tab 顺序接下一站
+	//（keyed 重建后同下标若是新的图片按钮，就回到新节点上）。
+	let pcRemovalFocusSeq = 0
+	const pcHandOffRemovedFocus = (): void => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		if (root == null || active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		const before = vxPcFocusableNodes(document.body)
+		let index = -1
+		for (let cursor = 0; cursor < before.length; cursor++) {
+			if (before[cursor] === active) {
+				index = cursor
+				break
+			}
+		}
+		if (index < 0) return
+		pcRemovalFocusSeq += 1
+		const seq = pcRemovalFocusSeq
+		const attempt = (): void => {
+			if (seq !== pcRemovalFocusSeq || !vxDesktopInteraction.value) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement) return
+			const after = vxPcFocusableNodes(document.body)
+			if (after.length === 0) return
+			const target: any = index < after.length ? after[index] : after[after.length - 1]
+			if (target != null && typeof target.focus === 'function') target.focus()
+		}
+		nextTick(() => {
+			attempt()
+			setTimeout(attempt, 0)
+			// WebKit 收回 tabindex 后 activeElement 可能晚于 0ms 才落到 body。
+			setTimeout(attempt, 50)
+		})
+	}
+
+	watch(pcListenerClickable, (value: boolean, previous: boolean) => {
+		if (!vxDesktopInteraction.value || value || !previous) return
+		pcHandOffRemovedFocus()
+	}, { flush: 'sync' })
+
+	onBeforeUnmount(() => {
+		if (vxDesktopInteraction.value) pcHandOffRemovedFocus()
+	})
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+	// #endif
 </script>
 
 <style>
@@ -251,4 +479,27 @@
 		text-align: center;
 		color: var(--vx-color-text);
 	}
+
+	/* #ifdef WEB */
+	/* 满幅图片会盖住内收 outline：可聚焦的图片根上补一圈键盘焦点层，
+	   几何与全局焦点环一致（内收 3px、2px 实线、currentColor），鼠标按过不显示。 */
+	.vx-image__focus {
+		display: none;
+	}
+
+	.vx-image.vx-pc-focusable:focus-visible .vx-image__focus {
+		display: flex;
+		position: absolute;
+		top: 3px;
+		right: 3px;
+		bottom: 3px;
+		left: 3px;
+		border-width: var(--vx-border-width-strong, 2px);
+		border-style: solid;
+		border-color: currentColor;
+		border-radius: inherit;
+		box-sizing: border-box;
+		pointer-events: none;
+	}
+	/* #endif */
 </style>

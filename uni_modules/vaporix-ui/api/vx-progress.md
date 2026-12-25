@@ -31,6 +31,7 @@
 | trackColor | string | `''` | 轨道颜色，字面值或主题令牌 |
 | height | string | `''` | 轨道自定义高度，需带单位；覆盖 size |
 | duration | number | `220` | 过渡时长，单位毫秒；0 直接落位 |
+| ariaLabel | string | `''` | 读屏名称；不传时优先用 label，最后回落到本地化「进度」 |
 
 ## 事件
 
@@ -47,5 +48,7 @@
 - `type` 只改填充，标签保持次要色、数值保持正文色；状态不能只靠填充色表达。
 - `bgColor` / `trackColor` / `color` 分别只改填充、轨道和数值，默认是字面值；`bgColor` 可以接渐变，但一屏最多一处。
 - 填充用 `width` 过渡，默认 220ms，`duration=0` 直接落位；`end` 在过渡计时结束时抛最终值，连续改值只按最后一次。
-- 只占父级宽度，不加外部间距；没有插槽、点击和方法，需要读屏时在 `label` 或旁边给文字说明。
+- 只占父级宽度，不加外部间距；没有插槽、点击和方法，需要读屏时用 `label` / `ariaLabel` 或旁边文字说明。
 - 从 ThorUI `tui-progress` 迁移：`showInfo` → `showText`，`activeColor` → `bgColor`，`backgroundColor` → `trackColor`，`radius` → `shape`，`activeend` → `end`；`duration` 从「每 1% 毫秒」改成整段毫秒。
+- PC 交互（第十三批）：桌面模式下根节点是只读 `role="progressbar"`，带 `aria-valuemin=0`、`aria-valuemax=100`、收敛后的 `aria-valuenow`、`aria-valuetext` 与名称。名称按 `ariaLabel` → 根节点原有 `aria-label` → `label` → 本地化「进度」取；无名 progressbar 不符合 ARIA，所以不再留空。它不进 Tab、没有 focus ring。越界 percent 先收敛再写 ARIA；值变化、名称变化与模式切换会重新对账。
+- legacy 下不改 role / aria-valuenow 等 PC 语义；但显式 `ariaLabel` 会写回根节点的 `aria-label`，保留新增 prop 之前 `aria-label` 按未声明属性透传的旧行为。调用方自己写在根节点的原值在关闭 PC 或离开桌面模式时仍按快照还原。

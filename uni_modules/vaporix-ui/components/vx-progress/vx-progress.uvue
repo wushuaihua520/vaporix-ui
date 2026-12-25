@@ -12,6 +12,9 @@
 <script setup>
 	import { VxProgressProps } from './props'
 	import { VX_PROGRESS_DURATION } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxProgressProps>(), {
 		percent: 0,
@@ -25,12 +28,18 @@
 		bgColor: '',
 		trackColor: '',
 		height: '',
-		duration: VX_PROGRESS_DURATION
+		duration: VX_PROGRESS_DURATION,
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		end: [percent: number]
 	}>()
+	const owner = getCurrentInstance()
+	// 字符串 prop 收窄成安全的字符串：调用方传 null 时不能把 .length / .trim() 打崩。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
 
 	// 非数字、负数和 0 都按未开始；超过 100 按完成。先判 > 0，NaN 不会被当成 0 之前的合法值。
 	// 未写冒号的 percent="60" 在模板里是字符串，先转成数字，end 也才不会抛字符串。
@@ -42,16 +51,17 @@
 	})
 
 	const hasLabel = computed((): boolean => {
-		return props.label.length > 0
+		return textOf(props.label).length > 0
 	})
 
 	// text 是显式文案，传了就算 showText 关闭也要显示。
 	const hasText = computed((): boolean => {
-		return props.showText || props.text.length > 0
+		return props.showText || textOf(props.text).length > 0
 	})
 
 	const valueText = computed((): string => {
-		if (props.text.length > 0) return props.text
+		const custom = textOf(props.text)
+		if (custom.length > 0) return custom
 		// 94.5 显示 94.5%，60 显示 60%，不补 .0。
 		const shown = Math.round(percentValue.value * 10) / 10
 		return `${shown}%`
@@ -113,8 +123,10 @@
 	const trackStyle = computed((): string => {
 		let style = ''
 		// 单位缺失时这条声明会被丢掉，轨道高度仍走 size 档位。
-		if (props.height.length > 0) style += `height: ${props.height};`
-		if (props.trackColor.length > 0) style += `background-color: ${props.trackColor};`
+		const height = textOf(props.height)
+		const trackColor = textOf(props.trackColor)
+		if (height.length > 0) style += `height: ${height};`
+		if (trackColor.length > 0) style += `background-color: ${trackColor};`
 		return style
 	})
 
@@ -123,13 +135,15 @@
 		const width = Math.round(percentValue.value * 1000) / 1000
 		let style = `width: ${width}%; transition-duration: ${durationValue.value}ms;`
 		// 自定义背景可能带渐变，所以用 background 简写；纯色同样有效。
-		if (props.bgColor.length > 0) style += ` background: ${props.bgColor};`
+		const bgColor = textOf(props.bgColor)
+		if (bgColor.length > 0) style += ` background: ${bgColor};`
 		return style
 	})
 
 	const valueStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		const color = textOf(props.color)
+		if (color.length === 0) return ''
+		return `color: ${color};`
 	})
 
 	// App 和小程序没有统一的过渡结束事件，按 duration 自己排一个定时器。
@@ -158,6 +172,64 @@
 	onUnmounted(() => {
 		stopEnd()
 	})
+
+	// 第十三批 PC：进度条是只读的 progressbar，不用进 Tab；名称、值和文字都跟当前 props 对账。
+	// #ifdef WEB
+	// aria-label 被声明成 prop 之前，调用方写 <vx-progress aria-label="..."> 会按未声明属性
+	// 透传到根节点。legacy 下把显式 ariaLabel 写回去，避免新增 prop 吞掉旧页面的可读名称。
+	// 这个旧值只是透传输出，不是“调用方原值”，桌面端不能拿它当清空后的兜底。
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSetProgressAttr = (root: any, name: string, value: string) => {
+		vxPcClaimAttribute(root, name)
+		root.setAttribute(name, value)
+	}
+
+	const pcSyncProgress = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(owner)
+		if (root == null) return
+		const explicitLabel = textOf(props.ariaLabel).trim()
+		if (!vxDesktopInteraction.value) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-valuemin')
+			vxPcRestoreAttribute(root, 'aria-valuemax')
+			vxPcRestoreAttribute(root, 'aria-valuenow')
+			vxPcRestoreAttribute(root, 'aria-valuetext')
+			// 还原回来的若是上一轮我们自己写进 legacy 的 ariaLabel，而不是调用方原值，清掉。
+			const restoredLabel = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restoredLabel === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			return
+		}
+		const label = textOf(props.label).trim()
+		// 先让 helper 记下调用方自己写在根节点上的 aria-label，再决定本轮名称。
+		// 不能拿脚本上一轮自己写的 DOM 值兜底，否则清空 ariaLabel 会粘住旧名称。
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const originalLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const originalText = originalLabel != null ? `${originalLabel}`.trim() : ''
+		const fromLegacyProp = pcLegacyAriaWrote && originalText === pcLegacyAriaLabel
+		const callerLabel = fromLegacyProp ? '' : originalText
+		const name = explicitLabel.length > 0
+			? explicitLabel
+			: (callerLabel.length > 0 ? callerLabel : (label.length > 0 ? label : vxT('vx.progress.label')))
+		pcSetProgressAttr(root, 'role', 'progressbar')
+		pcSetProgressAttr(root, 'aria-valuemin', '0')
+		pcSetProgressAttr(root, 'aria-valuemax', '100')
+		pcSetProgressAttr(root, 'aria-valuenow', `${percentValue.value}`)
+		pcSetProgressAttr(root, 'aria-valuetext', valueText.value)
+		root.setAttribute('aria-label', name)
+	}
+
+	watchEffect(pcSyncProgress, { flush: 'post' })
+	onUpdated(pcSyncProgress)
+	onMounted(pcSyncProgress)
+	// #endif
 </script>
 
 <style>

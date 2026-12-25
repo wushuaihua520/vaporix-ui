@@ -3,21 +3,27 @@
 	<!-- 点击停在格子上，外层不会再收到同一次点击。 -->
 	<view :class="rootClass" :style="rootStyle" :hover-class="hoverClass"
 		:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onClick">
+		<!-- #ifdef WEB -->
+		<!-- PC 可点入口是覆盖整格的透明 button 代理：和内容同级、不包住任何插槽，所以没有 button 套 button。
+		     pointer-events:none 让鼠标点击仍走原来的 root 出口，插槽里的按钮 / 输入不会被抢走点击。 -->
+		<view v-if="clickable" :id="pcActionId" :class="pcActionClass" @click.stop="onPcActionTap"></view>
+		<!-- #endif -->
 		<slot>
 			<!-- icon 插槽优先，图片次之，最后才是字体图标。 -->
 			<view v-if="$slots['icon'] != null" :class="mediaClass">
 				<slot name="icon"></slot>
 			</view>
-			<view v-else-if="image.length > 0" :class="imageClass">
-				<image class="vx-grid-item__image" :src="image" mode="aspectFit" />
+			<view v-else-if="imageText.length > 0" :class="imageClass">
+				<image class="vx-grid-item__image" :src="imageText" mode="aspectFit"
+					@load="onImageSettled" @error="onImageSettled" />
 			</view>
 			<view v-else-if="hasIcon" :class="mediaClass">
 				<vx-icon :name="glyphName" :size="iconSize" :type="type" :variant="iconVariant"
 					:color="iconColor" />
 			</view>
 
-			<text v-if="title.length > 0" :class="titleClass" :style="titleStyle">{{ title }}</text>
-			<text v-if="description.length > 0" :class="descriptionClass">{{ description }}</text>
+			<text v-if="titleText.length > 0" :class="titleClass" :style="titleStyle">{{ titleText }}</text>
+			<text v-if="descriptionText.length > 0" :class="descriptionClass">{{ descriptionText }}</text>
 		</slot>
 
 		<!-- 角标叠在右上角，不占内容高度；放徽章、短标签或状态。 -->
@@ -31,6 +37,15 @@
 	import { VxGridItemProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VxIconName } from '../../libs/icons/codepoints'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxGridItemProps>(), {
 		columns: 3,
@@ -45,14 +60,25 @@
 		clickable: true,
 		disabled: false,
 		bgColor: '',
-		color: ''
+		color: '',
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		click: []
 	}>()
 
-	const hasIcon = computed((): boolean => props.icon != null && props.icon.length > 0)
+	// 字符串 prop 传 null / 非字符串时按空串处理：模板、v-if 与 PC 名称都读这一层。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+	const titleText = computed((): string => textOf(props.title))
+	const descriptionText = computed((): string => textOf(props.description))
+	const imageText = computed((): string => textOf(props.image))
+	const bgColorText = computed((): string => textOf(props.bgColor))
+	const colorText = computed((): string => textOf(props.color))
+
+	const hasIcon = computed((): boolean => textOf(props.icon).length > 0)
 
 	// 图标没传时给一个合法名字，模板只在 hasIcon 时渲染。
 	const glyphName = computed((): VxIconName => {
@@ -82,14 +108,14 @@
 
 	// 自定义底色是字面值，只放在这一层；不提供明暗推导。
 	const rootStyle = computed((): string => {
-		if (props.bgColor.length === 0) return ''
-		return `background-color: ${props.bgColor};`
+		if (bgColorText.value.length === 0) return ''
+		return `background-color: ${bgColorText.value};`
 	})
 
 	// 图标和文案都有时才留间距；纯图标格子保持居中。
 	const mediaClass = computed((): string => {
 		let name = 'vx-grid-item__media'
-		if (props.title.length === 0 && props.description.length === 0) return name
+		if (titleText.value.length === 0 && descriptionText.value.length === 0) return name
 		name += props.size === 'lg' ? ' vx-grid-item__media--offset-lg' : ' vx-grid-item__media--offset'
 		return name
 	})
@@ -111,7 +137,7 @@
 
 	const descriptionClass = computed((): string => {
 		let name = 'vx-grid-item__desc'
-		if (props.title.length > 0) name += ' vx-grid-item__desc--offset'
+		if (titleText.value.length > 0) name += ' vx-grid-item__desc--offset'
 		if (props.disabled) name += ' vx-grid-item__desc--disabled'
 		return name
 	})
@@ -124,22 +150,22 @@
 	// vx-icon 不继承父级颜色；自定义色优先，默认图标用次要灰，语义色交给 type，禁用单独传灰。
 	const iconColor = computed((): string => {
 		if (props.disabled) return 'var(--vx-color-disabled-text)'
-		if (props.color.length > 0) return props.color
+		if (colorText.value.length > 0) return colorText.value
 		if (props.type === 'default') return 'var(--vx-color-text-secondary)'
 		return ''
 	})
 
 	// 自定义前景只改主文案；禁用时清空内联色，让禁用 class 生效。
 	const titleStyle = computed((): string => {
-		if (props.disabled || props.color.length === 0) return ''
-		return `color: ${props.color};`
+		if (props.disabled || colorText.value.length === 0) return ''
+		return `color: ${colorText.value};`
 	})
 
 	// uni-app 里空字符串关不掉按下态，要写 none。
 	// 自定义底色用整体透明度，避免 surface-pressed 和内联底色互相盖。
 	const hoverClass = computed((): string => {
 		if (props.disabled || !props.clickable) return 'none'
-		if (props.bgColor.length > 0) return 'vx-grid-item--pressed-fade'
+		if (bgColorText.value.length > 0) return 'vx-grid-item--pressed-fade'
 		return 'vx-grid-item--pressed'
 	})
 
@@ -147,6 +173,408 @@
 		if (props.disabled || !props.clickable) return
 		emit('click')
 	}
+
+	// 图片 @load / @error 后 uni-h5 会插入或替换内部 img：再同步一次 aria-hidden，避免图片重新进读屏树。
+	const onImageSettled = () => {
+		// #ifdef WEB
+		pcSyncAttrs()
+		// #endif
+	}
+
+	// #ifdef WEB
+	// 第二十七批 PC：桌面下可点格子是覆盖整格的透明 button 代理（和内容同级、pointer-events:none），
+	// 不把 role 挂到 root、不包住插槽，所以不会 button 套 button。鼠标点击仍走原来的 root @click.stop，
+	// Enter / Space 走同一个 click 出口并忽略 repeat / isComposing；静态格不渲染代理，
+	// 禁用格保留 role + vx-pc-focusable，但 aria-disabled=true、tabindex=-1、不抛 click。
+	// 名称 = ariaLabel → title + description → 当前 locale「宫格项」；默认插槽取可见插槽文案。
+	// 可点格子的标题 / 说明 / 图标 / 图片由入口名称承载一次（aria-hidden），extra 插槽保持自己的语义。
+	const pcOwner = getCurrentInstance()
+	// 600 / legacy 收回 tabindex 时焦点会掉到 body；按文档顺序交给根外的下一站。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	const pcSlots = useSlots()
+	const pcUid = 'vx-grid-item-' + Math.floor(Math.random() * 1000000000)
+	const pcActionId = pcUid + '-action'
+	// 默认插槽文字不是 props，父级换文案时本实例的 watchEffect 不会自动重跑；
+	// 用 DOM 变更心跳驱动 vxUsePcActivatable 重新取名称。
+	const pcSlotRevision = ref(0)
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+	const pcCollapseText = (value: any): string => {
+		if (value == null) return ''
+		return String(value).replace(/\s+/g, ' ').trim()
+	}
+
+	// useSlots() 的插槽集合不是响应式的：条件插槽出现 / 消失时不能拿 computed 缓存的旧结果，
+	// 每次 onUpdated 的 pcSyncAttrs 都重新读实时 slots。
+	const pcHasDefaultSlot = (): boolean => pcSlots['default'] != null
+
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcActionTarget = (): any => pcDirectChild(vxPcRootOf(pcOwner), 'vx-grid-item__action')
+
+	// 元素边界补空格：相邻两个 <text> 的 textContent 会粘在一起，读成「相册最近」。
+	// 跳过透明入口代理、extra 角标和显式 aria-hidden 子树，空元素不贡献名称。
+	const pcNodeText = (node: any): string => {
+		if (node == null) return ''
+		if (node.nodeType === 3) return node.nodeValue == null ? '' : `${node.nodeValue}`
+		if (node.nodeType !== 1) return ''
+		if (node.classList != null
+			&& (node.classList.contains('vx-grid-item__action')
+				|| node.classList.contains('vx-grid-item__extra'))) return ''
+		if (node.getAttribute != null && node.getAttribute('aria-hidden') === 'true') return ''
+		if (node.getAttribute != null && node.getAttribute('hidden') != null) return ''
+		// #ifdef WEB
+		if (typeof getComputedStyle === 'function') {
+			const style = getComputedStyle(node)
+			if (style != null && (style.display === 'none' || style.visibility === 'hidden')) return ''
+		}
+		// #endif
+		let text = ''
+		if (node.childNodes != null) {
+			for (let index = 0; index < node.childNodes.length; index++) {
+				text += ' ' + pcNodeText(node.childNodes[index])
+			}
+		}
+		return text
+	}
+
+	// 默认插槽替换整格内容：名称取可见插槽文案。只走本实例根节点，不把入口代理 / 角标读进去。
+	const pcSlotName = (root: any): string => {
+		if (root == null) return ''
+		return pcCollapseText(pcNodeText(root))
+	}
+
+	const pcPropName = (): string => {
+		const parts: Array<string> = []
+		const title = pcText(props.title)
+		if (title.length > 0) parts.push(title)
+		const description = pcText(props.description)
+		if (description.length > 0) parts.push(description)
+		return parts.join(' ')
+	}
+
+	const pcActionName = (): string => {
+		void pcSlotRevision.value
+		const custom = pcText(props.ariaLabel)
+		if (custom.length > 0) return custom
+		if (pcHasDefaultSlot()) {
+			const slotName = pcSlotName(vxPcRootOf(pcOwner))
+			if (slotName.length > 0) return slotName
+			return vxT('vx.gridItem.label')
+		}
+		const propName = pcPropName()
+		if (propName.length > 0) return propName
+		return vxT('vx.gridItem.label')
+	}
+
+	const pcActionClass = computed((): string => {
+		if (vxDesktopInteraction.value) return 'vx-grid-item__action vx-pc-focusable'
+		return 'vx-grid-item__action'
+	})
+
+	const onPcActionTap = () => {
+		if (props.disabled || !props.clickable) return
+		emit('click')
+	}
+
+	vxUsePcActivatable({
+		elementId: pcActionId,
+		target: pcActionTarget,
+		available: (): boolean => props.clickable,
+		disabled: (): boolean => props.disabled,
+		role: 'button',
+		ariaLabel: (): string => pcActionName(),
+		onActivate: onPcActionTap
+	})
+
+	// 只找本实例模板里的直接子节点：默认插槽 / icon 插槽里嵌套的 vx-grid-item 不能被误藏。
+	const pcOwnTextNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null || root.children == null) return list
+		for (let index = 0; index < root.children.length; index++) {
+			const child = root.children[index]
+			if (child == null || child.classList == null) continue
+			if (child.classList.contains('vx-grid-item__title')
+				|| child.classList.contains('vx-grid-item__desc')) list.push(child)
+		}
+		return list
+	}
+
+	const pcOwnMedia = (root: any): any => pcDirectChild(root, 'vx-grid-item__media')
+
+	// 可点格子的可见文案与内置图标 / 图片在桌面下由入口名称承载一次；静态格仍按原文可读。
+	// ariaLabel 显式覆盖仍然隐藏原文（与 list-cell 同口径），extra 插槽不隐藏。
+	const pcSyncAttrs = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const clickable = props.clickable
+		const disabled = props.disabled
+		const title = pcText(props.title)
+		const description = pcText(props.description)
+		const custom = pcText(props.ariaLabel)
+		const defaultLabel = vxT('vx.gridItem.label')
+		const slotMode = pcHasDefaultSlot()
+		// 显式读 mode / locale / props：标题 / 描述 / ariaLabel / 列数 / 索引变化后 post 对账才会重跑。
+		void vxLocale.value
+		void disabled
+		void title
+		void description
+		void defaultLabel
+		void slotMode
+		void props.columns
+		void props.index
+		void props.icon
+		void props.image
+		void props.size
+		void props.divider
+		void props.type
+		void props.iconVariant
+		void props.bgColor
+		void props.color
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (custom.length > 0) root.setAttribute('aria-label', custom)
+			pcLegacyAriaWrote = custom.length > 0
+			pcLegacyAriaLabel = custom
+		} else if (pcLegacyAriaWrote) {
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		const own = desktop && clickable && !slotMode
+		const media = pcOwnMedia(root)
+		if (media != null) {
+			if (own) {
+				vxPcClaimAttribute(media, 'aria-hidden')
+				media.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(media, 'aria-hidden')
+			}
+		}
+
+		const texts = pcOwnTextNodes(root)
+		for (let index = 0; index < texts.length; index++) {
+			const node = texts[index]
+			if (own) {
+				vxPcClaimAttribute(node, 'aria-hidden')
+				node.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(node, 'aria-hidden')
+			}
+		}
+	}
+
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onUpdated(pcSyncAttrs)
+	let pcSlotObserver: any = null
+	onMounted(() => {
+		pcSyncAttrs()
+		// 默认插槽文案 / 条件内容变化时，父级 slot 更新不保证带 onUpdated；
+		// 观察子树文字，外加只影响「可见文案」的 style / class / hidden 属性
+		//（不观察自己写 aria-label / aria-hidden / id 用的属性，免触发循环）。
+		if (typeof MutationObserver !== 'undefined') {
+			const root: any = vxPcRootOf(pcOwner)
+			if (root != null) {
+				pcSlotObserver = new MutationObserver(() => {
+					pcSlotRevision.value += 1
+					pcSyncAttrs()
+				})
+				pcSlotObserver.observe(root, {
+					childList: true,
+					subtree: true,
+					characterData: true,
+					attributes: true,
+					attributeFilter: ['style', 'class', 'hidden']
+				})
+			}
+		}
+	})
+	onUnmounted(() => {
+		if (pcSlotObserver != null) {
+			pcSlotObserver.disconnect()
+			pcSlotObserver = null
+		}
+	})
+
+	// 动态 disabled / clickable=false / 格子被删除时，焦点别留在 tabindex=-1 的节点或掉到 body：
+	// 卸载前按文档顺序记下一个可聚焦元素（没有就上一个），下一拍确认焦点确实丢了才交过去。
+	// 用户 / 业务已经把焦点移走时不抢。
+	let pcRescueSeq = 0
+	let pcRescueCandidates: Array<any> = []
+	let pcRescuePrevious: any = null
+
+	const pcNextFocusable = (root: any, allowInside: boolean, from: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null) continue
+			if (!allowInside && typeof root.contains === 'function' && root.contains(node)) continue
+			if (node === from) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (typeof node.closest === 'function' && node.closest('[inert]') != null) continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = from != null && typeof from.compareDocumentPosition === 'function'
+				? from.compareDocumentPosition(node)
+				: root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	// 下一拍重新确认目标仍然可聚焦：同一批更新可能把下一个格子也禁用 / 一起删掉。
+	const pcCanFocus = (node: any): boolean => {
+		if (node == null || node.isConnected === false) return false
+		if (typeof node.focus !== 'function') return false
+		if (node.getAttribute('aria-disabled') === 'true') return false
+		if (node.getAttribute('tabindex') === '-1') return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		return true
+	}
+
+	const pcFocusableAfter = (anchor: any): any => {
+		if (typeof document === 'undefined' || anchor == null || anchor.isConnected === false) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (!pcCanFocus(node)) continue
+			const relation = anchor.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcFocusableInside = (root: any): any => {
+		if (root == null || root.isConnected === false || typeof root.querySelectorAll !== 'function') return null
+		const nodes = root.querySelectorAll(
+			'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		)
+		for (let index = 0; index < nodes.length; index++) {
+			if (pcCanFocus(nodes[index])) return nodes[index]
+		}
+		return null
+	}
+
+	// 预选目标在同一批更新里也可能被禁用 / 删除。发生前先把当前文档顺序里在获焦节点之后的
+	// 全部可聚焦候选记下来，下一拍按引用逐个验 isConnected / aria-disabled 再聚焦。
+	// 不能拿 root.parentElement（vx-grid）当锚点：compareDocumentPosition 对被包含的后代
+	// 也带 FOLLOWING 位，会把整个宫格的首格误当成「后面」，删除获焦格 + 下一格时焦点错落。
+	const pcCaptureRescueCandidates = (root: any, allowInside: boolean, active: any): void => {
+		pcRescueCandidates = []
+		pcRescuePrevious = null
+		if (typeof document === 'undefined') return
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null || node === active) continue
+			if (!allowInside && typeof root.contains === 'function' && root.contains(node)) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (typeof node.closest === 'function' && node.closest('[inert]') != null) continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = active.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) pcRescueCandidates.push(node)
+			else pcRescuePrevious = node
+		}
+	}
+
+	const pcPrepareRescue = (mode: string, allowInside: boolean) => {
+		pcRescueSeq += 1
+		pcRescueCandidates = []
+		pcRescuePrevious = null
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (typeof root.contains !== 'function' || !root.contains(active)) return
+		// disabled / clickable 切换只影响格子入口；焦点若在插槽自己的输入框 / 按钮上，不去抬走它。
+		if (mode !== 'unmount' && active !== pcActionTarget()) return
+		const target = pcNextFocusable(root, allowInside, active)
+		if (target == null) return
+		pcCaptureRescueCandidates(root, allowInside, active)
+		const seq = pcRescueSeq
+		nextTick(() => {
+			if (seq !== pcRescueSeq) return
+			if (mode === 'disabled' && !props.disabled) return
+			if (mode === 'unclickable' && props.clickable) return
+			const activeNow: any = document.activeElement
+			const lost = activeNow == null || activeNow === document.body || activeNow === document.documentElement
+			if (!lost && activeNow !== active) return
+			// 预选目标在同一批更新里可能也被禁用 / 删除：先验它，失效就按当前 DOM 重新找。
+			if (pcCanFocus(target)) {
+				target.focus()
+				pcRescueCandidates = []
+				pcRescuePrevious = null
+				return
+			}
+			// 预选目标失效（同批被删 / 禁用 / 关闭）时，按卸载前记录的文档顺序候选逐个验。
+			for (let index = 0; index < pcRescueCandidates.length; index++) {
+				const candidate = pcRescueCandidates[index]
+				if (pcCanFocus(candidate)) {
+					candidate.focus()
+					pcRescueCandidates = []
+					pcRescuePrevious = null
+					return
+				}
+			}
+			if (pcCanFocus(pcRescuePrevious)) {
+				pcRescuePrevious.focus()
+				pcRescueCandidates = []
+				pcRescuePrevious = null
+				return
+			}
+			let next: any = null
+			if (active != null && active.isConnected !== false) next = pcFocusableAfter(active)
+			if (next == null && mode !== 'unmount' && root != null && root.isConnected !== false) {
+				next = pcFocusableInside(root)
+			}
+			if (next == null && root != null && root.isConnected !== false) next = pcFocusableAfter(root)
+			pcRescueCandidates = []
+			pcRescuePrevious = null
+			if (next != null && pcCanFocus(next)) next.focus()
+		})
+	}
+
+	watch(() => props.disabled, (disabled: boolean, wasDisabled: boolean) => {
+		if (disabled && !wasDisabled) pcPrepareRescue('disabled', true)
+	}, { flush: 'sync' })
+
+	watch(() => props.clickable, (clickable: boolean, wasClickable: boolean) => {
+		if (!clickable && wasClickable) pcPrepareRescue('unclickable', true)
+	}, { flush: 'sync' })
+
+	onBeforeUnmount(() => {
+		pcPrepareRescue('unmount', false)
+	})
+	// #endif
 </script>
 
 <style>
@@ -160,6 +588,8 @@
 	   最小高度是下限。overflow 只裁超出列宽的内容。 */
 	.vx-grid-item {
 		position: relative;
+		/* 收口子层 z-index：PC 代理要压住内容画内收焦点环，但不能越出本格去盖页面里的固定页脚。 */
+		z-index: 0;
 		flex-direction: column;
 		flex-shrink: 0;
 		align-items: center;
@@ -173,6 +603,18 @@
 		border-width: 0;
 		border-style: solid;
 		border-color: var(--vx-color-divider);
+	}
+
+	/* PC 可点击代理：铺满整格、不挡指针。它和内容同级，不包住插槽；
+	   焦点环靠 .vx-pc-focusable 画在这个盒子上，层级高于内容，内收 3px 才不会被文字盖住。 */
+	.vx-grid-item__action {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
 	}
 
 	.vx-grid-item--sm {
@@ -337,4 +779,3 @@
 	}
 	/* #endif */
 </style>
-

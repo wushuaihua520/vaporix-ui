@@ -3,7 +3,7 @@
 	<!-- 纵向线不自己居中，由父级 flex 排布；高度空串时靠 align-self 撑满一行。 -->
 	<view :class="rootClass" :style="rootStyle">
 		<view v-if="showLeadingLine" :class="lineClass" :style="lineStyle"></view>
-		<text v-if="showText" :class="textClass" :style="textStyle">{{ text }}</text>
+		<text v-if="showText" :class="textClass" :style="textStyle">{{ textValue }}</text>
 		<view v-if="showTrailingLine" :class="lineClass" :style="lineStyle"></view>
 	</view>
 </template>
@@ -18,8 +18,20 @@
 		dashed: false,
 		spacing: '',
 		color: '',
-		height: ''
+		height: '',
+		ariaLabel: '',
+		decorative: false
 	})
+
+	// 字符串 prop 传 null / 非字符串时按空串保护：模板和 PC 名称都读这一层，不能直接 .trim()。
+	const toText = (value: any): string => {
+		if (typeof value === 'string') return value
+		return value == null ? '' : `${value}`
+	}
+	const textValue = computed((): string => toText(props.text))
+	const colorValue = computed((): string => toText(props.color))
+	const heightValue = computed((): string => toText(props.height).trim())
+	const ariaLabelValue = computed((): string => toText(props.ariaLabel).trim())
 
 	// 不识别的方向按横线处理；竖线只认 vertical。
 	const isVertical = computed((): boolean => {
@@ -28,7 +40,7 @@
 
 	// 空白串不当文字，竖线也不显示文字；文字用原值，不去空格。
 	const showText = computed((): boolean => {
-		return !isVertical.value && props.text.trim().length > 0
+		return !isVertical.value && textValue.value.trim().length > 0
 	})
 
 	// 不识别的对齐按 center 处理。
@@ -69,7 +81,7 @@
 
 	// 空串不写行内，默认间距在 class 里走令牌。有值时纯数字补 px，其余原样透传。
 	const spacingValue = computed((): string => {
-		const text = `${props.spacing}`.trim()
+		const text = (props.spacing == null ? '' : `${props.spacing}`).trim()
 		if (text.length === 0) return ''
 		if (isNumericText(text)) return `${text}px`
 		return text
@@ -101,13 +113,13 @@
 			else style += `margin-top: ${spacing}; margin-bottom: ${spacing};`
 		}
 		if (isVertical.value) {
-			const height = props.height.trim()
+			const height = heightValue.value
 			if (height.length > 0) style += ` height: ${height};`
 		}
-		if (!showText.value && props.color.length > 0) {
+		if (!showText.value && colorValue.value.length > 0) {
 			// 虚线只能改 border-color：背景色会把 1px 的盒子整条填实，虚线间隙也被盖掉。
-			if (props.dashed) style += ` border-color: ${props.color};`
-			else style += ` background-color: ${props.color}; border-color: ${props.color};`
+			if (props.dashed) style += ` border-color: ${colorValue.value};`
+			else style += ` background-color: ${colorValue.value}; border-color: ${colorValue.value};`
 		}
 		return style
 	})
@@ -120,9 +132,9 @@
 	// 实线读 background-color，虚线读 border-color。虚线不能写背景色：
 	// 1px 高的盒子被背景填满后，虚线的间隙会透出背景色，看起来又变回实线。
 	const lineStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		if (props.dashed) return `border-color: ${props.color};`
-		return `background-color: ${props.color}; border-color: ${props.color};`
+		if (colorValue.value.length === 0) return ''
+		if (props.dashed) return `border-color: ${colorValue.value};`
+		return `background-color: ${colorValue.value}; border-color: ${colorValue.value};`
 	})
 
 	// left 去掉左侧间距，right 去掉右侧；center 用基类两侧都留。后写的 class 盖过基类同名外边距。
@@ -133,9 +145,185 @@
 	})
 
 	const textStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		if (colorValue.value.length === 0) return ''
+		return `color: ${colorValue.value};`
 	})
+
+	// #ifdef WEB
+	// 第三十批 PC：分割线是静态结构，不是控件，也不做可调分隔条。
+	// - 无文字：根节点 role=separator + aria-orientation（horizontal / vertical），不写 tabindex / 焦点环；
+	//   不挂 aria-label（不给线空名，也不给所有分割线同一句默认名）。有调用方名称时保留它。
+	// - 带文字：根节点仍是同一个 separator，名称按 ariaLabel → 根节点原 aria-label → 调用方
+	//   aria-labelledby → 可见 text 只取一份；文字节点和两侧线段在桌面下 aria-hidden，读屏只读
+	//   一次「separator：名称」，不把正文再念一遍。全部空时回退无名称的 separator。
+	// - decorative=true：纯装饰线，桌面下整条 aria-hidden，不挂 separator / 名称。
+	// - 动态 direction / text / align / dashed / spacing / color / height / ariaLabel / decorative / locale
+	//   只重新对账语义，不改边距 / 线高 / 颜色 / 布局。600 / legacy 收回全部属性并恢复 root 原属性，
+	//   显式 ariaLabel 仍按旧 attrs 约定写回根节点 aria-label（新 prop 之前 aria-label 会透传到根）。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+	let pcOwnLabel: any = undefined
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcLegacyAriaBase: any = undefined
+
+	const pcChildNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null || root.children == null) return list
+		for (let index = 0; index < root.children.length; index++) {
+			const child = root.children[index]
+			if (child != null && child.classList != null
+				&& (child.classList.contains('vx-divider__line') || child.classList.contains('vx-divider__text'))) {
+				list.push(child)
+			}
+		}
+		return list
+	}
+
+	const pcHideChildren = (root: any, hide: boolean): void => {
+		const nodes = pcChildNodes(root)
+		for (let index = 0; index < nodes.length; index++) {
+			if (hide) {
+				vxPcClaimAttribute(nodes[index], 'aria-hidden')
+				if (nodes[index].getAttribute('aria-hidden') !== 'true') nodes[index].setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(nodes[index], 'aria-hidden')
+			}
+		}
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const decorative = props.decorative === true
+		const explicit = ariaLabelValue.value
+		const vertical = isVertical.value
+		const textName = showText.value ? textValue.value.trim() : ''
+		// 显式读依赖：模式 / locale 与全部 props 变化后都要重新对账（模板 / computed 之外也要订阅）。
+		void vxLocale.value
+		void props.direction
+		void props.text
+		void props.align
+		void props.dashed
+		void props.spacing
+		void props.color
+		void props.height
+		void props.ariaLabel
+		void props.decorative
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			// 收回桌面写上的结构属性；调用方自己的原值由 claim / restore 快照还回。
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-orientation')
+			vxPcRestoreAttribute(root, 'aria-hidden')
+			pcHideChildren(root, false)
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑 labelledby：legacy 回到当前 attrs 值，不用首次快照。
+			const latestLabelledby = toText(pcAttrs['aria-labelledby']).trim()
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			pcOwnLabel = undefined
+
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点；首次就落 legacy（含 600 宽）时
+			// 先把当前根名记成调用方原值，清空 / 回宽屏后要能还回，不能把旧根名写丢。
+			const current = root.getAttribute('aria-label')
+			if (!pcLegacyAriaWrote || current !== pcLegacyAriaLabel) pcLegacyAriaBase = current
+			if (pcLegacyAriaWrote && current === pcLegacyAriaLabel) {
+				if (pcLegacyAriaBase == null) root.removeAttribute('aria-label')
+				else root.setAttribute('aria-label', `${pcLegacyAriaBase}`)
+			}
+			if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			return
+		}
+
+		// 从 legacy 回来时，先把上一轮写回根节点的显式 ariaLabel 收回，再按当前根名对账。
+		if (pcLegacyAriaWrote) {
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+				if (pcLegacyAriaBase == null) root.removeAttribute('aria-label')
+				else root.setAttribute('aria-label', `${pcLegacyAriaBase}`)
+			}
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		if (decorative) {
+			// 纯装饰：撤掉 separator 语义与名称，整条 aria-hidden；不占 Tab，也不发空声。
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-orientation')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 空字符串的 aria-label / labelledby 没有名称意义：桌面装饰态不挂空名引用。
+			if (root.getAttribute('aria-label') === '') root.removeAttribute('aria-label')
+			if (root.getAttribute('aria-labelledby') === '') root.removeAttribute('aria-labelledby')
+			pcHideChildren(root, false)
+			vxPcClaimAttribute(root, 'aria-hidden')
+			if (root.getAttribute('aria-hidden') !== 'true') root.setAttribute('aria-hidden', 'true')
+			pcOwnLabel = undefined
+			return
+		}
+
+		vxPcRestoreAttribute(root, 'aria-hidden')
+		vxPcClaimAttribute(root, 'role')
+		if (root.getAttribute('role') !== 'separator') root.setAttribute('role', 'separator')
+		vxPcClaimAttribute(root, 'aria-orientation')
+		const orientation = vertical ? 'vertical' : 'horizontal'
+		if (root.getAttribute('aria-orientation') !== orientation) root.setAttribute('aria-orientation', orientation)
+		// 文字与两侧线段是视觉内容，名称由根节点承载一次，桌面下整层 aria-hidden。
+		pcHideChildren(root, true)
+
+		// 名称：ariaLabel → 根节点原 aria-label → 调用方 aria-labelledby → 可见文字；全部空不造名。
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedNow: any = root.__vxPcSavedAttrs
+		const domLabel: any = root.getAttribute('aria-label')
+		// 桌面期间调用方直接写根 aria-label：当前 DOM 值是新快照（不要用上一轮自己写的值兜底）。
+		if (pcOwnLabel !== undefined && domLabel !== pcOwnLabel && savedNow != null) {
+			savedNow['aria-label'] = domLabel
+		}
+		const callerLabel = savedNow != null && savedNow['aria-label'] != null
+			? toText(savedNow['aria-label']).trim() : ''
+		const callerLabelledby = toText(pcAttrs['aria-labelledby']).trim()
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		let name = ''
+		let namedBy = ''
+		if (explicit.length > 0) {
+			name = explicit
+		} else if (callerLabel.length > 0) {
+			name = callerLabel
+		} else if (callerLabelledby.length > 0) {
+			namedBy = callerLabelledby
+		} else if (textName.length > 0) {
+			name = textName
+		}
+		if (name.length > 0) {
+			if (root.getAttribute('aria-label') !== name) root.setAttribute('aria-label', name)
+			if (root.getAttribute('aria-labelledby') != null) root.removeAttribute('aria-labelledby')
+		} else if (namedBy.length > 0) {
+			if (root.getAttribute('aria-label') != null) root.removeAttribute('aria-label')
+			if (root.getAttribute('aria-labelledby') !== namedBy) root.setAttribute('aria-labelledby', namedBy)
+		} else {
+			if (root.getAttribute('aria-label') != null) root.removeAttribute('aria-label')
+			if (root.getAttribute('aria-labelledby') != null) root.removeAttribute('aria-labelledby')
+		}
+		pcOwnLabel = name.length > 0 ? name : null
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// #endif
 </script>
 
 <style>

@@ -13,4 +13,9 @@ export type VxNomoreProps = {
 	color?: string
 	/** 两侧细线颜色，字面值；不传时用 --vx-color-divider。 */
 	lineColor?: string
+	/**
+	 * PC 读屏名称；不传时：有可见文案读原文 → 只有圆点时读 text（空 / 空白回本地化「没有更多了」）
+	 * 或根节点原 aria-label。空 / 空白 / null 不粘旧值。
+	 */
+	ariaLabel?: string
 }

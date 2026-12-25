@@ -24,4 +24,6 @@ export type VxQrcodeProps = {
 	emptyText?: string
 	/** 内容超出 40 版容量时的提示文案。 */
 	errorText?: string
+	/** PC 读屏的整只二维码名称；不传时成功读「二维码：内容」，空 / 超容量读 emptyText / errorText 或本地化空态。 */
+	ariaLabel?: string
 }

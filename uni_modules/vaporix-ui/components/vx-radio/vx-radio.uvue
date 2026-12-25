@@ -1,7 +1,7 @@
 <template>
 	<!-- 单项只画标记、文案和额外内容；选中值由分组统一维护，单独使用时落在自己的 v-model 上。 -->
 	<!-- 点击停在单项上，外层列表行或卡片不会再收到同一次点击。 -->
-	<view :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+	<view :id="uid" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click.stop="onSelect">
 		<view v-if="circleStart" :class="markerClass" :style="markerStyle">
 			<view v-if="checked" :class="checkClass" :style="checkStyle"></view>
@@ -37,6 +37,8 @@
 	import { VxRadioLayout, VxRadioPlacement, VxRadioVariant } from '../vx-radio-group/props'
 	import { VxSemantic, VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxRadioProps>(), {
 		value: '',
@@ -130,6 +132,7 @@
 		else name += ' vx-radio--inline'
 		if (size.value !== 'md') name += ` vx-radio--${layout.value}-${size.value}`
 		if (isDisabled.value) name += ' vx-radio--disabled'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -267,6 +270,27 @@
 		modelValue.value = true
 		emit('change', true)
 	}
+
+	// PC：radio 用 Space 选择；分组内由分组统一做 roving tabindex，这里只写角色与状态。
+	vxUsePcActivatable({
+		elementId: uid,
+		available: (): boolean => radio == null || props.value.length > 0,
+		disabled: (): boolean => isDisabled.value,
+		role: 'radio',
+		activation: 'space',
+		checked: (): string => checked.value ? 'true' : 'false',
+		manageTabIndex: radio == null,
+		onActivate: onSelect
+	})
+
+	// 分组里的单项自己变禁用或用值换位时，分组的 roving tabindex 要跟着重算。
+	watch(isDisabled, () => {
+		if (radio != null) radio.requestRoving()
+	})
+
+	watch((): string => props.value, () => {
+		if (radio != null) radio.requestRoving()
+	})
 </script>
 
 <style>

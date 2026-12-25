@@ -21,6 +21,7 @@
 | variant | `regular` \| `fill` | `regular` | 线性 / 实心；两套共用同一组 name 和码点 |
 | color | string | `''` | 局部颜色，接受 CSS 值，通常传 `var(--vx-color-*)` |
 | hit | boolean | `false` | 单独可点时撑出 44×44 热区（`--vx-hit-size`），字形居中；装饰图标不开 |
+| ariaLabel | string | `''` | 可读名称；图标有独立含义，或带 `@click` 的独立入口时传。空 / 空白 / null 时不发无名按钮；纯装饰图标不要传 |
 
 **core / extend**：core 112 个默认加载；extend 1000 个需要额外引入扩展字体样式，`vx-icon` 会按名字自动选字体：
 
@@ -71,3 +72,14 @@ import '@/uni_modules/vaporix-ui/libs/style/icons-extend.css'
 - 用到 extend 图标必须引入 `icons-extend.css`，否则字形不加载；core 组件不依赖它。
 - 图标名是公开契约：只追加、不改名、不复用。
 - 字体随包分发，不依赖网络：App 和小程序内嵌 base64，Web 用 woff2，extend 分四段按 `unicode-range` 只下用到的段。
+
+
+## PC 交互（第二十七批）
+
+- **默认装饰**：没有显式名称时，桌面下根节点 `aria-hidden="true"`，字形节点也隐藏，读屏不会念出字体码点；不给所有图标加 `role="img"`，静态图标不进 Tab。
+- **显式含义**：给 `ariaLabel`（模板写 `aria-label` 也会按 kebab-case 绑到这个 prop），或调用方写 `aria-labelledby`，图标就是 `role="img"` + 可读名称，仍不 tabindex。名称按 `ariaLabel` → `aria-labelledby`；`ariaLabel` 生效时会摘下调用方的 `aria-labelledby`，清空 / null 再写回。调用方自己写 `role` / `aria-hidden` 时不覆盖。
+- **独立可点**：只有真的绑定 `@click`（`vnode.props.onClick`）**且**有可读名称时，PC 下才是 `role="button"` + `tabindex="0"` + `vx-pc-focusable` 的单一 Tab 停靠点（焦点环沿用全局 2px / -3px / currentColor）。Enter / Space 走根节点原 `click` 出口（保留 `@click` 的参数与修饰符），忽略 `repeat` / `isComposing`。没有 `ariaLabel` / `aria-labelledby` 的 `@click` 图标**不会**变成无名按钮，仍是装饰 `aria-hidden`（鼠标点击照旧）。
+- **hit** 只撑 44×44 热区，不单独赋予交互语义：只 `hit` 没 `@click` 仍是装饰；有名称的 `@click` 不带 `hit` 也仍是 button，只是没有 44px 热区。
+- **动态对账**：`name` / `size` / `type` / `variant` / `color` / `hit` 只改字形与外观，不动语义；`ariaLabel` 清空 / null、同一实例增删 `@click`、keyed 重建后重新对账。可点图标获焦时撤掉 `@click` / `ariaLabel`，焦点按文档 Tab 顺序接下一站。
+- **600 / legacy** 收回 `role` / `tabindex` / `aria-label` / `aria-hidden` / 焦点环类，显式 `ariaLabel` 仍按旧 attrs 写回根节点。不改字体码点、`line-height`、hit 44px 布局与颜色主题；Web 字形包了一层 `.vx-icon__glyph` 便于单独 `aria-hidden`。
+- 演示页 `pages/demo/pc-icon/pc-icon`；冒烟 `scripts/smoke-pc-icon.mjs`。

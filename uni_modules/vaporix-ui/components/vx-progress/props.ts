@@ -28,4 +28,6 @@ export type VxProgressProps = {
 	height?: string
 	/** 进度变化时的过渡时长，单位毫秒；0 直接落位，默认 220。 */
 	duration?: number
+	/** 读屏名称；不传时优先用 label，两者都空则没有显式名称。 */
+	ariaLabel?: string
 }

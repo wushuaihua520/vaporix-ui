@@ -17,7 +17,7 @@ export type VxTipsProps = {
 	maxWidth?: string
 	/** 文案前的图标，取值见 libs/icons/codepoints.ts。 */
 	icon?: VxIconName
-	/** 显示关闭图标；打开后点提示任意位置都能关闭。 */
+	/** 显示关闭图标；打开后点提示任意位置都能关闭。PC 下它是可聚焦的关闭按钮（Enter / Space / 栈顶 Esc）。 */
 	closable?: boolean
 	/** 浮层层级，默认 1010（VX_OVERLAY_TIPS_LAYER），压在弹层和数字键盘之上。 */
 	zIndex?: number

@@ -10,7 +10,7 @@
 		     玻璃态 iOS 在面板底层垫一块 glass-effect-view 出系统材质（圆角按方向材质自绘，
 		     iOS 透明面板层的裁切管不住材质节点），其余平台仍是样式表磨砂，遮罩保持实色不玻璃化。 -->
 		<view :class="sheetClass" :style="sheetStyle" @click.stop>
-			<view :class="panelClass" :style="panelStyle">
+			<view :id="panelId" :class="panelClass" :style="panelStyle">
 				<!-- #ifdef APP-IOS -->
 				<glass-effect-view v-if="glassActive" :class="panelGlassClass" glass-style="regular"></glass-effect-view>
 				<!-- #endif -->
@@ -60,6 +60,8 @@
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxUsePcDialogFocus } from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxDrawerProps>(), {
 		position: 'right',
@@ -80,6 +82,8 @@
 		type: Boolean,
 		default: false
 	})
+	const panelId = 'vx-drawer-panel-' + Math.floor(Math.random() * 1000000000)
+	const pcFocusActive = computed((): boolean => show.value && vxDesktopInteraction.value)
 
 	const emit = defineEmits<{
 		close: []
@@ -306,6 +310,21 @@
 		hide()
 		emit('close')
 	}
+
+	// 只在 PC 交互模式接管键盘：Esc 和关闭叉走同一条出口，Tab 留在抽屉内，关闭后归还焦点。
+	vxUsePcDialogFocus({
+		active: (): boolean => pcFocusActive.value,
+		panelId: (): string => panelId,
+		label: (): string => props.title,
+		onEscape: cancel,
+		isolateBackground: true,
+		backgroundKeep: (panel: any): Array<any> => {
+			const root: any = panel != null && typeof panel.closest === 'function' ? panel.closest('.vx-drawer') : null
+			if (root == null) return []
+			const mask: any = root.querySelector('.vx-drawer__mask')
+			return mask != null ? [mask] : []
+		}
+	})
 
 	defineExpose({
 		open,

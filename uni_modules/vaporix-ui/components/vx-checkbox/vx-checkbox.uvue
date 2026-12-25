@@ -1,7 +1,7 @@
 <template>
 	<!-- 多选单项只画标记、文案和额外内容；选中集合由分组统一维护，单独使用时落在自己的 v-model 上。 -->
 	<!-- 点击停在单项上，外层列表行或卡片不会再收到同一次点击。 -->
-	<view :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+	<view :id="uid" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click.stop="onToggle">
 		<view v-if="markerStart" :class="markerClass" :style="markerStyle">
 			<view v-if="checked" :class="checkClass" :style="checkStyle"></view>
@@ -39,6 +39,8 @@
 	import { VxCheckboxLayout, VxCheckboxPlacement, VxCheckboxVariant } from '../vx-checkbox-group/props'
 	import { VxSemantic, VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxCheckboxProps>(), {
 		value: '',
@@ -150,6 +152,7 @@
 		else name += ' vx-checkbox--inline'
 		if (size.value !== 'md') name += ` vx-checkbox--${layout.value}-${size.value}`
 		if (isDisabled.value) name += ' vx-checkbox--disabled'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -301,6 +304,17 @@
 		modelValue.value = next
 		emit('change', next)
 	}
+
+	// PC：复选框用 Space 切换，Enter 不代替选择；aria-checked 带 partial 的混合态。
+	vxUsePcActivatable({
+		elementId: uid,
+		available: (): boolean => checkbox == null || props.value.length > 0,
+		disabled: (): boolean => isDisabled.value,
+		role: 'checkbox',
+		activation: 'space',
+		checked: (): string => partial.value ? 'mixed' : (checked.value ? 'true' : 'false'),
+		onActivate: onToggle
+	})
 </script>
 
 <style>

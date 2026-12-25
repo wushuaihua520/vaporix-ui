@@ -78,3 +78,4 @@
 - `disabled` 把文字、轨道、滑块和描边一起转灰；没有 `readonly`，展示已有结果用 `disabled` 并补说明。
 - 四个颜色 props 都是字面值，禁用时都不生效；`extra` 点它会触发整行切换，需要独立操作时加 `@click.stop`。
 - 从 ThorUI `tui-switch` 迁移：`checked` → `modelValue`，`scaleRatio` → `size`，`change(e)` → `change(value)`；`borderColor` 拆成 `trackColor` 和 `borderColor`，`type="checkbox"` 改用 `vx-checkbox`。
+- PC 交互（第二批）：补 `role="switch"`、`aria-checked`、`aria-disabled`；Enter / Space 与点击同出口，禁用和 loading 期间不改值并移出 Tab 顺序。

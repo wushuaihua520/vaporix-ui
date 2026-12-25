@@ -28,4 +28,6 @@ export type VxBadgeProps = {
 	bgColor?: string
 	/** 自定义文字色，只覆盖文字。 */
 	color?: string
+	/** 读屏文案，如「未读 99+」。留空按根节点原 aria-label → text → 计数（超 max 读本地化「超过 max」）；dot 无文案时不出声。 */
+	ariaLabel?: string
 }

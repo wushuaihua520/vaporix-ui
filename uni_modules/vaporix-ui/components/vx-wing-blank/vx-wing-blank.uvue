@@ -22,11 +22,28 @@
 	})
 
 	// 自定义左右内边距用行内样式盖过档位；值和单位由业务保证。
-	// 单位缺失时这条声明会被丢掉，档位仍然生效。
+	// 单位缺失 / 负值 / 非法值时这条声明会被丢掉，档位仍然生效。但动态从合法 gap 改到
+	// 非法字符串时，Web 的样式绑定会保留上一次行内值（浏览器丢掉新声明、旧值还在）；
+	// 所以先用 CSS.supports 判断，非法就不写行内样式、回落到 size 档位，不留下旧 padding。
+	// rpx 是 uni-app 的单位，浏览器 CSS.supports 不认，按框架规则只接受非负的 rpx。
 	// App 上多值 padding 会收成同一个方向，左右分开写。
+	// gap 传 null / 非字符串时按未传处理，落到 size 档位，不让 .length 抛错。
+	const gapSupported = (gap: string): boolean => {
+		// #ifdef WEB
+		if (typeof CSS !== 'undefined' && CSS != null && typeof CSS.supports === 'function') {
+			if (CSS.supports('padding-left', gap)) return true
+			const rpx = /^\s*([+-]?(?:\d+\.?\d*|\.\d+))rpx\s*$/.exec(gap)
+			if (rpx != null) return Number(rpx[1]) >= 0
+			return false
+		}
+		// #endif
+		return true
+	}
 	const rootStyle = computed((): string => {
-		if (props.gap.length === 0) return ''
-		return `padding-left: ${props.gap}; padding-right: ${props.gap};`
+		const gap = props.gap
+		if (typeof gap !== 'string' || gap.length === 0) return ''
+		if (!gapSupported(gap)) return ''
+		return `padding-left: ${gap}; padding-right: ${gap};`
 	})
 </script>
 

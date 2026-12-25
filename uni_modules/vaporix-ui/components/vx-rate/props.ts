@@ -23,4 +23,6 @@ export type VxRateProps = {
 	readonly?: boolean
 	/** 禁用：颜色转灰，不响应点按和滑动。 */
 	disabled?: boolean
+	/** 读屏名称（aria-label）；不传时用本地化的「评分」。 */
+	ariaLabel?: string
 }

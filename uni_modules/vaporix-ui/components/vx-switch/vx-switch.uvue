@@ -1,6 +1,6 @@
 <template>
 	<!-- 点击停在开关上：列表里整行可点时，外层列表行或卡片不会再收到同一次点击。 -->
-	<view :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+	<view :id="rootId" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click.stop="onToggle">
 		<!-- 轨道在文案前时先画；列表里文案用 flex 撑开，轨道仍被推到行尾。 -->
 		<view v-if="!trackEnd" :class="trackClass" :style="trackStyle">
@@ -52,6 +52,8 @@
 	import { VxSwitchProps, VxSwitchLayout } from './props'
 	import { VxSemantic, VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxSwitchProps>(), {
 		label: '',
@@ -82,6 +84,7 @@
 	}>()
 
 	const slots = useSlots()
+	const rootId = 'vx-switch-' + Math.floor(Math.random() * 1000000000)
 
 	// 滑块位移 = 轨道宽 - 滑块 - 两侧各 2px 内边距。App 读不到 CSS 变量，
 	// 按档位写在这里，和 --vx-switch-width-* / --vx-switch-thumb-* 同值。
@@ -164,6 +167,7 @@
 		if (sizeKey.value !== 'md') name += ` vx-switch--${layoutKey.value}-${sizeKey.value}`
 		if (props.disabled) name += ' vx-switch--disabled'
 		else if (loadingActive.value) name += ' vx-switch--loading'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -325,6 +329,16 @@
 		modelValue.value = next
 		emit('change', next)
 	}
+
+	// PC：switch 用 Enter / Space 切换，aria-checked 跟着模型走。
+	vxUsePcActivatable({
+		elementId: rootId,
+		disabled: (): boolean => props.disabled || props.loading,
+		role: 'switch',
+		activation: 'both',
+		checked: (): string => checked.value ? 'true' : 'false',
+		onActivate: onToggle
+	})
 </script>
 
 <style>

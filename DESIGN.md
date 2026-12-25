@@ -833,7 +833,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 栅格布局把一行分成 24 份：一份是行宽的 4.1667%，列宽向下取 6 位小数，24 个 1 加起来不超过 100%，最后一列不会被挤到下一行。
 - 栅格的列间距 `gutter` 的一半铺在列的左右内边距上，行用等量负外边距抵掉外侧半格；行间距 `lineGutter` 落在换行后每一列的上外边距上，行抵掉第一行。两者都收 px，取 8 / 12 / 16 / 24，和间距令牌一致。
 - 栅格的断点是 576 / 768 / 992 / 1200（min-width），只覆盖跨度；手机跨度仍写 `span`，不另开 `xs`。
-- 图片组合的单张方框单独三档：`sm` 40px、`md` 64px、`lg` 88px（`--vx-image-group-size-*`），固定正方形，不跟父级宽度缩放。缩略图不是控件，不并入控件高度，也不再新增第四档。
+- 图片组合的单张方框单独三档：`sm` 40px、`md` 64px、`lg` 88px（`--vx-image-group-size-*`），固定正方形，不跟父级宽度缩放。缩略图在 legacy 下不是控件，不并入控件高度，也不再新增第四档；PC 桌面且 clickable 时才成为有可读名称的 button。
 - 图片组合的相邻偏移 `offset` 是像素数：负数重叠、正数留缝、0 贴边，行内只加前一张的后侧外边距，纵向只加上方外边距。重叠量不超过方框的三分之一，留缝不超过 16px。
 - 图片组合的 `wrap` 只用于 `direction="row"`：父级要有宽度边界，每一行铺满父级后换行，横向和纵向留缝都取 `offset`；负值按 0 处理，避免上下两行叠在一起。`column` 只排一列，忽略 `wrap`。
 - 图片组合的圆环用 `--vx-border-width-strong` 2px 描边，画在方框内侧；需要区分重叠的头像或缩略图时打开 `ring`，单张独立展示不加。
@@ -1407,7 +1407,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 单项 `disabled` 只停这一项，整组 `disabled` 停下全部；两者都不抛 `change`，用 `disabled-bg` 底和 `disabled-text` 文字，选中的禁用项保留灰色描边。
 - 按下压到 `--vx-opacity-pressed` 0.8；选中直接换底色、描边和字重，不做缩放、位移和颜色过渡。
 - `color` 改选中文字、描边和图标，`bgColor` 改选中底色，`borderColor` 改未选中描边；三者都是字面值，禁用时不生效，对比度由业务保证。
-- 数据选择器是 `view` 组合，不进入原生表单，Web 端也不进 Tab 顺序；提交和键盘入口由外层表单负责。
+- 数据选择器是 `view` 组合，不进入原生表单；Web 默认 `legacy` 不进 Tab 顺序，PC 桌面交互开启后是 checkbox 组（`role="group"` + 每项 `role="checkbox"` / `aria-checked`），每个可用项独立 Tab 停靠点、Space 切换、Enter 交给外层（见 PC-ADAPTATION.md）。
 - 验证码输入框 `vx-code-input` 用一个透明原生 `input` 承接键盘、粘贴、退格和 Web Tab 焦点，格子只负责显示：`v-model` 是字符串，前导 0 保留；输入时清掉空白和非法字符并截到 `length`，每次编辑只抛 `input`。
 - `length` 收敛到 1–8，默认 4；`0`、负数和非数字回到 4，大于 8 按 8。`keyboard` 只有 `number`（只收 0–9）和 `text`（字母数字，`uppercase` 可转大写），不是控件的语义色。
 - 用户输入满位时抛 `complete` 和 `change`；失焦或点键盘完成时抛 `change`；程序化赋值不抛输入事件。父级写入超过 `length` 的值只显示前 `length` 位，组件不改写父级模型。
@@ -1672,7 +1672,7 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - 点击停在格子上。格子里不要再放按钮、输入框和链接；需要格内单独操作时由那个操作自己 `@click.stop`。
 - `extra` 插槽贴右上角，放徽章、短标签或状态；不占内容高度，也不替代主文案。
 - 宫格卡片不加外部间距，宽度跟随父级；页面左右边距用 `lg`，宫格之间用 `xl`。宫格是 `view` 组合，Web 端不进入 Tab 顺序。
-- 图片组合 `vx-image-group` 用 `items` 按顺序渲染缩略图，每项只有 `src` 和可选的 `id`；不提供容器加子项的组合写法，空数组不渲染。
+- 图片组合 `vx-image-group` 用 `items` 按顺序渲染缩略图，每项是 `src` 加可选的 `id` / `alt` / `ariaLabel`（`alt` / `ariaLabel` 只做读屏名称，`id` 仍是业务标识）；不提供容器加子项的组合写法，空数组不渲染。
 - 尺寸写在组上：`size` 三档 40 / 64 / 88，方形方框固定边长，不跟父级宽度缩放；同一组只用一档。`shape` 的 `rounded` / `circle` / `square` 只改方框轮廓，圆角规则按形状一档。
 - `mode` 取 uni-app `image` 的 `aspectFill` / `aspectFit` / `scaleToFill`，默认 `aspectFill`；方框裁切交给外层，图片只铺满内容区。
 - `direction="row"` 默认横向排一行；`direction="column"` 纵向排一列，方框宽度不变。组本身不加外框、底色和外部间距，放进卡片或页面区块时由外层提供边界。
@@ -1682,11 +1682,11 @@ uni-app x 蒸汽模式组件库，覆盖 Android、iOS、鸿蒙、Web、小程�
 - `clickable` 默认打开：按下整张图变淡，点击抛 `click(index, item)`，并停在图片上；静态展示传 `:clickable="false"`，不抛 `click`，也不拦点击，放进可点击行时点缩略图等同于点行。缩略图里不要再放按钮和链接。
 - 图片加载失败时换成 `default-soft` 底色加 `image` 占位图标，图标取 `disabled-text`，并抛 `error(index, item)`；`src` 为空只按占位处理，不抛事件。父级整组换图时清掉失败记录重新加载，同一个地址在清掉失败记录前只抛一次。
 - 图片组合只承载缩略图和点击，不放标题、数量、说明、按钮和主操作；需要标题或「查看全部」时由外面的卡片、列表行或页面区块承载。
-- 图片组合是 `view` 组合，Web 端不进入 Tab 顺序；需要键盘入口时由外层按钮或链接承载同一操作。
+- 图片组合是 `view` 组合：legacy 不进 Tab 顺序；PC 桌面且 `clickable` 时每张缩略图是独立 Tab 停靠点的 `role="button"`（名称 `alt` → `ariaLabel` → 本地化「第 N 张图片，共 M 张」），静态组 / 空 src / 坏图占位不成为 button。整组 `role="group"`，名称取 `ariaLabel` → 根节点原 `aria-label` → 本地化「图片组」。
 - 头像 `vx-avatar` 用 `src` / `text` / `icon` 三态回落：图片失败后回落到首字，首字为空再回落到图标，图标也为空用 `user`；失败只记一次，`src` 变化后复位重试。首字先 `trim` 再按 code point 取，代理对连取两个 code unit。
 - 头像的 `size` 只改外框、首字和图标，`shape` 只改轮廓；`ring` 是 2px 内描边，`mode` 只透传 `aspectFill` / `aspectFit`。没有 `badge`、在线状态点和 `disabled`：徽章用 `vx-badge` 的 `absolute` 包一层，状态点由业务用绝对定位的小圆点加。
 - 头像 `clickable` 默认关闭。显式打开或只写 `@click` 时都算可点：按下用 `--vx-opacity-pressed`，点击抛 `click` 并停在头像上；显式 `clickable=false` 不挂按下态，点击继续落到外层卡片或列表行。
-- 图片底座 `vx-image` 承载单张图片：`src` 为空直接失败，加载中铺占位底色，成功后按 `fade` 淡入，失败回落到 `errorIcon` / `errorText`，只回落一次。
+- 图片底座 `vx-image` 承载单张图片：`src` 为空直接失败，加载中铺占位底色，成功后按 `fade` 淡入，失败回落到 `errorIcon` / `errorText`，只回落一次。 PC 下只有调用方实际绑定 `@click` 的实例才成为命名 button（`alt` → `ariaLabel` → 本地化「图片」；进入 Tab，Enter / Space 走原 click，忽略 repeat / isComposing），没有 `@click` 的静态图保持展示态、不生成 button / Tab；新增可选 `alt` / `ariaLabel`，内部 img 的 alt 只放显式说明（否则空串），loading / error 用 `aria-description` 说明，无 clickable / disabled / 插槽 / preview。
 - 图片底座的尺寸优先级：`height` → `ratio` 换算 → `100%`；`ratio` 只在 `width` 是 px 或 rpx 时生效，百分比和 `auto` 下回落到父级高度，只提示一次。
 - 图片底座的三态在框内居中：加载中只有占位底色，失败时图标在上、文案在下，整组垂直居中；`placeholder=false` 只影响加载中的底色，失败态始终铺底。
 - 图片底座的 `radius` 五档只作用于外框，`bgColor` 只覆盖占位与失败底色；`src` 变化重置成加载中，同一个地址重新赋值不会重挂节点，需要重播时换 `:key`。
@@ -2114,6 +2114,16 @@ iOS 专属差异：组件挂 `glass-effect-view` 后不消费 `--vx-glass-bg` / 
 
 语种多了以后版式要按语言回归：英文比中文长三到四成，标签栏灵动岛的文案位、分页器、分段器（2–5 段等宽）、表单标签列宽、操作菜单行高都要重看。这是语言包不能只当一份 JSON 的原因。
 
+## PC 交互（Web，第一至第五批）
+
+- 一套 `vx-*`，两种呈现。PC 不另起组件名，不复制 Naive UI，不把移动端的底部弹层、手势和安全区删掉。
+- 交互由免费库 `libs/interaction.ts` 的 `legacy / auto / touch / desktop` 总开关控制，默认 `legacy`。当前 `auto` 只按窗口 `(min-width: 768px) and (hover: hover) and (pointer: fine)` 判断，不是容器判断，也不读 User-Agent。
+- 标签是盘点，不是运行时条件：`mobile` / `adaptive` / `pc` 只说明使用范围，成熟度另算。`adaptive` 不代表已经键盘可用。
+- 新增 `--vx-focus-ring-offset: -3px`，亮暗同值。焦点环用 `--vx-border-width-strong` 和 currentColor，只在 `.vx-pc-focusable:focus-visible` 上画，不占控件宽高；内收避开 uni-view 默认 `overflow:hidden`，鼠标按下不画，不能拿 hover 代替 focus。
+- 自绘可交互元素只在 PC 模式挂 `role`、`tabindex`、`aria-*`；不能用一串 `tabindex="0"` 把非交互容器全塞进 Tab 顺序。文本输入、选区、输入法和剪贴板仍走原生 input / textarea。
+- 浮层用 `libs/overlay.ts` 的层栈登记；Esc 和 Tab 圈定只给栈顶。关闭后焦点回到触发元素，`vxLockPageScroll` 的计数不能由组件各自抄一套。
+- PC 交互、焦点环、可聚焦属性都放 Web 条件编译块；App、小程序和 `legacy` 不执行这些分支。新的交互改动至少要过一条从 Tab 到焦点归还的完整流程，不能只截一张图。
+
 ## Do's and Don'ts
 
 Do：
@@ -2298,7 +2308,7 @@ Do：
 - 需要色底时传 `bgColor`，再按底色决定 `color`；不需要线就关掉 `divider`。
 - 只有表达状态时才传 `type`；普通入口保持默认次要灰，不做装饰色。
 - 角标放 `extra`，内容自己用 `vx-badge` 或 `vx-tag`；静态格子关掉 `clickable`，不可用格子用 `disabled`。
-- 图片组合用 `items` 传 `{ src, id }`，点击时用返回的索引或 `id` 定位数据；列表里不要靠下标猜业务对象。
+- 图片组合用 `items` 传 `{ src, id, alt?, ariaLabel? }`，可点缩略图要给 `alt` 或 `ariaLabel`（不拿 `id` / URL 当名称）；点击时用返回的索引或 `id` 定位数据，列表里不要靠下标猜业务对象。
 - 头像堆叠用 `shape="circle"`、负 `offset` 和 `ring`；商品缩略图用 `shape="rounded"`、正 `offset` 或 `wrap`。
 - 图片组合放进卡片或列表行时，尺寸和偏移对齐外层内容；需要标题、数量或操作时由外层提供。
 - 图片组合放进可点击列表行时传 `:clickable="false"`，让点击落到整行；只有需要单独打开图片预览时才保持默认可点。

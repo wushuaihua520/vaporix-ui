@@ -28,6 +28,12 @@
 		<vx-text block text="草稿，勿外发" />
 	</view>
 </vx-watermark>
+
+<vx-watermark content="内部资料" aria-label="内部资料，仅限项目组传阅">
+	<view class="page vx-theme-light">
+		<vx-text block text="仅在 PC 桌面可读一次，不逐格重复" />
+	</view>
+</vx-watermark>
 ```
 
 ## 属性
@@ -42,6 +48,7 @@
 | opacity | number | `0.1` | 整层不透明度，收敛到 0.02–1，文字和图片共用 |
 | rotate | number | `-22` | 每格绕自身中心旋转的角度，收敛到 -90–90 |
 | zIndex | number | `9` | 平铺层层级；要压过页面浮层时调大 |
+| ariaLabel | string | `''` | PC 读屏文案（如水印代表的版权说明）；只在桌面且有可见水印时读一次，不逐格重复。空 / 空白 / null 不残留；不传不会用 content / image 自动造隐藏正文 |
 
 ## 方法
 
@@ -60,3 +67,12 @@
 - Web 上平铺层带 `aria-hidden`，读屏跳过；App 和鸿蒙不认这个属性，读屏可能逐格念水印文字，插槽内容要能独立说明。
 - 默认色取 `--vx-color-text-secondary`，亮暗两套跟随页面。水印本身不判断主题、不读存储。
 - 内容高度为 0 时铺不出格子：插槽里要有实际占位的元素，或者给外层定高。空容器上不会凭空出现水印。
+
+## PC 交互与读屏
+
+只在 `vxDesktopInteraction` 为真的 Web 桌面启用；legacy / 600 宽回退收回本批新增的 sr 节点，显式 `ariaLabel` 仍按旧 attrs 约定写回根节点 `aria-label`。
+
+- 水印是重复装饰：Web 上平铺层（`.vx-watermark__layer`）连同格子、文字、图片本来就在所有 Web 模式下 `aria-hidden`（legacy 也保留，600 宽 / 切换模式不会收回）；这些层仍 `pointer-events:none`，默认插槽里的文字、链接、按钮照常可读可点。根节点不 `aria-hidden`，水印层不加 `role` / `tabindex` / `aria-live`，也不抢焦点。
+- 可选 `ariaLabel`：只在 `hasMark`（`content` 或 `image` 命中）为真时渲染唯一的视觉隐藏 `.vx-watermark__sr`，读一次，不逐 tile 重复；不传就不生成隐藏正文（不会拿 `content` / `image` 自动造正文）。需要让版权 / 身份信息可访问时用它，或在业务自己的语义里说明；`ariaLabel` 空 / 空白 / null 时 sr 节点整个移除，不粘旧值。它不改变视觉水印，也不新增 role / tabindex / aria-live / 焦点环。
+- 动态：`content` / `image` / `gap` / `fontSize` / `color` / `opacity` / `rotate` / `zIndex`、图片加载失败与 locale 变化后，tiles 与 `.vx-watermark__sr` 都和可见内容对账；`content` 与 `image` 都空时 `hasMark=false`，平铺层与 sr 一起不渲染；只有图片水印时 `content` 是空文本，没有 `.vx-watermark__text`；坏图只收起图片层，文字与 `ariaLabel` 状态保留。
+- 600 / legacy：收回 `.vx-watermark__sr`，显式 `ariaLabel` 按旧 attrs 约定写回根节点 `aria-label`；Web 的平铺层 `aria-hidden` 规则不受影响。不改平铺定位 / 重铺 / 旋转 / 布局 / 透明度 / 图片解析。

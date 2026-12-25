@@ -47,3 +47,4 @@
 - `shape="half"` 左边胶囊、右边平角，贴边排列时用。
 - `closable` 只表示可移除，组件不删数据，在 `close` 里改业务数组。
 - 标签是短文案，不换行；插槽内容不继承 `color`，颜色自己带。
+- PC 交互（第十一批）：`closable` 的关闭叉在桌面模式下是 `role="button"`，`aria-label` 为本地化「移除标签 + text」，Enter / Space 与点击走同一个 `onClose`（只抛 `close`、不改数据）；关掉后由外层的 `close` 处理器删除标签。没有可用的 `disabled` 协议，`closable=false` 时不挂按钮语义。

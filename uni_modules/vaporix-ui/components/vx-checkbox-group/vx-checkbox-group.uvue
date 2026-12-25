@@ -9,6 +9,9 @@
 	import { VxCheckboxGroupProps, VxCheckboxLayout, VxCheckboxPlacement, VxCheckboxVariant, VxCheckboxValues } from './props'
 	import { VX_CHECKBOX_CONTEXT, VxCheckboxContext } from './context'
 	import { VxSemantic, VxSize } from '../../libs/types/common'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxCheckboxGroupProps>(), {
 		size: 'md',
@@ -19,7 +22,8 @@
 		divider: true,
 		card: false,
 		disabled: false,
-		max: 0
+		max: 0,
+		ariaLabel: ''
 	})
 
 	// v-model 是选中项的 value 集合。没有绑定时 defineModel 自己保存局部值，组件仍能勾选。
@@ -215,6 +219,48 @@
 		if (props.card && layout === 'list') name += ' vx-checkbox-group--card'
 		return name
 	})
+
+	// PC：整组是 group，组名跟着 ariaLabel / 根原 label / locale 对账；只读名称，不改子复选框语义。
+	// #ifdef WEB
+	const pcOwner = getCurrentInstance()
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+	const pcSyncGroupSemantics = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicit = pcText(props.ariaLabel)
+		const localeLabel = vxT('vx.checkboxGroup.label')
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			return
+		}
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const savedText = savedLabel != null ? `${savedLabel}`.trim() : ''
+		const callerLabel = pcLegacyAriaWrote && savedText === pcLegacyAriaLabel ? '' : savedText
+		if (explicit.length > 0) root.setAttribute('aria-label', explicit)
+		else if (callerLabel.length > 0) root.setAttribute('aria-label', callerLabel)
+		else if (root.hasAttribute('aria-labelledby')) root.removeAttribute('aria-label')
+		else root.setAttribute('aria-label', localeLabel)
+	}
+	watchEffect(pcSyncGroupSemantics, { flush: 'post' })
+	onUpdated(pcSyncGroupSemantics)
+	onMounted(pcSyncGroupSemantics)
+	// #endif
 </script>
 
 <style>

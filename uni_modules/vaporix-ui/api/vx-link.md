@@ -51,5 +51,5 @@
 - `tel:` 在 App 和小程序调起拨号，失败回落复制；`mailto:` 在 Web 交给系统，App 和小程序复制邮箱。
 - 复制后抛 `copy(value)`，提示默认按地址类型给；传 `tips` 整句替换，`action="none"` 完全不弹。
 - `type` 默认 `primary`，`secondary` 只用于不抢眼的内联入口；`underline` 默认关闭。
-- 点按停在链接上，不触发外层列表行或卡片；Web 端是 `view` 组合，不进 Tab 顺序，键盘访问由外层提供。
+- 点按停在链接上，不触发外层列表行或卡片。PC 交互（首批）下 `canPress` 为真时可聚焦，Enter / Space 和点击走同一个打开 / 复制出口，键盘焦点显示焦点环；静态或禁用链接不挂按钮角色。关闭 PC 模式时回到原来的 Web `view` 行为。
 - 从 ThorUI `tui-link` 迁移：`copyTips` → `tips`，尺寸改 `sm` / `md` / `lg`，语义色改用 `type`；下载和 App 内打开浏览器由业务自己做。

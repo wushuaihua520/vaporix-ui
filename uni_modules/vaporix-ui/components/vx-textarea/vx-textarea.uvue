@@ -1,5 +1,5 @@
 <template>
-	<view :class="rootClass" :style="rootStyle">
+	<view :id="rootId" :class="rootClass" :style="rootStyle">
 		<view class="vx-textarea__body">
 			<view v-if="label.length > 0" :class="labelClass" :style="labelStyle">
 				<text v-if="required" :class="requiredClass">*</text>
@@ -28,6 +28,7 @@
 
 <script setup>
 	import { VxTextareaProps } from './props'
+	import { vxUsePcFieldAria } from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxTextareaProps>(), {
 		size: 'md',
@@ -67,6 +68,7 @@
 		linechange: [lineCount: number]
 		keyboardheightchange: [height: number]
 	}>()
+	const rootId = 'vx-textarea-' + Math.floor(Math.random() * 1000000000)
 
 	const focused = ref(false)
 
@@ -190,6 +192,13 @@
 	const onKeyboardHeightChange = (event: UniInputKeyboardHeightChangeEvent) => {
 		emit('keyboardheightchange', event.detail != null ? event.detail.height : 0)
 	}
+
+	vxUsePcFieldAria({
+		elementId: rootId,
+		label: (): string => props.label,
+		required: (): boolean => props.required,
+		invalid: (): boolean => props.invalid
+	})
 </script>
 
 <style>

@@ -3,7 +3,7 @@
 		<view class="vx-no-data__media">
 			<!-- 自定义插图优先，然后是图片、字体图标，最后是内置线稿。 -->
 			<slot v-if="$slots['icon'] != null" name="icon"></slot>
-			<image v-else-if="image.length > 0" :class="imageClass" :src="image" mode="aspectFit" />
+			<image v-else-if="imageValue.length > 0" :class="imageClass" :src="imageValue" mode="aspectFit" />
 			<view v-else-if="hasIcon" :class="discClass">
 				<text :class="glyphClass">{{ glyph }}</text>
 			</view>
@@ -33,16 +33,16 @@
 			</view>
 		</view>
 
-		<view v-if="$slots['default'] != null || textLabel.length > 0 || description.length > 0" :class="copyClass">
+		<view v-if="$slots['default'] != null || textLabel.length > 0 || descriptionLabel.length > 0" :class="copyClass">
 			<slot v-if="$slots['default'] != null"></slot>
 			<text v-else-if="textLabel.length > 0" :class="textClass">{{ textLabel }}</text>
-			<text v-if="$slots['default'] == null && description.length > 0" :class="descClass">{{ description }}</text>
+			<text v-if="$slots['default'] == null && descriptionLabel.length > 0" :class="descClass">{{ descriptionLabel }}</text>
 		</view>
 
-		<view v-if="$slots['extra'] != null || actionText.length > 0" :class="actionsClass">
+		<view v-if="$slots['extra'] != null || actionTextLabel.length > 0" :class="actionsClass">
 			<slot v-if="$slots['extra'] != null" name="extra"></slot>
-			<vx-button v-else :text="actionText" :type="actionType" :variant="actionVariant" :shape="actionShape"
-				:size="actionSize" :width="actionWidth" :loading="actionLoading" :disabled="actionDisabled"
+			<vx-button v-else :text="actionTextLabel" :type="actionType" :variant="actionVariant" :shape="actionShape"
+				:size="actionSize" :width="actionWidthLabel" :loading="actionLoading" :disabled="actionDisabled"
 				@click="onAction" />
 		</view>
 	</view>
@@ -52,7 +52,15 @@
 	import { VxNoDataProps } from './props'
 	import { VxIconName, VX_ICON_GLYPHS, VX_ICON_TIER } from '../../libs/icons/codepoints'
 	import { ensureExtendGlyphShift } from '../../libs/extend-glyph-shift'
-	import { vxT } from '../../libs/locale'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxNoDataProps>(), {
 		description: '',
@@ -68,23 +76,36 @@
 		actionSize: 'md',
 		actionWidth: '',
 		actionLoading: false,
-		actionDisabled: false
+		actionDisabled: false,
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
 		action: []
 	}>()
 
-	// 主文案跟着当前语言走：传了用传的，空串仍然表示不显示这一行。
-	const textLabel = computed((): string => props.text ?? vxT('vx.common.empty'))
+	const slots = useSlots()
 
-	const hasIcon = computed((): boolean => {
-		return props.icon != null && props.icon.length > 0
+	// 字符串 prop 的 null / 非字符串保护：模板、动作文案与 PC 名称读同一份。
+	const textOf = (value: any): string => typeof value === 'string' ? value : ''
+
+	// 主文案跟着当前语言走：传了用传的，空串仍然表示不显示这一行。
+	const textLabel = computed((): string => {
+		if (props.text === undefined || props.text === null) return vxT('vx.common.empty')
+		return textOf(props.text)
 	})
+	const descriptionLabel = computed((): string => textOf(props.description))
+	const imageValue = computed((): string => textOf(props.image))
+	const actionTextLabel = computed((): string => textOf(props.actionText))
+	const actionWidthLabel = computed((): string => textOf(props.actionWidth))
+	const ariaLabelValue = computed((): string => textOf(props.ariaLabel))
+	const iconValue = computed((): string => textOf(props.icon))
+
+	const hasIcon = computed((): boolean => iconValue.value.length > 0)
 
 	// 模板只在 hasIcon 时取字形，空名字给一个合法码点，避免索引到空。
 	const iconName = computed((): VxIconName => {
-		return props.icon != null ? props.icon : 'info'
+		return hasIcon.value ? iconValue.value as VxIconName : 'info'
 	})
 
 	const glyph = computed((): string => {
@@ -182,6 +203,351 @@
 	const onAction = () => {
 		emit('action')
 	}
+
+	// #ifdef WEB
+	// 第二十七批 PC：vx-no-data 是静态空态展示，不是 live region、button 或 dialog。
+	// 不加 status / alert / aria-live，不加 tabindex / 键盘监听，也不抢焦点；
+	// 默认动作按钮仍是 vx-button 自己的语义与出口。桌面下根节点是命名 group：
+	// ariaLabel → 根节点原 aria-label → 根节点原 aria-labelledby → 默认插槽文案 → text →
+	// description → 当前 locale「空状态」。默认插槽文案用 aria-labelledby 引用自己的容器，
+	// 有 text 时 description 才走 aria-describedby；description 成为名称时不再重复描述。
+	// 内建线稿 / 图标字形 / image 都在 aria-hidden 的 media 装饰层里，icon 插槽不隐藏。
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+	const pcUid = 'vx-no-data-' + Math.floor(Math.random() * 1000000000)
+	const pcTextId = pcUid + '-text'
+	const pcDescriptionId = pcUid + '-description'
+	const pcCopyId = pcUid + '-copy'
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+	const pcHasSlot = (name: string): boolean => (slots as any)[name] != null
+
+	// 插槽里可以再放另一只 vx-no-data。只认本实例的直接子节点，别把外层生成的
+	// text / description / copy id 写到内层节点上，也别被内层节点顶替自己的名称来源。
+	const pcOwnChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	// 默认插槽的「可读文案」：跳过 aria-hidden / hidden / display:none / visibility:hidden 的
+	// 装饰子树。不能只看 textContent，否则一个默认 aria-hidden 的 vx-icon 字形也算有文案，
+	// aria-labelledby 会指向 Chrome 算名为空的 copy 容器，既不报错也不回退 locale。
+	const pcSlotReadableText = (node: any): string => {
+		if (node == null) return ''
+		if (node.nodeType === 3) return node.nodeValue == null ? '' : `${node.nodeValue}`
+		if (node.nodeType !== 1) return ''
+		if (node.getAttribute != null && node.getAttribute('aria-hidden') === 'true') return ''
+		if (node.getAttribute != null && node.getAttribute('hidden') != null) return ''
+		// #ifdef WEB
+		if (typeof getComputedStyle === 'function') {
+			const style = getComputedStyle(node)
+			if (style != null && (style.display === 'none' || style.visibility === 'hidden')) return ''
+		}
+		// #endif
+		let text = ''
+		if (node.childNodes != null) {
+			for (let index = 0; index < node.childNodes.length; index++) {
+				const part = pcSlotReadableText(node.childNodes[index])
+				if (part.length > 0) text += ' ' + part
+			}
+		}
+		return text
+	}
+
+	// aria-describedby 可能有调用方自己的 token：每次以当前 DOM 值为基线只加 / 摘自己的 id。
+	const pcSyncDescriptionRef = (root: any, wanted: boolean): void => {
+		const current: any = root.getAttribute('aria-describedby')
+		const raw: string = typeof current === 'string' ? current : ''
+		const parts = raw.split(/\s+/)
+		const tokens: Array<string> = []
+		for (let index = 0; index < parts.length; index++) {
+			const token = parts[index]
+			if (token.length > 0 && token !== pcDescriptionId && tokens.indexOf(token) < 0) tokens.push(token)
+		}
+		if (wanted) tokens.push(pcDescriptionId)
+		const next = tokens.join(' ')
+		if (next.length > 0) {
+			if (raw !== next) root.setAttribute('aria-describedby', next)
+		} else if (current != null) {
+			root.removeAttribute('aria-describedby')
+		}
+	}
+
+	const pcNextFocusable = (root: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const nodes = vxPcFocusableNodes(document.body)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node = nodes[index]
+			if (node == null) continue
+			if (typeof root.contains === 'function' && root.contains(node)) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	// 动作被删除 / 清空 / loading / disabled 后 tabindex 变成 -1：记录它原本在可聚焦序列里的
+	// 位置，更新后按下标接续（没有就文档顺序的下一站）。用户主动把焦点移走时不抢。
+	let pcFocusMemory: any = null
+
+	const pcRescueFocus = (root: any): void => {
+		if (pcFocusMemory == null || typeof document === 'undefined') return
+		const node = pcFocusMemory.node
+		const nodes = vxPcFocusableNodes(root)
+		if (nodes.indexOf(node) >= 0) return
+		if (!vxDesktopInteraction.value) {
+			pcFocusMemory = null
+			return
+		}
+		const active: any = document.activeElement
+		const lost = active == null || active === document.body || active === document.documentElement || active === node
+		if (!lost) {
+			pcFocusMemory = null
+			return
+		}
+		let target: any = null
+		if (nodes.length > 0) {
+			let at = pcFocusMemory.index
+			if (at < 0) at = 0
+			if (at >= nodes.length) at = nodes.length - 1
+			target = nodes[at]
+		}
+		if (target == null) target = pcNextFocusable(root)
+		pcFocusMemory = null
+		if (target != null && typeof target.focus === 'function') target.focus()
+	}
+
+	const pcOnFocusIn = (event: any): void => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const target: any = event != null ? event.target : null
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null || target == null || typeof root.contains !== 'function' || !root.contains(target)) {
+			pcFocusMemory = null
+			return
+		}
+		const actions: any = pcOwnChild(root, 'vx-no-data__actions')
+		if (actions == null || !actions.contains(target)) {
+			pcFocusMemory = null
+			return
+		}
+		const nodes = vxPcFocusableNodes(root)
+		let index = -1
+		for (let cursor = 0; cursor < nodes.length; cursor++) {
+			if (nodes[cursor] === target) {
+				index = cursor
+				break
+			}
+		}
+		if (index < 0) {
+			pcFocusMemory = null
+			return
+		}
+		pcFocusMemory = { node: target, index: index }
+	}
+
+	const pcOnFocusOut = (event: any): void => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const next: any = event != null ? event.relatedTarget : null
+		const root: any = vxPcRootOf(pcOwner)
+		if (next != null && root != null && typeof root.contains === 'function' && root.contains(next)) return
+		const remembered = pcFocusMemory
+		if (remembered == null) return
+		// 获焦动作被 v-if 移除时 relatedTarget 也是 null，而此刻旧节点仍可能 isConnected。
+		// 延后一拍：节点还在说明用户自己把焦点挪到 body；节点被移除则保留记忆给接续。
+		setTimeout(() => {
+			if (pcFocusMemory !== remembered) return
+			if (remembered.node != null && remembered.node.isConnected === false) return
+			pcFocusMemory = null
+		}, 0)
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const text = textLabel.value
+		const description = descriptionLabel.value
+		const image = imageValue.value
+		const actionText = actionTextLabel.value
+		const explicitLabel = pcText(ariaLabelValue.value)
+		const actionLoading = props.actionLoading
+		const actionDisabled = props.actionDisabled
+		// watchEffect 显式读模式 / locale / props：根尚不存在、清空文案或切语言后仍要重跑。
+		void vxLocale.value
+		void props.text
+		void props.description
+		void props.size
+		void props.type
+		void props.icon
+		void props.iconVariant
+		void props.image
+		void props.fill
+		void props.actionText
+		void props.actionType
+		void props.actionVariant
+		void props.actionShape
+		void props.actionSize
+		void props.actionWidth
+		void props.actionLoading
+		void props.actionDisabled
+		void props.ariaLabel
+		void image
+		void actionText
+		void actionLoading
+		void actionDisabled
+
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const copyNode: any = pcOwnChild(root, 'vx-no-data__copy')
+		const textNode: any = copyNode == null ? null : pcOwnChild(copyNode, 'vx-no-data__text')
+		const descriptionNode: any = copyNode == null ? null : pcOwnChild(copyNode, 'vx-no-data__desc')
+		const mediaNode: any = pcOwnChild(root, 'vx-no-data__media')
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑了 aria-labelledby：legacy 要回到它的最新值，
+			// 不是第一次写属性时的旧快照。attrs 是本次渲染传进来的 fallthrough 值。
+			const latestLabelledby = pcText(pcAttrs['aria-labelledby']).trim()
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			if (textNode != null) vxPcRestoreAttribute(textNode, 'id')
+			if (descriptionNode != null) vxPcRestoreAttribute(descriptionNode, 'id')
+			if (copyNode != null) vxPcRestoreAttribute(copyNode, 'id')
+			if (mediaNode != null) vxPcRestoreAttribute(mediaNode, 'aria-hidden')
+			pcSyncDescriptionRef(root, false)
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点；其余新增语义全部收回。
+			const restoredLabel = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restoredLabel === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			pcFocusMemory = null
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		const hasDefaultSlot = pcHasSlot('default')
+		const hasIconSlot = pcHasSlot('icon')
+		const slotText = hasDefaultSlot && copyNode != null
+			? pcText(pcSlotReadableText(copyNode))
+			: ''
+		const textTrimmed = pcText(text)
+		const descriptionTrimmed = pcText(description)
+		const descriptionRendered = !hasDefaultSlot && descriptionTrimmed.length > 0 && descriptionNode != null
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabelRaw: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const callerLabel = savedLabelRaw != null ? pcText(`${savedLabelRaw}`) : ''
+		// 不从第一次写属性时的快照读 labelledby：调用方动态改绑后要立即换成新引用。
+		const callerLabelledby = pcText(pcAttrs['aria-labelledby']).trim()
+
+		let nameLabel = ''
+		let nameLabelledby = ''
+		if (explicitLabel.length > 0) nameLabel = explicitLabel
+		else if (callerLabel.length > 0) nameLabel = callerLabel
+		else if (callerLabelledby.length > 0) nameLabelledby = callerLabelledby
+		else if (hasDefaultSlot && slotText.length > 0) nameLabelledby = pcCopyId
+		else if (!hasDefaultSlot && textTrimmed.length > 0) nameLabelledby = pcTextId
+		else if (!hasDefaultSlot && descriptionTrimmed.length > 0) nameLabelledby = pcDescriptionId
+		else nameLabel = vxT('vx.noData.label')
+
+		if (nameLabel.length > 0) {
+			root.setAttribute('aria-label', nameLabel)
+			root.removeAttribute('aria-labelledby')
+		} else {
+			root.removeAttribute('aria-label')
+			root.setAttribute('aria-labelledby', nameLabelledby)
+		}
+		pcSyncDescriptionRef(root, descriptionRendered && nameLabelledby !== pcDescriptionId)
+
+		if (textNode != null) {
+			vxPcClaimAttribute(textNode, 'id')
+			textNode.setAttribute('id', pcTextId)
+		}
+		if (descriptionNode != null) {
+			vxPcClaimAttribute(descriptionNode, 'id')
+			descriptionNode.setAttribute('id', pcDescriptionId)
+		}
+		if (copyNode != null) {
+			if (hasDefaultSlot) {
+				vxPcClaimAttribute(copyNode, 'id')
+				copyNode.setAttribute('id', pcCopyId)
+			} else {
+				vxPcRestoreAttribute(copyNode, 'id')
+			}
+		}
+		// 内建线稿 / 图标字形 / image 只是装饰：整层 aria-hidden。icon 插槽是业务内容，不隐藏。
+		if (mediaNode != null) {
+			if (hasIconSlot) {
+				vxPcRestoreAttribute(mediaNode, 'aria-hidden')
+			} else {
+				vxPcClaimAttribute(mediaNode, 'aria-hidden')
+				mediaNode.setAttribute('aria-hidden', 'true')
+			}
+		}
+		pcRescueFocus(root)
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	let pcSlotObserver: any = null
+	onMounted(() => {
+		if (typeof document !== 'undefined') {
+			document.addEventListener('focusin', pcOnFocusIn)
+			document.addEventListener('focusout', pcOnFocusOut)
+		}
+		// 默认插槽里业务自己的响应式文字变化时，本实例不一定会重新更新。
+		// 看子树的 childList / characterData，也看影响「可见文案」的 style / class / hidden
+		//（不看自己写的 aria / id，避免反复触发）。
+		if (typeof MutationObserver !== 'undefined') {
+			const root: any = vxPcRootOf(pcOwner)
+			if (root != null) {
+				pcSlotObserver = new MutationObserver(() => {
+					pcSync()
+				})
+				pcSlotObserver.observe(root, {
+					childList: true,
+					subtree: true,
+					characterData: true,
+					attributes: true,
+					attributeFilter: ['style', 'class', 'hidden']
+				})
+			}
+		}
+		pcSync()
+	})
+	onUnmounted(() => {
+		if (typeof document !== 'undefined') {
+			document.removeEventListener('focusin', pcOnFocusIn)
+			document.removeEventListener('focusout', pcOnFocusOut)
+		}
+		if (pcSlotObserver != null) {
+			pcSlotObserver.disconnect()
+			pcSlotObserver = null
+		}
+		pcFocusMemory = null
+	})
+	// 宽屏 → legacy / 600 撤掉 vx-button 的 tabindex 时，焦点若真丢了才交文档顺序的下一站。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	// #endif
 </script>
 
 <style>

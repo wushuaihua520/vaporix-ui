@@ -7,28 +7,35 @@
 		<view v-if="$slots['prefix'] != null" :class="prefixClass" :hover-stop-propagation="true" @click.stop>
 			<slot name="prefix"></slot>
 		</view>
-		<view v-else-if="hasIcon" :class="prefixClass">
+		<view v-else-if="hasIcon" :class="iconClass">
 			<vx-icon :name="iconName" :size="sizeName" :color="iconColorValue" />
 		</view>
 
 		<!-- 视口只负责裁切，轨道用 transition 匀速左移；5.26 的 App 没有关键帧，这条路径五端一致。 -->
-		<view v-if="scrollActive" :class="viewportClass">
+		<view v-if="scrollActive" :id="pcLabelId" :class="viewportClass">
 			<view :class="trackClass" :style="trackStyle">
 				<text :class="scrollTextClass" :style="textStyle">{{ text }}</text>
 			</view>
 		</view>
-		<view v-else class="vx-notice-bar__content">
+		<view v-else :id="pcLabelId" class="vx-notice-bar__content">
 			<slot v-if="$slots['default'] != null"></slot>
 			<text v-else :class="textClass" :style="textStyle">{{ text }}</text>
 		</view>
+
+		<!-- PC 的可点击入口是覆盖整条的透明代理：和内容同级，不包裹内容，所以不会 button 套 button。
+		     pointer-events:none 让鼠标仍走原来的 root 出口，插槽里的链接 / 按钮不会被抢走点击。 -->
+		<!-- #ifdef WEB -->
+		<view v-if="pcActionVisible" :id="pcActionId" :class="pcActionClass"
+			@click.stop="onPcActionTap"></view>
+		<!-- #endif -->
 
 		<!-- suffix 是独立目标，放「查看」、标签或刷新；传了就排在关闭前面。 -->
 		<view v-if="$slots['suffix'] != null" :class="suffixClass" :hover-stop-propagation="true" @click.stop>
 			<slot name="suffix"></slot>
 		</view>
 
-		<view v-if="closable" :class="closeClass" hover-class="vx-notice-bar__close--pressed"
-			:hover-stay-time="VX_PRESSED_STAY_TIME" :hover-stop-propagation="true" @click.stop="close()">
+		<view v-if="closable" :id="pcCloseId" :class="closeClass" hover-class="vx-notice-bar__close--pressed"
+			:hover-stay-time="VX_PRESSED_STAY_TIME" :hover-stop-propagation="true" @click.stop="onCloseTap">
 			<vx-icon name="close" :size="closeIconSize" :color="iconColorValue" />
 		</view>
 	</view>
@@ -45,6 +52,9 @@
 		VX_NOTICE_BAR_SPEED_MIN,
 		VX_PRESSED_STAY_TIME
 	} from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf, vxUsePcActivatable } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxNoticeBarProps>(), {
 		text: '',
@@ -60,7 +70,9 @@
 		closable: false,
 		bgColor: '',
 		color: '',
-		clickable: true
+		clickable: true,
+		disabled: false,
+		ariaLabel: ''
 	})
 
 	const show = defineModel('show', {
@@ -75,6 +87,17 @@
 
 	const slots = useSlots()
 	const instance = getCurrentInstance()
+	// 每实例一组 id：可点击代理、关闭叉和供 aria-labelledby 引用的内容节点互不撞车。
+	const pcUid = 'vx-notice-bar-' + Math.floor(Math.random() * 1000000000)
+	const pcActionId = pcUid + '-action'
+	const pcCloseId = pcUid + '-close'
+	const pcLabelId = pcUid + '-label'
+	// Web 上只要 clickable 就保留这个代理节点（桌面切换时 v-if 重建会让 helper 错过新节点）；
+	// 它的 role / tabindex 在 legacy 下由 vxUsePcActivatable 收回。非 Web 模板整体不渲染。
+	const pcActionVisible = computed((): boolean => props.clickable)
+	const pcActionClass = computed((): string => {
+		return vxDesktopInteraction.value ? 'vx-notice-bar__action vx-pc-focusable' : 'vx-notice-bar__action'
+	})
 
 	// 滚动只在这个分支里成立；有默认插槽时保持静态，交给业务自己排。
 	const scrollActive = computed((): boolean => {
@@ -161,6 +184,7 @@
 		if (wrapMode.value) name += ` vx-notice-bar--wrap-${sizeName.value}`
 		if (props.closable) name += ' vx-notice-bar--closable'
 		if (props.clickable) name += ' vx-notice-bar--clickable'
+		if (props.disabled) name += ' vx-notice-bar--disabled'
 		return name
 	})
 
@@ -184,6 +208,10 @@
 		return 'vx-notice-bar__prefix'
 	})
 
+	const iconClass = computed((): string => {
+		return prefixClass.value + ' vx-notice-bar__icon'
+	})
+
 	const suffixClass = computed((): string => {
 		if (sizeName.value === 'lg') return 'vx-notice-bar__suffix vx-notice-bar__suffix--lg'
 		return 'vx-notice-bar__suffix'
@@ -193,6 +221,7 @@
 		let name = 'vx-notice-bar__close'
 		if (sizeName.value === 'lg') name += ' vx-notice-bar__close--lg'
 		else if (sizeName.value === 'sm') name += ' vx-notice-bar__close--sm'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -212,7 +241,7 @@
 	})
 
 	const hoverClass = computed((): string => {
-		return props.clickable ? 'vx-notice-bar--pressed' : 'none'
+		return props.clickable && !props.disabled ? 'vx-notice-bar--pressed' : 'none'
 	})
 
 	// 速度取整并收在 20–600；0、负数和读不出来的值回到 100。
@@ -417,7 +446,7 @@
 
 	// 静态不 stop，点击继续冒泡。可点时停在整条上，避免外层卡片再收一次。
 	const onClick = (event: UniEvent) => {
-		if (!props.clickable) return
+		if (!props.clickable || props.disabled) return
 		event.stopPropagation()
 		emit('click')
 	}
@@ -426,6 +455,17 @@
 		if (!show.value) return
 		show.value = false
 		emit('close')
+	}
+
+	// 交互出口先判 disabled；open() / close() 方法本身不受影响。
+	const onCloseTap = () => {
+		if (props.disabled) return
+		close()
+	}
+
+	const onPcActionTap = () => {
+		if (props.disabled || !props.clickable) return
+		emit('click')
 	}
 
 	const open = () => {
@@ -492,6 +532,158 @@
 		clearScroll()
 	})
 
+	// #ifdef WEB
+	// 第十七批 PC：可点击入口是覆盖整条的透明按钮代理，role 不挂到 root 上；关闭叉另有自己的 button。
+	// 代理和内容同级、不包围插槽，所以没有 button 套 button，也不会抢插槽链接 / 按钮的点击。
+	const pcRoot = (): any => vxPcRootOf(instance)
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	const pcActionName = computed((): string => {
+		const custom = pcText(props.ariaLabel)
+		if (custom.length > 0) return custom
+		if (slots['default'] == null) {
+			const text = pcText(props.text)
+			if (text.length > 0) return text
+		}
+		return vxT('vx.noticeBar.view')
+	})
+
+	const pcCloseName = computed((): string => {
+		const base = vxT('vx.noticeBar.close')
+		const text = pcText(props.text)
+		const named = text.length > 0 ? text : pcText(props.ariaLabel)
+		return named.length > 0 ? `${base} ${named}` : base
+	})
+
+	const pcActionTarget = (): any => {
+		if (typeof document === 'undefined') return null
+		return document.getElementById(pcActionId)
+	}
+
+	const pcCloseTarget = (): any => {
+		if (typeof document === 'undefined') return null
+		return document.getElementById(pcCloseId)
+	}
+
+	vxUsePcActivatable({
+		elementId: pcActionId,
+		target: pcActionTarget,
+		available: (): boolean => props.clickable,
+		disabled: (): boolean => props.disabled,
+		role: 'button',
+		ariaLabel: (): string => pcActionName.value,
+		onActivate: onPcActionTap
+	})
+
+	vxUsePcActivatable({
+		elementId: pcCloseId,
+		target: pcCloseTarget,
+		disabled: (): boolean => props.disabled,
+		role: 'button',
+		ariaLabel: (): string => pcCloseName.value,
+		onActivate: onCloseTap
+	})
+
+	// aria-labelledby 指向可见内容：名称跟着 text / 默认插槽 / locale 走。显式 ariaLabel 时改回 aria-label。
+	// 内置图标是装饰，PC 下 aria-hidden。都先 claim 再写，legacy 按原值收回。
+	const pcSyncAttrs = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		// 显式读这些依赖：模式、locale 和 props 变化时，这个 post 对账都要重新跑。
+		const customLabel = pcText(props.ariaLabel)
+		const clickable = props.clickable
+		const disabled = props.disabled
+		const closable = props.closable
+		const noticeText = props.text
+		const shown = show.value
+		const viewName = vxT('vx.noticeBar.view')
+		const closeName = vxT('vx.noticeBar.close')
+		void clickable
+		void disabled
+		void closable
+		void noticeText
+		void shown
+		void viewName
+		void closeName
+
+		const action: any = document.getElementById(pcActionId)
+		if (action != null) {
+			if (desktop && customLabel.length === 0) {
+				vxPcClaimAttribute(action, 'aria-labelledby')
+				if (action.getAttribute('aria-labelledby') !== pcLabelId) {
+					action.setAttribute('aria-labelledby', pcLabelId)
+				}
+			} else {
+				vxPcRestoreAttribute(action, 'aria-labelledby')
+			}
+		}
+
+		const root: any = pcRoot()
+		if (root == null) return
+		const icons = root.querySelectorAll('.vx-notice-bar__icon, .vx-notice-bar__close .vx-icon')
+		for (let index = 0; index < icons.length; index++) {
+			const node: any = icons[index]
+			if (desktop) {
+				vxPcClaimAttribute(node, 'aria-hidden')
+				node.setAttribute('aria-hidden', 'true')
+			} else {
+				vxPcRestoreAttribute(node, 'aria-hidden')
+			}
+		}
+	}
+
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onUpdated(pcSyncAttrs)
+	onMounted(pcSyncAttrs)
+
+	// 关闭或外部把 show 置 false 会直接整条卸载。PC 下焦点正在栏里时别让它掉到 body：
+	// 卸载前记下文档顺序里的下一个（没有就用上一个）可聚焦元素，下一拍确认焦点真丢了才交过去。
+	// 用户已经 Tab 走，或业务在 @close 里移走了焦点，都不抢。
+	let pcRescueTarget: any = null
+
+	const pcNextFocusable = (root: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null || root.contains(node)) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	watch(show, (value: boolean) => {
+		pcRescueTarget = null
+		if (value || !vxDesktopInteraction.value) return
+		if (typeof document === 'undefined') return
+		const root: any = pcRoot()
+		if (root == null) return
+		const active: any = document.activeElement
+		if (active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		pcRescueTarget = pcNextFocusable(root)
+		const target = pcRescueTarget
+		nextTick(() => {
+			if (pcRescueTarget !== target) return
+			pcRescueTarget = null
+			if (show.value) return
+			const activeNow: any = document.activeElement
+			if (activeNow != null && activeNow !== document.body && activeNow !== document.documentElement) return
+			if (target == null || target.isConnected === false) return
+			if (typeof target.focus === 'function') target.focus()
+		})
+	})
+	// #endif
+
 	defineExpose({
 		open,
 		close,
@@ -506,6 +698,7 @@
 	/* 通告栏是三档高的展示行，不是控件：单行固定高，wrap 时只做最小高。
 	   默认平角通栏；圆角和胶囊只改外轮廓，行高不跟着变。 */
 	.vx-notice-bar {
+		position: relative;
 		flex-direction: row;
 		align-items: center;
 		box-sizing: border-box;
@@ -621,6 +814,22 @@
 
 	.vx-notice-bar--pressed {
 		opacity: var(--vx-opacity-pressed);
+	}
+
+	.vx-notice-bar--disabled {
+		opacity: var(--vx-opacity-disabled);
+	}
+
+	/* PC 可点击代理：铺满整条但不挡指针（鼠标点击仍走原来的 root 出口）。
+	   它和内容同级，不包住插槽；焦点环靠 .vx-pc-focusable 画在这个盒子上。 */
+	.vx-notice-bar__action {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
 	}
 
 	/* prefix 是固定不动的左侧标识；插槽内容自己带尺寸和颜色。 */
@@ -825,6 +1034,10 @@
 
 	.vx-notice-bar__close {
 		cursor: pointer;
+	}
+
+	.vx-notice-bar--disabled {
+		cursor: default;
 	}
 	/* #endif */
 </style>

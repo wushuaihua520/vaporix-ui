@@ -1,12 +1,16 @@
 <template>
 	<!-- 图片组合只负责排列、裁切和点击，标题、数量和操作交给外层。 -->
 	<!-- 可点时点击停在单张图上；静态展示不拦点击，交给外层列表行或卡片。 -->
-	<view v-if="items.length > 0" :class="rootClass" :style="rootStyle">
+	<view v-if="itemList.length > 0" :class="rootClass" :style="rootStyle">
 		<view v-for="tile in tiles" :key="tile.key" :class="tile.tileClass" :style="tile.tileStyle"
 			:hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME" @click="onTileClick(tile, $event)">
 			<image v-if="!tile.broken" class="vx-image-group__image" :src="tile.item.src" :mode="imageMode"
-				@error="onImageError(tile)" />
+				@load="onImageLoad" @error="onImageError(tile)" />
 			<vx-icon v-else name="image" :size="glyphSize" color="var(--vx-color-disabled-text)" />
+			<!-- #ifdef WEB -->
+			<!-- 图片铺满整个方框会把内收 outline 盖在下面；这一层只在键盘焦点时叠一圈同值焦点环。 -->
+			<view class="vx-image-group__focus"></view>
+			<!-- #endif -->
 		</view>
 	</view>
 </template>
@@ -14,6 +18,9 @@
 <script setup>
 	import { VxImageGroupProps, VxImageGroupItem, VxImageGroupMode } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf, vxUsePcLegacyFocusHandOff } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxImageGroupProps>(), {
 		items: (): Array<VxImageGroupItem> => [],
@@ -25,7 +32,8 @@
 		wrap: false,
 		ring: false,
 		ringColor: '',
-		clickable: true
+		clickable: true,
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
@@ -45,6 +53,12 @@
 
 	// 失败按格子下标记。同一地址两张图，一张失败不把另一张已经显示的也换成占位。
 	const failedIndexes = ref<Array<number>>([])
+
+	// items 传 null / 非数组时按空数组处理；单项传 null 时用空对象占位，仍然占一个格子。
+	const itemList = computed((): Array<VxImageGroupItem> => {
+		const source: any = props.items
+		return Array.isArray(source) ? source : []
+	})
 
 	// 不认识的尺寸按 md 处理，class 只拼 sm / lg。
 	const sizeName = computed((): string => {
@@ -109,7 +123,9 @@
 		} else if (index > 0 && gap !== 0) {
 			style += `margin-left: ${gap}px;`
 		}
-		if (props.ring && props.ringColor.length > 0) style += `border-color: ${props.ringColor};`
+		if (props.ring && typeof props.ringColor === 'string' && props.ringColor.length > 0) {
+			style += `border-color: ${props.ringColor};`
+		}
 		return style
 	}
 
@@ -119,16 +135,20 @@
 		const base = 'vx-image-group__tile'
 		const gap = resolvedOffset.value
 		const wrap = wrapLayout.value
-		for (let index = 0; index < props.items.length; index++) {
-			const item = props.items[index]
+		const itemSource = itemList.value
+		for (let index = 0; index < itemSource.length; index++) {
+			const raw = itemSource[index]
+			const item: VxImageGroupItem = raw != null ? raw : ({} as VxImageGroupItem)
 			// 接口常给 null，默认值不生效；先收成空串再读 length。
-			const source = item.src != null ? item.src : ''
-			const broken = source.length === 0 || failedIndexes.value.indexOf(index) >= 0
+			const itemSrc = item.src != null ? item.src : ''
+			const broken = itemSrc.length === 0 || failedIndexes.value.indexOf(index) >= 0
 			let tileClass = base
 			if (sizeName.value !== 'md') tileClass += ` ${base}--${sizeName.value}`
 			if (shapeName.value !== 'rounded') tileClass += ` ${base}--${shapeName.value}`
 			if (props.ring) tileClass += ` ${base}--ring`
 			if (props.clickable) tileClass += ` ${base}--clickable`
+			// 只有桌面下的可点缩略图才有焦点环；静态图和 legacy 不挂。
+			if (props.clickable && vxDesktopInteraction.value) tileClass += ' vx-pc-focusable'
 			list.push({
 				key: String(index),
 				index: index,
@@ -154,7 +174,7 @@
 	}
 
 	// 父级整组换图时清掉上一次的失败记录，重新给一次加载机会；只改 id 或顺序也重新试。
-	watch(() => props.items, () => {
+	watch(itemList, () => {
 		if (failedIndexes.value.length === 0) return
 		failedIndexes.value = []
 	})
@@ -166,7 +186,291 @@
 		next.push(tile.index)
 		failedIndexes.value = next
 		emit('error', tile.index, tile.item)
+		// #ifdef WEB
+		// 这一拍会把 image 换成 vx-icon；本地 state 变化不一定落在 watchEffect 的依赖里，
+		// 下一拍再主动对账一次，确保新占位图标的 aria-hidden 不丢。
+		nextTick(pcSync)
+		// #endif
 	}
+
+	// uni-h5 的 image 在图片加载完成后才把内部 <img> 插进 DOM；加载那一拍再补一次 alt 对账。
+	const onImageLoad = () => {
+		// #ifdef WEB
+		pcSync()
+		// #endif
+	}
+
+	// #ifdef WEB
+	// 第二十一批 PC：可点缩略图是命名 button；静态组只做展示（role=group 也不是控件）。
+	// 名称优先 item.alt → item.ariaLabel → 本地化「第 N 张图片，共 M 张」；不拿 URL 或 id 当名称。
+	// 每张可点图独立 Tab 停靠点，Enter / Space 走同一个 onTileClick 出口。
+	// legacy / 600 收回 role / tabindex / aria-label / alt 与焦点环类，恢复调用方原值。
+	const pcOwner = getCurrentInstance()
+	// 600 / legacy 收回 role / tabindex 时焦点会掉到 body；按文档顺序交给根外的下一站。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	let pcKeyListening = false
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcFocusedTile = -1
+	let pcRescueTarget: any = null
+
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+
+	const pcTileNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null || root.children == null) return list
+		for (let index = 0; index < root.children.length; index++) {
+			const child: any = root.children[index]
+			if (child != null && child.classList != null
+				&& child.classList.contains('vx-image-group__tile')) {
+				list.push(child)
+			}
+		}
+		return list
+	}
+
+	const pcNameOf = (item: any, index: number, total: number): string => {
+		if (item != null) {
+			const alt = pcText(item.alt)
+			if (alt.length > 0) return alt
+			const label = pcText(item.ariaLabel)
+			if (label.length > 0) return label
+		}
+		return vxT('vx.imageGroup.item', [String(index + 1), String(total)])
+	}
+
+	// 图片自身的 alt 只放显式的说明；没有说明时留空，避免浏览器把地址当名字读。
+	const pcAltOf = (item: any): string => {
+		if (item == null) return ''
+		const alt = pcText(item.alt)
+		if (alt.length > 0) return alt
+		return pcText(item.ariaLabel)
+	}
+
+	const pcImageOf = (tile: any): any => {
+		if (tile == null || typeof tile.querySelector !== 'function') return null
+		return tile.querySelector('img')
+	}
+
+	const pcIconsOf = (tile: any): Array<any> => {
+		const list: Array<any> = []
+		if (tile == null || typeof tile.querySelectorAll !== 'function') return list
+		const nodes = tile.querySelectorAll('.vx-icon')
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	// 整组为空 / 可点关掉时，按文档顺序接下一个可聚焦元素（没有就上一个）。
+	const pcNextFocusable = (root: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null || root.contains(node)) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (node.closest != null && node.closest('[inert]') != null) continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const list = itemList.value
+		const clickable = props.clickable
+		const explicitLabel = pcText(props.ariaLabel)
+		// 显式读 locale / props / items：空组时 root 是 null，但之后 label 与 locale 变化要能重跑对账。
+		const localeGroup = vxT('vx.imageGroup.label')
+		const localeItem = vxT('vx.imageGroup.item', ['0', '0'])
+		void list
+		void clickable
+		void localeItem
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const tileNodes = pcTileNodes(root)
+
+		if (!desktop) {
+			for (let index = 0; index < tileNodes.length; index++) {
+				const node: any = tileNodes[index]
+				vxPcRestoreAttribute(node, 'role')
+				vxPcRestoreAttribute(node, 'tabindex')
+				vxPcRestoreAttribute(node, 'aria-label')
+				const image: any = pcImageOf(node)
+				if (image != null) vxPcRestoreAttribute(image, 'alt')
+				const icons = pcIconsOf(node)
+				for (let cursor = 0; cursor < icons.length; cursor++) {
+					vxPcRestoreAttribute(icons[cursor], 'aria-hidden')
+				}
+			}
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			// ariaLabel 成为 prop 之前，调用方写的 aria-label 会透传；legacy 下照旧写回去。
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const savedText = savedLabel != null ? `${savedLabel}`.trim() : ''
+		const fromLegacyProp = pcLegacyAriaWrote && savedText === pcLegacyAriaLabel
+		const callerLabel = fromLegacyProp ? '' : savedText
+		if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+		else if (callerLabel.length > 0) root.setAttribute('aria-label', callerLabel)
+		else if (root.hasAttribute('aria-labelledby')) root.removeAttribute('aria-label')
+		else root.setAttribute('aria-label', localeGroup)
+
+		for (let index = 0; index < tileNodes.length; index++) {
+			const node: any = tileNodes[index]
+			const item: any = index < list.length ? list[index] : null
+			if (clickable) {
+				vxPcClaimAttribute(node, 'role')
+				node.setAttribute('role', 'button')
+				vxPcClaimAttribute(node, 'tabindex')
+				node.setAttribute('tabindex', '0')
+				vxPcClaimAttribute(node, 'aria-label')
+				node.setAttribute('aria-label', pcNameOf(item, index, list.length))
+			} else {
+				vxPcRestoreAttribute(node, 'role')
+				vxPcRestoreAttribute(node, 'tabindex')
+				vxPcRestoreAttribute(node, 'aria-label')
+			}
+			// 图片自身的 alt 与占位图标只按显式说明来；可点图的读屏名称由 button 的 aria-label 给。
+			const image: any = pcImageOf(node)
+			if (image != null) {
+				vxPcClaimAttribute(image, 'alt')
+				image.setAttribute('alt', pcAltOf(item))
+			}
+			const icons = pcIconsOf(node)
+			for (let cursor = 0; cursor < icons.length; cursor++) {
+				vxPcClaimAttribute(icons[cursor], 'aria-hidden')
+				icons[cursor].setAttribute('aria-hidden', 'true')
+			}
+		}
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+
+	// 只认本实例直接子级的 tile；子级没有可聚焦控件，keydown 命中后走原 click 出口。
+	const pcOnKeyDown = (event: any): void => {
+		if (typeof document === 'undefined' || event == null) return
+		if (!vxDesktopInteraction.value || !props.clickable) return
+		if (event.defaultPrevented || event.repeat || event.isComposing) return
+		const key: string = event.key
+		if (key !== 'Enter' && key !== ' ' && key !== 'Spacebar') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const tileNodes = pcTileNodes(root)
+		const target: any = event.target
+		let index = -1
+		for (let cursor = 0; cursor < tileNodes.length; cursor++) {
+			if (tileNodes[cursor] === target) index = cursor
+		}
+		if (index < 0 || index >= itemList.value.length) return
+		const tile: ImageGroupTile | null = index < tiles.value.length ? tiles.value[index] : null
+		if (tile == null) return
+		event.preventDefault()
+		onTileClick(tile, event)
+	}
+
+	const pcBindKeydown = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		if (desktop && !pcKeyListening) {
+			document.addEventListener('keydown', pcOnKeyDown)
+			pcKeyListening = true
+			return
+		}
+		if (!desktop && pcKeyListening) {
+			document.removeEventListener('keydown', pcOnKeyDown)
+			pcKeyListening = false
+		}
+	}
+	watchEffect(pcBindKeydown)
+	onUnmounted(() => {
+		if (typeof document !== 'undefined' && pcKeyListening) {
+			document.removeEventListener('keydown', pcOnKeyDown)
+		}
+		pcKeyListening = false
+	})
+
+	// 动态删掉获焦的图 / 清空整组时，Vue 移除节点会把焦点丢到 body：
+	// 还有图就跟同下标的下一张（越界收最后一张），整组空则接文档顺序下一个可聚焦元素。
+	onBeforeUpdate(() => {
+		pcFocusedTile = -1
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const nodes = pcTileNodes(root)
+		const active: any = document.activeElement
+		for (let index = 0; index < nodes.length; index++) {
+			if (nodes[index] === active) {
+				pcFocusedTile = index
+				break
+			}
+		}
+		if (pcFocusedTile >= 0 && itemList.value.length === 0) pcRescueTarget = pcNextFocusable(root)
+	})
+
+	onUpdated(() => {
+		const focused = pcFocusedTile
+		pcFocusedTile = -1
+		if (focused < 0 || typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value) return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		// 先处理整组卸载的情况：items=[] 与 clickable=false 同批发生时 root 已不在，
+		// 不能再让 !clickable 分支先早退把 onBeforeUpdate 记下的后备目标丢掉。
+		if (root == null) {
+			const rescue = pcRescueTarget
+			pcRescueTarget = null
+			if (active == null || active === document.body || active === document.documentElement) {
+				if (rescue != null && rescue.isConnected !== false && typeof rescue.focus === 'function') rescue.focus()
+			}
+			return
+		}
+		if (!props.clickable) {
+			// 撤掉 tabindex 后 Chrome 会把焦点还给 body；这与焦点仍留在原缩略图上一样，都要接走。
+			pcRescueTarget = null
+			const lost = active == null || active === document.body || active === document.documentElement
+			const inside = active != null
+				&& typeof root.contains === 'function' && root.contains(active)
+			if (inside || lost) {
+				const target = pcNextFocusable(root)
+				if (target != null && typeof target.focus === 'function') target.focus()
+			}
+			return
+		}
+		pcRescueTarget = null
+		const nodes = pcTileNodes(root)
+		if (active != null && nodes.indexOf(active) >= 0) return
+		if (nodes.length > 0) {
+			const target = nodes[Math.min(focused, nodes.length - 1)]
+			if (target != null && typeof target.focus === 'function') target.focus()
+		}
+	})
+	// #endif
 </script>
 
 <style>
@@ -252,6 +556,27 @@
 	/* #ifdef WEB */
 	.vx-image-group__tile--clickable {
 		cursor: pointer;
+	}
+
+	/* 缩略图是满幅图片，全局 outline（-3px）会被图片盖住：用同值覆盖层画在上面。
+	   只在 :focus-visible 时出现，鼠标按过不画；几何与全局焦点环一致（内收 3px、2px 实线、currentColor）。 */
+	.vx-image-group__focus {
+		display: none;
+	}
+
+	.vx-image-group__tile.vx-pc-focusable:focus-visible .vx-image-group__focus {
+		display: flex;
+		position: absolute;
+		top: 3px;
+		right: 3px;
+		bottom: 3px;
+		left: 3px;
+		border-width: var(--vx-border-width-strong, 2px);
+		border-style: solid;
+		border-color: currentColor;
+		border-radius: inherit;
+		box-sizing: border-box;
+		pointer-events: none;
 	}
 	/* #endif */
 </style>

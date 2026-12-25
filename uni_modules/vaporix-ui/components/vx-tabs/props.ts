@@ -43,4 +43,8 @@ export type VxTabsProps = {
 	badgeMax?: number
 	/** 角标语义色，默认 danger；和徽章一样表达未读、待处理。 */
 	badgeType?: VxSemantic
+	/** 读屏的 tablist 可读名称；空串回退到根节点原 aria-label、aria-labelledby 或本地化「选项卡组」。不显示在界面上。 */
+	ariaLabel?: string
+	/** 业务给当前页签内容面板的 id；传入后每个 tab 的 aria-controls 都指向它。多个 tab 共用一个动态面板时用同一个 id。 */
+	panelId?: string
 }

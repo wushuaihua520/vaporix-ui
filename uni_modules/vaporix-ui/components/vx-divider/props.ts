@@ -19,4 +19,14 @@ export type VxDividerProps = {
 	color?: string
 	/** 纵向线高度，需带单位；空串时撑满父级。 */
 	height?: string
+	/**
+	 * 桌面 separator 的读屏名称。空串（默认）时：有可见文字就用 text，无文字不造名（不挂空 aria-label）。
+	 * 显式名称优先于调用方写在根上的 aria-label / aria-labelledby / text；清空 / null 逐级回落。
+	 */
+	ariaLabel?: string
+	/**
+	 * 纯视觉装饰线：桌面下整条 aria-hidden，不挂 separator 语义、不读名称。
+	 * 默认 false；只影响桌面读屏，不改线条外观。是语义开关，不是布局 prop。
+	 */
+	decorative?: boolean
 }

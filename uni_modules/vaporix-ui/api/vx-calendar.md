@@ -43,6 +43,7 @@
 | maskClosable | boolean | `true` | 点遮罩关闭并抛 `cancel` |
 | maskColor | string | `''` | 自定义遮罩色，字面值 |
 | zIndex | number | `1000` | 浮层层级 |
+| ariaLabel | string | `''` | 整只日历 group 的可读名称（PC 桌面交互）；不传依次用 title、本地化「日期选择」。日期网格始终用 aria-labelledby 指向月份标题 |
 
 `VxCalendarMark`：
 
@@ -73,6 +74,17 @@
 | open() | 打开弹层；平铺模式不做任何事 |
 | close() | 立刻收起，不抛 `cancel`，不改模型；平铺模式不做任何事 |
 | confirm() | 把草稿写回模型并抛 `confirm`；弹层同时收起。没选完时直接返回。平铺模式值已经写回，再调一次只补事件 |
+
+## 键盘与读屏（PC 桌面交互）
+
+- 根节点 `role="group"`（名称 `ariaLabel` → `title` → 本地化「日期选择」）；日期网格 `role="grid"`，`aria-labelledby` 指向月份标题（`role="heading"` / `aria-level=2`）。不传 `ariaLabel` 时网格也有名字。
+- 星期行 `role="row"`，每个星期 `role="columnheader"` 带完整星期名。日期格 `role="gridcell"`：`aria-label` 含日期、星期、今天 / 开始 / 结束 / 标记文案 / 已完成；`aria-selected` 表示已选（range 时起终点与区间中间都为 true）；`aria-disabled` 表示 min / max 之外；今天 `aria-current="date"`。
+- 整月只有一个 roving Tab 停靠点（上次聚焦 / 当前选中 / 今天 / 当月首个可用日期），其余日期 `tabindex=-1`，空位 `aria-hidden`。整月都不可选时没有 tabindex=0。
+- 网格键盘：← → 按天，↑ ↓ 按周；Home / End 到当前周首尾（跨月边界收到当月首末日）；PageUp / PageDown 同号日跨月（无此日取月末，越界收到 min / max），Shift+PageUp / PageDown 跨年；跨月同时换视图并发 `monthChange`；Enter / Space 走原 `onCellTap`。忽略 `repeat` 与 `isComposing`。
+- 四个翻页按钮（上一年 / 上个月 / 下个月 / 下一年）是 `role="button"` + 本地化 aria-label，Enter / Space 走原 `shiftView`；不可达时 `aria-disabled=true`、`tabindex=-1`，并保留 `vx-pc-focusable` 焦点环。弹层关闭叉（「关闭」）与底部确定按钮（`confirmText`，空则本地化「确定」）同为命名 button；不可确定时 aria-disabled 并移出 Tab。
+- `popup` 仍复用原遮罩 / 底部面板，不补 `role=dialog` / `aria-modal`，也不圈定 Tab；打开时焦点进网格停靠点（已选否则今天），共享层栈栈顶 Esc 走 `cancel()`，关闭归还触发项（业务已移走焦点则不抢）。Tab 可以离开弹层。
+- disabled 日期保留 `aria-disabled` 与完整名称，但移出 roving，方向键跳过；动态 min / max 把获焦日期禁用时，焦点迁移到选中 / 今天 / 当月首个可用日。外部 v-model 清空 / 回写、切换 mode、locale 切换与多实例各自独立对账。legacy / 触摸宽度不写 role / aria / tabindex（显式 `ariaLabel` 仍按旧 attrs 透传到根节点）。
+- 弹层的月份标题原先在中文 locale 会拼出「2026年12月月」；本轮修正 `vx.calendar.monthText` 为「{0}年{1}」，英文 / 繁体不变。
 
 ## 说明
 

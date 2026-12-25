@@ -1,7 +1,7 @@
 <template>
 	<!-- 超链接：文字加可选下划线，点按按平台打开或复制。
 	     链接是正文级元素，不画底色、描边、圆角和内边距，宽度按内容排。 -->
-	<view v-if="hasRoot" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+	<view v-if="hasRoot" :id="rootId" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		:hover-stop-propagation="canPress" @click="onClick">
 		<view v-if="hasPrefix" class="vx-link__affix">
 			<slot name="prefix"></slot>
@@ -23,6 +23,8 @@
 	import { VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { vxT } from '../../libs/locale'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxLinkProps>(), {
 		href: '',
@@ -43,6 +45,7 @@
 	}>()
 
 	const slots = useSlots()
+	const rootId = 'vx-link-' + Math.floor(Math.random() * 1000000000)
 
 	// 切前缀用这串的长度，TEL: / MAILTO: 这种大小写也能对齐。
 	const VX_LINK_TEL = 'tel:'
@@ -155,6 +158,7 @@
 		let name = 'vx-link'
 		if (props.disabled) name += ' vx-link--disabled'
 		else if (canPress.value) name += ' vx-link--clickable'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -249,9 +253,7 @@
 
 	// 可点时拦下这一笔，不再触发外层列表行或卡片；按下态靠 hover-stop-propagation 停在链接上。
 	// 静态链接和禁用链接不拦，点它等同于点外层。
-	const onClick = (event: UniEvent) => {
-		if (!canPress.value) return
-		event.stopPropagation()
+	const activate = () => {
 		const href = hrefValue.value
 		emit('click', href)
 
@@ -281,6 +283,20 @@
 		copyToClipboard(href)
 		// #endif
 	}
+
+	const onClick = (event: UniEvent) => {
+		if (!canPress.value) return
+		event.stopPropagation()
+		activate()
+	}
+
+	vxUsePcActivatable({
+		elementId: rootId,
+		available: (): boolean => canPress.value,
+		disabled: (): boolean => props.disabled,
+		role: 'link',
+		onActivate: activate
+	})
 </script>
 
 <style>

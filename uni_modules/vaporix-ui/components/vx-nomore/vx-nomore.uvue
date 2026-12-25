@@ -8,23 +8,40 @@
 			</view>
 			<view v-if="line" class="vx-nomore__line" :style="lineStyle"></view>
 		</view>
+		<!-- #ifdef WEB -->
+		<!-- 第二十八批 PC：静态收尾，不是 button / control、不加 role=status / aria-live / tabindex / 焦点环。
+		     有可见文字时照常读原文；只有圆点而没有可见文字、或显式名称覆盖原文时，由这份 sr 文本读一次。 -->
+		<text v-if="pcSrText.length > 0" class="vx-nomore__sr">{{ pcSrText }}</text>
+		<!-- #endif -->
 	</view>
 </template>
 
 <script setup>
 	import { VxNomoreProps } from './props'
 	import { vxT } from '../../libs/locale'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxNomoreProps>(), {
 		dot: false,
 		size: 'md',
 		line: true,
 		color: '',
-		lineColor: ''
+		lineColor: '',
+		ariaLabel: ''
 	})
 
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+	const colorOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+
 	// 文案跟着当前语言走：传了用传的，空串仍然表示不显示文字。
-	const textLabel = computed((): string => props.text ?? vxT('vx.common.noMore'))
+	const textLabel = computed((): string => {
+		if (props.text === undefined || props.text === null) return vxT('vx.common.noMore')
+		return textOf(props.text)
+	})
 
 	const hasMarker = computed((): boolean => {
 		return props.dot || textLabel.value.length > 0
@@ -50,19 +67,186 @@
 	})
 
 	const textStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		const color = colorOf(props.color)
+		if (color.length === 0) return ''
+		return `color: ${color};`
 	})
 
 	const dotStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `background-color: ${props.color};`
+		const color = colorOf(props.color)
+		if (color.length === 0) return ''
+		return `background-color: ${color};`
 	})
 
 	const lineStyle = computed((): string => {
-		if (props.lineColor.length === 0) return ''
-		return `background-color: ${props.lineColor};`
+		const lineColor = colorOf(props.lineColor)
+		if (lineColor.length === 0) return ''
+		return `background-color: ${lineColor};`
 	})
+
+	const pcRootLabel = ref('')
+	const pcTrim = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	// 桌面下需要一份读屏名称的情况：显式 ariaLabel → 根节点原 aria-label → 只有圆点时的
+	// 文案（text 或本地化默认）。有可见文字且没有显式名称时返回空：原文已经是普通文本。
+	const pcSrText = computed((): string => {
+		if (!vxDesktopInteraction.value) return ''
+		const explicit = pcTrim(props.ariaLabel)
+		if (explicit.length > 0) return explicit
+		if (pcRootLabel.value.length > 0) return pcRootLabel.value
+		if (!props.dot) return ''
+		const given = pcTrim(textLabel.value)
+		if (given.length > 0) return given
+		return vxT('vx.common.noMore')
+	})
+
+	// 有 sr 名称时可见文案会让读屏读第二遍（显式名称覆盖、根节点原名称），一并隐藏。
+	// 没有显式名称、只有圆点时本来就没有可见文字。
+	const pcHideVisibleText = computed((): string | null => {
+		return pcSrText.value.length > 0 && !props.dot ? 'true' : null
+	})
+
+	// #ifdef WEB
+	// 第二十八批 PC：列表末尾的静态收尾标识，不是按钮 / 表单控件。
+	// - 根与原有行结构不变，不加 role / tabindex / 点击 / 键盘监听，也不设 role=status / aria-live。
+	// - 有可见文案（未传文字时是本地化「没有更多了」）时保持普通文本，直接读原文；不另加默认名。
+	// - 只有圆点、text 为空串 / 纯空白 / null 而没有可见文字时，视觉仍是「没有更多了」：
+	//   用只给读屏的本地化默认名（vx.common.noMore），或显式 ariaLabel / 根节点原 aria-label。
+	// - 显式名称生效时把可见文案 aria-hidden，避免名称和原文读两遍；文字本身已含「没有更多」
+	//   时也沿用原文，不叠一份默认读法。
+	// - 两条细线与圆点只是装饰，桌面下 aria-hidden；尺寸 / 颜色 / 上下留白 / 线的规则不改。
+	// - ariaLabel 在 legacy / 600 宽仍按旧 attrs 约定写回根节点 aria-label，默认名不写；
+	//   根节点原 aria-label 有快照，跨 600 往返也不遗失，清空 ariaLabel 后仍可恢复。
+	import { vxLocale } from '../../libs/locale'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcCarriedCallerLabel: any = null
+	let pcHasCarriedCallerLabel = false
+	let pcWasDesktop = false
+
+	// 装饰的 aria-hidden 在 DOM 上写而不是模板绑定：App 端 view / text 不支持 aria-hidden，
+	// 模板绑定会产生无意义的编译警告；同一段逻辑在 legacy / 600 也会把这些属性全部摘掉。
+	const pcSyncDecorationAria = (root: any, desktop: boolean): void => {
+		const lineNodes = root.querySelectorAll('.vx-nomore__line')
+		for (let index = 0; index < lineNodes.length; index++) {
+			if (desktop) lineNodes[index].setAttribute('aria-hidden', 'true')
+			else lineNodes[index].removeAttribute('aria-hidden')
+		}
+		const dotNode: any = root.querySelector('.vx-nomore__dot')
+		if (dotNode != null) {
+			if (desktop) dotNode.setAttribute('aria-hidden', 'true')
+			else dotNode.removeAttribute('aria-hidden')
+		}
+		const textNode: any = root.querySelector('.vx-nomore__text')
+		if (textNode != null) {
+			if (desktop && pcHideVisibleText.value === 'true') textNode.setAttribute('aria-hidden', 'true')
+			else textNode.removeAttribute('aria-hidden')
+		}
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicitLabel = pcTrim(props.ariaLabel)
+		// 显式读 mode / locale / props：模式、语言、文案 / 圆点 / 线 / 尺寸 / 颜色变化后 post 才重跑。
+		void vxLocale.value
+		void props.text
+		void props.dot
+		void props.line
+		void props.size
+		void props.color
+		void props.lineColor
+		void props.ariaLabel
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			const currentLegacyLabel: any = root.getAttribute('aria-label')
+			if (pcWasDesktop) {
+				const savedForLegacy: any = root.__vxPcSavedAttrs
+				if (currentLegacyLabel != null) {
+					// 桌面同步后自己会把 aria-label 摘下；这里还能看到值，说明调用方是在切 legacy
+					// 前刚写进来的新原值、还没等到下一轮对账，用它覆盖旧快照。
+					pcCarriedCallerLabel = currentLegacyLabel
+				} else if (savedForLegacy != null
+					&& Object.prototype.hasOwnProperty.call(savedForLegacy, 'aria-label')) {
+					pcCarriedCallerLabel = savedForLegacy['aria-label']
+				} else {
+					pcCarriedCallerLabel = currentLegacyLabel
+				}
+				pcHasCarriedCallerLabel = true
+			} else if (!(pcLegacyAriaWrote && currentLegacyLabel === pcLegacyAriaLabel)) {
+				// 已经在 legacy：根上的 aria-label 不是上一轮自己写的显式值时，就是调用方
+				// 刚改的新原值（含首次加载就落在 legacy 的情况），立刻更新 carry。
+				// 先前这里每轮都用旧快照回写，会把调用方在 legacy 里新写的值盖回去。
+				pcCarriedCallerLabel = currentLegacyLabel
+				pcHasCarriedCallerLabel = true
+			}
+			pcWasDesktop = false
+			vxPcRestoreAttribute(root, 'aria-label')
+			const restored = root.getAttribute('aria-label')
+			const hadLegacyWrite = pcLegacyAriaWrote
+			if (hadLegacyWrite && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点，其余新增语义全部收回。
+			if (explicitLabel.length > 0) {
+				root.setAttribute('aria-label', explicitLabel)
+			} else if (pcHasCarriedCallerLabel) {
+				if (pcCarriedCallerLabel == null) root.removeAttribute('aria-label')
+				else root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+			}
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			pcRootLabel.value = ''
+			pcSyncDecorationAria(root, false)
+			return
+		}
+
+		pcWasDesktop = true
+		if (pcLegacyAriaWrote) {
+			const returnedLabel: any = root.getAttribute('aria-label')
+			if (returnedLabel === pcLegacyAriaLabel) {
+				root.removeAttribute('aria-label')
+			} else if (returnedLabel != null) {
+				// 调用方在 legacy 期间改了根 aria-label：以新值为准。
+				pcCarriedCallerLabel = returnedLabel
+				pcHasCarriedCallerLabel = true
+			} else {
+				pcCarriedCallerLabel = null
+				pcHasCarriedCallerLabel = true
+			}
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		vxPcClaimAttribute(root, 'aria-label')
+		const saved: any = root.__vxPcSavedAttrs
+		if (pcHasCarriedCallerLabel) {
+			saved['aria-label'] = pcCarriedCallerLabel
+			pcHasCarriedCallerLabel = false
+		}
+		// 桌面下自己不会留 aria-label：看见的就是调用方这一轮写的新原值。先记为快照，
+		// 再摘掉，让唯一的读屏名称走 sr 文本；没有新值时保留上次快照。
+		const currentLabel: any = root.getAttribute('aria-label')
+		if (currentLabel != null) {
+			saved['aria-label'] = currentLabel
+			pcRootLabel.value = `${currentLabel}`.trim()
+			root.removeAttribute('aria-label')
+		} else {
+			const snap: any = saved != null ? saved['aria-label'] : null
+			pcRootLabel.value = snap != null ? `${snap}`.trim() : ''
+		}
+		pcSyncDecorationAria(root, true)
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+	// #endif
 </script>
 
 <style>
@@ -141,4 +325,19 @@
 		border-radius: var(--vx-radius-pill);
 		background-color: var(--vx-color-disabled-text);
 	}
+
+	/* #ifdef WEB */
+	/* 只给读屏的静态名称：不占布局、不接指针，不把线条 / 圆点 / 原文读第二遍。 */
+	.vx-nomore__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* #endif */
 </style>

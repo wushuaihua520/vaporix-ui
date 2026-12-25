@@ -62,3 +62,4 @@
 - `borderColor` 只改默认态。错误用 `invalid`。
 - `autoHeight` 由原生 textarea 撑高，`height` 不生效；需要下限时用 `minHeight`。
 - 不提供 `readonly`：只读展示用 `text` 组件，不可编辑的表单值用 `disabled`，不要用禁用态冒充只读。
+- PC 交互（首批）：原生 textarea 会得到与可见标题一致的 `aria-label`、`aria-required` 和 `aria-invalid`；表单项里的字段改由标题的 `aria-labelledby` 关联，错误和说明用 `aria-describedby` 关联。

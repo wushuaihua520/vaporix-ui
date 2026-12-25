@@ -84,3 +84,5 @@
 - 挂在页面根节点，同一屏只开一个；层级 1000，低于消息提示、弹框和轻提示。
 - 第一次打开后根节点常驻，关闭只切 `display: none`；要完全释放时用 `v-if` 包住整个抽屉。
 - 从 ThorUI `tui-drawer` 迁移：`visible` → `v-model:show`，`mode` → `position`，`backgroundColor` → `bgColor`；`mask` 不再提供，抽屉始终带遮罩，常驻侧栏用页面布局。
+- PC 交互（首批）：开启桌面模式时，面板声明 `role="dialog"` / `aria-modal="true"`，`aria-label` 取 `title`；打开自动聚焦首个可聚焦元素，Tab / Shift+Tab 圈定在面板内，Esc 只由最上层浮层处理（和关闭叉走同一个 `close` 出口），关闭后焦点回到触发元素。右上角关闭叉不在焦点序列，Esc 与底栏取消是可用出口。
+- PC 交互（第三十一批）：打开时对面板外的页面背景挂 `inert` + `aria-hidden`（保留遮罩，`maskClosable` 仍可点）；关闭 / 卸载按引用计数恢复。`role` / `aria-modal` / `aria-label` / 临时 `tabindex` 用原值快照，关闭时收回、再开重建；打开期间 `title` 改变时名称同步，清空回调用方原值。 叠层时可从已打开的 dialog 内再开一只：后开层会临时解除自身祖先链上被上一层隔离挂的 `inert` / `aria-hidden`，关闭时若旧隔离仍在会恢复。

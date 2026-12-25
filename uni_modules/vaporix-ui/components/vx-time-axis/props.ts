@@ -24,4 +24,6 @@ export type VxTimeAxisProps = {
 	size?: VxSize
 	/** 竖线颜色，字面值；不传时用 --vx-color-border。 */
 	lineColor?: string
+	/** PC 读屏用的组名；清空 / null 回退根节点原 aria-label → 本地化「时间轴」。 */
+	ariaLabel?: string
 }

@@ -253,7 +253,10 @@
 	})
 
 	if (row != null) {
+		// 报给行：全部列都被 span / 断点藏掉时，行要收回负外边距，否则空行会盖住前后内容。
+		row.reportVisible(mark, !hidden.value)
 		watch(hidden, (value: boolean) => {
+			row.reportVisible(mark, !value)
 			row.requestStretch()
 			// #ifdef APP
 			if (value) disconnectContent()

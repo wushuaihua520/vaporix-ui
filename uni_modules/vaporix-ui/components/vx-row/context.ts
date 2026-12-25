@@ -28,6 +28,12 @@ export type VxRowContext = {
 	releaseMark: (mark: number) => void
 	/** 列增减、显隐或窗口尺寸变了，重新量。Web 上不量。 */
 	requestStretch: () => void
+	/**
+	 * 列在当前宽度是不是可见（span / 断点没有把它藏掉）。
+	 * 行在所有列都不可见时不能留负外边距：那会把后面的内容往上拽、盖上 24px，
+	 * 水平方向也会多出一截。这里只影响空行的外边距，不改正常排列。
+	 */
+	reportVisible: (mark: number, visible: boolean) => void
 	/** 列里的内容变高或变矮。测量那一拍里的回调不排下一次，避免写高度引起的回流再量。 */
 	notifyContent: () => void
 	/** 本行的实例标识；列用它挂一个只属于本行的 class，测量时不会把嵌套行的列算进来。 */

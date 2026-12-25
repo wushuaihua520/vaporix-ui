@@ -28,12 +28,22 @@
 	import { VxTimeAxisProps, VxTimeAxisItem } from './props'
 	import { VxIconName } from '../../libs/icons/codepoints'
 	import { VxIconVariant } from '../../libs/types/common'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxTimeAxisProps>(), {
 		items: (): Array<VxTimeAxisItem> => [],
 		size: 'md',
-		lineColor: ''
+		lineColor: '',
+		ariaLabel: ''
 	})
+	const owner = getCurrentInstance()
+	const attrs: any = useAttrs()
 
 	type TimeAxisRow = {
 		itemClass: string
@@ -53,8 +63,9 @@
 
 	// 自定义线色只作用在 1px 线上；不传时继续用主题的 border。
 	const railStyle = computed((): string => {
-		if (props.lineColor.length === 0) return ''
-		return `background-color: ${props.lineColor};`
+		const lineColor = typeof props.lineColor === 'string' ? props.lineColor : ''
+		if (lineColor.length === 0) return ''
+		return `background-color: ${lineColor};`
 	})
 
 	// 标题档位只跟 size 走，循环里不再逐条拼。
@@ -68,7 +79,8 @@
 	// class 顺序：基础 → 尺寸 → 类型 → 状态，和样式表一致，后写的盖过先写的。
 	const rows = computed((): Array<TimeAxisRow> => {
 		const list: Array<TimeAxisRow> = []
-		const source = props.items
+		// 外部可能传 null / 非数组；按空列表处理，避免读 length 时抛错。
+		const source = Array.isArray(props.items) ? props.items : []
 		const count = source.length
 		const size = props.size
 		const secondaryIcon = 'var(--vx-color-text-secondary)'
@@ -99,19 +111,20 @@
 		const timeOffset = 'vx-time-axis__time vx-time-axis__time--offset'
 
 		for (let index = 0; index < count; index++) {
-			const entry = source[index]
-			const title = entry.title != null ? entry.title : ''
-			const description = entry.description != null ? entry.description : ''
-			const time = entry.time != null ? entry.time : ''
+			const entry: any = source[index] != null ? source[index] : {}
+			const title = typeof entry.title === 'string' ? entry.title : ''
+			const description = typeof entry.description === 'string' ? entry.description : ''
+			const time = typeof entry.time === 'string' ? entry.time : ''
 			const type = entry.type != null ? entry.type : 'default'
-			const named = entry.icon
-			const hasIcon = named != null && named.length > 0
+			const named = typeof entry.icon === 'string' ? entry.icon : ''
+			const hasIcon = named.length > 0
 			// 没图标时给一个合法名字，模板只在 hasIcon 时渲染。
 			let icon: VxIconName = 'check'
-			if (hasIcon && named != null) icon = named
+			if (hasIcon) icon = named as VxIconName
 			const iconVariant = entry.iconVariant != null ? entry.iconVariant : 'regular'
 			const next = index + 1 < count ? source[index + 1] : null
-			const tight = next != null && (next.title == null || next.title.length === 0)
+			const nextTitle = next != null && typeof next.title === 'string' ? next.title : ''
+			const tight = next != null && nextTitle.length === 0
 			const last = index === count - 1
 
 			let itemClass = 'vx-time-axis__item'
@@ -158,6 +171,155 @@
 		}
 		return list
 	})
+
+	// 第二十六批 PC：只读记录用平铺 list / listitem 表达，只加语义不加 tabindex / 焦点环 / 键盘监听。
+	// 有 title 的阶段是第 1 级，其后的无 title 事件是第 2 级（ARIA 1.2 允许用 listitem 的 aria-level
+	// 表达 DOM 平铺但真实存在的上下级，不伪造 heading / grid，也不改原有平铺 DOM 与布局）。
+	// 空白记录（title / description / time 都为空或纯空白）不占 listitem / setsize / posinset。
+	// #ifdef WEB
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+
+	const pcRowReadable = (row: any): boolean => {
+		if (row == null) return false
+		return pcText(row.title).trim().length > 0
+			|| pcText(row.description).trim().length > 0
+			|| pcText(row.time).trim().length > 0
+	}
+
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSyncTimeAxis = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicitLabel = pcText(props.ariaLabel).trim()
+		const list = rows.value
+		// 显式读 locale：默认组名随界面语言重算，不能粘旧 locale。
+		void vxLocale.value
+		const root: any = vxPcRootOf(owner)
+		if (root == null) return
+
+		const itemNodes: Array<any> = []
+		const rawItems = root.querySelectorAll('.vx-time-axis__item')
+		for (let index = 0; index < rawItems.length; index++) itemNodes.push(rawItems[index])
+		const decorNodes: Array<any> = []
+		const rawDecor = root.querySelectorAll('.vx-time-axis__rail, .vx-time-axis__marker')
+		for (let index = 0; index < rawDecor.length; index++) decorNodes.push(rawDecor[index])
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑了 aria-labelledby；legacy 要回到它的最新值，
+			// 不是第一次写属性时的旧快照。attrs 是当前渲染传进来的 fallthrough 值。
+			const latestLabelledby = pcText(attrs['aria-labelledby']).trim()
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点。
+			const restoredLabel = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restoredLabel === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			for (let index = 0; index < itemNodes.length; index++) {
+				vxPcRestoreAttribute(itemNodes[index], 'role')
+				vxPcRestoreAttribute(itemNodes[index], 'aria-setsize')
+				vxPcRestoreAttribute(itemNodes[index], 'aria-posinset')
+				vxPcRestoreAttribute(itemNodes[index], 'aria-level')
+			}
+			for (let index = 0; index < decorNodes.length; index++) {
+				vxPcRestoreAttribute(decorNodes[index], 'aria-hidden')
+			}
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		let total = 0
+		for (let index = 0; index < list.length; index++) {
+			if (pcRowReadable(list[index])) total += 1
+		}
+
+		if (total > 0) {
+			vxPcClaimAttribute(root, 'role')
+			root.setAttribute('role', 'list')
+			vxPcClaimAttribute(root, 'aria-label')
+			// 显式 ariaLabel / 根节点原 aria-label 要盖过调用方 aria-labelledby：
+			// ARIA 名称计算里 aria-labelledby 优先于 aria-label，不先收回它，
+			// 文档写的 ariaLabel 优先就只会停留在属性值上，读屏仍念旧标题。
+			vxPcClaimAttribute(root, 'aria-labelledby')
+			const saved: any = root.__vxPcSavedAttrs
+			const rawOriginal: any = saved != null ? saved['aria-label'] : null
+			const callerLabel = rawOriginal != null ? `${rawOriginal}`.trim() : ''
+			// 不能每次从 __vxPcSavedAttrs 读第一次的快照：调用方动态改绑 aria-labelledby 时，
+			// 那份快照会把新引用覆盖回旧标题。attrs 反映当前传入的引用。
+			const callerLabelledby = pcText(attrs['aria-labelledby']).trim()
+			let name = explicitLabel.length > 0 ? explicitLabel : callerLabel
+			if (name.length > 0) {
+				// aria-label 胜出时把调用方 aria-labelledby 暂时摘下；清空 ariaLabel 后下面会写回。
+				root.setAttribute('aria-label', name)
+				root.removeAttribute('aria-labelledby')
+			} else if (callerLabelledby.length > 0) {
+				root.removeAttribute('aria-label')
+				root.setAttribute('aria-labelledby', callerLabelledby)
+			} else {
+				root.setAttribute('aria-label', vxT('vx.timeAxis.label'))
+				root.removeAttribute('aria-labelledby')
+			}
+		} else {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			const latestLabelledby = pcText(attrs['aria-labelledby']).trim()
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+		}
+
+		let ordinal = 0
+		let phaseSeen = false
+		for (let index = 0; index < itemNodes.length; index++) {
+			const node: any = itemNodes[index]
+			const row: any = index < list.length ? list[index] : null
+			const title = row != null ? pcText(row.title).trim() : ''
+			const readable = row != null && pcRowReadable(row)
+			if (title.length > 0) phaseSeen = true
+			if (!readable) {
+				vxPcRestoreAttribute(node, 'role')
+				vxPcRestoreAttribute(node, 'aria-setsize')
+				vxPcRestoreAttribute(node, 'aria-posinset')
+				vxPcRestoreAttribute(node, 'aria-level')
+				continue
+			}
+			ordinal += 1
+			const level = title.length > 0 || !phaseSeen ? 1 : 2
+			vxPcClaimAttribute(node, 'role')
+			vxPcClaimAttribute(node, 'aria-setsize')
+			vxPcClaimAttribute(node, 'aria-posinset')
+			vxPcClaimAttribute(node, 'aria-level')
+			node.setAttribute('role', 'listitem')
+			node.setAttribute('aria-setsize', `${total}`)
+			node.setAttribute('aria-posinset', `${ordinal}`)
+			node.setAttribute('aria-level', `${level}`)
+		}
+
+		// 节点图标 / 圆点 / 竖线都是装饰：文本已由 title / description / time 承载，
+		// 不读 icon 字形、不把 type 颜色编成额外状态词。
+		for (let index = 0; index < decorNodes.length; index++) {
+			vxPcClaimAttribute(decorNodes[index], 'aria-hidden')
+			decorNodes[index].setAttribute('aria-hidden', 'true')
+		}
+	}
+
+	watchEffect(pcSyncTimeAxis, { flush: 'post' })
+	onUpdated(pcSyncTimeAxis)
+	onMounted(pcSyncTimeAxis)
+	// #endif
 </script>
 
 <style>

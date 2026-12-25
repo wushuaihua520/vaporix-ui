@@ -21,4 +21,6 @@ export type VxListCellProps = {
 	dividerColor?: string
 	/** 分割线不透明度，0–1；0 隐藏分割线，默认 1。 */
 	dividerOpacity?: number
+	/** PC 桌面交互的可读名称；不传时由 title / description / value 组成，空内容回退本地化「列表项」。 */
+	ariaLabel?: string
 }

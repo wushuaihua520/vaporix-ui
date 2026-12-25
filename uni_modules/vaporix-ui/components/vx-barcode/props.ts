@@ -24,4 +24,6 @@ export type VxBarcodeProps = {
 	emptyText?: string
 	/** 内容不合制式或宽度放不下时的提示文案。 */
 	errorText?: string
+	/** PC 读屏名称；不传时按内容 / 错误态生成本地化名称，包含可读的条码值（EAN-13 带校验位）。空 / 空白 / null 回退，不粘旧 locale。 */
+	ariaLabel?: string
 }

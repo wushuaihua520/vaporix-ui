@@ -1,6 +1,6 @@
 <template>
 	<!-- 停在组件上，外层不会再收到同一次点击。 -->
-	<view :class="rootClass" :style="rootStyle" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+	<view :id="rootId" :class="rootClass" :style="rootStyle" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click.stop="onClick">
 		<!-- 玻璃态 iOS 在底层垫一块 glass-effect-view 出系统材质（圆角材质自绘，iOS 透明按钮层的
 		     裁切管不住材质节点）；其余平台没有这个节点，磨砂由样式表按平台开关挂在根节点上。
@@ -20,6 +20,8 @@
 	import { VxButtonProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxButtonProps>(), {
 		type: 'default',
@@ -41,6 +43,9 @@
 	const emit = defineEmits<{
 		click: []
 	}>()
+
+	// PC 交互只接管键盘和焦点，不改变视觉尺寸、事件出口和原生端行为。
+	const rootId = 'vx-button-' + Math.floor(Math.random() * 1000000000)
 
 	// plain / round 是旧写法。variant 不是 solid 时忽略 plain，shape 不是 rounded 时忽略 round。
 	const resolvedVariant = computed((): string => {
@@ -125,6 +130,7 @@
 			name += ' vx-button--shadow'
 		}
 		if (props.loading && !props.disabled) name += ' vx-button--loading'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -166,6 +172,12 @@
 		if (props.disabled || props.loading) return
 		emit('click')
 	}
+
+	vxUsePcActivatable({
+		elementId: rootId,
+		disabled: (): boolean => props.disabled || props.loading,
+		onActivate: onClick
+	})
 </script>
 
 <style>

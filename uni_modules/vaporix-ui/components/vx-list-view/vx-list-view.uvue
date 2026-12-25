@@ -1,11 +1,11 @@
 <template>
 	<!-- 分组只负责标题和外观，列表行由 vx-list-cell 提供；两者也可以分开使用。 -->
-	<view v-if="title.length > 0 || description.length > 0 || $slots['extra'] != null || $slots['default'] != null"
+	<view v-if="titleText.length > 0 || descriptionText.length > 0 || $slots['extra'] != null || $slots['default'] != null"
 		class="vx-list-view">
-		<view v-if="title.length > 0 || description.length > 0 || $slots['extra'] != null" :class="headClass">
+		<view v-if="titleText.length > 0 || descriptionText.length > 0 || $slots['extra'] != null" :class="headClass">
 			<view class="vx-list-view__heading">
-				<text v-if="title.length > 0" class="vx-list-view__title">{{ title }}</text>
-				<text v-if="description.length > 0" :class="descriptionClass">{{ description }}</text>
+				<text v-if="titleText.length > 0" class="vx-list-view__title">{{ titleText }}</text>
+				<text v-if="descriptionText.length > 0" :class="descriptionClass">{{ descriptionText }}</text>
 			</view>
 			<!-- 右侧操作放「查看全部」，内容自己带颜色和字号。 -->
 			<view v-if="$slots['extra'] != null" class="vx-list-view__extra">
@@ -25,8 +25,17 @@
 		title: '',
 		description: '',
 		size: 'md',
-		variant: 'card'
+		variant: 'card',
+		ariaLabel: ''
 	})
+
+	// 字符串 prop 传 null / 非字符串时按空串处理：v-if、文案与 PC 名称都读这一层。
+	// 旧实现直接读 title.length，调用方传 null 会在模板里抛错。
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+	const titleText = computed((): string => textOf(props.title))
+	const descriptionText = computed((): string => textOf(props.description))
 
 	// lg 行左右也是 16，只有 sm 把标题收到 12。不把 size 传给里面的 vx-list-cell。
 	const headClass = computed((): string => {
@@ -38,7 +47,7 @@
 	// 标题和说明有一段间距，只有说明时不留空档。
 	const descriptionClass = computed((): string => {
 		let name = 'vx-list-view__desc'
-		if (props.title.length > 0) name += ' vx-list-view__desc--offset'
+		if (titleText.value.length > 0) name += ' vx-list-view__desc--offset'
 		return name
 	})
 
@@ -48,6 +57,168 @@
 		if (props.variant === 'card') name += ' vx-list-view__group--card'
 		return name
 	})
+
+	// #ifdef WEB
+	// 第二十六批 PC：分组标题 + 说明只补读屏结构，不改卡片 / 平面样式、标题内边距与插槽布局。
+	// 根节点是 role=group（不是 list / listitem，也不加 tabindex / button / 点击），
+	// 内部 vx-list-cell / 插槽控件继续带自己的语义与 Tab 停靠点。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+	import { vxLocale, vxT } from '../../libs/locale'
+
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+	// 每实例一组稳定 id：同页两个分组、模态弹层里的分组互不撞车，重渲染也不换。
+	const pcUid = 'vx-list-view-' + Math.floor(Math.random() * 1000000000)
+	const pcTitleId = pcUid + '-title'
+	const pcDescriptionId = pcUid + '-description'
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	// 只找自己模板里 head → heading 的直接子节点，不能把默认插槽里的嵌套 list-view 当成自己的标题。
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcOwnTitle = (root: any): any => {
+		const head = pcDirectChild(root, 'vx-list-view__head')
+		const heading = pcDirectChild(head, 'vx-list-view__heading')
+		return pcDirectChild(heading, 'vx-list-view__title')
+	}
+
+	const pcOwnDescription = (root: any): any => {
+		const head = pcDirectChild(root, 'vx-list-view__head')
+		const heading = pcDirectChild(head, 'vx-list-view__heading')
+		return pcDirectChild(heading, 'vx-list-view__desc')
+	}
+
+	// aria-describedby 可能有调用方自己的 token：每次以当前 DOM 值为基线只加 / 摘自己的 id。
+	const pcSyncDescriptionRef = (root: any, wanted: boolean): void => {
+		const current: any = root.getAttribute('aria-describedby')
+		const raw: string = typeof current === 'string' ? current : ''
+		const parts = raw.split(/\s+/)
+		const tokens: Array<string> = []
+		for (let index = 0; index < parts.length; index++) {
+			const token = parts[index]
+			if (token.length > 0 && token !== pcDescriptionId && tokens.indexOf(token) < 0) tokens.push(token)
+		}
+		if (wanted) tokens.push(pcDescriptionId)
+		const next = tokens.join(' ')
+		if (next.length > 0) {
+			if (raw !== next) root.setAttribute('aria-describedby', next)
+		} else if (current != null) {
+			root.removeAttribute('aria-describedby')
+		}
+	}
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		// watchEffect 必须显式读模式 / locale / props：root 尚不存在、清空标题或切语言后仍要重跑。
+		const desktop = vxDesktopInteraction.value
+		const title = pcText(props.title)
+		const description = pcText(props.description)
+		const explicitLabel = pcText(props.ariaLabel)
+		const defaultLabel = vxT('vx.listView.label')
+		void vxLocale.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		const titleNode = pcOwnTitle(root)
+		const descriptionNode = pcOwnDescription(root)
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-labelledby')
+			// 调用方可能在桌面期间动态改绑了多少次 aria-labelledby 都以当前 attrs 为准，
+			// 不能把第一次保存的旧引用再写回来。
+			const latestLabelledby = pcText(pcAttrs['aria-labelledby'])
+			if (latestLabelledby.length > 0) root.setAttribute('aria-labelledby', latestLabelledby)
+			else root.removeAttribute('aria-labelledby')
+			pcSyncDescriptionRef(root, false)
+			if (titleNode != null) {
+				vxPcRestoreAttribute(titleNode, 'id')
+				vxPcRestoreAttribute(titleNode, 'role')
+				vxPcRestoreAttribute(titleNode, 'aria-level')
+			}
+			if (descriptionNode != null) vxPcRestoreAttribute(descriptionNode, 'id')
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回 root；其余新增语义全部收回。
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		vxPcClaimAttribute(root, 'role')
+		root.setAttribute('role', 'group')
+		vxPcClaimAttribute(root, 'aria-label')
+		vxPcClaimAttribute(root, 'aria-labelledby')
+		const savedAttrs: any = root.__vxPcSavedAttrs
+		const savedLabel: any = savedAttrs != null ? savedAttrs['aria-label'] : null
+		const callerLabel = typeof savedLabel === 'string' ? savedLabel.trim() : ''
+		// 动态改绑的 aria-labelledby 必须读当前 attrs；__vxPcSavedAttrs 只是第一次的旧快照。
+		const callerLabelledby = pcText(pcAttrs['aria-labelledby'])
+
+		// 名称：ariaLabel → 调用方原 aria-label → 调用方原 aria-labelledby → title →
+		// description → 本地化「列表分组」。description 被用作名称时不再当 describedby，
+		// 避免同一句说明既进名称又重复播报。
+		let nameLabel = explicitLabel.length > 0 ? explicitLabel : callerLabel
+		let nameLabelledby = ''
+		if (nameLabel.length === 0) {
+			if (callerLabelledby.length > 0) nameLabelledby = callerLabelledby
+			else if (title.length > 0) nameLabelledby = pcTitleId
+			else if (description.length > 0) nameLabelledby = pcDescriptionId
+			else nameLabel = defaultLabel
+		}
+		if (nameLabel.length > 0) {
+			root.setAttribute('aria-label', nameLabel)
+			root.removeAttribute('aria-labelledby')
+		} else {
+			root.removeAttribute('aria-label')
+			root.setAttribute('aria-labelledby', nameLabelledby)
+		}
+		pcSyncDescriptionRef(root, description.length > 0 && nameLabelledby !== pcDescriptionId)
+
+		if (titleNode != null) {
+			vxPcClaimAttribute(titleNode, 'id')
+			titleNode.setAttribute('id', pcTitleId)
+			if (title.length > 0) {
+				vxPcClaimAttribute(titleNode, 'role')
+				titleNode.setAttribute('role', 'heading')
+				vxPcClaimAttribute(titleNode, 'aria-level')
+				titleNode.setAttribute('aria-level', '2')
+			} else {
+				vxPcRestoreAttribute(titleNode, 'role')
+				vxPcRestoreAttribute(titleNode, 'aria-level')
+			}
+		}
+		if (descriptionNode != null) {
+			vxPcClaimAttribute(descriptionNode, 'id')
+			descriptionNode.setAttribute('id', pcDescriptionId)
+		}
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onUpdated(pcSync)
+	onMounted(pcSync)
+	// #endif
 </script>
 
 <style>

@@ -41,4 +41,8 @@ export type VxNoticeBarProps = {
 	color?: string
 	/** 整条可点，默认打开；静态展示传 false，既不按下变淡也不抛 click。 */
 	clickable?: boolean
+	/** 禁用整条的点击入口和关闭叉：PC 下 aria-disabled 且移出 Tab，鼠标 / 键盘都不再触发 click / close；open() / close() 方法不受影响。 */
+	disabled?: boolean
+	/** 整条点击入口的可读名称；不传时引用通告内容（text 或默认插槽）。不影响关闭叉名称。 */
+	ariaLabel?: string
 }

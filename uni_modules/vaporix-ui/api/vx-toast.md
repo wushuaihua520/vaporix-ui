@@ -55,3 +55,17 @@
 - `image` 优先于 `icon`，固定 40 × 40 等比展示；extend 图标要先引入 `icons-extend.css`。
 - `bgColor` / `bgOpacity` 只改底色，`color` 改文案和字体图标，不影响图片。
 - 层级默认 1100，同一屏只放一条。
+
+## PC 交互（第二十批）
+
+`vxDesktopInteraction` 为真时（`auto` 命中宽屏精细指针，或显式 `desktop`）：
+
+- 仍是**非模态短暂提示**：不补 `role="dialog"` / `aria-modal`、不做焦点陷阱、不自动 `focus()`、不加 `tabindex` 或 `vx-pc-focusable`，Tab 顺序不经过它。
+- 桌面下 `.vx-toast` 整层改为 `pointer-events: none`，只有 `.vx-toast__box` 接指针。页面其他控件照常可点 / 可输入；点击提示盒仍走原 `onTap` → `close()`（legacy / 触摸下仍是整层点击关闭）。`z-index`、定位、动画和盒子样式不变。
+- 可见 `.vx-toast__box` 及其图标 / 图片加 `aria-hidden`；读屏只读一个视觉隐藏的 `.vx-toast__live` live region。live region 先以空内容插入，下一拍写入 `text`，保证内容变化能被播报且只播报一次；不设 `aria-label`（名称就是 `text`，没有本地化默认名可粘旧值）。
+- 语义映射：`default` / `primary` / `success` / `info` → `role="status"` + `aria-live="polite"`；`warning` / `danger` → `role="alert"` + `aria-live="assertive"`；两者都 `aria-atomic="true"`。`type` 动态切换会同步 role / aria-live 并重新播报一次。
+- 重复 `show` / 已显示时调用 `open()` / 改 `text` 都会「清空 → 下一拍写回」，同一句也能重新播报；`show=false`（含自动关闭、点击盒、`close()`、外部写回、`v-if` 卸载）会清空 live region。
+- `duration=0` 常驻，自动关闭仍按原计时；多实例各有一个自己的 live region，互不覆盖（视觉仍沿用同屏居中叠层，建议一屏只放一条）。
+- 文字超长仍在 `maxWidth` 内换行；`icon` / `image` / `showIcon` 的显示逻辑不变。legacy / 窄屏（600）时收回 `vx-toast--pc` 类、`aria-hidden`、role / aria-live 与 live region，恢复原整层点击关闭与 DOM。
+- 回调与 `open()` / `close()` 方法不变；`open()` 在已显示时仍会重新计时。
+- `text` / `image` / `maxWidth` / `color` / `bgColor` / `icon` 传 `null` 或非字符串不再读 `.length` 抛错，按空串处理。

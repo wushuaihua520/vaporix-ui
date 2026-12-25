@@ -6,6 +6,10 @@ export type VxImageGroupItem = {
 	src: string
 	/** 业务标识，原样带回 click 和 error；列表里用它认出是哪一张。 */
 	id?: string
+	/** 图片说明；可点缩略图的可读名称优先用它，也写到图片 alt。不传时回退 ariaLabel 或本地化名称。 */
+	alt?: string
+	/** 可点缩略图的显式可读名称；alt 为空时使用。不作为业务标识。 */
+	ariaLabel?: string
 }
 
 /** 图片轮廓：小圆角、圆形、平角。 */
@@ -38,4 +42,6 @@ export type VxImageGroupProps = {
 	ringColor?: string
 	/** 可点：按下变淡并抛 click；静态展示传 false。 */
 	clickable?: boolean
+	/** 整组可读名称（PC 桌面交互）；不传时用本地化「图片组」。 */
+	ariaLabel?: string
 }

@@ -30,4 +30,6 @@ export type VxGridItemProps = {
 	bgColor?: string
 	/** 主文案和字体图标的自定义颜色，字面值；传了就不再看 type。 */
 	color?: string
+	/** PC 桌面交互的可读名称；不传时由 title / description（默认插槽取可见文案）组成，空内容回退本地化「宫格项」。 */
+	ariaLabel?: string
 }

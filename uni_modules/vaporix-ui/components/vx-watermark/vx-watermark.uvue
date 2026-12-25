@@ -15,6 +15,9 @@
 				<text v-if="hasContent" class="vx-watermark__text" :style="textStyle">{{ content }}</text>
 			</view>
 		</view>
+		<!-- PC 读屏文案：可选 ariaLabel 只读一次，不逐格重复；不传时整层保持 aria-hidden 的装饰。
+		     不把 aria-hidden 挂到根节点，业务默认插槽照常可读。 -->
+		<text v-if="pcSrOn && hasMark && pcSrText.length > 0" class="vx-watermark__sr">{{ pcSrText }}</text>
 		<!-- #endif -->
 		<!-- #ifndef WEB -->
 		<view v-if="hasMark" class="vx-watermark__layer" :style="layerStyle">
@@ -48,7 +51,8 @@
 		color: '',
 		opacity: 0.1,
 		rotate: -22,
-		zIndex: 9
+		zIndex: 9,
+		ariaLabel: ''
 	})
 
 	// :content="null" 会原样进 props，先收成空串再判断。
@@ -166,6 +170,100 @@
 		measureBox()
 	}
 
+	// #ifdef WEB
+	// 第二十八批 PC：平铺层本来就是 Web 上整层 aria-hidden 的重复装饰（legacy 也保留，600 切换时不动）。
+	// 桌面下只额外提供一种「说一次」的读屏出口：可选 ariaLabel 命中时渲染唯一的 .vx-watermark__sr。
+	// 不从 content / image 凭空生成隐藏正文；不给根节点 aria-hidden，不加 role / tabindex / aria-live，
+	// 默认插槽与其中的业务语义照常可读。ariaLabel 清空 / null 不残留 sr 文本。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale } from '../../libs/locale'
+	import { vxPcRootOf } from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	// legacy 写回显式 ariaLabel 会暂时覆盖调用方写在根节点上的 aria-label；进出 600 / legacy
+	// 时带一份原值，回到桌面收回写回后恢复。
+	let pcCarriedCallerLabel: any = null
+	let pcHasCarriedCallerLabel = false
+	let pcWasDesktop = false
+	let pcLegacySeen = false
+
+	const pcTextOf = (value: any): string => (typeof value === 'string' ? value.trim() : '')
+
+	const pcSrOn = computed((): boolean => vxDesktopInteraction.value)
+	const pcSrText = computed((): string => {
+		// 显式读 locale：语言切换时读屏语义无需翻译，但保持同一套对账心跳。
+		void vxLocale.value
+		if (!hasMark.value) return ''
+		return pcTextOf(props.ariaLabel)
+	})
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicit = pcTextOf(props.ariaLabel)
+		// 显式读模式 / locale / 全部 props：动态 content / image / gap / fontSize / color / opacity /
+		// rotate / zIndex 与 ariaLabel 变化后，post 对账与模板一起重算 tiles 和 sr 状态。
+		void vxLocale.value
+		void props.content
+		void props.image
+		void props.gap
+		void props.fontSize
+		void props.color
+		void props.opacity
+		void props.rotate
+		void props.zIndex
+		void props.ariaLabel
+		void hasMark.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		if (!desktop) {
+			// 从桌面进入 legacy（或首次就挂在 legacy）时先记下调用方的根 aria-label；
+			// legacy 内部切换 ariaLabel 不能重记，否则原值会被刚写回的显式名称盖掉。
+			if (pcWasDesktop || !pcLegacySeen) {
+				pcCarriedCallerLabel = root.getAttribute('aria-label')
+				pcHasCarriedCallerLabel = true
+			} else if (!(pcLegacyAriaWrote
+				&& root.getAttribute('aria-label') === pcLegacyAriaLabel)) {
+				// 已经在 legacy：根上的 aria-label 不是上一轮自己写的显式值时，就是调用方
+				// 刚改的新原值（含首次加载就落在 legacy 的情况），立刻更新 carry。
+				pcCarriedCallerLabel = root.getAttribute('aria-label')
+			}
+			pcWasDesktop = false
+			pcLegacySeen = true
+			// legacy / 600：sr 节点由模板 v-if 收回；显式 ariaLabel 仍按旧 attrs 约定写回根节点。
+			const restored = root.getAttribute('aria-label')
+			const hadLegacyWrite = pcLegacyAriaWrote
+			if (hadLegacyWrite && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (explicit.length > 0) {
+				root.setAttribute('aria-label', explicit)
+			} else if (hadLegacyWrite) {
+				// 清空显式 ariaLabel 时把调用方原值写回来，不能让 legacy 的根失去名称。
+				if (pcCarriedCallerLabel != null) root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+				else root.removeAttribute('aria-label')
+			}
+			pcLegacyAriaWrote = explicit.length > 0
+			pcLegacyAriaLabel = explicit
+			return
+		}
+		pcWasDesktop = true
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			if (pcHasCarriedCallerLabel && pcCarriedCallerLabel != null) {
+				root.setAttribute('aria-label', `${pcCarriedCallerLabel}`)
+			}
+		}
+		pcHasCarriedCallerLabel = false
+		pcLegacyAriaWrote = false
+		pcLegacyAriaLabel = ''
+	}
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// #endif
+
 	onMounted(() => {
 		measureBox()
 		// #ifdef WEB
@@ -241,4 +339,19 @@
 		text-align: center;
 		pointer-events: none;
 	}
+
+	/* #ifdef WEB */
+	/* PC 读屏文案：视觉隐藏，不占布局、不接指针，只在可选 ariaLabel 命中时出现一次。 */
+	.vx-watermark__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* #endif */
 </style>

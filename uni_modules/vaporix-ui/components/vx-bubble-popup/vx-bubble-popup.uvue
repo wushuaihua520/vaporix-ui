@@ -92,8 +92,21 @@
 <script setup>
 	import { VxIconName } from '../../libs/icons/codepoints'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_LAYER } from '../../libs/overlay'
+	import {
+		VX_OVERLAY_LAYER,
+		vxIsTopOverlayLayer,
+		vxRegisterOverlayLayer,
+		vxUnregisterOverlayLayer
+	} from '../../libs/overlay'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf
+	} from '../../libs/focus'
 	import {
 		VxBubblePopupAlign,
 		VxBubblePopupItem,
@@ -121,7 +134,8 @@
 		mask: false,
 		outsideClosable: true,
 		maskColor: '',
-		zIndex: VX_OVERLAY_LAYER
+		zIndex: VX_OVERLAY_LAYER,
+		ariaLabel: ''
 	})
 
 	// 收起都写回 false，业务用 v-model:show 时状态能跟着变。
@@ -714,12 +728,17 @@
 
 	// 点击停在菜单项上；默认先收起再抛 select，父级在事件里改 show 也不会被覆盖。
 	// inline 模式没有显隐，组件只把选中项抛出去，勾由业务更新。
-	const onItemTap = (row: BubblePopupRow) => {
-		if (row.index < 0 || row.index >= props.items.length) return
-		const item = props.items[row.index]
+	// PC 键盘 Enter / Space 也走同一个 activateItem，不另开一条业务出口。
+	const activateItem = (index: number) => {
+		if (index < 0 || index >= props.items.length) return
+		const item = props.items[index]
 		if (item == null || item.disabled === true) return
 		if (props.closeOnSelect && !props.inline) show.value = false
-		emit('select', row.index, item)
+		emit('select', index, item)
+	}
+
+	const onItemTap = (row: BubblePopupRow) => {
+		activateItem(row.index)
 	}
 
 	const open = () => {
@@ -824,9 +843,12 @@
 	}
 
 	// Web 上 Esc 是菜单的键盘出口；App 没有键盘焦点，只保留点击出口。
+	// PC 模式下 Esc 改由 document 捕获阶段的层栈处理器负责（防重复键、IME、栈顶与焦点归还），
+	// 这里保留 legacy 的 window 冒泡行为，避免两层同时响应。
 	const onWindowKeydown = (event: KeyboardEvent) => {
 		if (event.key !== 'Escape' && event.key !== 'Esc') return
 		if (!show.value) return
+		if (vxDesktopInteraction.value) return
 		dismiss()
 	}
 
@@ -852,6 +874,549 @@
 
 	onUnmounted(() => {
 		unbindWindow()
+	})
+	// #endif
+
+	// #ifdef WEB
+	// 第二十批 PC：桌面下的气泡是“锚点触发 + 浮层”。
+	// - items 是会收起气泡的动作列表，按 menu / menuitem 暴露；带 selected 时用 menuitemcheckbox + aria-checked
+	//   （selected 是每项独立的勾选态，不冒充单选 radiogroup，也不用 aria-pressed）。
+	// - 菜单只有一个 roving Tab 停靠点，上下 / Home / End 移焦，Enter / Space 走原 activateItem，Esc 收起并归还锚点。
+	// - content / extra 只是普通浮层内容：PC 只给 panel 一个命名 group，不给 dialog / trap / tabindex，
+	//   插槽里的按钮与 vx-input 仍用各自的语义和键盘。
+	// - 不改宽度、高度、内边距，也不改定位 / 遮罩 / zIndex / 滚动收起等原逻辑。
+	const pcOwner = getCurrentInstance()
+	const pcText = (value: any): string => typeof value === 'string' ? value.trim() : ''
+
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		const children: any = parent.children
+		for (let index = 0; index < children.length; index++) {
+			const child: any = children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcBubbleNode = (): any => pcDirectChild(vxPcRootOf(pcOwner), 'vx-bubble-popup__bubble')
+	const pcPanelNode = (): any => pcDirectChild(pcBubbleNode(), 'vx-bubble-popup__panel')
+	const pcMenuNode = (): any => pcDirectChild(pcPanelNode(), 'vx-bubble-popup__menu')
+
+	// 只认自己的直接子节点：菜单项插槽里可能再嵌一个 vx-bubble-popup。
+	const pcMenuItems = (): Array<any> => {
+		const menu = pcMenuNode()
+		const nodes: Array<any> = []
+		if (menu == null || menu.children == null) return nodes
+		for (let index = 0; index < menu.children.length; index++) {
+			const child: any = menu.children[index]
+			if (child != null && child.classList != null && child.classList.contains('vx-bubble-popup__item')) nodes.push(child)
+		}
+		return nodes
+	}
+
+	const pcEnabledAt = (index: number): boolean => {
+		const entry = props.items[index]
+		return entry != null && entry.disabled !== true
+	}
+
+	const pcFirstEnabled = (): number => {
+		for (let index = 0; index < props.items.length; index++) {
+			if (pcEnabledAt(index)) return index
+		}
+		return -1
+	}
+
+	const pcLastEnabled = (): number => {
+		for (let index = props.items.length - 1; index >= 0; index--) {
+			if (pcEnabledAt(index)) return index
+		}
+		return -1
+	}
+
+	// 从 from 的下一站开始按 step 环绕找可用项（不先看 from）；全禁用返回 -1。
+	const pcSteppingEnabled = (from: number, step: number): number => {
+		const count = props.items.length
+		if (count === 0) return -1
+		for (let stepCount = 1; stepCount <= count; stepCount++) {
+			const index = ((from + step * stepCount) % count + count) % count
+			if (pcEnabledAt(index)) return index
+		}
+		return -1
+	}
+
+	const pcFocusElement = (node: any): boolean => {
+		if (node == null || typeof node.focus !== 'function') return false
+		try {
+			node.focus({ preventScroll: true })
+		} catch (error) {
+			node.focus()
+		}
+		return document.activeElement === node
+	}
+
+	const pcFocusItem = (index: number): boolean => {
+		if (!pcEnabledAt(index)) return false
+		const nodes = pcMenuItems()
+		if (index < 0 || index >= nodes.length) return false
+		const ok = pcFocusElement(nodes[index])
+		if (ok) {
+			pcFocusIndex = index
+			pcSyncAttrs()
+		}
+		return ok
+	}
+
+	// 动态删除 / 禁用获焦项时：先看同下标的新项，再向后、向前找可用项。
+	const pcFocusAround = (index: number): boolean => {
+		const count = props.items.length
+		if (count === 0) return false
+		let start = index
+		if (start < 0) start = 0
+		if (start >= count) start = count - 1
+		if (pcEnabledAt(start)) return pcFocusItem(start)
+		const after = pcSteppingEnabled(start, 1)
+		if (after >= 0) return pcFocusItem(after)
+		const before = pcSteppingEnabled(start, -1)
+		if (before >= 0) return pcFocusItem(before)
+		return false
+	}
+
+	// ---- PC 属性对账 ----
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcFocusIndex = -1
+
+	const pcSyncAttrs = () => {
+		if (typeof document === 'undefined') return
+		// 显式读依赖：模式、locale（vxT 内部读 vxLocale）、props、显隐与内容状态。
+		const desktop = vxDesktopInteraction.value
+		const inline = props.inline
+		const source = props.items
+		const label = pcText(props.ariaLabel)
+		const selectionMode = hasSelection.value
+		const menuOn = hasMenu.value
+		const contentOn = hasContent.value
+		const bubbleOn = hasBubble.value
+		const visible = show.value
+		const menuLocale = vxT('vx.bubblePopup.menu')
+		const contentLocale = vxT('vx.bubblePopup.content')
+		void source
+		void selectionMode
+		void contentOn
+		void bubbleOn
+		void visible
+		void menuLocale
+		void contentLocale
+
+		const root = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		// ariaLabel 在成为 prop 之前是根节点的 aria-label 透传。legacy / inline 保留这条旧语义；
+		// PC 非 inline 把名称挪到菜单 / 内容面板上，根节点不重复挂。
+		const keepRootLabel = !desktop || inline
+		if (keepRootLabel) {
+			if (label.length > 0) {
+				root.setAttribute('aria-label', label)
+				pcLegacyAriaWrote = true
+				pcLegacyAriaLabel = label
+			} else if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+				root.removeAttribute('aria-label')
+				pcLegacyAriaWrote = false
+				pcLegacyAriaLabel = ''
+			}
+		} else if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		const menu = pcMenuNode()
+		const panel = pcPanelNode()
+		if (desktop && !inline) {
+			if (menu != null) {
+				vxPcClaimAttribute(menu, 'role')
+				menu.setAttribute('role', 'menu')
+				vxPcClaimAttribute(menu, 'aria-label')
+				menu.setAttribute('aria-label', label.length > 0 ? label : menuLocale)
+				vxPcClaimAttribute(menu, 'aria-orientation')
+				menu.setAttribute('aria-orientation', 'vertical')
+			}
+			if (menu == null && panel != null && !menuOn && contentOn) {
+				vxPcClaimAttribute(panel, 'role')
+				panel.setAttribute('role', 'group')
+				vxPcClaimAttribute(panel, 'aria-label')
+				panel.setAttribute('aria-label', label.length > 0 ? label : contentLocale)
+			} else if (panel != null) {
+				vxPcRestoreAttribute(panel, 'role')
+				vxPcRestoreAttribute(panel, 'aria-label')
+			}
+		} else {
+			if (menu != null) {
+				vxPcRestoreAttribute(menu, 'role')
+				vxPcRestoreAttribute(menu, 'aria-label')
+				vxPcRestoreAttribute(menu, 'aria-orientation')
+			}
+			if (panel != null) {
+				vxPcRestoreAttribute(panel, 'role')
+				vxPcRestoreAttribute(panel, 'aria-label')
+			}
+		}
+
+		const nodes = pcMenuItems()
+		let roving = pcFocusIndex
+		if (roving < 0 || roving >= source.length || !pcEnabledAt(roving)) roving = pcFirstEnabled()
+		for (let index = 0; index < nodes.length; index++) {
+			const node = nodes[index]
+			const entry = index < source.length ? source[index] : null
+			const disabled = entry == null || entry.disabled === true
+			if (desktop && !inline && menuOn) {
+				vxPcClaimAttribute(node, 'role')
+				node.setAttribute('role', selectionMode ? 'menuitemcheckbox' : 'menuitem')
+				if (selectionMode) {
+					vxPcClaimAttribute(node, 'aria-checked')
+					node.setAttribute('aria-checked', entry != null && entry.selected === true ? 'true' : 'false')
+				} else {
+					vxPcRestoreAttribute(node, 'aria-checked')
+				}
+				if (disabled) {
+					vxPcClaimAttribute(node, 'aria-disabled')
+					node.setAttribute('aria-disabled', 'true')
+				} else {
+					vxPcRestoreAttribute(node, 'aria-disabled')
+				}
+				vxPcClaimAttribute(node, 'tabindex')
+				node.setAttribute('tabindex', index === roving ? '0' : '-1')
+				if (node.classList != null) node.classList.add('vx-pc-focusable')
+			} else {
+				vxPcRestoreAttribute(node, 'role')
+				vxPcRestoreAttribute(node, 'aria-checked')
+				vxPcRestoreAttribute(node, 'aria-disabled')
+				vxPcRestoreAttribute(node, 'tabindex')
+				if (node.classList != null) node.classList.remove('vx-pc-focusable')
+			}
+		}
+
+		// 图标、勾是装饰：可读名称由 text + value 给，不让字形码混进名字。
+		const menuNow = pcMenuNode()
+		if (menuNow != null) {
+			const decorations = menuNow.querySelectorAll('.vx-bubble-popup__icon, .vx-bubble-popup__check')
+			for (let index = 0; index < decorations.length; index++) {
+				const node: any = decorations[index]
+				if (desktop && !inline) {
+					vxPcClaimAttribute(node, 'aria-hidden')
+					node.setAttribute('aria-hidden', 'true')
+				} else {
+					vxPcRestoreAttribute(node, 'aria-hidden')
+				}
+			}
+		}
+	}
+
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onMounted(pcSyncAttrs)
+	onUpdated(pcSyncAttrs)
+
+	// ---- 层栈 token：Esc 只让栈顶处理 ----
+	let pcLayerToken = 0
+	const pcSyncLayer = () => {
+		const desktop = vxDesktopInteraction.value
+		const active = desktop && !props.inline && show.value === true && hasBubble.value
+		if (active && pcLayerToken === 0) {
+			pcLayerToken = vxRegisterOverlayLayer()
+		} else if (!active && pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	}
+	watchEffect(pcSyncLayer)
+
+	// ---- 焦点进出 ----
+	let pcOpener: any = null
+	let pcRestoreSeq = 0
+	let pcSkipRestore = false
+	let pcFocusWasInMenu = false
+	let pcFocusOutTimer = 0
+	let pcPendingOpen = false
+
+	const pcTriggerAnchor = (root: any): any => {
+		if (root == null) return null
+		const trigger = pcDirectChild(root, 'vx-bubble-popup__trigger')
+		if (trigger == null) return null
+		const nodes = vxPcFocusableNodes(trigger)
+		if (nodes.length > 0) return nodes[0]
+		return null
+	}
+
+	// 关闭后只有焦点还在本实例里、或丢到 body 时才归还锚点；用户已经点到 / Tab 到别处的不抢。
+	const pcReturnOpener = (opener: any) => {
+		if (opener == null || typeof document === 'undefined') return
+		const seq = ++pcRestoreSeq
+		nextTick(() => {
+			if (seq !== pcRestoreSeq) return
+			if (typeof document.contains === 'function' && !document.contains(opener)) return
+			const active: any = document.activeElement
+			const root: any = vxPcRootOf(pcOwner)
+			const lost = active == null || active === document.body || active === document.documentElement
+			const inside = root != null && active != null && typeof root.contains === 'function' && root.contains(active)
+			if (!lost && !inside) return
+			pcFocusElement(opener)
+		})
+	}
+
+	const pcAfterShow = (visible: boolean) => {
+		if (typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value || props.inline) return
+		if (!visible) {
+			pcPendingOpen = false
+			pcFocusIndex = -1
+			pcFocusWasInMenu = false
+			if (pcSkipRestore) {
+				pcSkipRestore = false
+				pcOpener = null
+				return
+			}
+			const opener = pcOpener
+			pcOpener = null
+			pcReturnOpener(opener)
+			return
+		}
+
+		pcRestoreSeq += 1
+		pcSkipRestore = false
+		pcFocusIndex = -1
+		pcFocusWasInMenu = false
+		pcPendingOpen = true
+		const root = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		const lost = active == null || active === document.body || active === document.documentElement
+		pcOpener = lost ? pcTriggerAnchor(root) : active
+	}
+
+	// 打开时气泡要等测量完（positionReady）才可见；不可见时 focus() 会落空。
+	// 所以打开只挂起，等位置就绪后再决定：把焦点送进菜单，或在焦点被重渲染弄丢时还给锚点。
+	const pcResolveOpen = () => {
+		if (!pcPendingOpen) return
+		if (!show.value || !vxDesktopInteraction.value || props.inline) {
+			pcPendingOpen = false
+			return
+		}
+		if (!positionReady.value) return
+		pcPendingOpen = false
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		const lost = active == null || active === document.body || active === document.documentElement
+		const inside = root != null && active != null && typeof root.contains === 'function' && root.contains(active)
+		const openerInside = pcOpener != null && root != null
+			&& typeof root.contains === 'function' && root.contains(pcOpener)
+		// 只有从触发区打开（或焦点已丢失）才把焦点搬进菜单。
+		// 外部 v-model 把 show 写成 true 而焦点还在别处时，不抢焦点；菜单仍有 roving 停靠点可 Tab 进来。
+		if (!lost && !inside && !openerInside) return
+		if (hasMenu.value) {
+			const first = pcFirstEnabled()
+			if (first >= 0 && pcFocusItem(first)) return
+		}
+		// content / extra 没有自动聚焦；但打开时 DOM 更新可能把焦点弄丢，这时还给锚点。
+		if (lost && pcOpener != null && document.contains(pcOpener)) pcFocusElement(pcOpener)
+	}
+
+	watch(positionReady, (ready: boolean) => {
+		if (ready) pcResolveOpen()
+	}, { flush: 'post' })
+
+	watch(show, (value: boolean) => {
+		pcAfterShow(value)
+	})
+
+	// 600 宽 / legacy 下已经打开，再把视口加宽到桌面：watch(show) 早已在 legacy 早退，
+	// 不会记 opener，也不会把焦点送进菜单。桌面接管时补做一次打开处理。
+	watch(vxDesktopInteraction, (desktop: boolean) => {
+		if (!desktop || props.inline || show.value !== true) return
+		// 等这一拍把 menu / 触发区的 tabindex 等子组件语义落定，再送焦点；否则 focus() 会落空。
+		nextTick(() => {
+			if (!vxDesktopInteraction.value || props.inline || show.value !== true) return
+			pcAfterShow(true)
+			if (positionReady.value) pcResolveOpen()
+		})
+	})
+
+	// 面板因空 items / 内容清空而动态卸载：焦点在实例里就先留住，别掉到 body。
+	watch(hasBubble, (value: boolean, old: boolean) => {
+		if (typeof document === 'undefined' || !old || value) return
+		if (!vxDesktopInteraction.value || props.inline || !show.value) return
+		pcPendingOpen = false
+		pcFocusIndex = -1
+		const root = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		const inside = root != null && active != null && typeof root.contains === 'function' && root.contains(active)
+		const opener = pcOpener
+		pcOpener = null
+		if (inside) pcReturnOpener(opener)
+	}, { flush: 'pre' })
+
+	// 动态改 items / disabled 时先记住获焦项，更新后焦点没被 Vue 保住就接回附近的可用项。
+	onBeforeUpdate(() => {
+		if (typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value || props.inline || show.value !== true) {
+			pcFocusWasInMenu = false
+			return
+		}
+		const menu = pcMenuNode()
+		const active: any = document.activeElement
+		pcFocusWasInMenu = menu != null && active != null && typeof menu.contains === 'function' && menu.contains(active)
+		if (pcFocusWasInMenu) {
+			const nodes = pcMenuItems()
+			const index = nodes.indexOf(active)
+			if (index >= 0) pcFocusIndex = index
+		}
+	})
+
+	onUpdated(() => {
+		if (!pcFocusWasInMenu) return
+		pcFocusWasInMenu = false
+		if (!vxDesktopInteraction.value || props.inline || show.value !== true) return
+		const menu = pcMenuNode()
+		const active: any = document.activeElement
+		const nodes = pcMenuItems()
+		const activeIndex = active == null ? -1 : nodes.indexOf(active)
+		if (activeIndex >= 0) {
+			// 节点还在但被禁用：焦点立刻交给旁边可用项，不留在 aria-disabled 行上。
+			if (!pcEnabledAt(activeIndex)) pcFocusAround(activeIndex)
+			return
+		}
+		if (menu == null || !hasMenu.value) {
+			if (active == null || active === document.body || active === document.documentElement) pcReturnOpener(pcOpener)
+			return
+		}
+		pcFocusAround(pcFocusIndex)
+	})
+
+	const pcOnDocumentKeyDown = (event: any) => {
+		if (typeof document === 'undefined') return
+		if (!vxDesktopInteraction.value) return
+		if (props.inline || show.value !== true || !hasBubble.value) return
+		if (event.isComposing) return
+		if (pcLayerToken !== 0 && !vxIsTopOverlayLayer(pcLayerToken)) return
+		const key: string = event.key
+		if (key === 'Escape' || key === 'Esc') {
+			if (event.repeat) return
+			if (event.defaultPrevented) return
+			event.preventDefault()
+			event.stopPropagation()
+			dismiss()
+			return
+		}
+		if (!hasMenu.value) return
+		const menu = pcMenuNode()
+		const target: any = event.target
+		if (menu == null || target == null || typeof menu.contains !== 'function' || !menu.contains(target)) return
+		const nodes = pcMenuItems()
+		const current = nodes.indexOf(target)
+		if (current < 0) return
+		if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+			if (event.repeat) return
+			if (event.defaultPrevented) return
+			event.preventDefault()
+			event.stopPropagation()
+			let next = -1
+			if (key === 'Home') next = pcFirstEnabled()
+			else if (key === 'End') next = pcLastEnabled()
+			else next = pcSteppingEnabled(current, key === 'ArrowDown' ? 1 : -1)
+			if (next >= 0) pcFocusItem(next)
+			return
+		}
+		if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+			if (event.repeat) return
+			if (event.defaultPrevented) return
+			event.preventDefault()
+			event.stopPropagation()
+			if (pcEnabledAt(current)) activateItem(current)
+		}
+	}
+
+	const pcOnDocumentFocusIn = (event: any) => {
+		if (!vxDesktopInteraction.value || props.inline || show.value !== true) return
+		const menu = pcMenuNode()
+		const target: any = event.target
+		if (menu == null || target == null || typeof menu.contains !== 'function' || !menu.contains(target)) return
+		const nodes = pcMenuItems()
+		const index = nodes.indexOf(target)
+		if (index < 0) return
+		if (!pcEnabledAt(index)) {
+			// 鼠标点到 tabindex=-1 的禁用行时 Chrome 也会 focus 过去；立刻交给相邻可用项。
+			if (!pcFocusAround(index) && typeof target.blur === 'function') target.blur()
+			return
+		}
+		pcFocusIndex = index
+		pcSyncAttrs()
+	}
+
+	// Tab 离开整个实例（菜单或 content / extra 里的控件都一样）时收起，但不把焦点抢回锚点。
+	const pcOnDocumentFocusOut = (event: any) => {
+		if (!vxDesktopInteraction.value || props.inline || show.value !== true || !props.outsideClosable) return
+		const root = vxPcRootOf(pcOwner)
+		const target: any = event.target
+		if (root == null || target == null || typeof root.contains !== 'function' || !root.contains(target)) return
+		const next: any = event.relatedTarget
+		if (next != null && root.contains(next)) return
+		if (pcFocusOutTimer !== 0) clearTimeout(pcFocusOutTimer)
+		pcFocusOutTimer = setTimeout(() => {
+			pcFocusOutTimer = 0
+			if (!vxDesktopInteraction.value || props.inline || show.value !== true || !props.outsideClosable) return
+			if (!hasBubble.value) return
+			const nowRoot = vxPcRootOf(pcOwner)
+			const active: any = document.activeElement
+			if (nowRoot != null && active != null && nowRoot.contains(active)) return
+			// 焦点丢到 body：可能是打开时插入捕点击层把焦点带走了（随后 pcResolveOpen 会接住），
+			// 也可能是 Tab 到浏览器 chrome。都不算“用户离开了这个控件”，不关闭。
+			if (active == null || active === document.body || active === document.documentElement) return
+			// 获焦项被动态删除也会走到这里；节点已离开文档时交给 onUpdated 的焦点接续，
+			// 不能把它当成 Tab 离开而关闭。
+			if (target.isConnected === false) return
+			pcSkipRestore = true
+			show.value = false
+		}, 0)
+	}
+
+	let pcDocBound = false
+	const pcBindDocument = (on: boolean) => {
+		if (typeof document === 'undefined' || on === pcDocBound) return
+		pcDocBound = on
+		if (on) {
+			document.addEventListener('keydown', pcOnDocumentKeyDown, true)
+			document.addEventListener('focusin', pcOnDocumentFocusIn, true)
+			document.addEventListener('focusout', pcOnDocumentFocusOut, true)
+		} else {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			document.removeEventListener('focusin', pcOnDocumentFocusIn, true)
+			document.removeEventListener('focusout', pcOnDocumentFocusOut, true)
+		}
+	}
+	watchEffect(() => {
+		pcBindDocument(vxDesktopInteraction.value && !props.inline)
+	})
+
+	onMounted(() => {
+		if (show.value) pcAfterShow(true)
+	})
+
+	onUnmounted(() => {
+		pcBindDocument(false)
+		if (pcFocusOutTimer !== 0) {
+			clearTimeout(pcFocusOutTimer)
+			pcFocusOutTimer = 0
+		}
+		if (pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+		const opener = pcOpener
+		pcOpener = null
+		if (opener != null && typeof document !== 'undefined') {
+			const active: any = document.activeElement
+			const lost = active == null || active === document.body || active === document.documentElement
+			// 只有整个实例被 v-if 卸载且焦点因此丢失时才归还；其余卸载不抢焦点。
+			if (lost) pcReturnOpener(opener)
+		}
 	})
 	// #endif
 

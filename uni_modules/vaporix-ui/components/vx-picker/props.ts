@@ -8,6 +8,8 @@ export type VxPickerProps = {
 	options?: Array<VxPickerOption>
 	/** 面板标题，可选；当前路径不可选时换成 invalidText。 */
 	title?: string
+	/** 面板读屏名称（aria-label）；不传用 title，再回落到本地化「选择」。 */
+	ariaLabel?: string
 	/** 取消按钮文案，默认「取消」。 */
 	cancelText?: string
 	/** 确定按钮文案，默认「确定」。 */

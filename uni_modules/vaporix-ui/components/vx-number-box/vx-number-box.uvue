@@ -1,12 +1,12 @@
 <template>
 	<view :class="rootClass" :style="rootStyle" @click.stop="onRootClick">
-		<view :class="minusClass" :hover-class="minusHoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+		<view :id="minusId" :class="minusClass" :hover-class="minusHoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 			@click.stop="onStep(-1)">
 			<vx-icon name="minus" :size="size" :color="minusIconColor" />
 		</view>
 		<input :class="valueClass" :style="valueStyle" :type="inputType" :value="draft" :disabled="disabled"
 			@input="onInput" @focus="onFocus" @blur="onBlur" @confirm="onConfirm" />
-		<view :class="plusClass" :hover-class="plusHoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
+		<view :id="plusId" :class="plusClass" :hover-class="plusHoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 			@click.stop="onStep(1)">
 			<vx-icon name="plus" :size="size" :color="plusIconColor" />
 		</view>
@@ -16,6 +16,10 @@
 <script setup>
 	import { VxNumberBoxProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { getCurrentInstance } from 'vue'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf, vxUsePcActivatable } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxNumberBoxProps>(), {
 		min: 1,
@@ -28,7 +32,9 @@
 		invalid: false,
 		bgColor: '',
 		color: '',
-		iconColor: ''
+		iconColor: '',
+		decreaseLabel: '',
+		increaseLabel: ''
 	})
 
 	const modelValue = defineModel({
@@ -44,6 +50,9 @@
 
 	const focused = ref(false)
 	const draft = ref('')
+	const minusId = 'vx-number-box-minus-' + Math.floor(Math.random() * 1000000000)
+	const plusId = 'vx-number-box-plus-' + Math.floor(Math.random() * 1000000000)
+	const owner = getCurrentInstance()
 	// 上一次收口后的值，只用来判断这次失焦或确认是否要抛 change，不参与渲染。
 	let settledValue = 0
 
@@ -174,6 +183,7 @@
 		let name = 'vx-number-box__button'
 		if (props.size !== 'md') name += ` vx-number-box__button--${props.size}`
 		if (props.disabled || !can) name += ' vx-number-box__button--disabled'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	}
 
@@ -298,6 +308,83 @@
 		const next = normalizeValue(base + stepSize.value * direction)
 		if (settle(next)) emit('change', next)
 	}
+
+	// PC：两个图标按钮也是真正的 button。有边界 / 禁用时由 helper 挂 aria-disabled
+	// 并移出 Tab；图标本身没有可读文案，用本地化 aria-label 补名字。
+	const pcButtonElement = (id: string): any => {
+		// #ifdef WEB
+		if (typeof document !== 'undefined') return document.getElementById(id)
+		// #endif
+		return null
+	}
+
+	vxUsePcActivatable({
+		elementId: minusId,
+		target: (): any => pcButtonElement(minusId),
+		disabled: (): boolean => !canDecrease.value,
+		role: 'button',
+		ariaLabel: (): string => {
+			const explicit = props.decreaseLabel != null ? props.decreaseLabel.trim() : ''
+			return explicit.length > 0 ? explicit : vxT('vx.numberBox.decrease')
+		},
+		onActivate: () => onStep(-1)
+	})
+
+	vxUsePcActivatable({
+		elementId: plusId,
+		target: (): any => pcButtonElement(plusId),
+		disabled: (): boolean => !canIncrease.value,
+		role: 'button',
+		ariaLabel: (): string => {
+			const explicit = props.increaseLabel != null ? props.increaseLabel.trim() : ''
+			return explicit.length > 0 ? explicit : vxT('vx.numberBox.increase')
+		},
+		onActivate: () => onStep(1)
+	})
+
+	// H5 的 number input 自带隐式 spinbutton：把范围与步长也同步给原生 input，
+	// 避免读屏把没设范围的 min/max 报成 0，并让原生 ArrowUp/ArrowDown 能步进。
+	// 下限为负时 inputType 是 text（负号需要），不是 number，交给键入和两侧按钮。
+	const pcSyncInputRange = () => {
+		// #ifdef WEB
+		const root: any = vxPcRootOf(owner)
+		if (root == null || typeof root.querySelector !== 'function') return
+		const input: any = root.querySelector('input')
+		if (input == null) return
+		if (!vxDesktopInteraction.value || lowerBound.value < 0) {
+			input.removeAttribute('min')
+			input.removeAttribute('max')
+			input.removeAttribute('step')
+			return
+		}
+		input.setAttribute('min', `${lowerBound.value}`)
+		input.setAttribute('max', `${upperBound.value}`)
+		input.setAttribute('step', `${stepSize.value}`)
+		// #endif
+	}
+	// #ifdef WEB
+	watchEffect(pcSyncInputRange, { flush: 'post' })
+	onUpdated(pcSyncInputRange)
+	onMounted(pcSyncInputRange)
+
+	// 原生 input 的 invalid 只改变描边；PC 下同步为 aria-invalid，让读屏也知道校验失败。
+	const pcSyncInputInvalid = () => {
+		const root: any = vxPcRootOf(owner)
+		if (root == null || typeof root.querySelector !== 'function') return
+		const input: any = root.querySelector('input')
+		if (input == null) return
+		if (!vxDesktopInteraction.value) {
+			vxPcRestoreAttribute(input, 'aria-invalid')
+			return
+		}
+		vxPcClaimAttribute(input, 'aria-invalid')
+		if (props.invalid) input.setAttribute('aria-invalid', 'true')
+		else input.removeAttribute('aria-invalid')
+	}
+	watchEffect(pcSyncInputInvalid, { flush: 'post' })
+	onUpdated(pcSyncInputInvalid)
+	onMounted(pcSyncInputInvalid)
+	// #endif
 </script>
 
 <style>

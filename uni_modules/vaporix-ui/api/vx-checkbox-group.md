@@ -40,6 +40,7 @@
 | card | boolean | `false` | 列表收进 `surface` 卡片；横排忽略 |
 | disabled | boolean | `false` | 整组禁用，所有项不响应点按 |
 | max | number | `0` | 最多可选几项；`0` 不限，到上限后点未选项只抛 `exceed` |
+| ariaLabel | string | `''` | 读屏组级可读名称；空串回退根节点原 aria-label / aria-labelledby / 当前 locale 的「复选框组」。不显示在界面上 |
 
 ## 事件
 
@@ -66,3 +67,5 @@
 - 未选中方框用次要灰描边，选中填充取 `type` 语义色；列表按下铺 `surface-pressed`，横排只压透明度。
 - 分组 `disabled` 停下全部，不抛 `change`。
 - 从 ThorUI `tui-checkbox-group` 迁移：`change` 直接给新数组，选项上的 `checked` 并入分组的 `v-model`，`triggerGroup` / `name` 不再提供。
+- PC 交互（第二批）：组内每个 `vx-checkbox` 保留自己的 Tab 停靠点和 Space 切换；分组不设 roving。
+- PC 交互（第三十一批）：桌面下分组根是 `role="group"`；名称取 `ariaLabel` → 根节点原 aria-label → 调用方 aria-labelledby → 当前 locale「复选框组」。清空 / null 不粘旧值；600 宽 / legacy 收回 role，显式 ariaLabel 按旧 attrs 写回根 aria-label。组件本身不处理方向键，不做 roving。

@@ -8,7 +8,7 @@
 		<view v-if="$slots['default'] != null" class="vx-tag__extra">
 			<slot></slot>
 		</view>
-		<view v-if="closable" :class="closeClass" hover-class="vx-tag__close--pressed"
+		<view v-if="closable" :id="closeId" :class="closeClass" hover-class="vx-tag__close--pressed"
 			:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onClose">
 			<vx-icon name="close" size="sm" :color="closeColor" />
 		</view>
@@ -18,6 +18,9 @@
 <script setup>
 	import { VxTagProps } from './props'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxUsePcActivatable } from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxTagProps>(), {
 		text: '',
@@ -34,6 +37,7 @@
 	const emit = defineEmits<{
 		close: []
 	}>()
+	const closeId = 'vx-tag-close-' + Math.floor(Math.random() * 1000000000)
 
 	// 实心用 on-*，浅底和空心用 *-pressed。warning 的浅底和空心用 ink，黄底上 pressed 色不够深。
 	// default 跟随正文色，返回空串，不再挂一层重复 class。
@@ -97,6 +101,7 @@
 		let name = 'vx-tag__close'
 		if (props.size === 'lg') name += ' vx-tag__close--lg'
 		else if (props.size === 'sm') name += ' vx-tag__close--sm'
+		if (vxDesktopInteraction.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -110,6 +115,28 @@
 	const onClose = () => {
 		emit('close')
 	}
+
+	const closeAriaLabel = computed((): string => {
+		const label = props.text != null ? props.text.trim() : ''
+		const base = vxT('vx.tag.remove')
+		return label.length > 0 ? `${base} ${label}` : base
+	})
+
+	const pcTagCloseElement = (): any => {
+		// #ifdef WEB
+		if (typeof document !== 'undefined') return document.getElementById(closeId)
+		// #endif
+		return null
+	}
+
+	vxUsePcActivatable({
+		elementId: closeId,
+		target: pcTagCloseElement,
+		disabled: (): boolean => false,
+		role: 'button',
+		ariaLabel: (): string => closeAriaLabel.value,
+		onActivate: onClose
+	})
 </script>
 
 <style>

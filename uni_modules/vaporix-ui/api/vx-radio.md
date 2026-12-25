@@ -50,4 +50,4 @@
 - 单独用 `vx-radio` 时是布尔 `v-model`；要换档位或颜色仍要包一个分组。
 - 单项 `disabled` 只停这一项，文字和圆圈转 `disabled-text`；圆圈模式的对号用 `surface`，只画对号时对号用 `disabled-text`。
 - `color` / `borderColor` / `checkColor` 都是字面值，禁用时都不生效，对比度由业务保证。
-- 单选是 `view` 组合，Web 端不进入 Tab 顺序；需要键盘完整操作时由外层提供入口或改用原生表单控件。
+- PC 交互（第二批）：独立使用时补 `role="radio"`、`aria-checked`、`aria-disabled`，可聚焦、Space 选择。放进 `vx-radio-group` 后，Tab 停靠点由分组 roving，单项只写角色和状态。

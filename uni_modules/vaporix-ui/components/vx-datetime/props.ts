@@ -8,6 +8,8 @@ export type VxDatetimeProps = {
 	mode?: VxDatetimeMode
 	/** 面板标题，可选；不传时只在两端留取消和确定。 */
 	title?: string
+	/** 面板的读屏名称（PC 桌面交互）；不传时依次用 title、按当前语言的模式名称。 */
+	ariaLabel?: string
 	/** 取消按钮文案，默认「取消」。 */
 	cancelText?: string
 	/** 确定按钮文案，默认「确定」。 */

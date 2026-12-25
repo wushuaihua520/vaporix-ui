@@ -64,9 +64,15 @@
 	let retryCount = 0
 	let measureId = 0
 
+	// 受控数值传 null / 非法值时守住默认：null 不能拼成「null px」，也不能让 .length 抛错。
+	const finiteNumber = (value: any, fallback: number): number => {
+		return typeof value === 'number' && isFinite(value) ? value : fallback
+	}
+
 	// 负数和 NaN 都不让吸顶条钻到安全区里。
 	const offset = computed((): number => {
-		return props.offsetTop > 0 ? props.offsetTop : 0
+		const value = finiteNumber(props.offsetTop, 0)
+		return value > 0 ? value : 0
 	})
 
 	// 玻璃开关：显式传 true 强制玻璃；不传或 false 跟随全局控件风格。
@@ -75,9 +81,7 @@
 
 	// NaN 比大小永远是 false，不限定范围的条会被直接当成已吸顶。负数留着，回弹时才能松开。
 	const resolvedScrollTop = computed((): number => {
-		const value = props.scrollTop
-		if (value > 0 || value <= 0) return value
-		return 0
+		return finiteNumber(props.scrollTop, 0)
 	})
 
 	const stickyLine = computed((): number => {
@@ -118,10 +122,12 @@
 	// 玻璃态底色归玻璃面，bgColor 不作用（bgClass 由 --glass 接管）。
 	const barStyle = computed((): string => {
 		let style = ''
-		if (props.bgColor.length > 0 && !glassStuck.value) style += `background-color: ${props.bgColor};`
+		const bgColor = typeof props.bgColor === 'string' ? props.bgColor : ''
+		if (bgColor.length > 0 && !glassStuck.value) style += `background-color: ${bgColor};`
 		if (!stuck.value) return style
 		// top、left 取整：半像素时固定层的文字会发虚。宽度不取整，避免少 1px 把内容挤换行。
-		style += `position: fixed; top: ${Math.round(barTop.value)}px; left: ${Math.round(rootLeft.value)}px; width: ${rootWidth.value}px; z-index: ${props.zIndex};`
+		const layer = finiteNumber(props.zIndex, 10)
+		style += `position: fixed; top: ${Math.round(barTop.value)}px; left: ${Math.round(rootLeft.value)}px; width: ${rootWidth.value}px; z-index: ${layer};`
 		return style
 	})
 

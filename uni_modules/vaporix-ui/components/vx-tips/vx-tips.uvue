@@ -24,10 +24,14 @@
 				<slot v-if="$slots['default'] != null"></slot>
 				<text v-else :class="textClass" :style="textStyle">{{ text }}</text>
 			</view>
-			<view v-if="closable" class="vx-tips__close">
+			<view v-if="closable" :class="closeClass" @click.stop="onCloseTap">
 				<vx-icon name="close" size="md" :color="foregroundColor" />
 			</view>
 		</view>
+		<!-- #ifdef WEB -->
+		<!-- PC 文本模式的唯一 live region：可见正文 aria-hidden，先插空节点、下一拍写文案。 -->
+		<view v-if="pcLiveOn && $slots['default'] == null" class="vx-tips__live"><text>{{ pcAnnounceText }}</text></view>
+		<!-- #endif -->
 	</view>
 </template>
 
@@ -35,8 +39,22 @@
 	import { VxTipsProps } from './props'
 	import { VxIconName } from '../../libs/icons/codepoints'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_TIPS_LAYER } from '../../libs/overlay'
+	import {
+		VX_OVERLAY_TIPS_LAYER,
+		vxIsTopOverlayLayer,
+		vxRegisterOverlayLayer,
+		vxUnregisterOverlayLayer
+	} from '../../libs/overlay'
 	import { vxGlassActive } from '../../libs/global-style'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import {
+		vxPcClaimAttribute,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+	import { vxT } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxTipsProps>(), {
 		text: '',
@@ -63,6 +81,11 @@
 		close: []
 	}>()
 
+	// 字符串 prop 传 null / 非字符串时按空串处理：模板、样式和 PC 对账都不因为一个 null 读 .length 抛错。
+	const asText = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+
 	// setTimeout 在 App 上返回 number，0 表示没有在计时。
 	let timer = 0
 
@@ -83,7 +106,12 @@
 
 	// 已经开着时 watch 不触发，要在这里重新计时。从关到开交给 watch，避免连开两次表。
 	const open = () => {
-		if (show.value) startTimer()
+		if (show.value) {
+			startTimer()
+			// #ifdef WEB
+			pcScheduleAnnounce()
+			// #endif
+		}
 		else show.value = true
 	}
 
@@ -102,7 +130,7 @@
 
 	// 同一条提示换了文案、类型、位置、图标或时长就重新计时，业务不用先关再开。
 	const contentKey = computed((): string => {
-		return `${props.position}|${props.type}|${props.text}|${props.icon}|${props.duration}`
+		return `${props.position}|${props.type}|${asText(props.text)}|${asText(props.icon)}|${props.duration}`
 	})
 
 	watch(contentKey, () => {
@@ -128,14 +156,15 @@
 	// vx-icon 不继承父级颜色，图标和关闭图标都单独传，自定义色优先。
 	// 玻璃底是浅色调，反相白字读不清，玻璃态默认换正文色（语义底色让位后 on-* 也不适用）。
 	const foregroundColor = computed((): string => {
-		if (props.color.length > 0) return props.color
+		const customColor = asText(props.color)
+		if (customColor.length > 0) return customColor
 		if (glassActive.value) return 'var(--vx-color-text)'
 		if (props.type === 'default') return 'var(--vx-color-text-inverse)'
 		return `var(--vx-color-on-${props.type})`
 	})
 
 	const hasIcon = computed((): boolean => {
-		return props.icon != null && props.icon.length > 0
+		return asText(props.icon).length > 0
 	})
 
 	// 关闭图标跟着文案走。顶部横幅铺满整条，才用左侧占位把正文配回中间；
@@ -146,7 +175,8 @@
 
 	// 没传图标时给一个合法名字占位，hasIcon 为 false 不会渲染。
 	const iconName = computed((): VxIconName => {
-		return props.icon != null ? props.icon : 'info'
+		const icon = asText(props.icon)
+		return icon.length > 0 ? (icon as VxIconName) : 'info'
 	})
 
 	const rootClass = computed((): string => {
@@ -186,7 +216,8 @@
 		// 玻璃态底色交给材质和令牌：bgColor 和 bgOpacity 都不作用于玻璃底（bgStyle 返回空）。
 		if (glassActive.value) return ''
 		let style = ''
-		if (props.bgColor.length > 0) style += `background-color: ${props.bgColor};`
+		const customColor = asText(props.bgColor)
+		if (customColor.length > 0) style += `background-color: ${customColor};`
 		style += `opacity: ${bgOpacity.value};`
 		return style
 	})
@@ -231,7 +262,8 @@
 	// 顶部横幅铺满整条，maxWidth 只作用于居中和底部；offset 让贴边距离，交给外边距。
 	const boxStyle = computed((): string => {
 		let style = ''
-		if (props.position !== 'top' && props.maxWidth.length > 0) style += `max-width: ${props.maxWidth};`
+		const maxWidth = asText(props.maxWidth)
+		if (props.position !== 'top' && maxWidth.length > 0) style += `max-width: ${maxWidth};`
 		if (tipOpacity.value < 1) style += ` opacity: ${tipOpacity.value};`
 		if (props.position === 'top') {
 			const top = props.offset + navBarHeight()
@@ -257,8 +289,9 @@
 	})
 
 	const textStyle = computed((): string => {
-		if (props.color.length === 0) return ''
-		return `color: ${props.color};`
+		const customColor = asText(props.color)
+		if (customColor.length === 0) return ''
+		return `color: ${customColor};`
 	})
 
 	// uni-app 里空字符串关不掉按下态，要写 none。
@@ -270,6 +303,367 @@
 		if (!props.closable) return
 		close()
 	}
+
+	// PC 关闭叉的独立按钮出口；鼠标点击关闭叉也走这里，不靠把整条提示包成 button。
+	const onCloseTap = () => {
+		if (!props.closable) return
+		close()
+	}
+
+	const closeClass = computed((): string => {
+		return vxDesktopInteraction.value ? 'vx-tips__close vx-pc-focusable' : 'vx-tips__close'
+	})
+
+	// #ifdef WEB
+	// 第二十二批 PC：消息提示是非模态短暂浮层，不是 dialog：不补 role="dialog" / aria-modal、
+	// 不做 Tab 陷阱、不自动聚焦。text 模式用视觉隐藏的 live region 播报（先空、下一拍写文案），
+	// 视觉正文 aria-hidden；默认插槽模式不隐藏插槽（里面可能有链接 / 按钮），改把 status / alert
+	// 挂在内容容器上。closable 的关闭叉另做命名 button，并进共享层栈供栈顶 Esc。
+	const pcOwner = getCurrentInstance()
+	// 600 / legacy 收回关闭叉 tabindex 时若焦点还在提示内，交给根外下一站。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	const slots = useSlots()
+	// useSlots() 不是响应式：条件插槽变化时 onUpdated 重新读实时 slots，不能拿 computed 缓存旧值。
+	const pcHasDefaultSlot = (): boolean => slots['default'] != null
+	const pcAlert = computed((): boolean => props.type === 'warning' || props.type === 'danger')
+	const pcLiveOn = computed((): boolean => vxDesktopInteraction.value && show.value)
+	const pcAnnounceText = ref('')
+	let pcAnnounceSeq = 0
+
+	// 先清空、下一拍再写文案：重复 show / open() / 改 text·type 也能重新播报一次；
+	// 自动关闭只清空，不重新写，不会重复播报。
+	const pcScheduleAnnounce = () => {
+		pcAnnounceSeq += 1
+		const seq = pcAnnounceSeq
+		pcAnnounceText.value = ''
+		if (!vxDesktopInteraction.value || !show.value || pcHasDefaultSlot()) return
+		const message = asText(props.text)
+		if (message.length === 0) return
+		nextTick(() => {
+			if (seq !== pcAnnounceSeq) return
+			if (!vxDesktopInteraction.value || !show.value || pcHasDefaultSlot()) return
+			pcAnnounceText.value = message
+		})
+	}
+
+	watch(
+		[() => show.value, () => props.text, () => props.type, () => vxDesktopInteraction.value],
+		() => { pcScheduleAnnounce() },
+		{ flush: 'post' }
+	)
+	onMounted(() => { if (show.value) pcScheduleAnnounce() })
+
+	// 条件插槽从有到无时，文本 live 节点会重新出现：按实时 slots 重新排一次播报。
+	let pcSlotSeen = pcHasDefaultSlot()
+	onUpdated(() => {
+		const hasSlot = pcHasDefaultSlot()
+		if (hasSlot === pcSlotSeen) return
+		pcSlotSeen = hasSlot
+		pcScheduleAnnounce()
+	})
+
+	// 不用 computed 缓存：条件插槽变化时 onUpdated 要重新读实时 slots，名称里不再带被插槽替换的 text。
+	const pcCloseName = (): string => {
+		const base = vxT('vx.tips.close')
+		const text = asText(props.text).trim()
+		if (!pcHasDefaultSlot() && text.length > 0) return `${base} ${text}`
+		return base
+	}
+
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcBoxOf = (root: any): any => pcDirectChild(root, 'vx-tips__box')
+	const pcCloseOf = (root: any): any => pcDirectChild(pcBoxOf(root), 'vx-tips__close')
+
+	// 非根目标要传 target；归属一律走组件实例根节点，不依赖可被调用方 id 覆盖的内部 id。
+	vxUsePcActivatable({
+		elementId: 'vx-tips-close',
+		target: (): any => pcCloseOf(vxPcRootOf(pcOwner)),
+		disabled: (): boolean => false,
+		role: 'button',
+		ariaLabel: (): string => pcCloseName(),
+		onActivate: onCloseTap
+	})
+
+	// 关闭 / 自动关闭 / 卸载时焦点若正在提示里，下一拍归还打开者，别掉到 body。
+	let pcOpener: any = null
+	let pcRestoreSeq = 0
+
+	const pcNextFocusable = (root: any): any => {
+		if (typeof document === 'undefined' || root == null) return null
+		const selector = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+			'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]'
+		const nodes = document.querySelectorAll(selector)
+		let previous: any = null
+		for (let index = 0; index < nodes.length; index++) {
+			const node: any = nodes[index]
+			if (node == null || root.contains(node)) continue
+			if (node.getAttribute('aria-disabled') === 'true') continue
+			if (typeof node.closest === 'function' && node.closest('[inert]') != null) continue
+			if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) continue
+			const relation = root.compareDocumentPosition(node)
+			if ((relation & 4) !== 0) return node
+			previous = node
+		}
+		return previous
+	}
+
+	const pcRememberOpener = () => {
+		if (typeof document === 'undefined') return
+		const active: any = document.activeElement
+		if (active != null && active !== document.body && active !== document.documentElement) pcOpener = active
+		else pcOpener = null
+	}
+
+	// focus() 对 disabled / display:none / inert 节点会静默失败；别只看 isConnected
+	// 就把「已经算好的 fallback」放过，否则焦点会停在 body 上。
+	const pcTryFocus = (node: any): boolean => {
+		if (typeof document === 'undefined' || node == null) return false
+		if (node.isConnected === false || node.disabled === true) return false
+		if (typeof node.getAttribute === 'function' && node.getAttribute('aria-disabled') === 'true') return false
+		if (typeof node.focus !== 'function') return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		try {
+			node.focus()
+		} catch (error) {
+			return false
+		}
+		return document.activeElement === node
+	}
+
+	const pcScheduleRestore = (opener: any, fallback: any) => {
+		pcRestoreSeq += 1
+		const seq = pcRestoreSeq
+		nextTick(() => {
+			if (seq !== pcRestoreSeq) return
+			if (typeof document === 'undefined') return
+			const activeNow: any = document.activeElement
+			const lost = activeNow == null || activeNow === document.body || activeNow === document.documentElement
+				|| (typeof document.contains === 'function' && !document.contains(activeNow))
+			if (!lost) return
+			if (pcTryFocus(opener)) return
+			pcTryFocus(fallback)
+		})
+	}
+
+	const pcPlanRestore = () => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		const inside = active != null && typeof root.contains === 'function' && root.contains(active)
+		if (!inside) {
+			pcOpener = null
+			return
+		}
+		const fallback = pcNextFocusable(root)
+		const opener = pcOpener
+		pcOpener = null
+		pcScheduleRestore(opener, fallback)
+	}
+
+	const pcSyncAttrs = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const visible = show.value
+		const type = props.type
+		const closable = props.closable
+		const text = props.text
+		const position = props.position
+		const icon = props.icon
+		const closeName = pcCloseName()
+		const fallback = vxT('vx.tips.close')
+		// 显式读模式 / locale / props / show：这些变化都要让 post 对账重新跑。
+		void visible
+		void type
+		void closable
+		void text
+		void position
+		void icon
+		void closeName
+		void fallback
+
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const box = pcBoxOf(root)
+		if (box == null) return
+		const content = pcDirectChild(box, 'vx-tips__content')
+		const iconWrap = pcDirectChild(box, 'vx-tips__icon')
+		const closeNode = pcDirectChild(box, 'vx-tips__close')
+		const closeGlyph = closeNode != null && typeof closeNode.querySelector === 'function'
+			? closeNode.querySelector('.vx-icon')
+			: null
+		const textNode = content != null ? pcDirectChild(content, 'vx-tips__text') : null
+		const live = root.querySelector('.vx-tips__live')
+
+		if (!desktop) {
+			if (textNode != null) vxPcRestoreAttribute(textNode, 'aria-hidden')
+			if (iconWrap != null) vxPcRestoreAttribute(iconWrap, 'aria-hidden')
+			if (closeGlyph != null) vxPcRestoreAttribute(closeGlyph, 'aria-hidden')
+			if (content != null) {
+				vxPcRestoreAttribute(content, 'role')
+				vxPcRestoreAttribute(content, 'aria-live')
+				vxPcRestoreAttribute(content, 'aria-atomic')
+			}
+			if (live != null) {
+				vxPcRestoreAttribute(live, 'role')
+				vxPcRestoreAttribute(live, 'aria-live')
+				vxPcRestoreAttribute(live, 'aria-atomic')
+			}
+			return
+		}
+
+		// 显示期间记下打开者；模式切到桌面（show 没变）时也补记一次。
+		if (visible && pcOpener == null) {
+			const active: any = document.activeElement
+			const insideRoot = active != null && typeof root.contains === 'function' && root.contains(active)
+			if (!insideRoot && active != null && active !== document.body && active !== document.documentElement) {
+				pcOpener = active
+			}
+		}
+
+		if (iconWrap != null) {
+			vxPcClaimAttribute(iconWrap, 'aria-hidden')
+			iconWrap.setAttribute('aria-hidden', 'true')
+		}
+		if (closeGlyph != null) {
+			vxPcClaimAttribute(closeGlyph, 'aria-hidden')
+			closeGlyph.setAttribute('aria-hidden', 'true')
+		}
+		if (pcHasDefaultSlot()) {
+			// 插槽内容保留完整语义（链接 / 按钮不能 aria-hidden），由内容容器自己播报。
+			if (content != null) {
+				vxPcClaimAttribute(content, 'role')
+				content.setAttribute('role', pcAlert.value ? 'alert' : 'status')
+				vxPcClaimAttribute(content, 'aria-live')
+				content.setAttribute('aria-live', pcAlert.value ? 'assertive' : 'polite')
+				vxPcClaimAttribute(content, 'aria-atomic')
+				content.setAttribute('aria-atomic', 'true')
+			}
+			if (textNode != null) vxPcRestoreAttribute(textNode, 'aria-hidden')
+		} else {
+			if (content != null) {
+				vxPcRestoreAttribute(content, 'role')
+				vxPcRestoreAttribute(content, 'aria-live')
+				vxPcRestoreAttribute(content, 'aria-atomic')
+			}
+			if (textNode != null) {
+				vxPcClaimAttribute(textNode, 'aria-hidden')
+				textNode.setAttribute('aria-hidden', 'true')
+			}
+		}
+		if (live != null) {
+			vxPcClaimAttribute(live, 'role')
+			live.setAttribute('role', pcAlert.value ? 'alert' : 'status')
+			vxPcClaimAttribute(live, 'aria-live')
+			live.setAttribute('aria-live', pcAlert.value ? 'assertive' : 'polite')
+			vxPcClaimAttribute(live, 'aria-atomic')
+			live.setAttribute('aria-atomic', 'true')
+		}
+	}
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onUpdated(pcSyncAttrs)
+	onMounted(pcSyncAttrs)
+
+	watch(show, (value: boolean) => {
+		if (!vxDesktopInteraction.value) return
+		if (value) {
+			pcRestoreSeq += 1
+			pcRememberOpener()
+		} else {
+			pcPlanRestore()
+		}
+	}, { flush: 'sync' })
+
+	// closable 从 true 改 false 时关闭叉会被 v-if 直接删掉；焦点若还在关闭叉上，
+	// 在 DOM 更新前记下 opener / 文档顺序下一站，更新后按同一规则接回去。
+	watch((): boolean => props.closable, (value: boolean, previous: boolean) => {
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value) return
+		if (value === true || previous !== true) return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const active: any = document.activeElement
+		const close = pcCloseOf(root)
+		const onClose = close != null && active != null
+			&& (active === close || (typeof close.contains === 'function' && close.contains(active)))
+		if (!onClose) return
+		const fallback = pcNextFocusable(root)
+		const opener = pcOpener
+		pcOpener = null
+		pcScheduleRestore(opener, fallback)
+	}, { flush: 'sync' })
+
+	// 自定义层栈 token：只在 closable + 桌面 + 显示时登记；Esc 只在栈顶响应。
+	// 非 closable 的提示没有可关闭动作，不占栈，也不拦 Esc。
+	let pcLayerToken = 0
+	let pcListening = false
+
+	const pcBindLayer = () => {
+		const should = vxDesktopInteraction.value && show.value === true && props.closable === true
+		if (should && pcLayerToken === 0) {
+			pcLayerToken = vxRegisterOverlayLayer()
+			return
+		}
+		if (!should && pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	}
+	watchEffect(pcBindLayer)
+
+	const pcOnDocumentKeyDown = (event: any) => {
+		if (typeof document === 'undefined' || event == null) return
+		if (!vxDesktopInteraction.value) return
+		if (event.isComposing) return
+		if (show.value !== true || props.closable !== true) return
+		if (pcLayerToken === 0 || !vxIsTopOverlayLayer(pcLayerToken)) return
+		if (event.key !== 'Escape' && event.key !== 'Esc') return
+		if (event.repeat) return
+		if (event.defaultPrevented) return
+		event.preventDefault()
+		event.stopPropagation()
+		close()
+	}
+
+	const pcBindListener = () => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		if (desktop && !pcListening) {
+			document.addEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = true
+			return
+		}
+		if (!desktop && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = false
+		}
+	}
+	watchEffect(pcBindListener)
+
+	onBeforeUnmount(() => {
+		if (vxDesktopInteraction.value) pcPlanRestore()
+	})
+
+	onUnmounted(() => {
+		pcAnnounceSeq += 1
+		if (typeof document !== 'undefined' && pcListening) {
+			document.removeEventListener('keydown', pcOnDocumentKeyDown, true)
+			pcListening = false
+		}
+		if (pcLayerToken !== 0) {
+			vxUnregisterOverlayLayer(pcLayerToken)
+			pcLayerToken = 0
+		}
+	})
+	// #endif
 
 	defineExpose({
 		open,
@@ -495,10 +889,25 @@
 		pointer-events: auto;
 	}
 
-	.vx-tips__box--closable {
-		cursor: pointer;
-	}
-	/* #endif */
+		.vx-tips__box--closable {
+			cursor: pointer;
+		}
+
+		/* PC 文本模式的读屏 live region：视觉上不占位、不接点击。 */
+		.vx-tips__live {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			opacity: 0;
+			pointer-events: none;
+			white-space: nowrap;
+			clip: rect(0 0 0 0);
+			clip-path: inset(50%);
+		}
+		/* #endif */
 
 		/* #ifndef APP */
 	.vx-tips {

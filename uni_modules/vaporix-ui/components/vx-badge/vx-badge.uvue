@@ -8,6 +8,10 @@
 				<text v-if="!dot" :class="textClass" :style="textStyle">{{ label }}</text>
 			</view>
 		</view>
+		<!-- #ifdef WEB -->
+		<!-- PC 读屏文本：视觉隐藏，不加 role / aria-live / tabindex；显式 ariaLabel 或默认读数都由它承载。 -->
+		<text v-if="pcSrOn && showMark && pcSrText.length > 0" class="vx-badge__sr">{{ pcSrText }}</text>
+		<!-- #endif -->
 	</view>
 </template>
 
@@ -27,18 +31,24 @@
 		offsetY: 0,
 		ring: false,
 		bgColor: '',
-		color: ''
+		color: '',
+		ariaLabel: ''
+	})
+
+	// null / 非字符串按空串保护：文本长度判断与 PC 读数都不能在 props.text 为 null 时抛错。
+	const textValue = computed((): string => {
+		return typeof props.text === 'string' ? props.text : ''
 	})
 
 	// 计数小于 1 不占位，业务不用再算一次 v-if。dot 和 text 不看 value。
 	const showMark = computed((): boolean => {
 		if (props.dot) return true
-		if (props.text.length > 0) return true
+		if (textValue.value.length > 0) return true
 		return props.value >= 1
 	})
 
 	const label = computed((): string => {
-		if (props.text.length > 0) return props.text
+		if (textValue.value.length > 0) return textValue.value
 		const count = Math.floor(props.value)
 		return count > props.max ? `${props.max}+` : `${count}`
 	})
@@ -122,6 +132,113 @@
 		if (props.color.length === 0) return ''
 		return `color: ${props.color};`
 	})
+
+	// #ifdef WEB
+	// 第二十七批 PC：badge 是只读展示件，不套 role / aria-live / tabindex / 焦点环，也不抢焦点。
+	// 桌面下可见胶囊整只 aria-hidden，由视觉隐藏的 .vx-badge__sr 给一份读数：
+	// ariaLabel（trim）→ 根节点原 aria-label → text → value 的显示文本；
+	// 超 max 不读成「99加号」，默认读本地化「超过 99」/「超過 99」/「More than 99」。
+	// dot 无 ariaLabel 时是纯装饰，整个 mark aria-hidden 且不放 sr 文本。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import { vxPcClaimAttribute, vxPcRestoreAttribute, vxPcRootOf } from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcTextOf = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+	const pcSrOn = computed((): boolean => vxDesktopInteraction.value)
+	// 根节点原先的 aria-label（调用方通过 attrs 写的）也算一份现成的读屏文案：
+	// 快照后暂时摘下，避免它和 sr 文本同时进可访问树；legacy / 600 会按快照还原。
+	const pcRootLabel = ref('')
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSrText = computed((): string => {
+		if (!showMark.value) return ''
+		const explicit = pcTextOf(props.ariaLabel)
+		if (explicit.length > 0) return explicit
+		if (pcRootLabel.value.length > 0) return pcRootLabel.value
+		if (props.dot) return ''
+		if (textValue.value.length > 0) return textValue.value
+		if (Math.floor(props.value) > props.max) return vxT('vx.badge.overflow', [`${props.max}`])
+		return label.value
+	})
+
+	// 只认组件自己的直接 mark：absolute 的默认插槽里可能还有另一只白标，不能误拿嵌套的。
+	const pcDirectMark = (root: any): any => {
+		if (root == null || root.children == null) return null
+		for (let index = 0; index < root.children.length; index++) {
+			const child = root.children[index]
+			if (child != null && child.classList != null && child.classList.contains('vx-badge__mark')) return child
+		}
+		return null
+	}
+
+	const pcSyncBadge = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const explicitLabel = pcTextOf(props.ariaLabel)
+		// 显式读依赖：mode / locale / ariaLabel / text / value / max / dot 变化后 post 对账重跑。
+		void vxLocale.value
+		void props.text
+		void props.value
+		void props.max
+		void props.dot
+		void props.ariaLabel
+		void pcSrText.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		const mark: any = pcDirectMark(root)
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'aria-label')
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			// 根节点原 aria-label 的快照要在 legacy 往返里保留：显式 ariaLabel 写回之前先读当前值
+			// （可能是调用方在 legacy 里刚写在根上的名称），后面回桌面仍能当第二优先来源。
+			const legacyCurrent = root.getAttribute('aria-label')
+			if (legacyCurrent != null) pcRootLabel.value = `${legacyCurrent}`.trim()
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+			if (mark != null) vxPcRestoreAttribute(mark, 'aria-hidden')
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+		}
+		pcLegacyAriaWrote = false
+		pcLegacyAriaLabel = ''
+
+		if (!showMark.value) {
+			// absolute + 无角标（例如 value=0 / 空 text）时根只是插槽的托底，不能把调用方
+			// 写在根上的 aria-label 拿走；之前摘下的按快照还原后再退出。
+			vxPcRestoreAttribute(root, 'aria-label')
+			const restoredNoMark = root.getAttribute('aria-label')
+			if (restoredNoMark != null) pcRootLabel.value = `${restoredNoMark}`.trim()
+			if (mark != null) vxPcRestoreAttribute(mark, 'aria-hidden')
+			return
+		}
+
+		vxPcClaimAttribute(root, 'aria-label')
+		// 不能只认第一次 claim 写进 __vxPcSavedAttrs 的快照：桌面期间调用方动态写到根上的
+		// aria-label 会被 vxPcClaimAttribute 的快照直接吞掉。每轮在摘属性前读当前 DOM 的值，
+		// 非空就更新快照；没有新值时保留上一份（不能把我们自己刚摘空的 null 当新原值）。
+		const currentLabelRaw: any = root.getAttribute('aria-label')
+		if (currentLabelRaw != null) pcRootLabel.value = `${currentLabelRaw}`.trim()
+		if (currentLabelRaw != null) root.removeAttribute('aria-label')
+		if (mark != null) {
+			vxPcClaimAttribute(mark, 'aria-hidden')
+			mark.setAttribute('aria-hidden', 'true')
+		}
+	}
+
+	watchEffect(pcSyncBadge, { flush: 'post' })
+	onUpdated(pcSyncBadge)
+	onMounted(pcSyncBadge)
+	// #endif
 </script>
 
 <style>
@@ -341,4 +458,19 @@
 	.vx-badge__text--text {
 		color: var(--vx-color-text);
 	}
+
+	/* #ifdef WEB */
+	/* 读屏专用：视觉隐藏、不占位、不接指针。桌面下可见胶囊 aria-hidden，读一次 sr 文本。 */
+	.vx-badge__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* #endif */
 </style>

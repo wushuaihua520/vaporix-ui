@@ -37,6 +37,7 @@
 | logoSize | number | `0.22` | 中心图片占方阵内容宽度的比例，收敛到 0.12–0.3 |
 | emptyText | string | `暂无二维码内容` | `text` 为空时的提示文案 |
 | errorText | string | `内容超出容量` | 超出 40 版容量时的提示文案 |
+| ariaLabel | string | `''` | PC 读屏的整只二维码可读名称；不传时成功读「二维码：内容」，空 / 超容量读 emptyText / errorText 或本地化空态；空 / 空白 / null 回退 |
 
 无事件、插槽和方法：二维码只负责编码和展示，点击、刷新、保存和详情跳转由外面的按钮、列表行或卡片承载。
 
@@ -51,3 +52,12 @@
 - 内容为空和超出容量各显示自己的提示，都不渲染空白方阵。
 - 二维码是展示件，不提供点击、禁用和加载态；点按放大、长按保存由业务实现。
 - 从 ThorUI `tui-qrcode` 迁移：不再需要 canvas 和 `weapp-qrcode.js`；`width` / `height` 合并成 `width`，`colorDark` → `color`，`colorLight` → `bgColor`，`correctLevel` → `level`（取值改成字符串 `H`）。
+
+## PC 交互与读屏（Web）
+
+只在 Web 的 `vxDesktopInteraction` 为真时启用。二维码是图形信息，不是装饰，也不变成按钮：桌面下根节点是 `role="img"`，没有 `tabindex` / 焦点环 / 键盘监听 / 点击 / `aria-live`；不把模块网格、字形或空 `alt` 当名称。`ariaLabel` 是新增可选 prop（默认 `''`）。
+
+- **名称优先级**：`ariaLabel`（trim 后非空）→ 根节点原 `aria-label` → 调用方 `aria-labelledby` → 当前 locale 默认名。成功时默认名由 `vx.qrcode.label` 给出（「二维码：<text>」/「二維碼：<text>」/「QR code: <text>」），原文完整进入名称；`text` 为空读 `emptyText`（`null` 回本地化「暂无二维码内容」），超出容量读 `errorText`（`null` 回本地化「内容超出容量」）。`emptyText` / `errorText` 显式传空串（业务刻意不显示文字）时，读屏仍回退到对应本地化空态，绝不挂空 `aria-label`。`ariaLabel` 空 / 空白 / null 逐级回落，不粘旧 locale。
+- **只读一次**：桌面下成功方阵 `.vx-qrcode__canvas`（含 logo）与空 / 错误态容器 `.vx-qrcode__empty` 整层 `aria-hidden`，名称只由根节点读一次；不另放 img / 隐藏文本或空 alt 重复。`aria-label` 在 ARIA 算名里低于 `aria-labelledby`：显式 `ariaLabel`（或根节点原 `aria-label`）生效时先摘下调用方的 `aria-labelledby`，清空 / null 后写回当前引用；调用方在桌面期间动态改绑 `aria-labelledby` 会即时跟随，删掉引用后回落默认名。
+- **动态**：`text` / `level` 变化重新编码并同步名称，空态 ↔ 成功 ↔ 超容量即时对账；`emptyText` / `errorText` / locale 切换同步可见文案与名称；`color` / `bgColor` / `margin` / `size` / `width` / `logo` / `logoSize` 只改外观，不改名称与编码。logo 加载失败只收起中心图片层，不破坏方阵与名称，换地址后重新尝试。不改纠错算法、模块矩阵、生成算法、尺寸、边距与颜色。
+- **600 / legacy**：收回 `role` / `aria-label` / `aria-labelledby` 与方阵、空态的 `aria-hidden`，显式 `ariaLabel` 仍按旧 attrs 约定写回根节点 `aria-label`，调用方根节点原 `aria-label` 保留。没有新增事件 / 插槽 / 方法；新增三语 `vx.qrcode.label`。

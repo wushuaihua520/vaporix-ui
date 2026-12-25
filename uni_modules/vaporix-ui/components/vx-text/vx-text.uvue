@@ -12,6 +12,7 @@
 	import { VxTextAlign, VxTextDecoration, VxTextFormat, VxTextProps, VxTextType, VxTextWeight } from './props'
 	import { VxSize } from '../../libs/types/common'
 	import { VX_PRESSED_STAY_TIME } from '../../libs/motion'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 
 	const props = withDefaults(defineProps<VxTextProps>(), {
 		text: '',
@@ -42,6 +43,12 @@
 		const color = props.color
 		if (color == null) return ''
 		return color.trim()
+	})
+
+	// currency 传 null 时不能拼成「null」，按默认 ¥ 处理；空串仍表示不要前缀。
+	const currencyValue = computed((): string => {
+		if (props.currency == null) return '¥'
+		return `${props.currency}`
 	})
 
 	// 不认识的尺寸按 md，不认识的语义色按 default，避免 class 落空。
@@ -220,7 +227,8 @@
 		}
 		if (!seenDigit) return value
 
-		let places = Math.round(props.decimals)
+		// decimals 传 null 时按默认 2 位；NaN / 越界沿用原来的收敛规则。
+		let places = Math.round(props.decimals == null ? 2 : props.decimals)
 		if (!isFinite(places)) places = 2
 		else if (places < 0) places = 0
 		else if (places > 6) places = 6
@@ -273,7 +281,7 @@
 			grouped += integer.charAt(index)
 		}
 		const decimalPart = places > 0 ? '.' + fraction : ''
-		return sign + props.currency + grouped + decimalPart
+		return sign + currencyValue.value + grouped + decimalPart
 	}
 
 	const displayText = computed((): string => {
@@ -297,6 +305,8 @@
 		else if (props.clickable) name += ' vx-text--clickable'
 		else if (props.copyable) name += ' vx-text--copyable'
 		else if (props.selectable) name += ' vx-text--selectable'
+		// 只有可点且有可显文本时才是 PC 按钮；禁用也保留焦点环类（tabindex 由 helper 置 -1）。
+		if (vxDesktopInteraction.value && props.clickable && hasText.value) name += ' vx-pc-focusable'
 		return name
 	})
 
@@ -366,6 +376,141 @@
 			}
 		})
 	}
+
+	// #ifdef WEB
+	// 第二十九批 PC：clickable 且真的有可显文本时，根节点才是可键盘激活的 button：
+	// role=button → 显示后文本（格式化之后）就是可读名称，Tab 进入，Enter / Space 走同一次 click
+	// 出口并忽略 repeat / isComposing；clickable=false / 空文本保持静态，selectable / copyable
+	// 不因此获得 tabindex。disabled 保留 role + vx-pc-focusable，但 aria-disabled + tabindex=-1。
+	// 600 / legacy 由 helper 收回；aria-labelledby 会压过 aria-label，所以按钮生效期间先摘下、
+	// 退出调用方按钮资格 / 回到非桌面时按当前 attrs 写回。
+	import { vxLocale } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcAttrs: any = useAttrs()
+
+	const pcSyncLabelledby = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		// 显式读依赖：模式 / locale / 所有会影响按钮资格与名称的 props 变化后都要重新对账。
+		void vxLocale.value
+		void props.text
+		void props.type
+		void props.size
+		void props.weight
+		void props.color
+		void props.align
+		void props.decoration
+		void props.block
+		void props.maxLines
+		void props.copyable
+		void props.selectable
+		void props.clickable
+		void props.disabled
+		void props.format
+		void props.currency
+		void props.decimals
+		const attrsLabelledby = pcAttrs['aria-labelledby']
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+		if (desktop && props.clickable && hasText.value) {
+			vxPcClaimAttribute(root, 'aria-labelledby')
+			if (root.getAttribute('aria-labelledby') != null) root.removeAttribute('aria-labelledby')
+			return
+		}
+		vxPcRestoreAttribute(root, 'aria-labelledby')
+		const current = typeof attrsLabelledby === 'string' ? attrsLabelledby.trim() : ''
+		if (current.length > 0) root.setAttribute('aria-labelledby', current)
+		else root.removeAttribute('aria-labelledby')
+	}
+
+	watchEffect(pcSyncLabelledby, { flush: 'post' })
+	onMounted(pcSyncLabelledby)
+	onUpdated(pcSyncLabelledby)
+	vxUsePcLegacyFocusHandOff(pcOwner)
+
+	// 获焦的 vx-text 因为 clickable 关掉或文本变空而失去按钮资格时，role / tabindex 一撤，
+	// 浏览器会把焦点掉到 body。更新前先记下它在文档 Tab 序里的位置，下一拍按当前 DOM
+	// 接同位置或上一站；用户已经移走、disabled 仍保留可聚焦状态、按钮资格没丢时不抢。
+	let pcFocusSeq = 0
+	let pcFocusIndex = 0
+
+	const pcCanFocus = (node: any): boolean => {
+		if (node == null || node.isConnected === false || typeof node.focus !== 'function') return false
+		if (node.getAttribute('aria-disabled') === 'true') return false
+		if (node.getAttribute('tabindex') === '-1') return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		return true
+	}
+
+	const pcCaptureFocus = (): void => {
+		if (!vxDesktopInteraction.value || typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null || typeof root.contains !== 'function') return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (!root.contains(active)) return
+		const before = vxPcFocusableNodes(document.body)
+		const index = before.indexOf(active)
+		if (index < 0) return
+		pcFocusSeq += 1
+		pcFocusIndex = index
+		const seq = pcFocusSeq
+		const attempt = (): void => {
+			if (seq !== pcFocusSeq) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement
+				&& now.isConnected !== false) return
+			const after = vxPcFocusableNodes(document.body)
+			if (after.length === 0) return
+			const next = pcFocusIndex < after.length ? after[pcFocusIndex] : after[after.length - 1]
+			if (pcCanFocus(next)) next.focus()
+		}
+		nextTick(() => {
+			attempt()
+			setTimeout(attempt, 0)
+			// WebKit 移除获焦节点的 tabindex 后可能晚一拍才把焦点掉到 body。
+			setTimeout(attempt, 50)
+		})
+	}
+
+	onBeforeUpdate(pcCaptureFocus)
+	onBeforeUnmount(pcCaptureFocus)
+	watch(() => props.clickable, (value: boolean, previous: boolean) => {
+		if (!value && previous) pcCaptureFocus()
+	}, { flush: 'sync' })
+	watch(hasText, (value: boolean, previous: boolean) => {
+		if (!value && previous) pcCaptureFocus()
+	}, { flush: 'sync' })
+
+	vxUsePcActivatable({
+		elementId: 'vx-text-' + Math.floor(Math.random() * 1000000000),
+		// 入口是根本身；显式给 target 以便 keyed 重建 / 根节点替换后仍绑到新根，不死认 id。
+		target: (): any => vxPcRootOf(pcOwner),
+		available: (): boolean => props.clickable && hasText.value,
+		disabled: (): boolean => props.disabled,
+		role: 'button',
+		ariaLabel: (): string => {
+			void vxLocale.value
+			return displayText.value
+		},
+		// 调用方在桌面期间动态改 / 清根 aria-label 时，600 / 退出按钮态要回到最新值。
+		trackAriaLabel: true,
+		onActivate: (): void => {
+			if (props.disabled || !props.clickable || !hasText.value) return
+			emit('click', displayText.value)
+		}
+	})
+	// #endif
 </script>
 
 <style>

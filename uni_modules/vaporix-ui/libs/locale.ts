@@ -122,9 +122,38 @@ function vxLocaleChain(locale: string): Array<string> {
 
 /** 位置占位替换：{0}、{1} 依次换成 params[0]、params[1]。 */
 function vxApplyParams(text: string, params: Array<string>): string {
-	let result = text
-	for (let index = 0; index < params.length; index++) {
-		result = result.split(`{${index}}`).join(params[index])
+	// 一次扫描完成替换。不能逐个 split/join：参数本身可能带 `{2}` 这样的文本
+	// （例如图表里的分类 / 系列名），第二轮会把用户文案里的占位符再替换掉。
+	let result = ''
+	let cursor = 0
+	while (cursor < text.length) {
+		const open = text.indexOf('{', cursor)
+		if (open < 0) {
+			result += text.substring(cursor)
+			break
+		}
+		const close = text.indexOf('}', open + 1)
+		if (close < 0) {
+			result += text.substring(cursor)
+			break
+		}
+		const raw = text.substring(open + 1, close)
+		let digits = raw.length > 0
+		for (let at = 0; at < raw.length; at++) {
+			const code = raw.charCodeAt(at)
+			if (code < 48 || code > 57) {
+				digits = false
+				break
+			}
+		}
+		const index = digits ? Number(raw) : -1
+		if (digits && isFinite(index) && index >= 0 && index < params.length) {
+			result += text.substring(cursor, open) + params[index]
+			cursor = close + 1
+		} else {
+			result += text.substring(cursor, close + 1)
+			cursor = close + 1
+		}
 	}
 	return result
 }

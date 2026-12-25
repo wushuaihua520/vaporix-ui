@@ -2,7 +2,7 @@
 	<!-- 标题栏只提供标题、说明、竖线、分割线和右侧位置；内容和间距由业务组合。 -->
 	<!-- 可点时点击停在标题栏上；静态标题栏不拦点击，交给外层卡片或列表行。 -->
 	<view
-		v-if="title.length > 0 || description.length > 0 || $slots['default'] != null || $slots['prefix'] != null || $slots['extra'] != null || $slots['suffix'] != null"
+		v-if="titleText.length > 0 || descriptionText.length > 0 || $slots['default'] != null || $slots['prefix'] != null || $slots['extra'] != null || $slots['suffix'] != null"
 		:class="rootClass" :hover-class="hoverClass" :hover-stay-time="VX_PRESSED_STAY_TIME"
 		@click="onClick($event)">
 		<view class="vx-section__head">
@@ -15,20 +15,26 @@
 			</view>
 
 			<view
-				v-if="title.length > 0 || description.length > 0 || $slots['default'] != null || $slots['suffix'] != null"
+				v-if="titleText.length > 0 || descriptionText.length > 0 || $slots['default'] != null || $slots['suffix'] != null"
 				class="vx-section__heading">
 				<view v-if="$slots['default'] != null" class="vx-section__title-slot">
 					<slot></slot>
 				</view>
-				<text v-else-if="title.length > 0" :class="titleClass" :style="titleStyle">{{ title }}</text>
+				<text v-else-if="titleText.length > 0" :class="titleClass" :style="titleStyle">{{ titleText }}</text>
 
 				<!-- suffix 替换 description；说明区可以放标签、时间或自定义富文本。 -->
 				<view v-if="$slots['suffix'] != null" :class="suffixClass">
 					<slot name="suffix"></slot>
 				</view>
-				<text v-else-if="description.length > 0" :class="descriptionClass"
-					:style="descriptionStyle">{{ description }}</text>
+				<text v-else-if="descriptionText.length > 0" :class="descriptionClass"
+					:style="descriptionStyle">{{ descriptionText }}</text>
 			</view>
+
+			<!-- #ifdef WEB -->
+			<!-- PC 的可点击入口是覆盖整条标题栏的透明 button 代理：和内容同级，不包 heading / extra / 任何插槽，
+			     pointer-events:none 让鼠标仍走原来的 root @click 出口。图标 / 竖线 / 分割线是装饰，不参与名称。 -->
+			<view v-if="clickable" :class="pcActionClass" @click.stop="onPcActionTap"></view>
+			<!-- #endif -->
 
 			<!-- extra 是独立目标：点击在这里停下，按下也不传到标题栏。 -->
 			<view v-if="$slots['extra'] != null" :class="extraClass" :hover-stop-propagation="true" @click.stop>
@@ -55,7 +61,9 @@
 		titleColor: '',
 		descriptionColor: '',
 		markerColor: '',
-		dividerColor: ''
+		dividerColor: '',
+		headingLevel: 0,
+		ariaLabel: ''
 	})
 
 	const emit = defineEmits<{
@@ -63,6 +71,15 @@
 	}>()
 
 	const slots = useSlots()
+	const textOf = (value: any): string => {
+		return typeof value === 'string' ? value : ''
+	}
+	const titleText = computed((): string => textOf(props.title))
+	const descriptionText = computed((): string => textOf(props.description))
+	const titleColorText = computed((): string => textOf(props.titleColor))
+	const descriptionColorText = computed((): string => textOf(props.descriptionColor))
+	const markerColorText = computed((): string => textOf(props.markerColor))
+	const dividerColorText = computed((): string => textOf(props.dividerColor))
 
 	// md 是基础样式，不挂没有规则的修饰 class。
 	const sizedClass = (base: string, size: string): string => {
@@ -99,7 +116,7 @@
 
 	// 默认插槽替换标题，也算上面有一行。只看 title 会把自定义标题下面的说明顶没间距。
 	const hasTitle = computed((): boolean => {
-		return props.title.length > 0 || slots['default'] != null
+		return titleText.value.length > 0 || slots['default'] != null
 	})
 
 	// 说明 md 和 sm 同档；只有 lg 跟到 15 / 22。soft 浅底上换用专用的说明色，保住 4.5:1。
@@ -122,23 +139,23 @@
 	})
 
 	const titleStyle = computed((): string => {
-		if (props.titleColor.length === 0) return ''
-		return `color: ${props.titleColor};`
+		if (titleColorText.value.length === 0) return ''
+		return `color: ${titleColorText.value};`
 	})
 
 	const descriptionStyle = computed((): string => {
-		if (props.descriptionColor.length === 0) return ''
-		return `color: ${props.descriptionColor};`
+		if (descriptionColorText.value.length === 0) return ''
+		return `color: ${descriptionColorText.value};`
 	})
 
 	const markerStyle = computed((): string => {
-		if (props.markerColor.length === 0) return ''
-		return `background-color: ${props.markerColor};`
+		if (markerColorText.value.length === 0) return ''
+		return `background-color: ${markerColorText.value};`
 	})
 
 	const dividerStyle = computed((): string => {
-		if (props.dividerColor.length === 0) return ''
-		return `background-color: ${props.dividerColor};`
+		if (dividerColorText.value.length === 0) return ''
+		return `background-color: ${dividerColorText.value};`
 	})
 
 	// uni-app 里空字符串关不掉按下态，要写 none。
@@ -152,6 +169,286 @@
 		event.stopPropagation()
 		emit('click')
 	}
+
+	// #ifdef WEB
+	// 第二十九批 PC：clickable 时给整条标题栏一个覆盖它的透明 role=button 代理。代理和 heading / extra
+	// 同级，不包住任何插槽，所以不会 button 套 button；pointer-events:none 让鼠标仍走原来的 root
+	// @click 出口，保留原来的 stopPropagation 与无参数 click 事件。Enter / Space 由共享 helper
+	// 走同一个 emit('click') 出口，并忽略 repeat / isComposing。没有 disabled prop，本批不新增。
+	//
+	// 名称只读标题 / 说明（含默认 / suffix 插槽的可见文字），绝不并入 extra / prefix；显式 ariaLabel
+	// 优先，空串 / 空白 / null 回退到内容名，再回当前 locale「区块」。同名 section 各自独立，不加序号。
+	// 标题不是自动 heading：只有合法 headingLevel 1–6 且是 title prop 时才给 .vx-section__title
+	// 写 role=heading + aria-level；默认插槽的标题语义仍由调用方控制。
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale, vxT } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcReadableText,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
+
+	const pcOwner = getCurrentInstance()
+	const pcSlots = useSlots()
+	const pcSlotRevision = ref(0)
+	const pcExplicitLabel = computed((): string => textOf(props.ariaLabel).trim())
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+	let pcLegacyAriaBase: any = undefined
+
+	const pcDirectChild = (parent: any, className: string): any => {
+		if (parent == null || parent.children == null) return null
+		for (let index = 0; index < parent.children.length; index++) {
+			const child = parent.children[index]
+			if (child != null && child.classList != null && child.classList.contains(className)) return child
+		}
+		return null
+	}
+
+	const pcOwnHead = (root: any): any => pcDirectChild(root, 'vx-section__head')
+	const pcOwnHeading = (root: any): any => pcDirectChild(pcOwnHead(root), 'vx-section__heading')
+	const pcOwnTitle = (root: any): any => pcDirectChild(pcOwnHeading(root), 'vx-section__title')
+	const pcOwnDescription = (root: any): any => pcDirectChild(pcOwnHeading(root), 'vx-section__desc')
+	const pcOwnTitleSlot = (root: any): any => pcDirectChild(pcOwnHeading(root), 'vx-section__title-slot')
+	const pcOwnSuffix = (root: any): any => pcDirectChild(pcOwnHeading(root), 'vx-section__suffix')
+	const pcActionTarget = (): any => pcDirectChild(pcOwnHead(vxPcRootOf(pcOwner)), 'vx-section__action')
+
+	// 文本 slot 的非响应式 useSlots() 集合交给实时读取；DOM 变更进心跳，helper 的 watchEffect 会重算名称。
+	const pcReadable = (node: any): string => {
+		if (node == null) return ''
+		return vxPcReadableText(node).replace(/\s+/g, ' ').trim()
+	}
+
+	const pcActionName = (): string => {
+		const explicit = pcExplicitLabel.value
+		if (explicit.length > 0) return explicit
+		// title / description / locale 与插槽文案变化都经 helper 的 watchEffect 重新取名称。
+		void pcSlotRevision.value
+		void vxLocale.value
+		const root: any = vxPcRootOf(pcOwner)
+		const parts: Array<string> = []
+		if (pcSlots['default'] != null) {
+			const slotTitle = pcReadable(pcOwnTitleSlot(root))
+			if (slotTitle.length > 0) parts.push(slotTitle)
+		} else {
+			const title = textOf(props.title).trim()
+			if (title.length > 0) parts.push(title)
+		}
+		if (pcSlots['suffix'] != null) {
+			const slotDescription = pcReadable(pcOwnSuffix(root))
+			if (slotDescription.length > 0) parts.push(slotDescription)
+		} else {
+			const description = textOf(props.description).trim()
+			if (description.length > 0) parts.push(description)
+		}
+		const name = parts.join(' ').replace(/\s+/g, ' ').trim()
+		return name.length > 0 ? name : vxT('vx.section.label')
+	}
+
+	const pcValidHeadingLevel = (): number => {
+		const value: any = props.headingLevel
+		if (typeof value !== 'number' || !isFinite(value) || Math.floor(value) !== value) return 0
+		if (value < 1 || value > 6) return 0
+		return value
+	}
+
+	const pcActionClass = computed((): string => {
+		if (vxDesktopInteraction.value) return 'vx-section__action vx-pc-focusable'
+		return 'vx-section__action'
+	})
+
+	const onPcActionTap = () => {
+		if (!props.clickable) return
+		emit('click')
+	}
+
+	vxUsePcActivatable({
+		elementId: 'vx-section-action',
+		target: pcActionTarget,
+		available: (): boolean => props.clickable,
+		disabled: (): boolean => false,
+		role: 'button',
+		ariaLabel: (): string => pcActionName(),
+		onActivate: onPcActionTap
+	})
+
+	// 600 / legacy 收回 tabindex 时焦点别掉到 body；模式切换交给共享 helper，DOM 卸载另由下面的
+	// onBeforeUpdate / onBeforeUnmount 兜底。clickable 撤销、清空内容与 keyed 重建都走同一份交接。
+	vxUsePcLegacyFocusHandOff(pcOwner)
+
+	const pcSetHidden = (node: any, hide: boolean): void => {
+		if (node == null) return
+		if (hide) {
+			vxPcClaimAttribute(node, 'aria-hidden')
+			if (node.getAttribute('aria-hidden') !== 'true') node.setAttribute('aria-hidden', 'true')
+		} else {
+			vxPcRestoreAttribute(node, 'aria-hidden')
+		}
+	}
+
+	const pcSyncAttrs = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const clickable = props.clickable
+		const explicitLabel = pcExplicitLabel.value
+		const headingLevel = pcValidHeadingLevel()
+		const title = titleText.value.trim()
+		// 显式读依赖：模式 / locale / 名称 / heading / clickable / marker / divider 都要在 post 重新对账。
+		void vxLocale.value
+		void props.ariaLabel
+		void props.headingLevel
+		void props.marker
+		void props.divider
+		void pcSlotRevision.value
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点；清空时只撤自己写过的名称。
+			const current = root.getAttribute('aria-label')
+			// 不是自己上一轮写回的值（首次进入 legacy，或调用方在 legacy 里动态改写了根
+			// aria-label）：以当前根值为新的 baseline；稍后写显式名 / 清空时都要能回到它。
+			if (!pcLegacyAriaWrote || current !== pcLegacyAriaLabel) pcLegacyAriaBase = current
+			if (pcLegacyAriaWrote && current === pcLegacyAriaLabel) {
+				if (pcLegacyAriaBase == null) root.removeAttribute('aria-label')
+				else root.setAttribute('aria-label', `${pcLegacyAriaBase}`)
+			}
+			if (explicitLabel.length > 0) root.setAttribute('aria-label', explicitLabel)
+			pcLegacyAriaWrote = explicitLabel.length > 0
+			pcLegacyAriaLabel = explicitLabel
+		} else if (pcLegacyAriaWrote) {
+			if (root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+				if (pcLegacyAriaBase == null) root.removeAttribute('aria-label')
+				else root.setAttribute('aria-label', `${pcLegacyAriaBase}`)
+			}
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		const titleNode = pcOwnTitle(root)
+		if (titleNode != null) {
+			const hasHeading = desktop && headingLevel > 0 && title.length > 0
+			if (hasHeading) {
+				vxPcClaimAttribute(titleNode, 'role')
+				if (titleNode.getAttribute('role') !== 'heading') titleNode.setAttribute('role', 'heading')
+				vxPcClaimAttribute(titleNode, 'aria-level')
+				const level = `${headingLevel}`
+				if (titleNode.getAttribute('aria-level') !== level) titleNode.setAttribute('aria-level', level)
+			} else {
+				vxPcRestoreAttribute(titleNode, 'role')
+				vxPcRestoreAttribute(titleNode, 'aria-level')
+			}
+			// 无显式名称且没有标题层级时，标题文案已由按钮名承载一次；有 headingLevel 时保留标题
+			// 供读屏按 heading 导航，哪怕按钮名会再次带出标题。显式 ariaLabel 也不隐藏原文。
+			pcSetHidden(titleNode, desktop && clickable && explicitLabel.length === 0 && !hasHeading)
+		}
+
+		const descriptionNode = pcOwnDescription(root)
+		pcSetHidden(descriptionNode, desktop && clickable && descriptionNode != null && explicitLabel.length === 0)
+
+		// marker / divider 是纯装饰，桌面下统一 aria-hidden；prefix / extra / suffix 是调用方内容，不隐藏。
+		pcSetHidden(pcDirectChild(pcOwnHead(root), 'vx-section__marker'), desktop)
+		pcSetHidden(pcDirectChild(root, 'vx-section__divider'), desktop)
+	}
+
+	let pcObserver: any = null
+	let pcObservedRoot: any = null
+	const pcBindObserver = (): void => {
+		if (typeof MutationObserver === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root === pcObservedRoot) return
+		if (pcObserver != null) {
+			pcObserver.disconnect()
+			pcObserver = null
+		}
+		pcObservedRoot = root
+		if (root == null) return
+		pcObserver = new MutationObserver(() => {
+			pcSlotRevision.value += 1
+			pcSyncAttrs()
+		})
+		// 只观察会影响「可见内容 / slot 存在」的变化，不观察自己写的 aria-* / role，避免循环。
+		pcObserver.observe(root, {
+			childList: true,
+			subtree: true,
+			characterData: true,
+			attributes: true,
+			attributeFilter: ['style', 'class', 'hidden']
+		})
+	}
+
+	watchEffect(pcSyncAttrs, { flush: 'post' })
+	onMounted(() => {
+		pcBindObserver()
+		pcSyncAttrs()
+	})
+	onUpdated(() => {
+		pcBindObserver()
+		pcSyncAttrs()
+	})
+	onUnmounted(() => {
+		if (pcObserver != null) {
+			pcObserver.disconnect()
+			pcObserver = null
+		}
+		pcObservedRoot = null
+	})
+
+	// clickable 撤销 / 内容清空 / 根节点被 v-if 收走时，如果焦点原在本实例入口上，按文档顺序
+	// 接下一站（没有就上一站）；用户已经把焦点移走，或节点还在文档里时不抢。更新前先记下索引，
+	// 下一拍再按当前 DOM 取同位置的节点——keyed 重建后正好落在新的入口 / 相邻入口。
+	let pcFocusSeq = 0
+	let pcFocusIndex = 0
+
+	const pcCanFocus = (node: any): boolean => {
+		if (node == null || node.isConnected === false || typeof node.focus !== 'function') return false
+		if (node.getAttribute('aria-disabled') === 'true') return false
+		if (node.getAttribute('tabindex') === '-1') return false
+		if (typeof node.closest === 'function' && node.closest('[inert]') != null) return false
+		if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+		return true
+	}
+
+	const pcCaptureFocus = (): void => {
+		if (!vxDesktopInteraction.value || typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null || typeof root.contains !== 'function') return
+		const active: any = document.activeElement
+		if (active == null || active === document.body || active === document.documentElement) return
+		if (!root.contains(active)) return
+		const before = vxPcFocusableNodes(document.body)
+		const index = before.indexOf(active)
+		if (index < 0) return
+		pcFocusSeq += 1
+		pcFocusIndex = index
+		const seq = pcFocusSeq
+		const attempt = (): void => {
+			if (seq !== pcFocusSeq) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement
+				&& now.isConnected !== false) return
+			const after = vxPcFocusableNodes(document.body)
+			if (after.length === 0) return
+			const next = pcFocusIndex < after.length ? after[pcFocusIndex] : after[after.length - 1]
+			if (pcCanFocus(next)) next.focus()
+		}
+		nextTick(() => {
+			attempt()
+			setTimeout(attempt, 0)
+		})
+	}
+
+	onBeforeUpdate(pcCaptureFocus)
+	onBeforeUnmount(pcCaptureFocus)
+	// 撤销 clickable 时 v-if 会在这一拍之后立刻移除代理；同步 watcher 先于 DOM 更新记下原焦点。
+	watch(() => props.clickable, (value: boolean, previous: boolean) => {
+		if (!value && previous) pcCaptureFocus()
+	}, { flush: 'sync' })
+	// #endif
 </script>
 
 <style>
@@ -161,6 +458,9 @@
 	/* 标题栏不铺底、不描边，只留标题和说明；上下各留 4，点击时不贴住邻居。
 	   soft 外观在下面补浅底、圆角和左右内边距。 */
 	.vx-section {
+		position: relative;
+		/* 收口子层 z-index：PC 代理要压住内容画内收焦点环，但不能越出本标题栏去盖页面里的固定页脚。 */
+		z-index: 0;
 		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
@@ -359,6 +659,23 @@
 
 	/* 可点标题栏是触屏入口，Web 上给指针；键盘入口由外层按钮或链接承载。 */
 	/* #ifdef WEB */
+	/* uni-h5 的 view 默认相对定位；这里必须让整条代理以 root 为包含块，才能覆盖 divider 与上下留白。 */
+	.vx-section__head {
+		position: static;
+	}
+
+	/* PC 可点击代理：铺满整条标题栏、不挡指针。它和内容同级，不包 heading / extra / 任何插槽；
+	   焦点环靠 .vx-pc-focusable 画在这个盒子上，层级高于文案，内收 3px 才不会被文字盖住。 */
+	.vx-section__action {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
+	}
+
 	.vx-section--clickable {
 		cursor: pointer;
 	}

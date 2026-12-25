@@ -30,4 +30,8 @@ export type VxAvatarProps = {
 	mode?: VxAvatarMode
 	/** 头像可点：按下变淡并抛 click。只写 @click 不传也算可点；显式 false 时才关掉。 */
 	clickable?: boolean
+	/** 图片替代说明；PC 可读名称的优先级是 alt → ariaLabel → text → icon → 本地化用户头像。 */
+	alt?: string
+	/** 可读名称；alt 为空时次选。清空 / null 回落到 text → icon → 当前 locale 的默认名。 */
+	ariaLabel?: string
 }

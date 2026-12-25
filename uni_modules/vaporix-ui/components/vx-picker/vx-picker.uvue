@@ -11,7 +11,7 @@
 			<view class="vx-picker__panel">
 				<!-- 头部固定 52：取消在左、确定在右。两侧动作等分，标题才在整行正中；没有标题时两个按钮贴着两端。 -->
 				<view class="vx-picker__header" @touchmove.stop.prevent>
-					<view class="vx-picker__action" hover-class="vx-picker__action--pressed"
+					<view :class="cancelActionClass" hover-class="vx-picker__action--pressed"
 						:hover-stay-time="VX_PRESSED_STAY_TIME" @click.stop="onCancelTap">
 						<text class="vx-picker__action-text">{{ cancelLabel }}</text>
 					</view>
@@ -55,13 +55,23 @@
 		vxPickerTree
 	} from '../../libs/picker'
 	import { VX_POPUP_MASK_GUARD, VX_PRESSED_STAY_TIME } from '../../libs/motion'
-	import { VX_OVERLAY_DURATION, VX_OVERLAY_LAYER, vxOverlayTransition } from '../../libs/overlay'
+	import {
+		VX_OVERLAY_DURATION,
+		VX_OVERLAY_LAYER,
+		vxIsTopOverlayLayer,
+		vxOverlayTransition,
+		vxRegisterOverlayLayer,
+		vxUnregisterOverlayLayer
+	} from '../../libs/overlay'
+	import { vxUsePcActivatable, vxPcRootOf } from '../../libs/focus'
+	import { vxDesktopInteraction } from '../../libs/interaction'
 	import { VxPickerProps } from './props'
 	import { vxT, vxEmptyText } from '../../libs/locale'
 
 	const props = withDefaults(defineProps<VxPickerProps>(), {
 		options: () => [],
 		title: '',
+		ariaLabel: '',
 		separator: ' / ',
 		maskClosable: true,
 		maskColor: '',
@@ -73,6 +83,16 @@
 	const confirmLabel = computed((): string => props.confirmText ?? vxT('vx.common.confirm'))
 	const emptyLabel = computed((): string => vxEmptyText(props.emptyText, vxT('vx.picker.empty')))
 	const invalidLabel = computed((): string => props.invalidText ?? vxT('vx.picker.invalid'))
+
+	// 面板读屏名称：显式 ariaLabel → title → 当前语言的「选择」。
+	// 每次从 props / vxT 现算，locale 切换或清空自定义名都不会粘住上一轮 DOM 文案。
+	const dialogLabel = computed((): string => {
+		const custom = typeof props.ariaLabel === 'string' ? props.ariaLabel.trim() : ''
+		if (custom.length > 0) return custom
+		const title = typeof props.title === 'string' ? props.title.trim() : ''
+		if (title.length > 0) return title
+		return vxT('vx.picker.label')
+	})
 
 	// 关闭都写回 false，业务用 v-model:show 时状态能跟着变。
 	const show = defineModel('show', {
@@ -263,9 +283,17 @@
 		return 'vx-picker__title'
 	})
 
+	// 取消 / 确定在 PC 下是真正的 button；焦点环类只跟模式走，动态禁用时也不摘。
+	const cancelActionClass = computed((): string => {
+		let actionClass = 'vx-picker__action'
+		if (vxDesktopInteraction.value) actionClass += ' vx-pc-focusable'
+		return actionClass
+	})
+
 	const confirmActionClass = computed((): string => {
 		let actionClass = 'vx-picker__action vx-picker__action--end'
 		if (!canConfirm.value) actionClass += ' vx-picker__action--disabled'
+		if (vxDesktopInteraction.value) actionClass += ' vx-pc-focusable'
 		return actionClass
 	})
 
@@ -345,9 +373,10 @@
 		emit('change', result)
 	}
 
-	const onColumnChange = (event: UniPickerViewChangeEvent) => {
+	// 滚轮事件和 PC 键盘共用同一个入口：都交给同一套「第一处变化 → 重建下级列」逻辑，
+	// 所以键盘步进仍走原来的 change 事件、禁用判定、草稿与 confirm 约束。
+	const applyColumnIndices = (raw: Array<number>) => {
 		if (!show.value) return
-		const raw = event.detail.value
 		const currentColumns = vxPickerColumns(normalizedTree, draftIndices.value)
 		if (raw.length !== currentColumns.length) return
 
@@ -385,6 +414,10 @@
 		bumpRevisions(changed + 1)
 		syncColumns()
 		emitDraftChange()
+	}
+
+	const onColumnChange = (event: UniPickerViewChangeEvent) => {
+		applyColumnIndices(event.detail.value)
 	}
 
 	const onConfirmTap = () => {
@@ -495,6 +528,382 @@
 	onUnmounted(() => {
 		transition.dispose()
 	})
+
+	// #ifdef WEB
+	// 第十七批 PC：vx-picker 是底部滚轮列选择器，不是列表下拉。桌面下保留同一只滚轮、
+	// 同一份草稿和事件，只补列语义与键盘入口：每一列是 listbox，当前行用
+	// aria-activedescendant + aria-selected 暴露；Tab 在「取消 → 各列 → 确定」间循环。
+	// 单列只有一个列停靠点；多列每列一个，Tab 换列，左右键也能换列（不循环）。
+	// 上下步进、Home / End 到首尾；列内可以停在禁用行（和滚轮一致），读屏有 aria-disabled，
+	// 此时头部提示 invalidText、确定从 Tab 顺序移除、Enter 不提交。Enter 在列上等于确定，
+	// Esc 等于取消。打开时焦点进第 1 列，关闭后还给打开前元素；多实例各自记自己的入口和 token。
+	const pcOwner = getCurrentInstance()
+	const pcUid = 'vx-picker-' + Math.floor(Math.random() * 1000000000)
+
+	let pcOpen = false
+	let pcToken = 0
+	let pcOpener: any = null
+	let pcLastColumn = 0
+
+	const pcRoot = (): any => vxPcRootOf(pcOwner)
+
+	const pcColumnNodes = (root: any): Array<any> => {
+		const list: Array<any> = []
+		if (root == null || typeof root.querySelectorAll !== 'function') return list
+		const nodes = root.querySelectorAll('uni-picker-view-column')
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	const pcRowNodes = (column: any): Array<any> => {
+		const list: Array<any> = []
+		if (column == null || typeof column.querySelectorAll !== 'function') return list
+		const nodes = column.querySelectorAll('.vx-picker__option')
+		for (let index = 0; index < nodes.length; index++) list.push(nodes[index])
+		return list
+	}
+
+	const pcColumnDepthOf = (root: any, node: any): number => {
+		if (node == null) return -1
+		const list = pcColumnNodes(root)
+		for (let index = 0; index < list.length; index++) {
+			if (list[index] === node) return index
+			if (typeof list[index].contains === 'function' && list[index].contains(node)) return index
+		}
+		return -1
+	}
+
+	const pcCancelNode = (): any => {
+		const root = pcRoot()
+		if (root == null || typeof root.querySelector !== 'function') return null
+		return root.querySelector('.vx-picker__action')
+	}
+
+	const pcConfirmNode = (): any => {
+		const root = pcRoot()
+		if (root == null || typeof root.querySelector !== 'function') return null
+		return root.querySelector('.vx-picker__action--end')
+	}
+
+	// 每个可 Tab 的节点只在这里按设计顺序出现：取消 → 各列 → 确定（不可用时跳过）。
+	const pcTabOrder = (): Array<any> => {
+		const order: Array<any> = []
+		const root = pcRoot()
+		if (root == null) return order
+		const cancel = root.querySelector('.vx-picker__action')
+		if (cancel != null) order.push(cancel)
+		const columns = pcColumnNodes(root)
+		for (let index = 0; index < columns.length; index++) order.push(columns[index])
+		if (canConfirm.value) {
+			const confirm = root.querySelector('.vx-picker__action--end')
+			if (confirm != null && order.indexOf(confirm) < 0) order.push(confirm)
+		}
+		return order
+	}
+
+	const pcClearSemantics = (root: any): void => {
+		const panel = root.querySelector('.vx-picker__panel')
+		if (panel != null) {
+			panel.removeAttribute('role')
+			panel.removeAttribute('aria-modal')
+			panel.removeAttribute('aria-label')
+			panel.removeAttribute('aria-describedby')
+		}
+		const mask = root.querySelector('.vx-picker__mask')
+		if (mask != null) mask.removeAttribute('aria-hidden')
+		const title = root.querySelector('.vx-picker__title')
+		if (title != null) {
+			title.removeAttribute('id')
+			title.removeAttribute('aria-live')
+		}
+		const emptyText = root.querySelector('.vx-picker__empty-text')
+		if (emptyText != null) {
+			emptyText.removeAttribute('id')
+			emptyText.removeAttribute('role')
+		}
+		const columns = pcColumnNodes(root)
+		for (let depth = 0; depth < columns.length; depth++) {
+			const column: any = columns[depth]
+			column.removeAttribute('role')
+			column.removeAttribute('tabindex')
+			column.removeAttribute('aria-label')
+			column.removeAttribute('aria-activedescendant')
+			if (column.classList != null) column.classList.remove('vx-pc-focusable')
+			const rows = pcRowNodes(column)
+			for (let index = 0; index < rows.length; index++) {
+				const row: any = rows[index]
+				row.removeAttribute('role')
+				row.removeAttribute('id')
+				row.removeAttribute('aria-selected')
+				row.removeAttribute('aria-disabled')
+			}
+		}
+	}
+
+	const pcFocusFallback = (): void => {
+		const root = pcRoot()
+		if (root == null) return
+		const columns = pcColumnNodes(root)
+		if (columns.length > 0) {
+			let index = pcLastColumn
+			if (!(index >= 0)) index = 0
+			if (index > columns.length - 1) index = columns.length - 1
+			const target: any = columns[index]
+			if (target != null && typeof target.focus === 'function') target.focus()
+			return
+		}
+		const cancel = root.querySelector('.vx-picker__action')
+		if (cancel != null && typeof cancel.focus === 'function') cancel.focus()
+	}
+
+	// 属性每个 post 对账刷新：列数 / 行 / 当前下标 / locale / props 都可能变。
+	const pcSyncSemantics = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const root = pcRoot()
+		const dialogName = dialogLabel.value
+		const columnList = columns.value
+		const current = draftIndices.value
+		const emptyNow = empty.value
+		const invalidNow = invalid.value
+		const canConfirmNow = canConfirm.value
+		const renderedNow = rendered.value
+		const visibleNow = show.value
+		void props.options
+		void dialogName
+		void renderedNow
+		void visibleNow
+		if (root == null) return
+		if (!desktop) {
+			pcClearSemantics(root)
+			return
+		}
+
+		const panel = root.querySelector('.vx-picker__panel')
+		if (panel != null) {
+			panel.setAttribute('role', 'dialog')
+			panel.setAttribute('aria-modal', 'true')
+			panel.setAttribute('aria-label', dialogName)
+		}
+		const mask = root.querySelector('.vx-picker__mask')
+		if (mask != null) mask.setAttribute('aria-hidden', 'true')
+		const title = root.querySelector('.vx-picker__title')
+		if (title != null) {
+			title.setAttribute('id', pcUid + '-message')
+			title.setAttribute('aria-live', 'polite')
+		}
+		const emptyText = root.querySelector('.vx-picker__empty-text')
+		if (emptyText != null) {
+			emptyText.setAttribute('id', pcUid + '-empty')
+			emptyText.setAttribute('role', 'status')
+		}
+		if (panel != null) {
+			let described = ''
+			if (emptyNow) described = pcUid + '-empty'
+			else if (invalidNow) described = pcUid + '-message'
+			if (described.length > 0) panel.setAttribute('aria-describedby', described)
+			else panel.removeAttribute('aria-describedby')
+		}
+
+		const columnNodes = pcColumnNodes(root)
+		for (let depth = 0; depth < columnNodes.length; depth++) {
+			const node: any = columnNodes[depth]
+			const column: any = columnList[depth]
+			if (node.classList != null) node.classList.add('vx-pc-focusable')
+			node.setAttribute('role', 'listbox')
+			node.setAttribute('tabindex', '0')
+			node.setAttribute('aria-label', vxT('vx.picker.column', [String(depth + 1)]))
+			const rows = pcRowNodes(node)
+			const rowData = column != null ? column.rows : []
+			let selected = depth < current.length ? current[depth] : 0
+			if (!(selected >= 0) || selected > rows.length - 1) selected = 0
+			if (rows.length > 0) node.setAttribute('aria-activedescendant', pcUid + '-c' + depth + '-o' + selected)
+			else node.removeAttribute('aria-activedescendant')
+			for (let index = 0; index < rows.length; index++) {
+				const row: any = rows[index]
+				const data = index < rowData.length ? rowData[index] : null
+				row.setAttribute('role', 'option')
+				row.setAttribute('id', pcUid + '-c' + depth + '-o' + index)
+				row.setAttribute('aria-selected', index === selected ? 'true' : 'false')
+				if (data != null && data.disabled) row.setAttribute('aria-disabled', 'true')
+				else row.removeAttribute('aria-disabled')
+			}
+		}
+
+		// 外部换 options 让列变少 / 变空时，整只 picker-view 会重建，焦点会掉到 body。
+		// 已经打开着就把焦点接回原来那一列（超出范围收在最后一列），没有列时交给取消。
+		if (pcOpen && document.activeElement === document.body) pcFocusFallback()
+		// 确定在获得焦点后被外部状态变成不可用：把焦点交给仍可用的列 / 取消，别停在 aria-disabled。
+		if (pcOpen && !canConfirmNow && document.activeElement === root.querySelector('.vx-picker__action--end')) {
+			pcFocusFallback()
+		}
+	}
+
+	const pcSelectColumn = (depth: number, index: number): void => {
+		const column: any = columns.value[depth]
+		if (column == null) return
+		const count = column.rows.length
+		if (count === 0) return
+		let next = Math.round(index)
+		if (!isFinite(next)) next = 0
+		if (next < 0) next = 0
+		if (next > count - 1) next = count - 1
+		const current = depth < draftIndices.value.length ? draftIndices.value[depth] : 0
+		if (next === current) return
+		const raw: Array<number> = []
+		for (let level = 0; level < columns.value.length; level++) {
+			raw.push(level === depth ? next : (level < draftIndices.value.length ? draftIndices.value[level] : 0))
+		}
+		applyColumnIndices(raw)
+	}
+
+	const pcOnFocusIn = (event: any): void => {
+		if (!pcOpen) return
+		const root = pcRoot()
+		if (root == null) return
+		const depth = pcColumnDepthOf(root, event.target)
+		if (depth >= 0) pcLastColumn = depth
+	}
+
+	const pcOnKeyDown = (event: any): void => {
+		if (!pcOpen || !vxDesktopInteraction.value) return
+		if (pcToken !== 0 && !vxIsTopOverlayLayer(pcToken)) return
+		if (event.isComposing) return
+		if (event.defaultPrevented) return
+		const key: string = event.key
+		if (key === 'Escape' || key === 'Esc') {
+			event.preventDefault()
+			event.stopPropagation()
+			onCancelTap()
+			return
+		}
+		if (key === 'Tab') {
+			event.preventDefault()
+			event.stopPropagation()
+			const order = pcTabOrder()
+			if (order.length === 0) return
+			const active: any = document.activeElement
+			let current = -1
+			for (let index = 0; index < order.length; index++) {
+				if (order[index] === active) current = index
+			}
+			let next = 0
+			if (current < 0) next = event.shiftKey ? order.length - 1 : 0
+			else next = (current + (event.shiftKey ? -1 : 1) + order.length) % order.length
+			const target: any = order[next]
+			if (target != null && typeof target.focus === 'function') target.focus()
+			return
+		}
+		if (event.repeat) return
+		const root = pcRoot()
+		if (root == null) return
+		const depth = pcColumnDepthOf(root, document.activeElement)
+		if (depth < 0) return
+
+		if (key === 'Enter') {
+			event.preventDefault()
+			event.stopPropagation()
+			if (canConfirm.value) onConfirmTap()
+			return
+		}
+		if (key === 'ArrowLeft' || key === 'ArrowRight') {
+			event.preventDefault()
+			event.stopPropagation()
+			const columnCount = pcColumnNodes(root).length
+			const target = depth + (key === 'ArrowRight' ? 1 : -1)
+			if (target < 0 || target > columnCount - 1) return
+			const node: any = pcColumnNodes(root)[target]
+			if (node != null && typeof node.focus === 'function') node.focus()
+			return
+		}
+		if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'Home' && key !== 'End') return
+		const column: any = columns.value[depth]
+		if (column == null) return
+		const count = column.rows.length
+		if (count === 0) return
+		let current = depth < draftIndices.value.length ? draftIndices.value[depth] : 0
+		if (key === 'Home') current = 0
+		else if (key === 'End') current = count - 1
+		else current = current + (key === 'ArrowDown' ? 1 : -1)
+		event.preventDefault()
+		event.stopPropagation()
+		pcSelectColumn(depth, current)
+	}
+
+	const pcActivate = (): void => {
+		if (pcOpen) return
+		if (typeof document === 'undefined' || !vxDesktopInteraction.value || !show.value) return
+		pcOpen = true
+		pcLastColumn = 0
+		pcOpener = document.activeElement
+		pcToken = vxRegisterOverlayLayer()
+		document.addEventListener('keydown', pcOnKeyDown, true)
+		document.addEventListener('focusin', pcOnFocusIn)
+		nextTick(() => {
+			if (!pcOpen) return
+			pcSyncSemantics()
+			pcFocusFallback()
+		})
+	}
+
+	const pcDeactivate = (restore: boolean): void => {
+		if (!pcOpen) return
+		pcOpen = false
+		if (typeof document !== 'undefined') {
+			document.removeEventListener('keydown', pcOnKeyDown, true)
+			document.removeEventListener('focusin', pcOnFocusIn)
+		}
+		if (pcToken !== 0) {
+			vxUnregisterOverlayLayer(pcToken)
+			pcToken = 0
+		}
+		const target = pcOpener
+		pcOpener = null
+		if (!restore || target == null) return
+		nextTick(() => {
+			if (pcOpen) return
+			if (typeof document === 'undefined' || typeof document.contains !== 'function') return
+			if (!document.contains(target) || typeof target.focus !== 'function') return
+			const active: any = document.activeElement
+			const root = pcRoot()
+			const inside = root != null && active != null && root.contains(active)
+			// 焦点仍在对话框里，或点遮罩后落到了 body，才归还入口；用户把焦点送去别处就不抢。
+			if (active != null && active !== document.body && !inside) return
+			target.focus()
+		})
+	}
+
+	// 取消 / 确定在 PC 下交给公共 helper 拿 role=button、Tab 顺序与 Enter / Space；
+	// 按钮是内部节点，不能用组件根当目标，所以传 target。
+	vxUsePcActivatable({
+		elementId: '',
+		target: pcCancelNode,
+		disabled: (): boolean => false,
+		role: 'button',
+		onActivate: onCancelTap
+	})
+
+	vxUsePcActivatable({
+		elementId: '',
+		target: pcConfirmNode,
+		disabled: (): boolean => !canConfirm.value,
+		role: 'button',
+		onActivate: onConfirmTap
+	})
+
+	watchEffect(() => {
+		if (typeof document === 'undefined') return
+		if (vxDesktopInteraction.value && show.value) pcActivate()
+		else pcDeactivate(true)
+	})
+
+	watchEffect(pcSyncSemantics, { flush: 'post' })
+	onUpdated(pcSyncSemantics)
+	onMounted(pcSyncSemantics)
+	onUnmounted(() => {
+		pcDeactivate(false)
+	})
+	// #endif
 
 	defineExpose({
 		open,

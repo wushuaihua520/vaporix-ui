@@ -1,18 +1,37 @@
 <template>
-	<text :class="rootClass" :style="rootStyle">{{ glyph }}</text>
+	<text :class="rootClass" :style="rootStyle">
+		<!-- #ifdef WEB -->
+		<!-- PC 下字形本身也要隐藏：根是 img / button 时字形的字体码点不能再被念一遍。 -->
+		<text class="vx-icon__glyph" :aria-hidden="pcGlyphHidden">{{ glyph }}</text>
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
+		{{ glyph }}
+		<!-- #endif -->
+	</text>
 </template>
 
 <script setup>
 	import { VxIconProps } from './props'
 	import { ensureExtendGlyphShift } from '../../libs/extend-glyph-shift'
 	import { VX_ICON_GLYPHS, VX_ICON_TIER } from '../../libs/icons/codepoints'
+	import { vxDesktopInteraction } from '../../libs/interaction'
+	import { vxLocale } from '../../libs/locale'
+	import {
+		vxPcClaimAttribute,
+		vxPcFocusableNodes,
+		vxPcRestoreAttribute,
+		vxPcRootOf,
+		vxUsePcActivatable,
+		vxUsePcLegacyFocusHandOff
+	} from '../../libs/focus'
 
 	const props = withDefaults(defineProps<VxIconProps>(), {
 		size: 'md',
 		type: 'default',
 		variant: 'regular',
 		color: '',
-		hit: false
+		hit: false,
+		ariaLabel: ''
 	})
 
 	// extend 字形在 Web 上要按浏览器实测度量做垂直校正，见 libs/extend-glyph-shift.ts。
@@ -26,6 +45,68 @@
 		const value = VX_ICON_GLYPHS[props.name]
 		return value != null ? value : ''
 	})
+
+	// #ifdef WEB
+	// 第二十七批 PC：vx-icon 默认是装饰字形，读屏不念字体码点。
+	// 只有调用方写了 ariaLabel / aria-labelledby 才保留可读含义：静态 role=img；
+	// 真的绑定 @click 且带名称时才升级成 role=button（Enter / Space 走根节点原 click 出口）。
+	// hit 只撑 44px 热区，不单独赋予交互语义；无名称的 @click 图标不会变成无名按钮。
+	const pcOwner = getCurrentInstance()
+	const pcNodeState = ref({
+		clickable: false,
+		labelledby: '',
+		role: '',
+		ariaHidden: ''
+	})
+
+	const pcText = (value: any): string => {
+		return typeof value === 'string' ? value.trim() : ''
+	}
+
+	// aria-hidden / role 也支持布尔值与数字，转成属性文本再比较。
+	const pcAttrText = (value: any): string => {
+		if (value == null) return ''
+		if (typeof value === 'string') return value.trim()
+		return `${value}`.trim()
+	}
+
+	// vnode.props 不是响应式：同一实例动态增删 @click / aria-labelledby / role 只会触发本实例更新钩子，
+	// 所以同步到 ref（值变化才写），rootClass 与 activator 的 available 才能立即跟着变。
+	const readPcNodeState = (): void => {
+		const vnode = pcOwner != null ? pcOwner.vnode : null
+		const nodeProps: any = vnode != null ? vnode.props : null
+		const next = {
+			clickable: nodeProps != null && nodeProps['onClick'] != null,
+			labelledby: pcText(nodeProps != null ? nodeProps['aria-labelledby'] : ''),
+			role: pcAttrText(nodeProps != null ? nodeProps['role'] : ''),
+			// ARIA 的 aria-hidden 布尔 token 不区分大小写；Chrome 把 TRUE 也当隐藏。
+			ariaHidden: pcAttrText(nodeProps != null ? nodeProps['aria-hidden'] : '').toLowerCase()
+		}
+		const current = pcNodeState.value
+		if (current.clickable === next.clickable
+			&& current.labelledby === next.labelledby
+			&& current.role === next.role
+			&& current.ariaHidden === next.ariaHidden) return
+		pcNodeState.value = next
+	}
+	readPcNodeState()
+	onBeforeUpdate(readPcNodeState)
+	onUpdated(readPcNodeState)
+
+	const pcName = computed((): string => pcText(props.ariaLabel))
+	const pcHasName = computed((): boolean => {
+		return pcName.value.length > 0 || pcNodeState.value.labelledby.length > 0
+	})
+	const pcInteractive = computed((): boolean => {
+		return pcNodeState.value.clickable
+			&& pcHasName.value
+			&& pcNodeState.value.ariaHidden !== 'true'
+	})
+	// PC 下字形本身永远隐藏：根 aria-hidden 时一并隐藏，根是 img / button 时负责名称只念一次。
+	const pcGlyphHidden = computed((): string | null => {
+		return vxDesktopInteraction.value ? 'true' : null
+	})
+	// #endif
 
 	const rootClass = computed((): string => {
 		let name = 'vx-icon'
@@ -41,6 +122,9 @@
 		}
 		// 热区档挂在尺寸之后，line-height 才能盖过字号档把字形垂直居中。
 		if (props.hit) name += ' vx-icon--hit'
+		// #ifdef WEB
+		if (vxDesktopInteraction.value && pcInteractive.value) name += ' vx-pc-focusable'
+		// #endif
 		return name
 	})
 
@@ -48,6 +132,155 @@
 		if (props.color.length === 0) return ''
 		return `color: ${props.color};`
 	})
+
+	// #ifdef WEB
+	vxUsePcLegacyFocusHandOff(pcOwner)
+	vxUsePcActivatable({
+		elementId: '',
+		available: (): boolean => pcInteractive.value,
+		disabled: (): boolean => false,
+		role: 'button',
+		onActivate: () => {
+			const root: any = vxPcRootOf(pcOwner)
+			// 直接触发根节点 click：沿用调用方的 @click（含 .stop 等修饰符）与 MouseEvent 参数，
+			// 不另写 emit，也不复制业务处理函数。
+			if (root != null && typeof root.click === 'function') root.click()
+		}
+	})
+
+	let pcLegacyAriaWrote = false
+	let pcLegacyAriaLabel = ''
+
+	const pcSync = (): void => {
+		if (typeof document === 'undefined') return
+		const desktop = vxDesktopInteraction.value
+		const name = pcName.value
+		const labelledby = pcNodeState.value.labelledby
+		const callerRole = pcNodeState.value.role
+		const callerHidden = pcNodeState.value.ariaHidden
+		const interactive = pcInteractive.value
+		// 显式读依赖：模式、locale 与全部 props 变化都重新对账（名称不是 locale 派生，但保持同一心跳）。
+		void vxLocale.value
+		void props.name
+		void props.size
+		void props.type
+		void props.variant
+		void props.color
+		void props.hit
+		void props.ariaLabel
+		const root: any = vxPcRootOf(pcOwner)
+		if (root == null) return
+
+		if (!desktop) {
+			vxPcRestoreAttribute(root, 'role')
+			vxPcRestoreAttribute(root, 'aria-label')
+			vxPcRestoreAttribute(root, 'aria-hidden')
+			// 调用方在桌面期间动态绑定的 role / aria-hidden 不是第一次 claim 的旧快照：
+			// restore 之后按当前 vnode 的最新值补回，600 / legacy 往返不会把新语义抹掉。
+			if (callerRole.length > 0) root.setAttribute('role', callerRole)
+			if (callerHidden.length > 0) root.setAttribute('aria-hidden', callerHidden)
+			// PC 下 ariaLabel 优先时摘下的 aria-labelledby 要放回去；按当前 vnode 值还原。
+			if (labelledby.length > 0) root.setAttribute('aria-labelledby', labelledby)
+			// 显式 ariaLabel 在 legacy 仍按旧 attrs 约定写回根节点。
+			const restored = root.getAttribute('aria-label')
+			if (pcLegacyAriaWrote && restored === pcLegacyAriaLabel) root.removeAttribute('aria-label')
+			if (name.length > 0) root.setAttribute('aria-label', name)
+			pcLegacyAriaWrote = name.length > 0
+			pcLegacyAriaLabel = name
+			return
+		}
+
+		if (pcLegacyAriaWrote && root.getAttribute('aria-label') === pcLegacyAriaLabel) {
+			root.removeAttribute('aria-label')
+			pcLegacyAriaWrote = false
+			pcLegacyAriaLabel = ''
+		}
+
+		if (name.length > 0) {
+			vxPcClaimAttribute(root, 'aria-label')
+			root.setAttribute('aria-label', name)
+		} else {
+			vxPcRestoreAttribute(root, 'aria-label')
+		}
+
+		// aria-label 的优先级要真正生效：ARIA 名称计算里 aria-labelledby 优先于 aria-label。
+		// 显式 ariaLabel 在时先摘下调用方 labelledby；清空后按当前 vnode 值放回。
+		if (name.length > 0) root.removeAttribute('aria-labelledby')
+		else if (labelledby.length > 0) root.setAttribute('aria-labelledby', labelledby)
+		else root.removeAttribute('aria-labelledby')
+
+		if (interactive) {
+			// role / tabindex / Enter·Space 由 vxUsePcActivatable 管；这里不再写 role。
+			vxPcRestoreAttribute(root, 'aria-hidden')
+			return
+		}
+
+		// 静态但有显式名称：role=img 的展示语义；caller 自己写了 role / aria-hidden 时不覆盖。
+		if (pcHasName.value && callerRole.length === 0 && callerHidden.length === 0) {
+			vxPcClaimAttribute(root, 'role')
+			root.setAttribute('role', 'img')
+			vxPcRestoreAttribute(root, 'aria-hidden')
+			return
+		}
+
+		if (callerRole.length > 0 || callerHidden.length > 0) {
+			// 调用方已自行声明语义（或无名称的 role / 显式 aria-hidden）：不抢。
+			return
+		}
+
+		// 纯装饰：默认 aria-hidden，避免读出字体码点；收起之前给静态名称加过的 role=img。
+		vxPcRestoreAttribute(root, 'role')
+		vxPcClaimAttribute(root, 'aria-hidden')
+		root.setAttribute('aria-hidden', 'true')
+	}
+
+	// 获焦的 icon button 因去掉 @click / ariaLabel、切换模式或卸载而失去 tabindex 时交接焦点：
+	// 按文档 Tab 顺序接下一站（没有则上一站），与 vx-avatar / vx-image 同口径。
+	let pcRemovalFocusSeq = 0
+	const pcHandOffRemovedFocus = (): void => {
+		if (typeof document === 'undefined') return
+		const root: any = vxPcRootOf(pcOwner)
+		const active: any = document.activeElement
+		if (root == null || active == null || typeof root.contains !== 'function' || !root.contains(active)) return
+		const before = vxPcFocusableNodes(document.body)
+		let index = -1
+		for (let cursor = 0; cursor < before.length; cursor++) {
+			if (before[cursor] === active) {
+				index = cursor
+				break
+			}
+		}
+		if (index < 0) return
+		pcRemovalFocusSeq += 1
+		const seq = pcRemovalFocusSeq
+		const attempt = (): void => {
+			if (seq !== pcRemovalFocusSeq || !vxDesktopInteraction.value) return
+			const now: any = document.activeElement
+			if (now != null && now !== document.body && now !== document.documentElement) return
+			const after = vxPcFocusableNodes(document.body)
+			if (after.length === 0) return
+			const target: any = index < after.length ? after[index] : after[after.length - 1]
+			if (target != null && typeof target.focus === 'function') target.focus()
+		}
+		nextTick(() => {
+			attempt()
+			setTimeout(attempt, 0)
+		})
+	}
+
+	watch(pcInteractive, (value: boolean, previous: boolean) => {
+		if (!vxDesktopInteraction.value || value || !previous) return
+		pcHandOffRemovedFocus()
+	}, { flush: 'sync' })
+
+	onBeforeUnmount(() => {
+		if (vxDesktopInteraction.value) pcHandOffRemovedFocus()
+	})
+
+	watchEffect(pcSync, { flush: 'post' })
+	onMounted(pcSync)
+	onUpdated(pcSync)
+	// #endif
 </script>
 
 <style>

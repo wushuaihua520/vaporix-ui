@@ -53,4 +53,4 @@
 - `indeterminate` 只用于单独使用的「全选」类开关：父级根据已选数量算出 `checked` 和 `indeterminate`，在 `change` 里全选或清空。分组里的每个 value 非勾即否，不读该属性。
 - 单项 `disabled` 只停这一项；文字和方框转 `disabled-text`，选中填充用 `disabled-text`、对号用 `surface`，只画对号时对号用 `disabled-text`。
 - 方框模式里 `color` 只改填充，对号仍按 `type` 取 `on-*`，需要一起改时同时传 `checkColor`；三者都是字面值，禁用时都不生效。
-- 自绘 `view` 不进入原生表单，Web 端也不进 Tab 顺序；提交和键盘入口由外层表单负责。
+- PC 交互（第二批）：开启桌面模式后补 `role="checkbox"`、`aria-checked`（`indeterminate` 时为 `mixed`）和 `aria-disabled`，可聚焦、Space 切换、Enter 不代替选择；禁用移出 Tab 顺序。关闭模式时收回这些属性，回到原来的 `view` 点击行为。

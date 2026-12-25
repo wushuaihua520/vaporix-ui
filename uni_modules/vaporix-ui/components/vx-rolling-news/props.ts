@@ -45,4 +45,8 @@ export type VxRollingNewsProps = {
 	arrow?: boolean
 	/** 整条可点，默认打开；静态展示传 false，既不按下变淡也不抛 click。 */
 	clickable?: boolean
+	/** 禁用可点击入口（只影响点击和 PC 语义）：PC 下保留 role 与 vx-pc-focusable，但 aria-disabled=true / tabindex=-1，鼠标与键盘都不再抛 click；自动轮播不受影响。 */
+	disabled?: boolean
+	/** 点击入口的可读名称（PC 桌面交互）。不传时取当前可见条的 text → id → 本地化「第 N 条消息，共 M 条」。 */
+	ariaLabel?: string
 }
