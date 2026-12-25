@@ -10,6 +10,8 @@
 
 第三十六批（2026-12-25）新增 Pro 的 `pc` 专属两级导航菜单 `vx-nav-menu`：一级分组的展开 / 收起与叶项的 `nav-select` 分开，单一 roving Tab 停靠点、方向键 / Home / End、`aria-expanded` / `aria-controls` / `aria-current` 与动态焦点接续；600 宽沿用同一列表，Web 上不随 `vxDesktopInteraction` 的 legacy 收回。新 `smoke-pc-nav-menu.mjs` 20 组；Chrome / WebKit / Firefox 全量均 **80/80**、各 **1242** 组断言（366 / 359 / 382s）；不改 `vx-app-shell` 的公开 API。详见文末第三十六批记录。
 
+第三十七批（2026-12-25）把 `vx-nav-menu` 扩为 v2：任意深度递归 `VxNavMenuNode`、显式 `type: 'group'` 的独立分组标题、`accordion` 同父兄弟与 `icon` / `label` / `empty` 内容插槽；保留旧 1–2 级、旧 20 组 smoke、600 / legacy / touch 语义，非 Web 仍不挂 ARIA / tabindex / 键盘监听。全量验收见文末第三十七批记录。
+
 ## 1. 目标与边界
 
 - 首期目标是桌面浏览器：宽屏、细指针、可用键盘的 H5。Electron / Tauri 等 WebView 壳走同一套 Web 代码，但需要单独验证壳内文件、剪贴板和快捷键能力。
@@ -401,7 +403,7 @@ onUnload(() => {
 - Rate 只读态不挂 slider 语义，禁用态仍保留 role 和 `aria-disabled` 但移出 Tab；键盘只做方向键、Home、End，没有 PageUp / PageDown。默认名称为本地化「评分」，可用 `ariaLabel` 覆盖。
 - 第三十一批验收：新收尾页 `pages/demo/pc-a11y-closeout/pc-a11y-closeout` 与 `scripts/smoke-pc-a11y-closeout.mjs` 的 15 组断言在 Chrome、WebKit (Safari 引擎) 通过。Firefox 的 Playwright 包在此 macOS 27 环境中因标准 Firefox app-data 目录被 TCC 保护而直接退出（`Could not find profile folder`），不能算通过；未有证据证明是组件行为。VoiceOver 10 已完成定点播报（见 PC-VOICEOVER-AUDIT.md）；NVDA / iOS 真机读屏与交互仍未回归。
 - 没有容器级响应式；`vx-col` 的断点仍按窗口宽度，不是父容器宽度。分栏、侧栏和窄内容区要等下一层。
-- 第三十三批新增 Pro 的 `pc` 页面外壳 `vx-app-shell`（顶栏 / 单级侧栏 / main / 可选 footer）；仍未新增 `vx-nav-menu` / `vx-breadcrumb` / `vx-tooltip` / `vx-context-menu` / `vx-data-table` / `vx-split-pane` 等后续组件。
+- 第三十三批新增 Pro 的 `pc` 页面外壳 `vx-app-shell`（顶栏 / 单级侧栏 / main / 可选 footer）；`vx-nav-menu` 已在第三十六 / 三十七批接入。`vx-breadcrumb` / `vx-tooltip` / `vx-context-menu` / `vx-data-table` / `vx-split-pane` 等仍是后续工作名。
 - 已做 H5 / 桌面 Chrome 与 Playwright WebKit 全量 smoke（各 79/79、1222 组断言）以及 iOS 蒸汽模式全量编译；实际 Safari App、Firefox、Windows / macOS 原生 PC、Android、鸿蒙、小程序、iOS 交互和真机读屏尚未回归。
 - Chrome ariaSnapshot 覆盖了组名 / dialog / region 等属性语义；VoiceOver 10 已完成定点真实播报（见 PC-VOICEOVER-AUDIT.md），NVDA 仍未做。
 - 第三十一批已给 Modal / Drawer 补背景 `inert` + `aria-hidden`、关闭回收以及叠层解除；真机 / VoiceOver 虚拟光标下的完整背景隔离仍只做了定点验收。
@@ -1059,3 +1061,18 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - 未覆盖 / 本版不做：第三级、独立分组标题、扁平 / 横向 / hover 菜单、手风琴、拖拽排序、badge / 计数器、插槽、虚拟滚动、搜索 / 命令面板、路由 / URL / 权限 / 登录 / 全局导航配置、移动抽屉 / 底部导航、app-shell 多级 items 集成。真实 Safari App 远程自动化未授权、NVDA 无 Windows、iOS 真机未连接，仍沿用第三十四批的环境边界，不把 Playwright WebKit 当真实 Safari App / VoiceOver 验收。
 - 文档站同步：新增中英 `components/nav-menu`、`NavMenuMock` 四个示意变体与 preview、PC capability（category `pc`、成熟度 `semantics`）、导航 / 家族 / 视觉 / 三语 locale；目录与计数为 **102 / 63 / 39**（原 101 / 63 / 38），AI 目录和 MCP 重新生成。`pnpm build` 成功（280 静态页带 meta、270 页预渲染、102 张 OG）；version-check、check-api-parity、check-pc-docs、check-demos、build-ai-catalog --check、mcp build-data --check、eval-ai --check、check-ai-recipes、build-prop-values --check 通过。线上文档仍是旧版且未部署 / 未 push；本地新文档不改写线上 404 现状。
 - H5 构建：HBuilderX 5.38 `uni build -p h5` 生产构建 DONE，产物包含 `pages-demo-pc-nav-menu` chunk（日志 `vaporix-ui-pro/.qa/pc-full-36/h5-build.log`）；本轮未重跑 App / iOS 全量编译（不声明 App 交互回归）。
+
+## 第三十七批 · vx-nav-menu v2（2026-12-25）
+
+第三十七批把第三十六批的 `vx-nav-menu` 从严格两级扩为 v2：递归层级、独立分组标题、手风琴与内容插槽。设计规格在 `vaporix-ui-pro/plans/vx-nav-menu-v2-plan.md`；旧 `vx-nav-menu-plan.md` 保留为 v1 历史。
+
+- 公开 API：`items` 改为 `Array<VxNavMenuNode>`；`VxNavMenuNode = VxNavMenuItem | VxNavMenuGroup`，item 的 `children` 任意深度递归，group 必须显式 `type: 'group'`（`key` / `label` / `ariaLabel?` / `children`）。新增 `VxNavMenuSlotScope`、`VxNavMenuEmptyScope` 和唯一新 prop `accordion`（默认 `false`）；`VxNavMenuEntry` / `VxNavMenuItem` 导入路径与 v1 兼容。`nav-select(item, indexPath)` 的 `indexPath` 是含 group 下标的完整 `[i, j, k…]` 路径；`update:expandedKeys` 规则不变。新增三语 `vx.navMenu.group`。
+- 递归结构 / id：每个 children 数组递归渲染嵌套 `list` / `listitem` / 行 `button`，不使用 `role=menu` / `tree` / `tablist`，不写 `aria-level`。uid + 完整 path 生成 row / sublist id、每个 branch 的 `aria-controls` 直指本行直接子 list；`current` 只匹配 item 前序首个 key（唯一 `aria-current=page`）。焦点 identity 用稳定 key（缺 key 时 path），无固定 `parentDomKey` / 顶层父项假设。
+- 独立分组：`VxNavMenuGroup` 的 `role=group` 按 `ariaLabel → label → key → 本地化「导航分组」` 命名；可见标题只做视觉（Web `aria-hidden`）。title 无 tabindex / aria-expanded / aria-controls / button，不响应点击 / Enter / Space、不进 current / expandedKeys / roving；组内 item 保留原行语义。空组仍具名，但不造 list / button；只有 group 不算全局 empty。
+- 手风琴：`accordion=true` 只由用户打开触发，移除同一个父 children 数组里的结构兄弟 branch key（含禁用 branch）并加入目标；嵌套、深层其它兄弟域、未知 / 叶 / group key 保留。外部多个同父 key 仍全部展开、不静默改数组、不 emit；prop 切换不追溯；父级拒绝写回时保持原态。
+- 内容插槽：`icon` / `label` 用 `VxNavMenuSlotScope`（`item` / `path` / `level` / `expanded` / `current` / `disabled` / `hasChildren`），只替代行内装饰 / 可见文本；`empty` 用 `VxNavMenuEmptyScope`（`text`）。行名始终按 `ariaLabel → label → key → 本地化「导航项」`，slot 不参与；没有 `extra` / 默认内容槽 / group 标题槽，不建议在 button 行内放可聚焦内容。
+- 键盘 / 焦点：`↓` / `↑` 跨任意深度可见前序并跳过禁用 / 折叠 / group，Home / End，`→` 展开或进子树第一个可见可用 item，`←` 回最近 item 祖先（跳过 group）或收自己；祖先折叠 / 禁用隐藏获焦行时按「最近可见可用 item 祖先 → 原槽位后 → 前 → 根」，自身禁用 / 删除仍按「后 → 前 → 根」。稳定 key 跟随、0ms / 50ms 异步确认、业务主动移焦不抢、根 `tabindex=-1` 兜底均保留。
+- 兼容 / 平台：旧 1–2 级无 group / slot 调用保持；原 20 组 smoke 全保留，新增 20 组到 **40 组**。600 宽同一纵向列表不隐藏 / 不自动展开、legacy / touch 不收回语义、非 Web 不写 role / aria / tabindex / 不绑键盘监听均保持。不改 app-shell / 路由 / URL / 搜索 / 移动抽屉，不新增组件 / 计数 / 版本。
+- 自动验收：Chrome、WebKit、Firefox 各 **80/80** 个 `smoke-pc-*.mjs`、各 **1262** 组断言（3 并发；Chrome 378s、WebKit 374s、Firefox 408s），全部 exit 0；新 `smoke-pc-nav-menu.mjs` **40 组**（原 20 + 新增 20）。日志 `.qa/pc-full-37/{chrome,webkit,firefox}/summary.txt`（每脚本日志同目录），单跑三引擎各 40/40；截图 `.qa/pc-flow/90-pc-nav-menu-v2-{deep,focus,group,accordion,slots,empty-slot,600}.png`。未删旧断言、未跳引擎、未用 CDP-only；Firefox 仍用 `CFFIXED_USER_HOME` + zh-CN pref，WebKit 仍用 1.67-alpha / `TabsToLinks`。
+- 文档站同步：中英 `nav-menu`、`NavMenuMock` 增加 deep / group / accordion / slots / empty 五个变体、preview registry / note、AI keywords 与 locale；`pcCapabilities` 的 summary / keyboard 更新，`component-docs` 规则登记深层级 / 分组标题 / 手风琴 / 内容插槽。`pnpm build` 成功（280 静态页、270 页预渲染、102 张 OG）；version-check、check-api-parity、check-pc-docs、check-demos、build-ai-catalog --check、mcp build-data --check、eval-ai --check、check-ai-recipes、build-prop-values --check 均通过，AI catalog / MCP 按新 API 重生成。`check-demo-parity` 仍单列为既有 `pages.json` JSON.parse 失败，未修旧账。
+- 版本 / 计数：免费 **0.99.0**、Pro **1.54.0**、docs **0.77.0**、AI skill **1.9.0**；组件 **102 / 63 / 39** 不变（本批没有新组件，新增的是同目录内部递归子件与 `pages/demo/pc-nav-menu-v2` 验收页）。未 push、未部署。
