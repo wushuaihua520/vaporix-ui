@@ -8,6 +8,8 @@
 
 第三十三批（2026-12-24）新增 Pro 的 `pc` 专属页面外壳 `vx-app-shell`（顶栏 / 单级侧栏 / main / 可选 footer）：banner / 命名 navigation / 命名 main、唯一 `aria-current="page"`、`aria-expanded` / `aria-controls` 与实例唯一 id、skip link 到 `tabindex=-1` 的 main、`v-model:collapsed`、长文案省略、空菜单与 600 纯 CSS 纵向降级。新 `smoke-pc-app-shell.mjs` 14 组；Chrome / WebKit 全量 **79/79**、各 **1222** 组断言（3 并发、exit 0）；iOS 全量编译 **183** 页成功并 app launched（命令入口 `pages/demo/pc-a11y-closeout/pc-a11y-closeout`，只确认编译 / 启动，不代表 iOS 交互回归）。详见文末第三十三批记录。
 
+第三十六批（2026-12-25）新增 Pro 的 `pc` 专属两级导航菜单 `vx-nav-menu`：一级分组的展开 / 收起与叶项的 `nav-select` 分开，单一 roving Tab 停靠点、方向键 / Home / End、`aria-expanded` / `aria-controls` / `aria-current` 与动态焦点接续；600 宽沿用同一列表，Web 上不随 `vxDesktopInteraction` 的 legacy 收回。新 `smoke-pc-nav-menu.mjs` 20 组；Chrome / WebKit / Firefox 全量均 **80/80**、各 **1242** 组断言（366 / 359 / 382s）；不改 `vx-app-shell` 的公开 API。详见文末第三十六批记录。
+
 ## 1. 目标与边界
 
 - 首期目标是桌面浏览器：宽屏、细指针、可用键盘的 H5。Electron / Tauri 等 WebView 壳走同一套 Web 代码，但需要单独验证壳内文件、剪贴板和快捷键能力。
@@ -1043,3 +1045,17 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - 文档站前一批已提交，本轮无 docs 内容改动；重跑 version-check / check-demos / check-api-parity / build-ai-catalog --check / mcp build-data --check / eval-ai --check / check-ai-recipes / build-prop-values --check 与 `pnpm build` 都通过（见 Pro changelog）。`pnpm check` 的 `check-demo-parity` 历史 JSON.parse 与线上深链 100/101 差异仍是既有项，不混入本批。
 - 收尾：两库 `git diff --check` 通过，改过的 .mjs `node --check`；提交只在本地（不 push、不部署）。
 - 复核补缺（同日）：复核发现 `vx-color-picker` 新加的 echo 分支引用了仅 `#ifdef WEB` 才存在的 `pcInputField`，App 编译会失败 → 已把该分支和 echo 记录包进 `#ifdef WEB`、`#ifndef WEB` 保留原 `@input` 清 `touched`；三引擎 `smoke-pc-color-picker` 21/21 复跑通过。随后三个引擎全量再次完整重跑：Firefox 79/79、1222 组断言、386s；Chrome 79/79、1222 组断言、362s；WebKit 79/79、1222 组断言、358s（日志同 `.qa/pc-full-34/`）。iOS 蒸汽模式以 `pages/demo/pc-app-shell/pc-app-shell` 为入口全量编译 183 页成功（09:34:28「项目 vaporix-ui-pro 编译成功」），只余既有 `pages/probe/video-component-probe.uvue` 的 display:block 两条 ERROR，无 vx-color-picker / vx-app-shell 新错误。
+
+## 第三十六批 · vx-nav-menu（2026-12-25）
+
+第三十六批新增 Pro 的 `pc` 专属两级导航菜单 `vx-nav-menu`。它独立于 `vx-app-shell`：不把 children 塞进 app-shell 的单级 items，不改 app-shell 的公开 API，也不替业务接路由、写 current、改 URL / hash / history。设计规格在 `vaporix-ui-pro/plans/vx-nav-menu-plan.md`。
+
+- 目标与设计取舍：给后台一个两级内联导航菜单。一级项有合法 `children` 时只负责展开 / 收起，叶项才抛 `nav-select`；不递归第三级，不做独立分组标题。`current` 是业务写的一次性输入，只给前序首个匹配项标 `aria-current="page"`，不自动展开其父分支。`expandedKeys` 只走 `v-model:expandedKeys`：不绑定时用组件本地状态，绑定后只抛 `update:expandedKeys` 由父级写回；未知 / 叶项 key 保留。禁用分支强制折叠（即使 key 命中），禁用只影响本行。600 宽沿用同一纵向列表，不隐藏、不自动展开、不做抽屉；Web 上不读 `vxDesktopInteraction`，非 Web 不挂语义。
+- 公开 API：`items`、只读 `current`、`expandedKeys`（`v-model:expandedKeys`）、`ariaLabel`、`emptyText`；`VxNavMenuEntry` / `VxNavMenuItem` 从 `index.uts` 导出，`VxNavMenuProps` 不导出；事件 `nav-select(item, indexPath)`、`update:expandedKeys(keys)`；无插槽、无公开方法。`indexPath` 是有效数据的前序索引（`[i]` 或 `[i, j]`）。新增 Pro 三语 `vx.navMenu.{nav,item,empty}`。
+- 结构与 ARIA：根是命名 `role="navigation"`；一级 / 子级是嵌套 `list`，每个模板外层 `listitem`，行是 `button`，没有 menu / menuitem / tree / tablist / application，也不写 aria-selected。分支行 `aria-expanded` + `aria-controls` 指向本实例唯一 sublist id；折叠子列表只 `display:none`，DOM 与 id 引用保留。行名称 `ariaLabel → label → key → 本地化「导航项」`；current 唯一；禁用行 `aria-disabled` + `tabindex=-1`；图标 / 箭头 `aria-hidden`；长文案单行省略但 `aria-label` 全文可读。
+- 键盘与焦点：单一 roving Tab 停靠点（初始优先可见 current，否则第一可见可用行）；Tab / Shift+Tab 不 trap；↑↓ 按可见前序跳禁用 / 折叠子项，Home / End，两端不环绕；→ 展开后进第一个可用子项，← 回父项保持展开、再按才收起；Enter / Space 分支只 toggle，叶项只抛一次 `nav-select`；repeat / IME 组合态 / Ctrl·Meta·Alt 忽略，Esc / PageUp 等未绑定。动态禁用 / 删除 / 外部收起 / keyed 重建 / 异步删除后按「原槽位往后可用 → 往前 → 根节点」接续，仅在 active 为 body / documentElement 时用 0ms / 50ms 确认；业务已移走的焦点不抢。
+- 自动验收：新增 `scripts/smoke-pc-nav-menu.mjs`（20 组，Chrome / WebKit / Firefox 单跑均通过；使用 `vxSmokeBrowser` / `vxAriaSnapshotNodes`，无 CDP-only）。覆盖 1440 结构、ARIA 快照、点击与 v-model、current / disabled、roving + 全键盘、未知 / 叶项 key 保留、外部收起 / 禁用 / 删除 / 异步 / 重排后的焦点、长文案与名称回退、三语、空菜单 / 多实例、600 宽、legacy / touch 不收回语义与 0 pageerror。三引擎全量各 **80/80 个 smoke、1242 组断言**：Chrome 366s、WebKit 359s、Firefox 382s（3 并发，日志 `vaporix-ui-pro/.qa/pc-full-36/{chrome,webkit,firefox}/summary.txt`）。三引擎均无待处理回归。
+- 截图：`vaporix-ui-pro/.qa/pc-flow/89-pc-nav-menu-{top,expanded,current,focus,disabled,600}.png`。
+- 未覆盖 / 本版不做：第三级、独立分组标题、扁平 / 横向 / hover 菜单、手风琴、拖拽排序、badge / 计数器、插槽、虚拟滚动、搜索 / 命令面板、路由 / URL / 权限 / 登录 / 全局导航配置、移动抽屉 / 底部导航、app-shell 多级 items 集成。真实 Safari App 远程自动化未授权、NVDA 无 Windows、iOS 真机未连接，仍沿用第三十四批的环境边界，不把 Playwright WebKit 当真实 Safari App / VoiceOver 验收。
+- 文档站同步：新增中英 `components/nav-menu`、`NavMenuMock` 四个示意变体与 preview、PC capability（category `pc`、成熟度 `semantics`）、导航 / 家族 / 视觉 / 三语 locale；目录与计数为 **102 / 63 / 39**（原 101 / 63 / 38），AI 目录和 MCP 重新生成。`pnpm build` 成功（280 静态页带 meta、270 页预渲染、102 张 OG）；version-check、check-api-parity、check-pc-docs、check-demos、build-ai-catalog --check、mcp build-data --check、eval-ai --check、check-ai-recipes、build-prop-values --check 通过。线上文档仍是旧版且未部署 / 未 push；本地新文档不改写线上 404 现状。
+- H5 构建：HBuilderX 5.38 `uni build -p h5` 生产构建 DONE，产物包含 `pages-demo-pc-nav-menu` chunk（日志 `vaporix-ui-pro/.qa/pc-full-36/h5-build.log`）；本轮未重跑 App / iOS 全量编译（不声明 App 交互回归）。
