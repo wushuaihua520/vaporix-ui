@@ -113,6 +113,8 @@
 
 **第三十八批复核（2026-12-28）**：修复 `vx-breadcrumb` 三处交互 / 焦点缺陷，并把 `max-width:100%` 与 `cursor` 移入 Web 样式块（4 条 ERROR、2 条 WARNING）后，三引擎单跑各 20/20；全量再次 Chrome 81/81、WebKit 81/81、Firefox 81/81，各 **1282** 组断言（Chrome 377s、WebKit 373s、Firefox 398s，全部 exit 0；日志 `vaporix-ui-pro/.qa/pc-review-38/full/{chrome,webkit,firefox}/summary.txt`）。原生补证：iOS 模拟器 HBuilderX 5.38 蒸汽模式全量编译 **186** 页并启动面包屑演示页，组件 / 演示页 0 诊断；Android 编译 186 页成功但无设备未运行；鸿蒙缺 `hdc`；小程序编译被既有 `pc-image` 演示页的 `v-on` 用法阻断。项目仍有既有 `video-component-probe` 2 条与 `pc-nav-menu-v2` 6 条 App CSS 错误。只确认编译 / 启动，不代表原生交互、触摸或读屏验收。
 
+**第三十九批 · 真实设备读屏（2026-12-28）**：在真实 MacBook Pro（macOS 27.2.1）、VoiceOver 10、真实 Chrome 159（headed）上，以真实 `last phrase` / VoiceOver cursor 完成 `vx-breadcrumb` 21 条、`vx-nav-menu` v2 8 条、`vx-app-shell` 6 条，共 **35 条断言全部通过**：命名 landmark / list 数量、祖先 button、current「当前页面」、disabled「变暗」、展开 / 折叠、group、长文案全文、英文空态、Tab 跳禁用 / current、焦点交接和 skip → main 均读到。记录见 `PC-VOICEOVER-AUDIT.md`，计划见 `vaporix-ui-pro/plans/pc-real-device-screenreader-plan.md`，日志 `.qa/pc-review-39/voiceover-navigation-suite.log`。无组件代码改动，三引擎 81/81、1282 组基线保持。未完成：真实 Safari + VoiceOver、物理 iPhone / Android / 鸿蒙、Windows + NVDA；模拟器不计入。
+
 ## adaptive，后续按交互类型补
 
 ### 免费层
