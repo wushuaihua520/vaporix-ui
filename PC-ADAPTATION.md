@@ -41,6 +41,8 @@
 
 `adaptive` 不表示两端 UI 必须相同。同一组件可以按“空间和输入能力”切换呈现；标签不是运行时分支条件。
 
+平台归属还决定小程序构建：`pc` 专属组件（`vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb`）不进入小程序产物，通过 `pages.json` 的平台条件不注册其 PC 验收页，按需编译连同组件一起移除；`adaptive` / `mobile` 组件必须继续在小程序编译里适配，不能为了避开报错把它们排除。App / Web 仍保留这些 PC 验收页用于原生 / 浏览器验收，不改变它们的公开 API 与版本。
+
 ## 3. 交互模式
 
 免费库公共模块 `libs/interaction.ts` 提供：
@@ -1114,3 +1116,14 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - 自动验收：Chrome、WebKit、Firefox 各 **81/81** 个 `smoke-pc-*.mjs`、各 **1282** 组断言，全部 exit 0（3 并发；Chrome 377s、WebKit 376s、Firefox 398s）；`smoke-pc-image.mjs` 21/21、`smoke-pc-nav-menu.mjs` 40/40 三引擎均通过。日志 `vaporix-ui-pro/.qa/pc-review-40/full/{chrome,webkit,firefox}/summary.txt`。
 - `check-demo-parity`：docs 仓库改为字符串感知的 JSONC 状态机（注释与尾逗号；不新增依赖），6 个合成边界用例通过；会员墙口径同时明确：82 个 `pages/demo/pc-*` PC 验收页不在 `DEMO_COMPONENTS`，不进入首页 / 会员墙，检查只要求 40 个 Pro 独有组件演示页上墙。检查通过：免费 57 个演示页都在 Pro 有页面、目录与三套词条；Pro 组件墙覆盖 40 个独有组件演示页；82 个 PC 验收页按约定不进入组件墙。日志 `vaporix-ui-pro/.qa/pc-review-40/{demo-parity,jsonc-parser-test}.log`。
 - 文档 / 计数：全部既有文档门禁与 `pnpm build`（282 静态页、272 页预渲染、103 张 OG）通过；`pnpm check` 在越过 `check-demo-parity` 后被既有的 `test:pie-chart` 源码守卫挡住（组件已用 `typeof props.label === 'string'`，测试仍匹配旧写法），未改组件或测试，列为后续。版本 / 计数不变：免费 0.99.0、Pro 1.54.0、docs 0.77.0、AI skill 1.9.0；公开组件 103 / 63 / 40，Pro 组件目录 41，PC 文档 89 adaptive / 3 pc / 11 mobile。未 push、未部署。
+
+## 第四十一批 · 小程序构建的平台归属清理（2026-12-28）
+
+第四十一批按用户确认的规则处理小程序编译：**只属于 PC 端的组件在小程序编译里整体排除；PC 与移动端皆可的组件必须在小程序编译里适配，不能用平台条件排除。** 计划与执行记录在 `vaporix-ui-pro/plans/pc-mp-platform-scope-plan.md`。
+
+- 平台归属：Pro 的 `pc` 专属组件共 3 只：`vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb`；它们只被 `pc-app-shell`、`pc-nav-menu`、`pc-nav-menu-v2`、`pc-breadcrumb` 四个 PC 专属验收页使用。其余 PC 验收页测的是 `adaptive` / `mobile` 组件（如 `vx-image`），不能按页面名字一起排除。
+- 小程序排除：`pages.json` 在 `pc-a11y-closeout` 之后把上述四个页面包进 `// #ifndef MP`，Web / App 保留。Uni-app x 的 easycom 按需编译因此不再把 3 只 PC 专属组件及其 8 处插槽 `v-bind` 转发带进小程序；**组件源码、公开 API 和 `v-bind` 写法均未改**。其他 78 个 PC 验收页与所有跨端组件仍在小程序构建。
+- 小程序结果：手动删除 `unpackage/dist/dev/mp-weixin` 后重新编译，`当前工程182个页面`、`项目 vaporix-ui-pro 编译成功`、`ERROR:` **0**；`app.json` 182 页，编译日志与产物中 3 只 PC 专属组件 / 4 个页面均为 0，`pc-image` 页与 `vx-image` 仍在。只做编译、未运行小程序，不声明小程序交互通过。`launch mp-weixin` 不支持 `--cleanCache`，所以采用手动删除生成输出后重编。日志 `vaporix-ui-pro/.qa/pc-review-41/mp-weixin-compile-final.log`。
+- App：iOS / Android HBuilderX 5.38 `--compile true --cleanCache true` 各全量编译 **186 页、0 ERROR、24 条既有 warning**，`项目 vaporix-ui-pro 编译成功`；四个 PC 专属验收页与 3 只组件仍保留在 App 构建中（`#ifndef MP` 只影响小程序），未做交互。日志 `vaporix-ui-pro/.qa/pc-review-41/{ios-compile,android-compile}.log`。
+- H5：`cli publish web` 成功；四个 PC 专属验收页 chunk 与 3 只组件引用均在 H5 产物中。受影响四个页面（app-shell / nav-menu / breadcrumb / image）三引擎定向 smoke：Chrome / WebKit / Firefox 各 **4/4 个脚本、各 95 组断言**（45 / 44 / 46s）；未改 H5 运行时代码，完整 81/81、1282 组基线仍为第四十批。日志 `vaporix-ui-pro/.qa/pc-review-41/focused/`、`vaporix-ui-pro/.qa/pc-review-41/h5-publish.log`。
+- 文档 / 测试：三个 PC 专属组件的组件页与 Pro API 说明同步为「小程序构建不包含」；docs 的 `test-pie-chart` label 空值守卫改为匹配当前 `typeof props.label === 'string' ? props.label.trim() : ''`，饼图自检 127 项通过，`pnpm check` 完整通过。版本 / 计数不变：免费 0.99.0、Pro 1.54.0、docs 0.77.0、AI skill 1.9.0；公开组件 103 / 63 / 40，Pro 组件目录 41，PC 文档 89 adaptive / 3 pc / 11 mobile。未 push、未部署。
