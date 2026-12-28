@@ -12,6 +12,8 @@
 
 第三十七批（2026-12-25）把 `vx-nav-menu` 扩为 v2：任意深度递归 `VxNavMenuNode`、显式 `type: 'group'` 的独立分组标题、`accordion` 同父兄弟与 `icon` / `label` / `empty` 内容插槽；保留旧 1–2 级、旧 20 组 smoke、600 / legacy / touch 语义，非 Web 仍不挂 ARIA / tabindex / 键盘监听。全量验收见文末第三十七批记录。
 
+第三十八批（2026-12-28）新增 Pro 的 `pc` 专属当前位置面包屑 `vx-breadcrumb`：祖先项是独立 Tab 停靠点的 `button`，当前项是静态 `listitem[aria-current="page"]`，分隔符只做 `aria-hidden` 装饰；禁用祖先 `aria-disabled` + 移出 Tab + 可读徽标；`nav-select` 只由启用祖先抛出，不接路由、不改 current / URL / history；长路径全部保留并换行、长文案单项省略而 `aria-label` 全文；无 roving，动态增删 / 重排 / 改名 / current / 异步数据按 key 接续焦点，600 / legacy / touch 保留 Web 语义，非 Web 不挂语义。全量验收见文末第三十八批记录。
+
 ## 1. 目标与边界
 
 - 首期目标是桌面浏览器：宽屏、细指针、可用键盘的 H5。Electron / Tauri 等 WebView 壳走同一套 Web 代码，但需要单独验证壳内文件、剪贴板和快捷键能力。
@@ -403,8 +405,8 @@ onUnload(() => {
 - Rate 只读态不挂 slider 语义，禁用态仍保留 role 和 `aria-disabled` 但移出 Tab；键盘只做方向键、Home、End，没有 PageUp / PageDown。默认名称为本地化「评分」，可用 `ariaLabel` 覆盖。
 - 第三十一批验收：新收尾页 `pages/demo/pc-a11y-closeout/pc-a11y-closeout` 与 `scripts/smoke-pc-a11y-closeout.mjs` 的 15 组断言在 Chrome、WebKit (Safari 引擎) 通过。Firefox 的 Playwright 包在此 macOS 27 环境中因标准 Firefox app-data 目录被 TCC 保护而直接退出（`Could not find profile folder`），不能算通过；未有证据证明是组件行为。VoiceOver 10 已完成定点播报（见 PC-VOICEOVER-AUDIT.md）；NVDA / iOS 真机读屏与交互仍未回归。
 - 没有容器级响应式；`vx-col` 的断点仍按窗口宽度，不是父容器宽度。分栏、侧栏和窄内容区要等下一层。
-- 第三十三批新增 Pro 的 `pc` 页面外壳 `vx-app-shell`（顶栏 / 单级侧栏 / main / 可选 footer）；`vx-nav-menu` 已在第三十六 / 三十七批接入。`vx-breadcrumb` / `vx-tooltip` / `vx-context-menu` / `vx-data-table` / `vx-split-pane` 等仍是后续工作名。
-- 已做 H5 / 桌面 Chrome 与 Playwright WebKit 全量 smoke（各 79/79、1222 组断言）以及 iOS 蒸汽模式全量编译；实际 Safari App、Firefox、Windows / macOS 原生 PC、Android、鸿蒙、小程序、iOS 交互和真机读屏尚未回归。
+- 第三十三批新增 Pro 的 `pc` 页面外壳 `vx-app-shell`（顶栏 / 单级侧栏 / main / 可选 footer）；`vx-nav-menu` 已在第三十六 / 三十七批接入，`vx-breadcrumb` 已在第三十八批接入。`vx-tooltip` / `vx-context-menu` / `vx-data-table` / `vx-split-pane` 等仍是后续工作名。
+- 已做 H5 / 桌面 Chrome、Playwright WebKit 与 Firefox 全量 smoke（各 81/81、1282 组断言）；本轮未重跑 App / iOS 编译。实际 Safari App、Windows / macOS 原生 PC、Android、鸿蒙、小程序、iOS 交互和真机读屏尚未回归。
 - Chrome ariaSnapshot 覆盖了组名 / dialog / region 等属性语义；VoiceOver 10 已完成定点真实播报（见 PC-VOICEOVER-AUDIT.md），NVDA 仍未做。
 - 第三十一批已给 Modal / Drawer 补背景 `inert` + `aria-hidden`、关闭回收以及叠层解除；真机 / VoiceOver 虚拟光标下的完整背景隔离仍只做了定点验收。
 - vx-calendar 的 roving 停靠点只落在可用日期：disabled 日期保留 `aria-disabled` 与完整名称，但 `tabindex=-1`，方向键跳过（与树形等控件的项目约定一致）；整月都被 min / max 排除时没有 tabindex=0。Home / End 跨月边界收口到当月首 / 末日（网格不排上下月日期）。PageUp / PageDown 的目标日落进 min / max 时收回边界；目标月完全不可达时不翻。Enter / Space 选择后焦点留在该日期（不跳到确定），Tab 到确定。popup 不设 dialog 语义、不 trap Tab，Tab 可以离开面板；打开焦点进停靠点、关闭归还。`ariaLabel` 只命名整只日历的 group，grid 仍以月份标题 aria-labelledby 命名。`aria-selected` 的 range 中间日期也为 true（视觉浅底），端点名称带 startText / endText。
@@ -1077,3 +1079,16 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - 复核补缺（同日）：递归 helper 的顶层 `.vx-nav-menu__list` 不再输出空 `id=""`（空 `listId` 不写属性；复核前 6 个 v2 实例有 5 个空 id）；smoke 在同一 40 组内补同实例所有 id 非空 / 唯一与真实 `ariaSnapshotJSON` 的 `role=group` 名称断言。文档 `label` 插槽示例改纯文本插值，API 说明自定义包裹需自行保持单行。补丁后三引擎全量重跑仍各 **80/80、1262 组断言**（Chrome 375s、WebKit 374s、Firefox 398s）。
 - 文档站同步：中英 `nav-menu`、`NavMenuMock` 增加 deep / group / accordion / slots / empty 五个变体、preview registry / note、AI keywords 与 locale；`pcCapabilities` 的 summary / keyboard 更新，`component-docs` 规则登记深层级 / 分组标题 / 手风琴 / 内容插槽。`pnpm build` 成功（280 静态页、270 页预渲染、102 张 OG）；version-check、check-api-parity、check-pc-docs、check-demos、build-ai-catalog --check、mcp build-data --check、eval-ai --check、check-ai-recipes、build-prop-values --check 均通过，AI catalog / MCP 按新 API 重生成。`check-demo-parity` 仍单列为既有 `pages.json` JSON.parse 失败，未修旧账。
 - 版本 / 计数：免费 **0.99.0**、Pro **1.54.0**、docs **0.77.0**、AI skill **1.9.0**；组件 **102 / 63 / 39** 不变（本批没有新组件，新增的是同目录内部递归子件与 `pages/demo/pc-nav-menu-v2` 验收页）。未 push、未部署。
+
+## 第三十八批 · vx-breadcrumb（2026-12-28）
+
+第三十八批新增 Pro 的 `pc` 专属当前位置面包屑 `vx-breadcrumb`。设计规格在 `vaporix-ui-pro/plans/vx-breadcrumb-plan.md`。
+
+- 公开 API：扁平 `items: Array<VxBreadcrumbItem>`、只读 `current`、`ariaLabel`、`emptyText`；`VxBreadcrumbItem` 从 `vaporix-ui-pro/index.uts` 导出，`VxBreadcrumbProps` 不导出。事件只有 `nav-select(item, index)`，由启用祖先项的 click / Enter / Space 抛出一次；`current` 只给前序首个匹配项，组件不写回。无插槽、无公开方法，不改 `vx-nav-menu` / `vx-app-shell` / 其它导航组件的公开 API。
+- 结构 / 语义：根是命名 `role="navigation"`（`ariaLabel` → 本地化「面包屑导航」），内部 `list` / `listitem`；祖先项是 `role="button"`，当前项是静态 `listitem[aria-current="page"]` 且不是 button，分隔符只做 `aria-hidden` 装饰。名称按 `ariaLabel → label → key → 本地化「面包屑项」`；禁用祖先 `aria-disabled="true"` + `tabindex="-1"` + 可见装饰徽标。所有项（含祖先）都不被 `display:none` 或 `aria-hidden` 隐藏；单个长 label 视觉省略，完整名称保留在 `aria-label`。
+- 键盘 / 焦点：每个可用祖先各自是独立 Tab 停靠点，Tab / Shift+Tab 不 trap，不做 roving / 方向键 / menu / tree / tablist 语义；Enter / Space 走同一出口并忽略 repeat / isComposing / Ctrl·Meta·Alt / defaultPrevented。动态删除 / 禁用 / 当前化 / 清空获焦祖先时按「下一个可用祖先 → 上一个可用祖先 → navigation 根」接续，异步清空再恢复按同 key / 原槽位一次性接回，业务主动移焦不抢。
+- 平台边界：长路径全部保留并自然换行，600 / 320 保持同一结构、无 more 菜单 / 抽屉 / 横向滚动；Web 上 `pc` 语义始终启用，不随 `vxDesktopInteraction` 的 legacy / touch 收回；非 Web 不写 role / aria / tabindex，键盘 / 焦点监听只在 `#ifdef WEB`。不接路由、不改 current / URL / hash / history，不新增权限 / 搜索 / 移动导航 / 浮层 / 组件依赖。
+- 自动验收：新增 `scripts/smoke-pc-breadcrumb.mjs` 20 组；Chrome、WebKit、Firefox 单跑各 20/20。全量三引擎各 **81/81** 个 `smoke-pc-*.mjs`、各 **1282** 组断言，全部 exit 0（3 并发；Chrome 377s、WebKit 374s、Firefox 399s）。日志 `vaporix-ui-pro/.qa/pc-full-38/{chrome,webkit,firefox}/summary.txt` 与每脚本日志；截图 `.qa/pc-flow/91-pc-breadcrumb-{top,current,disabled,focus,long,empty,600}.png`。未删旧断言、未跳引擎、未新增 CDP-only；Firefox 保留 `CFFIXED_USER_HOME` + zh-CN pref，WebKit 保留 1.67-alpha / WebKit 2416 与 `TabsToLinks`。
+- 文档站 / 数据：新增中英 `breadcrumb`（含登记的「长路径 / Long paths」）、`BreadcrumbMock` 五变体与 preview / nav / 家族 / 视觉 / PC capability（`pc`，成熟度语义）/ AI 关键词 / fallback；当前计数统一为公开 **103 / 63 / 40**，Pro 目录 41，PC 分类 89 / 3 / 11，矩阵行 94，AI 目录 103。免费库 README、矩阵、本文件与 Pro README / changelog / README 三语计数同步；`pnpm build` 成功（282 静态页、272 页预渲染、103 张 OG）。
+- 检查：`version-check`、`check-api-parity`、`check-pc-docs`（含 `--dist`）、`check-demos`、`check-design-tokens`、`build-ai-catalog --check`、`mcp build-data --check`、`eval-ai --check`、`check-ai-recipes`、`build-prop-values --check` 全部通过；`check-demo-parity` 仍是既有的 `pages.json` 含注释导致 `JSON.parse` 失败，单列未修。HBuilderX 5.38 `cli publish web` 生产构建成功，产物含 `pages-demo-pc-breadcrumb-pc-breadcrumb` chunk；本轮未重跑 App / iOS 编译。真实 Safari App、NVDA / Windows、Android / 鸿蒙、iOS 真机读屏仍未验证。
+- 版本 / 计数：免费 **0.99.0**、Pro **1.54.0**、docs **0.77.0**、AI skill **1.9.0** 不变；公开组件 **103 / 63 / 40**，Pro 组件目录 41（含内部件）。三库本地提交，未 push、未部署、线上未改。

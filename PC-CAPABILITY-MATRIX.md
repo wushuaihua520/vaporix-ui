@@ -1,10 +1,10 @@
 # PC 能力矩阵
 
-更新：2026-12-25。口径：按 2026-12-25 两库组件目录盘点，免费层 65 个目录、Pro 40 个目录（含分组件和内部件；第三十三批新增 `vx-app-shell`，第三十六批新增 `vx-nav-menu`）。
+更新：2026-12-28。口径：按 2026-12-28 两库组件目录盘点，免费层 65 个目录、Pro 41 个目录（含分组件和内部件；第三十三批新增 `vx-app-shell`，第三十六批新增 `vx-nav-menu`，第三十八批新增 `vx-breadcrumb`）。
 
 标签说明见 [PC-ADAPTATION.md](./PC-ADAPTATION.md)：`mobile` 移动优先，`adaptive` 双端适用，`pc` PC 优先。标签描述使用场景，不代表已经完成适配。
 
-## 第一至第三十七批已接入
+## 第一至第三十八批已接入
 
 | 组件 | 标签 | 已覆盖 |
 | --- | --- | --- |
@@ -102,13 +102,14 @@
 | `vx-divider` | adaptive | 静态分隔线，不是控件 / 可调分隔条：桌面下无文字根节点 `role="separator"` + `aria-orientation=horizontal / vertical`，不写 `tabindex`、不进 Tab、无焦点环 / aria-live / 空 aria-label，也不给所有线同一句默认名。带文字仍是同一个 separator，名称只取一份：`ariaLabel`（新增可选，trim）→ 根节点原 aria-label → 调用方 aria-labelledby → 可见 `text`；文字节点与两侧线段 `aria-hidden`，只读一次「separator：名称」，不重复念正文；全部来源为空回退无名称 separator。`align` 只决定画几段线（left / right / center），`dashed` / `spacing` / `color` / `height` / `text` / `direction` 动态只改外观 / orientation；竖线 · 空 text / null 即时收回旧文字名称；`ariaLabel` 清空 / null 逐级回落、不粘旧 locale，显式名先摘下 labelledby、清空写回当前引用。`decorative=true`（新增可选，默认 false）桌面整条 aria-hidden、无 role / 名称。600 / legacy 收回 role / aria-orientation / aria-* 与子节点 aria-hidden、恢复 root 原属性，显式 ariaLabel 按旧 attrs 写回根；text / color / height / spacing / ariaLabel 的 null 保护。不改 1px 线高、横线上下 12 / 竖线左右 16 外边距、13 / 20 文字 / 颜色；无插槽 / 点击 / 键盘。 |
 | `vx-app-shell`（Pro） | pc | 成熟度：语义。第三十三批新增的 PC 专属页面外壳：顶栏 banner / 单级侧栏 navigation（`ariaLabel` → 本地化「主导航」）/ 命名 main（`mainLabel` →「主要内容」）/ 可选 footer；`v-model:collapsed` 232 ↔ 64，toggle `aria-expanded` / `aria-controls` 指同实例 nav id（按 uid 生成，多实例不冲突），折叠后 item 的 `aria-label` 完整可读、焦点留在 toggle；单级 items，current 唯一 `aria-current=page`，disabled 为 `aria-disabled` + tabindex=-1，Enter / Space / click 同 `nav-select` 出口并忽略 repeat / isComposing，组件不自行改 current 也不改 URL；skip link 聚焦可见并把焦点送到 main（tabindex=-1）；长文案单行省略不溢出、空菜单本地化、600 纯 CSS 纵向降级（toggle 隐藏、label 可见、landmark 不重复）、宽屏 sticky 顶栏且不写 100vh；已知限制：无 roving / 路由 / 多级 / 移动抽屉；Chrome / WebKit / Firefox 自动验收通过（第三十四批 Firefox 全量 79/79），未做真实 Safari App / NVDA / iOS 真机。 |
 | `vx-nav-menu`（Pro） | pc | 成熟度：语义。第三十七批把第三十六批的 PC 专属 v1 扩为递归 v2：任意深度嵌套 list / listitem / 行 button（不用 aria-level / menu / tree / tablist），branch aria-controls 指向本行完整 path 的直接子 list，current 唯一 aria-current=page；显式 type: 'group' 的独立分组标题不可聚焦 / 不进 Tab / 无展开状态，具名 role=group；accordion 默认 false，用户打开时同父兄弟只留一个（外部多开 key 不追改，未知 / 叶 / group key 保留）；icon / label / empty 内容插槽不改变行名，无 extra；旧 1–2 级 / 20 组 smoke 保持，600 / legacy / touch 仍启用、非 Web 不挂语义，不改 app-shell。 |
+| `vx-breadcrumb`（Pro） | pc | 成熟度：语义。第三十八批新增的 PC 专属当前位置面包屑：根命名 navigation、list / listitem；可用祖先项是独立 Tab 停靠点的 role=button + aria-label，当前项是静态 listitem[aria-current=page] 且不是 button，分隔符 aria-hidden；名称 ariaLabel → label → key → 本地化「面包屑项」；禁用祖先 aria-disabled + tabindex=-1 + 可读状态徽标，不聚焦 / 不抛事件；只抛 nav-select，不接路由、不改 current / URL / history；无 roving / 方向键；长路径全部保留并换行、长文案单项省略且 aria-label 全文；动态增删 / 重排 / 改名 / current / 异步替换 / 清空恢复按 key 与原槽位接续，根 tabindex=-1 兜底；600 / legacy / touch 仍启用，非 Web 不挂语义。 |
 
 
 这些组件默认仍是 legacy；只有 `vxInteractionMode` 为 `auto` 且命中宽屏精细指针，或显式设为 `desktop` 时才启用。
 
-`vx-app-shell` 是第三十三批新增的 `pc` 专属组件，Web 上始终启用上述语义，不随 `vxDesktopInteraction` 的 legacy 开关收回；600 窄屏只用 CSS 降级。
+`vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb` 是 `pc` 专属组件，Web 上始终启用上述语义，不随 `vxDesktopInteraction` 的 legacy / touch 开关收回；600 只做同一结构的自然换行或 CSS 降级。
 
-**跨引擎验收（截至第三十七批）**：Chrome、Playwright WebKit、Playwright Firefox 各 80 个 `smoke-pc-*.mjs`，均 **80/80 通过、各 1262 组断言**（3 并发；Chrome 375s、WebKit 374s、Firefox 398s；第三十七批 `vx-nav-menu` smoke 40 组（原 20 + 新增 20）在三引擎通过、未删旧断言；Firefox 为 playwright-core 1.66.1 自带 Firefox 162.0.1，`CFFIXED_USER_HOME` + zh-CN pref）。`VX_BROWSER=webkit` 需 playwright-core 1.67+ / WebKit 2416 并启用 `webkitSettings.TabsToLinks`；WebKit 侧用 `ariaSnapshotJSON` 的跨浏览器 AX helper（`smoke-ax.mjs`）与 TouchEvent helper（`smoke-touch.mjs`），不再有只能在 Chrome 跑的 CDP-only 断言。WebKit 实测修复：cascader/text/input 的异步焦点 50ms 兜底、scroll-list/virtual-list 的 MutationObserver + 0/50ms 焦点交接、avatar/image 的 50ms 焦点交接。Firefox 第三十四批修掉 2 个组件行为 bug（`vx-bubble-popup` Tab 焦点滚动的 scroll 抢先 dismiss；`vx-color-picker` 的 uni-h5 迟到 input 回声）与 3 个 harness 假设（guide 的 smooth scroll 时序、scroll-list 的 wheel transaction、loader 的 80ms cancel 窗口）；第三十四批日志在 `vaporix-ui-pro/.qa/pc-full-34/{chrome,webkit,firefox}/summary.txt`；第三十七批全量日志在 `vaporix-ui-pro/.qa/pc-full-37/{chrome,webkit,firefox}/summary.txt`；第三十六批在 `.qa/pc-full-36/`。真实 VoiceOver 定点播报已完成（`PC-VOICEOVER-AUDIT.md`）；实际 Safari App 仍被“Allow remote automation”未开启挡住（safaridriver 500），NVDA / Windows、iOS 真机未做。iOS 模拟器本轮重开 VoiceOver（`VoiceOverTouchEnabled=1`、vot 启动并出现 utterance 入队日志，没有可读的播报文本），验收后已关回；只算模拟器开启证据，不算完整 iOS VoiceOver 验收。
+**跨引擎验收（截至第三十八批）**：Chrome、Playwright WebKit、Playwright Firefox 各 81 个 `smoke-pc-*.mjs`，均 **81/81 通过、各 1282 组断言**（3 并发；Chrome 377s、WebKit 374s、Firefox 399s；第三十八批 `vx-breadcrumb` smoke 20 组在三引擎通过，第三十七批 `vx-nav-menu` smoke 40 组（原 20 + 新增 20）继续通过，未删旧断言；Firefox 为 playwright-core 1.66.1 自带 Firefox 162.0.1，`CFFIXED_USER_HOME` + zh-CN pref）。`VX_BROWSER=webkit` 需 playwright-core 1.67+ / WebKit 2416 并启用 `webkitSettings.TabsToLinks`；WebKit 侧用 `ariaSnapshotJSON` 的跨浏览器 AX helper（`smoke-ax.mjs`）与 TouchEvent helper（`smoke-touch.mjs`），不再有只能在 Chrome 跑的 CDP-only 断言。WebKit 实测修复：cascader/text/input 的异步焦点 50ms 兜底、scroll-list/virtual-list 的 MutationObserver + 0/50ms 焦点交接、avatar/image 的 50ms 焦点交接。Firefox 第三十四批修掉 2 个组件行为 bug（`vx-bubble-popup` Tab 焦点滚动的 scroll 抢先 dismiss；`vx-color-picker` 的 uni-h5 迟到 input 回声）与 3 个 harness 假设（guide 的 smooth scroll 时序、scroll-list 的 wheel transaction、loader 的 80ms cancel 窗口）；第三十四批日志在 `vaporix-ui-pro/.qa/pc-full-34/{chrome,webkit,firefox}/summary.txt`；第三十八批全量日志在 `vaporix-ui-pro/.qa/pc-full-38/{chrome,webkit,firefox}/summary.txt`，第三十七批在 `.qa/pc-full-37/`，第三十六批在 `.qa/pc-full-36/`。真实 VoiceOver 定点播报已完成（`PC-VOICEOVER-AUDIT.md`）；实际 Safari App 仍被“Allow remote automation”未开启挡住（safaridriver 500），NVDA / Windows、iOS 真机未做。iOS 模拟器在第三十四批重开 VoiceOver（`VoiceOverTouchEnabled=1`、vot 启动并出现 utterance 入队日志，没有可读的播报文本），验收后已关回；只算模拟器开启证据，不算完整 iOS VoiceOver 验收。
 
 ## adaptive，后续按交互类型补
 
@@ -133,11 +134,11 @@
 
 ## pc，规划新增
 
-`vx-app-shell` 已于第三十三批、`vx-nav-menu` 已于第三十六批移入上表「已接入」；下面仍是尚未进入组件库的工作名：
+`vx-app-shell` 已于第三十三批、`vx-nav-menu` 已于第三十六批、`vx-breadcrumb` 已于第三十八批移入上表「已接入」；下面仍是尚未进入组件库的工作名：
 
 | 方向 | 工作名 |
 | --- | --- |
-| 导航 | `vx-breadcrumb`、`vx-context-menu` |
+| 导航 | `vx-context-menu` |
 | 展示 | `vx-tooltip` |
 | 数据 | `vx-data-table`：数据列、排序、筛选、分页、选择和固定表头 |
 | 布局 | `vx-split-pane` |
