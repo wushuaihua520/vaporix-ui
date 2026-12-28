@@ -41,7 +41,7 @@
 
 `adaptive` 不表示两端 UI 必须相同。同一组件可以按“空间和输入能力”切换呈现；标签不是运行时分支条件。
 
-平台归属还决定小程序构建：`pc` 专属组件（`vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb`）不进入小程序产物，通过 `pages.json` 的平台条件不注册其 PC 验收页，按需编译连同组件一起移除；`adaptive` / `mobile` 组件必须继续在小程序编译里适配，不能为了避开报错把它们排除。App / Web 仍保留这些 PC 验收页用于原生 / 浏览器验收，不改变它们的公开 API 与版本。
+平台归属决定构建范围：`pc` 专属组件（`vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb`）不进入 App / 小程序产物，只在 Web 保留；通过 `pages.json` 的平台条件不注册其 PC 验收页，按需编译连同组件一起移除。`adaptive` / `mobile` 组件必须继续在小程序编译里适配，不能为了避开报错把它们排除。App / 小程序仍保留 PC 验收页里测试跨端组件的页面；不改变组件的公开 API 与版本。
 
 ## 3. 交互模式
 
@@ -1127,3 +1127,13 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - App：iOS / Android HBuilderX 5.38 `--compile true --cleanCache true` 各全量编译 **186 页、0 ERROR、24 条既有 warning**，`项目 vaporix-ui-pro 编译成功`；四个 PC 专属验收页与 3 只组件仍保留在 App 构建中（`#ifndef MP` 只影响小程序），未做交互。日志 `vaporix-ui-pro/.qa/pc-review-41/{ios-compile,android-compile}.log`。
 - H5：`cli publish web` 成功；四个 PC 专属验收页 chunk 与 3 只组件引用均在 H5 产物中。受影响四个页面（app-shell / nav-menu / breadcrumb / image）三引擎定向 smoke：Chrome / WebKit / Firefox 各 **4/4 个脚本、各 95 组断言**（45 / 44 / 46s）；未改 H5 运行时代码，完整 81/81、1282 组基线仍为第四十批。日志 `vaporix-ui-pro/.qa/pc-review-41/focused/`、`vaporix-ui-pro/.qa/pc-review-41/h5-publish.log`。
 - 文档 / 测试：三个 PC 专属组件的组件页与 Pro API 说明同步为「小程序构建不包含」；docs 的 `test-pie-chart` label 空值守卫改为匹配当前 `typeof props.label === 'string' ? props.label.trim() : ''`，饼图自检 127 项通过，`pnpm check` 完整通过。版本 / 计数不变：免费 0.99.0、Pro 1.54.0、docs 0.77.0、AI skill 1.9.0；公开组件 103 / 63 / 40，Pro 组件目录 41，PC 文档 89 adaptive / 3 pc / 11 mobile。未 push、未部署。
+
+## 第四十二批 · 全组件平台归属标签与 App 构建排除（2026-12-28）
+
+第四十二批按用户确认的规则把 PC 专属组件也从 App 移除，并逐组件审计平台归属：**App / 小程序都不包含 PC 专属组件；PC / 移动端皆可的组件必须继续构建并适配。** 计划在 `vaporix-ui-pro/plans/pc-platform-ownership-plan.md`。
+
+- 平台归属审计：两库全部 **115 个 `.uvue` 组件**（公开 103、内部 group 2、内部子件 10）。公开组件 **100 双端可用 / 3 PC 专属 / 0 移动专属**；含内部件后 **111 双端可用 / 4 PC 专属 / 0 移动专属**。公开 PC 专属是 `vx-app-shell`、`vx-nav-menu`、`vx-breadcrumb`；内部 `vx-nav-menu-list` 随 `vx-nav-menu`。**没有移动专属组件**；PC 适配分类里 11 个 `mobile`（移动优先）组件，包括 `vx-keyboard`、`vx-tabbar`、`vx-safe-area` 等，平台支持表仍是 Android / iOS / HarmonyOS / Web / 小程序五端可用，属于双端可用。5 个 `chart-*` 类型页共享 `vx-chart`，不是独立组件。
+- 两个标签维度：`adaptive / pc / mobile` 是 **PC 适配分类**，不是平台归属；平台归属由各组件页的平台支持表生成（内部子件继承父组件）。全量清单在 docs 的 `src/docs/platformAvailability.json`，由 `scripts/build-platform-availability.mjs` 生成并由 `--check` 防漂移。文档站组件页顶部和卡片改显示平台归属，组件索引筛选改为「PC 适配筛选」，组件页 PC 块仍显示 PC 适配分类。
+- App / 小程序构建：`pages.json` 把 `pc-app-shell`、`pc-nav-menu`、`pc-nav-menu-v2`、`pc-breadcrumb` 四页从 `#ifndef MP` 改为 **`#ifdef WEB`**。iOS / Android 与小程序均全量编译 **182 页、0 ERROR**（App 22 条既有 warning，比第四十一批少 2 条 `vx-nav-menu` cursor warning），`app.json` 182 页；3 个公开 PC 专属组件、`vx-nav-menu-list` 与 4 个页面都不在 App / 小程序产物，`vx-image` 等跨端组件仍在。Web 仍 187 页；四个 PC 专属页面在 H5 保留。
+- H5 与文档站：`cli publish web` 成功；受影响四页三引擎定向 smoke 各 **4/4 脚本、95 组断言**（Chrome 45s、WebKit 44s、Firefox 46s）。未改 H5 运行时，完整 81/81、1282 组基线仍来自第四十批。文档站 `pnpm check`、`pnpm build` 通过（282 静态页、272 页预渲染、103 张 OG）；平台归属生成 / 平台构建检查通过（Pro Web 187 / App 182 / 小程序 182，Free 62 / 62 / 62）；`check-pc-docs --dist` 验证全部组件页顶部平台归属与 PC 适配分类；文档站 Chrome smoke 验证 keyboard / nav-menu 中英标签与组件索引筛选。
+- 版本 / 计数：免费 **0.99.0**、Pro **1.54.0**、docs **0.77.0**、AI skill **1.9.0** 不变；公开组件 **103 / 63 / 40**、Pro 组件目录 41、PC 文档 89 adaptive / 3 pc / 11 mobile 不变。组件源码、公开 API 与 8 处 `v-bind` 槽位转发均未改；未 push、未部署。
