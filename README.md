@@ -224,7 +224,7 @@ vaporix-ui/
 
 新增演示页：写 `pages/demo/<name>/<name>.uvue`，在 `pages.json` 注册路由，在 `catalog.ts` 的 `DEMO_COMPONENTS` 登记。
 
-## PC 适配（第一至第三十九批）
+## PC 适配（第一至第四十批）
 
 **第三十一批补验：** Chrome 全量 78/78（1208 断言），Playwright WebKit 57/78（余 21 个为 Chrome CDP-only smoke 脚本，需单独移植）；支持 `VX_BROWSER=webkit`（playwright-core 1.67+ / WebKit 2416，`webkitSettings.TabsToLinks`），并修了 cascader / text 的 WebKit 失焦接续、vx-input confirm 后焦点保持。真实 VoiceOver 定点播报验收已完成（见 PC-VOICEOVER-AUDIT.md），NVDA / iOS VoiceOver 未做。
 
@@ -237,6 +237,8 @@ vaporix-ui/
 **第三十八批 · vx-breadcrumb（Pro）：** 新增 `pc` 专属当前位置面包屑（设计见 `vaporix-ui-pro/plans/vx-breadcrumb-plan.md`）：祖先项是独立 Tab 停靠点的 `role=button`，当前项是静态 `listitem[aria-current=page]` 且不是 button，分隔符只做 `aria-hidden` 装饰；名称按 `ariaLabel → label → key → 本地化「面包屑项」`，禁用祖先 `aria-disabled` + 移出 Tab + 可读状态徽标；只抛 `nav-select`，不接路由、不改 current / URL / history；无 roving，长路径全部保留并换行、长文案单项省略却保留 `aria-label` 全文；600 / legacy / touch 保留 Web 语义，非 Web 不挂 role / aria / tabindex / 键盘监听。新增 `smoke-pc-breadcrumb.mjs` 20 组，三引擎全量 81 个脚本、各 1282 组断言，详见 [PC-ADAPTATION.md](./PC-ADAPTATION.md) 文末。
 
 **第三十九批 · 真实设备读屏验收：** 不改组件、API、版本和计数；在真实 MacBook Pro + VoiceOver 10 + Chrome 159 上，用真实 `last phrase` / VoiceOver cursor 覆盖 `vx-breadcrumb`、`vx-nav-menu` v2、`vx-app-shell` 共 35 条断言，全部通过。原始播报见 [PC-VOICEOVER-AUDIT.md](./PC-VOICEOVER-AUDIT.md)，计划与设备矩阵见 `vaporix-ui-pro/plans/pc-real-device-screenreader-plan.md`。物理 iPhone / Android / 鸿蒙与 Windows / NVDA 未接入，Safari + VoiceOver 未取得自动化审批；模拟器不计入真实设备。`vx-context-menu`、`vx-tooltip`、可访问折叠路径仍另起规格，不扩展现有面包屑边界。
+
+**第四十批 · 构建阻塞清理：** 只修旧账，不改组件 / API / 版本 / 计数。`pc-nav-menu-v2` 与 `video-component-probe` 的 8 条 App CSS 错误移入 Web 条件块，iOS / Android 全量 186 页 0 ERROR（24 条既有 warning 不变）；`pc-image` 的 `v-on` 卡片用 `#ifndef MP` 隔离，H5 / App 的 21 组 smoke 保持；小程序编译越过 `pc-image` 后仍被 `vx-nav-menu` 的插槽 `v-bind` 阻断，列为后续。三引擎全量复跑各 81/81、1282 组断言；H5 生产构建成功；`check-demo-parity` 的 JSONC 解析已修并通过（82 个 PC 验收页不进会员墙）。详见 [PC-ADAPTATION.md](./PC-ADAPTATION.md) 与 Pro `plans/pc-build-blockers-plan.md`。
 
 **第三十三批 · PC 专属新组件 vx-app-shell（Pro）：** 新增 `vx-app-shell` 页面外壳（`pc` 标签，Web 上始终启用语义，不随 `vxDesktopInteraction` 的 legacy 开关收回）：顶栏 banner / 单级侧栏 navigation / 带名称的 main / 可选 footer；`ariaLabel` 与 `mainLabel` 三语回退和动态覆盖，`current` 唯一 `aria-current="page"`（只抛 `nav-select`，不自行改 current / 不改 URL），disabled 项的 `aria-disabled` + 移出 Tab，`v-model:collapsed`（232 ↔ 64）的 `aria-expanded` / `aria-controls` 与实例唯一 id，skip link 聚焦才可见并把焦点送到 main，600 宽纯 CSS 纵向降级（toggle 隐藏、label 可见、landmark 不重复）。新增 `scripts/smoke-pc-app-shell.mjs` 14 组；全量 Chrome / WebKit 各 **79/79**、**1222** 组断言；iOS 全量编译 **183** 页成功（只确认编译 / 启动，不代表 iOS 交互回归）。详见 [PC-ADAPTATION.md](./PC-ADAPTATION.md) 文末与 Pro `plans/vx-app-shell-plan.md`。
 

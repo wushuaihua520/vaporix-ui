@@ -1103,3 +1103,14 @@ VX_PRO_BASE=http://127.0.0.1:5173 PLAYWRIGHT_CORE_PATH=<playwright-core 目录> 
 - 读屏结果：根 navigation / main 名称、list / listitem 数量、祖先 button 名称、`ariaLabel` 与 key-only 回退、current 的「当前页面」、disabled 的「变暗」、展开 / 折叠、分组名、长文案全文、英文空态、Tab 跳过 disabled / current 并离开组件、删除 / 禁用 / 清空获焦项后的落点、app-shell skip link → main 都按预期读出。没有从 DOM 拼装播报文本，没有用 WebKit 模拟 Safari。
 - 未完成 / 阻塞：没有物理 iPhone、Android、鸿蒙设备（`xctrace` / `devicectl` 只有 Mac 与模拟器，`adb devices` 和设备列表为空，HBuilder 报缺少 `hdc`）；没有 Windows / NVDA 主机。真实 Safari App 的 AppleEvents 自动化审批未取得，未验证 VoiceOver + Safari。iOS 模拟器只算模拟器证据，不计入本批真实设备通过。
 - 边界与后续：本轮是真实 VoiceOver 的定点 / cursor 补充验收，不是读屏用户的全站人工走查；`vx-context-menu`、`vx-tooltip`、可访问折叠路径仍必须另起规格，不扩展现有 `vx-breadcrumb` 边界。本批无运行时代码改动，版本、计数和 81/81、1282 组三引擎基线不变；未 push、未部署。
+
+## 第四十批 · 构建阻塞清理（2026-12-28）
+
+第四十批只清理已记录的构建 / 工具旧账，不新增组件、props、事件、locale、插槽，不改公开 API、版本或计数，不改 `vx-breadcrumb` 边界。计划与执行记录在 `vaporix-ui-pro/plans/pc-build-blockers-plan.md`。
+
+- App CSS：`pc-nav-menu-v2` 的 6 条 `inherit` 与 `video-component-probe` 的 2 条 `display: block` 移入 `/* #ifdef WEB */`。iOS / Android HBuilderX 5.38 全量编译均 **186 页、0 ERROR**（批前 8 条），`WARNING:` **24** 条与批前相同，其中 1 条既有 `Invalid selector ".demo-action-bar-stack .demo-action-bar-stage"`，未处理。iOS 只确认编译，Android 无设备未运行。日志 `vaporix-ui-pro/.qa/pc-review-40/{ios-compile,android-compile}.log`。
+- 微信小程序：`pc-image` 的动态监听切换卡片用 `<!-- #ifndef MP -->` 隔离，H5 / App 的 `v-on` 与 21 组 smoke 保持；小程序全量编译已越过 `pc-image`，但随后被 `vx-nav-menu` 组件的 8 处插槽作用域 `v-bind` 阻断（首处 `vx-nav-menu.uvue:7`，`[plugin:uts] v-bind="" is not supported`）。该组件不在本批四项内，未改；小程序编译**仍未通过**，只做编译、未运行，列为后续。
+- H5 生产构建：`cli publish web` 成功；产物含 `pages-demo-pc-image-pc-image`、`pages-demo-pc-nav-menu-v2-pc-nav-menu-v2` chunk，构建 CSS 保留 `.pc-nm-slot-label` 的 `inherit` 与 `.vcp__title, .vcp__status` 的 `display:block`。日志 `vaporix-ui-pro/.qa/pc-review-40/h5-publish.log`。
+- 自动验收：Chrome、WebKit、Firefox 各 **81/81** 个 `smoke-pc-*.mjs`、各 **1282** 组断言，全部 exit 0（3 并发；Chrome 377s、WebKit 376s、Firefox 398s）；`smoke-pc-image.mjs` 21/21、`smoke-pc-nav-menu.mjs` 40/40 三引擎均通过。日志 `vaporix-ui-pro/.qa/pc-review-40/full/{chrome,webkit,firefox}/summary.txt`。
+- `check-demo-parity`：docs 仓库改为字符串感知的 JSONC 状态机（注释与尾逗号；不新增依赖），6 个合成边界用例通过；会员墙口径同时明确：82 个 `pages/demo/pc-*` PC 验收页不在 `DEMO_COMPONENTS`，不进入首页 / 会员墙，检查只要求 40 个 Pro 独有组件演示页上墙。检查通过：免费 57 个演示页都在 Pro 有页面、目录与三套词条；Pro 组件墙覆盖 40 个独有组件演示页；82 个 PC 验收页按约定不进入组件墙。日志 `vaporix-ui-pro/.qa/pc-review-40/{demo-parity,jsonc-parser-test}.log`。
+- 文档 / 计数：全部既有文档门禁与 `pnpm build`（282 静态页、272 页预渲染、103 张 OG）通过；`pnpm check` 在越过 `check-demo-parity` 后被既有的 `test:pie-chart` 源码守卫挡住（组件已用 `typeof props.label === 'string'`，测试仍匹配旧写法），未改组件或测试，列为后续。版本 / 计数不变：免费 0.99.0、Pro 1.54.0、docs 0.77.0、AI skill 1.9.0；公开组件 103 / 63 / 40，Pro 组件目录 41，PC 文档 89 adaptive / 3 pc / 11 mobile。未 push、未部署。
